@@ -1,0 +1,96 @@
+name: Build and deploy Nikola site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]        # PRs build and check only; they never deploy
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time; don't cancel an in-flight deploy
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  CUSTOM_DOMAIN: baud9600.com
+  LC_ALL: C.UTF-8
+  LANG: C.UTF-8
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # Nikola uses doit's .doit.db plus cache/ for incremental builds.
+      # Output is always rebuilt/verified; doit re-creates any missing targets.
+      - name: Restore Nikola cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            cache
+            .doit.db
+          key: nikola-${{ runner.os }}-${{ hashFiles('conf.py', 'requirements.txt') }}-${{ github.sha }}
+          restore-keys: |
+            nikola-${{ runner.os }}-${{ hashFiles('conf.py', 'requirements.txt') }}-
+
+      - name: Build site
+        run: nikola build
+
+      # Search index. Keep only if the site's search uses Pagefind (it's pinned in
+      # requirements.txt). If conf.py/auto_build.py already runs it, this is a harmless re-run.
+      - name: Build Pagefind index
+        run: python -m pagefind --site output
+
+      - name: Add CNAME and ads.txt to output
+        run: |
+          echo "${CUSTOM_DOMAIN}" > output/CNAME
+          [ -f output/ads.txt ] || { [ -f ads.txt ] && cp ads.txt output/ads.txt || true; }
+
+      # Link check. Non-blocking at first (41 languages can surface pre-existing issues).
+      # Remove continue-on-error once it passes cleanly.
+      - name: Check local links
+        run: nikola check -l
+        continue-on-error: true
+
+      - name: Configure Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: output
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
