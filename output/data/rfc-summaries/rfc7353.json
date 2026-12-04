@@ -1,0 +1,26 @@
+{
+  "num": 7353,
+  "title": "This document describes requirements for a BGP security protocol design to provide cryptographic assurance that the origin Autonomous System (AS) has the right to announce the prefix and to provide assurance of the AS Path of the announcement.",
+  "authors": [
+    "S. Bellovin",
+    "Columbia University",
+    "R. Bush",
+    "D. Ward",
+    "Cisco Systems",
+    "P Path Validation"
+  ],
+  "date": "August 2014",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation:  \nThis RFC was created to define the foundational requirements for securing the Border Gateway Protocol (BGP) through cryptographic means, specifically to address limitations in origin validation provided by RPKI alone. While RPKI ensures that an AS can announce a prefix, it does not provide cryptographic signatures on BGP announcements or verify the integrity of the AS Path. This document establishes the need for a protocol—later realized as BGPsec—that can cryptographically validate both the origin AS and the complete AS Path, thereby mitigating route hijacking and path manipulation attacks.\n\nKey Concepts:  \nThe core concepts include cryptographic validation of BGP announcements using digital signatures, verification of the AS Path integrity through signed AS numbers, and the use of a public key infrastructure to bind AS numbers to their cryptographic keys. The protocol must ensure that only authorized ASes can announce specific prefixes and that the AS Path presented in a BGP update is authentic and unaltered.\n\nTechnical Details:  \nBGPsec operates by requiring each AS along the path to sign the BGP update with its private key, including the AS Path and the next hop information. Each router validates the signature chain before accepting the route, ensuring that the origin AS is authorized and that the AS Path has not been modified. This is achieved through a signed AS Path where each AS adds its own signature, enabling end-to-end trust verification.\n\nUpdates/Improvements:  \nThis RFC updates RFC 5 by introducing a formal set of security requirements for BGP extensions aimed at achieving cryptographic assurance. It builds upon and extends the capabilities of RPKI by addressing the lack of signature validation and AS Path integrity, which were not covered in the earlier document. It sets the stage for the development and deployment of BGPsec, which later became standardized in RFC 8205.\n\nPractical Implications:  \nDeploying BGPsec enhances the security of Internet routing by preventing unauthorized prefix announcements and tampering with AS Path information, making it harder for attackers to hijack routes or inject false paths. It is particularly valuable for large ISPs and transit providers who rely on secure and trustworthy BGP exchanges, improving the overall resilience of the global routing system.",
+  "abstract": "Purpose and Motivation:  \nThis RFC was created to define the foundational requirements for securing the Border Gateway Protocol (BGP) through cryptographic means, specifically to address limitations in origin validation provided by RPKI alone. While RPKI ensures that an AS can announce a prefix, it ...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC7353",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    5
+  ],
+  "updated_by": []
+}

@@ -1,0 +1,24 @@
+{
+  "num": 4771,
+  "title": "Integrity Transform Carrying Roll-Over Counter for the Secure Real-time Transport Protocol (SRTP)",
+  "authors": [
+    "V. Lehtovirta",
+    "M. Naslund",
+    "K. Norrman"
+  ],
+  "date": "January 2007",
+  "status": "PROPOSED STANDARD",
+  "category": "VoIP",
+  "summary": "Purpose and Motivation: This document introduces an integrity transform for SRTP that embeds the roll-over counter (ROC) within the authentication tag of selected packets, enabling robust and rapid synchronization for receivers joining ongoing SRTP sessions. It addresses synchronization issues arising from delayed or out-of-order packet reception, sequence number wraparound, and packet loss, which can cause receivers to lose alignment with the sender's ROC. The mechanism enhances security by ensuring the ROC is integrity-protected, preventing denial-of-service attacks that could persist after an attacker leaves the network.\n\nKey Concepts: The Roll-over Counter Carrying Transform (RCC) is a specialized integrity transform that transmits the ROC in the authentication tag of SRTP packets when the sequence number (SEQ) is a multiple of a configurable constant R. This allows receivers to reconstruct the full packet index (ROC + SEQ) without relying solely on out-of-band signaling. The transform leverages existing SRTP architecture and hooks, ensuring backward compatibility with RFC 3711-compliant implementations.\n\nTechnical Details: The RCC transform is applied only when SEQ ≡ 0 (mod R). At that point, the sender computes the HMAC-SHA1 authentication tag as in the default transform but includes the current ROC value in the computation. The ROC is encoded in the tag itself, allowing the receiver to extract it during authentication. The receiver uses the extracted ROC and the received SEQ to determine the correct packet index. The transform is optional and negotiated during session setup. The value of R must be agreed upon by sender and receiver.\n\nUpdates or Improvements: This document improves upon existing SRTP synchronization mechanisms by providing an in-band, integrity-protected method for ROC transmission, eliminating reliance on potentially delayed or lost out-of-band signaling. It mitigates known issues in multicast/broadcast scenarios (e.g., 3GPP2/3GPP MBMS/BCMCS) where receivers may join late or experience packet loss. It also prevents persistent DoS attacks by ensuring ROC values are cryptographically protected.\n\nPractical Implications: The RCC transform enables faster, more reliable receiver synchronization in real-time multimedia sessions, especially in mobile and broadcast environments. It enhances the robustness of SRTP deployments in scenarios with high packet loss, intermittent connectivity, or delayed session joining. Implementers must support the transform as an optional feature, negotiate R during key exchange, and ensure proper handling of ROC extraction during authentication. The transform increases packet overhead slightly but provides significant reliability benefits.",
+  "abstract": "Purpose and Motivation: This document introduces an integrity transform for SRTP that embeds the roll-over counter (ROC) within the authentication tag of selected packets, enabling robust and rapid synchronization for receivers joining ongoing SRTP sessions. It addresses synchronization issues arisi...",
+  "keywords": [
+    "[--------|p]",
+    "roc"
+  ],
+  "pages": 12,
+  "doi": "10.17487/RFC4771",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

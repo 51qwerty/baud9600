@@ -1,0 +1,25 @@
+{
+  "num": 7344,
+  "title": "This document describes a method to allow DNS Operators to more easily update DNSSEC Key Signing Keys using the DNS as a communication channel. The technique described is aimed at delegations in which it is currently hard to move information from the Child to Parent.",
+  "authors": [
+    "W. Kumari",
+    "O. Gudmundsson",
+    "D Consulting",
+    "G. Barwood"
+  ],
+  "date": "September 2014",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation:  \nThis RFC was created to address the operational difficulty DNS operators face when updating DNSSEC Key Signing Keys (KSKs) in delegated zones, particularly in scenarios where communication from the Child to the Parent is challenging or manual. The primary goal is to automate the propagation of DS record updates from the Child to the Parent using the DNS itself as a secure communication channel, reducing reliance on error-prone out-of-band methods and improving the reliability and timeliness of DNSSEC key rollovers.\n\nKey Concepts:  \nThe core concept is a mechanism where the Parent periodically queries the Child's zone for updated DNSSEC keying material via standardized DNS queries, specifically looking for a designated DS record or DNSKEY record published by the Child. This allows the Parent to automatically detect and publish new or updated DS records without requiring manual intervention. The technique relies on the Child publishing a well-known, predictable DNS resource record (such as a TXT record) that signals the presence of a new DS record, enabling the Parent to retrieve and validate it.\n\nTechnical Details:  \nThe Child publishes a special DNS record—typically a TXT record—under a well-known name in its zone that contains a cryptographic hash of the new DS record. The Parent periodically checks this location, retrieves the hash, and compares it with the DS record it currently holds in its own zone. If a mismatch is detected, the Parent fetches the full DS record from the Child and updates its own zone accordingly. This process ensures that the chain of trust remains intact while minimizing manual effort and reducing the risk of key rollover failures.\n\nChanges and Improvements:  \nRFC 7344 does not obsolete any prior RFCs but complements existing DNSSEC standards such as RFC 4033, RFC 4034, RFC 4035, and RFC 6781 by providing a practical, automated method for DS record propagation. It improves upon manual key update processes by leveraging DNS as a secure, trusted channel for communication between Child and Parent zones, enhancing operational efficiency and reducing the likelihood of trust chain breaks during key rollovers.\n\nPractical Implications and Use Cases:  \nThis method is especially valuable for large-scale DNS deployments, such as top-level domains and cloud-based DNS providers, where frequent key updates are required and manual coordination is impractical. It enables fully automated DNSSEC key management workflows, supports compliance with best practices like timely key rollovers, and reduces the operational burden on DNS operators, improving overall DNSSEC deployment reliability and security.",
+  "abstract": "Purpose and Motivation:  \nThis RFC was created to address the operational difficulty DNS operators face when updating DNSSEC Key Signing Keys (KSKs) in delegated zones, particularly in scenarios where communication from the Child to the Parent is challenging or manual. The primary goal is to automat...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC7344",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": [
+    8078,
+    9615
+  ]
+}

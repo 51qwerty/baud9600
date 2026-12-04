@@ -1,0 +1,32 @@
+{
+  "num": 825,
+  "title": "This RFC is intended to clarify the status of RFCs and to provide some",
+  "authors": [
+    "J. Postel"
+  ],
+  "date": "November 1982",
+  "status": "UNKNOWN",
+  "category": "Unknown",
+  "summary": "Purpose and Motivation: This document introduces a Dynamic Host Configuration Protocol (DHCP) option for conveying coordinate-based geographic location information (Location Configuration Information, or LCI) to a client. The primary motivation is to support emergency services by enabling wired and wireless hosts to automatically determine and store their geographic location during DHCP configuration, which is critical for IP Telephony applications where users expect emergency location services comparable to traditional telephony. The LCI includes latitude, longitude, and altitude with resolution indicators for each, allowing flexible precision based on context and enabling accurate location reporting for emergency responders.\n\nKey Concepts: The LCI is a compact, 18-byte fixed-length option designed for efficient transmission in protocols with size constraints like DHCP. It uses 2s-complement fixed-point binary encoding for latitude and longitude (40 bits each: 9 integer + 25 fractional + 6 resolution bits) and altitude (22 integer + 8 fractional bits, with 4-bit altitude type). Resolution is specified per dimension using a 6-bit sub-field, allowing independent precision control. The reference datum (e.g., WGS84) is also included. The option is designed to be stored on the end device, ensuring availability for applications like emergency calling.\n\nTechnical Details: Latitude and longitude are encoded as fixed-point binary in degrees, with 9 bits for integer and 25 bits for fractional parts, enabling sub-meter precision. Altitude is encoded as either meters (AT=1) or floors (AT=2), using 22 bits for integer and 8 bits for fractional parts. Each dimension includes a 6-bit resolution field indicating the number of bits of precision. The option is structured as a single, self-contained unit that can be easily parsed and stored by the client. The document also provides examples of how different resolution values affect positional accuracy.\n\nUpdates or Improvements: This specification improves upon previous ad hoc or non-standard methods for location provisioning in IP networks by offering a standardized, compact, and extensible DHCP option. It addresses the limitations of relying solely on circuit-ID mapping (which only identifies a port or wall jack) by providing actual geographic coordinates with measurable precision. It also supports both horizontal and vertical location with flexibility in units and resolution, enhancing utility across different deployment scenarios.\n\nPractical Implications: The LCI option enables robust support for emergency calling (e.g., E911) in wired and wireless IP networks, ensuring that emergency responders can locate users accurately even as devices move within a campus or building. It also supports location-aware applications in enterprise environments, such as asset tracking or access control. The standardized format simplifies implementation across vendors and ensures interoperability. However, it does not define privacy policies; thus, privacy considerations must be addressed separately by administrators and applications.",
+  "abstract": "Purpose and Motivation: This document introduces a Dynamic Host Configuration Protocol (DHCP) option for conveying coordinate-based geographic location information (Location Configuration Information, or LCI) to a client. The primary motivation is to support emergency services by enabling wired and ...",
+  "keywords": [
+    "DHCP",
+    "Location Configuration Information",
+    "LCI",
+    "Geographic Location",
+    "Emergency Services",
+    "IP Telephony",
+    "Wired Network",
+    "Coordinate-based Location"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC825",
+  "obsoletes": [],
+  "obsoleted_by": [
+    1543,
+    1111,
+    2223
+  ],
+  "updates": [],
+  "updated_by": []
+}

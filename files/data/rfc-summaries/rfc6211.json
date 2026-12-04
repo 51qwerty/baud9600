@@ -1,0 +1,20 @@
+{
+  "num": 6211,
+  "title": "algorithm being used or the parameters of the algorithm in order to change the result of a signature verification process. In X.509 certificates, the signature algorithm is protected because it is duplicated in the TBSCertificate.signature field with the proviso that the validator is to compare both fields as part of the signature validation process. This document defines a new attribute that contains a copy of the relevant algorithm identifiers so that they are protected by the signature or authentication process.",
+  "authors": [
+    "J. Schaad",
+    "Soaring Hawk Consulting"
+  ],
+  "date": "April 2011",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nRFC 6211 addresses a critical security vulnerability in the Cryptographic Message Syntax (CMS) known as algorithm substitution attacks, where an attacker manipulates the signature algorithm or its parameters to alter the outcome of verification without detection. Unlike X.509 certificates, which protect algorithm identifiers through duplication and validation checks, CMS lacks built-in mechanisms to ensure that the algorithm used in a signature is consistent with the one declared. This RFC was created to mitigate this risk by introducing a standardized way to include a copy of the relevant algorithm identifiers within the signed data, ensuring they are protected by the same signature process.\n\nKey Concepts:  \nThe core innovation is the introduction of the SignedData Algorithm Identifiers attribute, which explicitly includes a copy of the algorithm identifiers used in the signature process. This attribute is included in the SignedData content type and is protected by the signature, allowing validators to verify that the declared algorithm matches the one used during signing. This mechanism prevents attackers from substituting weaker or colliding algorithms without invalidating the signature.\n\nTechnical Details:  \nThe SignedData Algorithm Identifiers attribute contains the algorithm identifiers for the digest algorithm, signature algorithm, and any associated parameters used during signature generation. During validation, the recipient checks that the algorithm identifiers in this attribute match those used in the signature computation, ensuring consistency. The attribute is included as part of the signed attributes in the SignedData structure and is processed as part of the overall signature verification.\n\nUpdates or Obsoletes:  \nRFC 6211 does not obsolete any prior RFCs but enhances the security model of CMS as defined in RFC 5652 and RFC 5750 by addressing a known gap in algorithm integrity protection. It complements existing CMS standards by adding a mechanism that was previously missing, thereby improving resistance to algorithm substitution attacks without changing the fundamental structure of CMS messages.\n\nPractical Implications:  \nThis RFC enables secure implementations of CMS in environments where algorithm integrity is critical, such as digital signatures for software updates, secure email, and time-stamping services. By ensuring that the algorithm identifiers are cryptographically bound to the signature, systems can prevent attacks that exploit algorithm substitution, improving trust in signed messages even when weaker or compromised algorithms are used.",
+  "abstract": "Purpose and Motivation:  \nRFC 6211 addresses a critical security vulnerability in the Cryptographic Message Syntax (CMS) known as algorithm substitution attacks, where an attacker manipulates the signature algorithm or its parameters to alter the outcome of verification without detection. Unlike X.5...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC6211",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

@@ -1,0 +1,25 @@
+{
+  "num": 6834,
+  "title": "LISP-encapsulated packets. LISP Map-Versioning is particularly useful to inform communicating Ingress Tunnel Routers (ITRs) and Egress Tunnel Routers (ETRs) about modifications of the mappings used to encapsulate packets. The mechanism is transparent to implementations not supporting this feature, since in the LISP- specific header and in the Map Records, bits used for Map-Versioning can be safely ignored by ITRs and ETRs that do not support the mechanism.",
+  "authors": [
+    "L. Iannone",
+    "Telecom ParisTech",
+    "D. Saucez",
+    "A Sophia Antipolis",
+    "O. Bonaventure"
+  ],
+  "date": "January 2013",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation:  \nThe primary goal of RFC 6834 is to introduce a mechanism for embedding version information directly into LISP-encapsulated packets to track changes in EID-to-RLOC mappings. This is particularly useful in dynamic environments where routing locators for endpoints frequently change due to mobility, redundancy, or load balancing. By providing in-packet versioning, the mechanism enables ITRs and ETRs to detect and respond to mapping updates more efficiently, reducing the risk of packet loss or stale forwarding decisions during transitions.\n\nKey Concepts:  \nThe core concept is the association of a 24-bit Map-Version number with each EID-to-RLOC mapping, which is carried in the LISP-specific header of encapsulated packets. The version number is transmitted in the 24 low-order bits of the first longword of the LISP header, with a dedicated flag bit indicating its presence. This allows compliant routers to validate the freshness of mappings used during encapsulation and decapsulation, enhancing coordination between ITRs and ETRs without requiring additional signaling.\n\nTechnical Details:  \nWhen an ITR encapsulates a packet, it includes the current Map-Version numbers for both the source EID and destination EID mappings in the LISP header. These versions are derived from the most recently resolved mappings and updated whenever the RLOC set, priority, or weight changes. If an ETR receives a packet with a version mismatch or outdated version, it can trigger a new map request to refresh the mapping. The mechanism operates transparently for non-supporting implementations, which simply ignore the version field and flag.\n\nUpdates or Obsoletes:  \nRFC 6834 does not obsolete any previous RFCs but extends the functionality defined in RFC 6830, the core LISP specification. It introduces a new optional feature—map versioning—without altering the fundamental operation of LISP. It complements existing mechanisms like Map-Server and Map-Resolver interactions by providing in-packet validation of mapping freshness, improving reliability in dynamic network environments.\n\nPractical Implications:  \nThis mechanism is especially beneficial in large-scale deployments with frequent endpoint mobility or dynamic routing changes, such as cloud environments or mobile networks. It reduces dependency on external map refresh protocols and improves convergence time during topology changes. Implementations can use version numbers to detect and recover from stale mappings proactively, enhancing overall network resilience and operational efficiency.",
+  "abstract": "Purpose and Motivation:  \nThe primary goal of RFC 6834 is to introduce a mechanism for embedding version information directly into LISP-encapsulated packets to track changes in EID-to-RLOC mappings. This is particularly useful in dynamic environments where routing locators for endpoints frequently c...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC6834",
+  "obsoletes": [],
+  "obsoleted_by": [
+    9302
+  ],
+  "updates": [],
+  "updated_by": []
+}

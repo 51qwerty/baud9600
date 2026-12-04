@@ -1,0 +1,22 @@
+{
+  "num": 7889,
+  "title": "This document defines an extension to the IMAP service whereby a server can inform the client about maximum message upload sizes, allowing the client to avoid sending APPEND commands that will fail because the messages are too large.",
+  "authors": [
+    "J. SrimushnamBoovaraghamoorthy",
+    "N. Bisht",
+    "Samsung Electronics America",
+    "P APPENDLIMIT Extension"
+  ],
+  "date": "May 2016",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThe IMAP APPENDLIMIT extension was created to address the inefficiency and resource waste caused by clients attempting to upload large messages that exceed server-imposed size limits. Without prior knowledge of these limits, clients may transmit substantial message data—especially via non-synchronizing literals—only to have the APPEND command rejected, wasting bandwidth, battery, and processing power. This is particularly problematic on mobile devices where such resources are constrained. The extension enables servers to proactively inform clients of their maximum allowed message size, allowing clients to avoid such failed uploads entirely.\n\nKey Concepts:  \nThe core concept is the introduction of a new IMAP capability, APPENDLIMIT, which the server advertises during the CAPABILITY response. This capability includes a numeric value representing the maximum message size in bytes that the server will accept. Clients can query this value before initiating an APPEND operation and adjust their behavior accordingly, such as by rejecting large uploads or prompting the user. The extension is designed to be lightweight and backward compatible, with no impact on existing IMAP operations.\n\nTechnical Details:  \nWhen a server supports the APPENDLIMIT extension, it includes the APPENDLIMIT=n capability in its CAPABILITY response, where n is the maximum message size in bytes. Clients that detect this capability can use it to validate message sizes prior to sending the APPEND command. If a message exceeds the advertised limit, the client may abort the upload early, preventing unnecessary data transfer. The extension uses standard IMAP syntax and does not alter the APPEND command itself, relying on client-side logic to enforce the limit.\n\nUpdates or Improvements:  \nRFC 7889 does not obsolete any prior RFCs but formally defines and standardizes the APPENDLIMIT extension, which was previously used in experimental or de facto implementations. It clarifies the protocol behavior, provides normative requirements, and ensures consistent interpretation across compliant implementations. By moving from experimental to standards track, it enables wider adoption and interoperability between IMAP clients and servers, improving efficiency and user experience, especially in mobile and bandwidth-constrained environments.",
+  "abstract": "Purpose and Motivation:  \nThe IMAP APPENDLIMIT extension was created to address the inefficiency and resource waste caused by clients attempting to upload large messages that exceed server-imposed size limits. Without prior knowledge of these limits, clients may transmit substantial message data—esp...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC7889",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

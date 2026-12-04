@@ -1,0 +1,24 @@
+{
+  "num": 4470,
+  "title": "Minimally Covering NSEC Records and DNSSEC On-line Signing",
+  "authors": [
+    "S. Weiler",
+    "J. Ihren",
+    "C On-line Signing"
+  ],
+  "date": "April 2006",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC addresses the security concern of zone walking in DNSSEC-signed zones, where an attacker can enumerate all domain names by sequentially following NSEC records. This undermines zone owners' policies against unauthorized zone transfers. The primary motivation is to prevent such enumeration by introducing minimally covering NSEC records that limit the range of names disclosed in each NSEC response, thereby making zone walking computationally impractical.\n\nKey Concepts:  \nThe core concept is the use of NSEC records that cover only a minimal span between consecutive names in a zone, rather than the full range required by earlier specifications. These minimally covering NSEC records are generated dynamically on demand during DNS queries, ensuring that each NSEC response reveals as little information as possible. This technique relies on online signing, where the authoritative server uses a private key in real time to sign new NSEC records.\n\nTechnical Details:  \nWhen a query is made for a non-existent name, the server constructs an NSEC record that covers only the immediate gap between the closest existing names in the zone, rather than the broader range defined in RFC 4034. This record is signed using a private key maintained in memory for on-line signing. The resulting NSEC response provides minimal information, forcing attackers to make nearly as many queries as there are possible names in the zone to perform a complete enumeration.\n\nUpdates to Previous RFCs:  \nThis RFC updates RFC 4034 and RFC 4035 by relaxing the requirement for NSEC records to cover the full span between names. It introduces a new mechanism for on-demand generation and signing of NSEC records, effectively modifying how DNSSEC validation handles non-existent names while maintaining security and integrity. The changes enable enhanced privacy without compromising DNSSEC’s core security guarantees.\n\nPractical Implications and Use Cases:  \nThis approach is particularly useful for zones with sensitive or proprietary data where zone enumeration must be prevented. It is applicable in environments where zone transfer restrictions are enforced but zone walking could still expose all names. However, it requires careful management of on-line signing keys due to the increased risk of private key exposure, making it suitable only for systems with strong security controls.",
+  "abstract": "Purpose and Motivation:  \nThis RFC addresses the security concern of zone walking in DNSSEC-signed zones, where an attacker can enumerate all domain names by sequentially following NSEC records. This undermines zone owners' policies against unauthorized zone transfers. The primary motivation is to p...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC4470",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    4035,
+    4034
+  ],
+  "updated_by": []
+}

@@ -1,0 +1,33 @@
+{
+  "num": 8335,
+  "title": "PROBE: A Utility for Probing Interfaces",
+  "authors": [
+    "R. Bonica",
+    "R. Thomas",
+    "J. Linkova",
+    "C. Lenart",
+    "M. Boucadair"
+  ],
+  "date": "February 2018",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document introduces PROBE, a network diagnostic tool designed to test the status of a probed interface without requiring bidirectional connectivity between the probing and probed interfaces. Instead, PROBE relies on bidirectional connectivity between the probing interface and a proxy interface, which can be located on the same node as the probed interface or on a directly connected node. This approach enables diagnostics in scenarios where direct bidirectional reachability is not feasible, such as in asymmetric network topologies or when the probed interface is behind a firewall. The tool enhances network monitoring capabilities by allowing status verification of interfaces in complex or restricted network environments.\n\nKey Concepts: PROBE uses ICMP Extended Echo Request and Reply messages with an Interface Identification Object to specify the probed interface. The proxy interface acts as an intermediary that performs access control and determines the status of the probed interface. The tool supports multiple identification methods for the probed interface, including interface names, addresses (IPv4, IPv6, MAC), or if-index. The proxy node evaluates the status based on local oper-status or reachability via ARP/Neighbor Discovery.\n\nTechnical Details: PROBE operates by sending an ICMP Extended Echo Request from the probing interface to a proxy interface. The request includes an ICMP Extension Structure containing an Interface Identification Object that identifies the target probed interface. Upon receiving the request, the proxy node checks access permissions, then determines the probed interface's status—either active (if oper-status is 'up') or inactive. If the probed interface is on a directly connected node, reachability is determined via ARP (IPv4) or Neighbor Cache (IPv6). The proxy responds with an ICMP Extended Echo Reply indicating the status. The tool is implemented as a diagnostic utility and updates RFC 4884 to include these new mechanisms.\n\nUpdates or Improvements: PROBE improves upon traditional PING by eliminating the need for full bidirectional connectivity between probing and probed interfaces. It introduces a proxy-based architecture that enables diagnostics in constrained or asymmetric network environments. The update to RFC 4884 extends the ICMP Echo mechanism to support interface identification and status reporting via proxy nodes, adding new message structures and processing rules.\n\nPractical Implications: PROBE enables network operators to verify the status of interfaces in complex or restricted network setups, such as those with asymmetric routing, firewalls, or NATs. It supports remote diagnostics without requiring changes to the probed interface's configuration. The tool is useful for troubleshooting, monitoring, and validating network reachability in data centers, service provider networks, and enterprise environments. It enhances observability and operational efficiency by providing accurate interface status information with minimal infrastructure impact.",
+  "abstract": "Purpose and Motivation: This document introduces PROBE, a network diagnostic tool designed to test the status of a probed interface without requiring bidirectional connectivity between the probing and probed interfaces. Instead, PROBE relies on bidirectional connectivity between the probing interfac...",
+  "keywords": [
+    "PROBE",
+    "network diagnostics",
+    "ICMP",
+    "proxy interface",
+    "interface status",
+    "bidirectional connectivity",
+    "RFC 4884 update"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC8335",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    4884
+  ],
+  "updated_by": []
+}

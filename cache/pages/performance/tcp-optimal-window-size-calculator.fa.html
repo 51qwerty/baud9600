@@ -1,0 +1,417 @@
+<style>
+    .calc-container {
+        max-width: 1000px;
+        margin: 20px auto;
+        padding: 20px;
+    }
+
+    .calc-header {
+        margin-bottom: 30px;
+        padding: 25px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        color: white;
+    }
+
+    .calc-header h2 {
+        margin-top: 0;
+        color: white;
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    .calc-header p {
+        margin: 10px 0;
+        opacity: 0.95;
+        font-size: 15px;
+    }
+
+    .input-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .input-group label {
+        font-weight: 600;
+        font-size: 14px;
+        color: rgba(255,255,255,0.95);
+    }
+
+    .input-group input {
+        padding: 14px;
+        font-size: 16px;
+        border: 2px solid rgba(255,255,255,0.3);
+        border-radius: 6px;
+        font-family: 'Courier New', monospace;
+        background: rgba(255,255,255,0.95);
+        transition: all 0.3s ease;
+    }
+
+    .input-group input:focus {
+        outline: none;
+        border-color: #4CAF50;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+    }
+
+    .button-group {
+        margin-top: 15px;
+    }
+
+    .calc-button {
+        padding: 14px 35px;
+        font-size: 16px;
+        background: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .calc-button:hover {
+        background: #45a049;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    .calc-button:active {
+        background: #3d8b40;
+        transform: translateY(0);
+    }
+
+    .result-section {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        display: none;
+    }
+
+    .result-section.show {
+        display: block;
+    }
+
+    .result-section:hover {
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .section-header {
+        background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+        color: white;
+        padding: 15px 20px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        user-select: none;
+        transition: background 0.3s ease;
+    }
+
+    .section-header:hover {
+        background: linear-gradient(135deg, #45a049 0%, #3d8b40 100%);
+    }
+
+    .section-header h3 {
+        margin: 0;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .section-header .icon {
+        font-size: 20px;
+    }
+
+    .section-toggle {
+        font-size: 24px;
+        transition: transform 0.3s ease;
+    }
+
+    .section-header.collapsed .section-toggle {
+        transform: rotate(-90deg);
+    }
+
+    .section-content {
+        padding: 20px;
+        background: #fafafa;
+        max-height: 2000px;
+        overflow: hidden;
+        transition: max-height 0.3s ease, padding 0.3s ease;
+    }
+
+    .section-content.collapsed {
+        max-height: 0;
+        padding: 0 20px;
+    }
+
+    .data-row {
+        display: flex;
+        margin: 12px 0;
+        padding: 10px;
+        background: white;
+        border-radius: 4px;
+        border-left: 3px solid #4CAF50;
+    }
+
+    .data-label {
+        font-weight: bold;
+        color: #555;
+        min-width: 180px;
+        flex-shrink: 0;
+    }
+
+    .data-value {
+        color: #333;
+        font-family: 'Courier New', monospace;
+        word-break: break-word;
+        font-size: 18px;
+    }
+
+    .data-value.highlight {
+        color: #4CAF50;
+        font-weight: bold;
+        font-size: 20px;
+    }
+
+    .formula-box {
+        background: #e3f2fd;
+        border-left: 4px solid #2196F3;
+        padding: 15px 20px;
+        border-radius: 4px;
+        margin: 15px 0;
+        font-family: 'Courier New', monospace;
+        color: #1565c0;
+    }
+
+    .info-section {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        margin-top: 20px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .info-section h3 {
+        background: #f5f5f5;
+        margin: 0;
+        padding: 15px 20px;
+        border-bottom: 1px solid #e0e0e0;
+        color: #333;
+    }
+
+    .info-section h4 {
+        color: #4CAF50;
+        margin: 20px 0 10px 0;
+        font-size: 16px;
+    }
+
+    .info-section p, .info-section ul {
+        margin: 10px 0;
+        line-height: 1.6;
+        color: #555;
+    }
+
+    .info-section ul {
+        padding-left: 20px;
+    }
+
+    .info-section li {
+        margin: 8px 0;
+    }
+
+    .info-section code {
+        background: #f5f5f5;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-family: 'Courier New', monospace;
+        color: #d32f2f;
+    }
+
+    .info-content {
+        padding: 20px;
+    }
+
+    .help-text {
+        margin-top: 15px;
+        font-size: 14px;
+        color: rgba(255,255,255,0.9);
+        background: rgba(0,0,0,0.1);
+        padding: 10px 15px;
+        border-radius: 4px;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .input-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .data-row {
+            flex-direction: column;
+        }
+
+        .data-label {
+            margin-bottom: 5px;
+            min-width: auto;
+        }
+    }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>TCP Optimal Window Size</h2>
+<p>اندازه پنجره TCP مطلوب مورد نیاز برای به حداکثر رساندن نفوذ بر اساس سرعت لینک و تاخیر شبکه خود را محاسبه کنید.</p>
+<div class="input-grid">
+<div class="input-group"><label for="linkspeed">سرعت لینک ( گیگابیت در ثانیه):</label></div>
+<div class="input-group"><label for="rtt">Round-Trip Time (دوم):</label></div>
+</div>
+<div class="button-group"><button class="calc-button" onclick="tcpwindowFunction()">Calculate</button></div>
+<div class="help-text"><strong>نکته:</strong></div>
+</div>
+<div class="result-section" id="resultsSection">
+<div class="section-header" onclick="toggleSection('results')"><h3><span class="icon">📊 📊</span> نتایج محاسبه</h3></div>
+<div class="section-content" id="resultsContent">
+<div class="data-row">
+<div class="data-label">اندازه پنجره TCP:</div>
+<div class="data-value highlight" id="tcpwindowBytes">-</div>
+</div>
+<div class="data-row">
+<div class="data-label">TCP Window Size:</div>
+<div class="data-value highlight" id="tcpwindowKBytes">-</div>
+</div>
+<div class="formula-box"><strong>فرمول:</strong></div>
+</div>
+</div>
+<div class="info-section">
+<h3>سیستم پیکربندی تغییرات</h3>
+<div class="info-content">
+<p>هر سیستم عامل نیاز به تغییرات پیکربندی مختلف برای تنظیم پنجره TCP دریافت دارد.</p>
+<h4>ویندوز XP</h4>
+<ul>
+<li>Open Open </li>
+<li>مرور برای </li>
+<li>شما می توانید تغییر دهید  و </li>
+</ul>
+<p>لطفا توجه داشته باشید که چندین عامل دیگر در عملکرد انتقال را می توان در همان صفحه تنظیم کرد. لطفا از مایکروسافت برای جزئیات اضافی بازدید کنید.</p>
+<h4>ویندوز 7، و 10</h4>
+<ul>
+<li>Open <code>regedit.exe</code></li>
+<li>مرور برای </li>
+<li>شما می توانید تغییر دهید </li>
+</ul>
+<p>Please note that several other factors in transfer performance can be adjusted on the same page. Please visit Microsoft for additional details.</p>
+<h4>لینوکس</h4>
+<p>همانطور که انواع مختلفی از لینوکس وجود دارد، همه گزینه های پیکربندی در زیر شرح داده نمی شوند. اما دستورات زیر می توانند به شما کمک کنند. ابتدا برای مشاهده استفاده تنظیمات شبکه پیکربندی شده فعلی:</p>
+<ul>
+<li><code>cat /proc/sys/net/ipv4/tcp_mem</code></li>
+<li><code>cat /proc/sys/net/core/rmem_default</code></li>
+<li><code>cat /proc/sys/net/core/rmem_max</code></li>
+<li><code>cat /proc/sys/net/core/wmem_default</code></li>
+<li><code>cat /proc/sys/net/core/wmem_max</code></li>
+<li><code>cat /proc/sys/net/core/optmem_max</code></li>
+</ul>
+<p>برای ویرایش پیکربندی:</p>
+<ul>
+<li><code>sysctl -p /etc/sysctl.conf</code></li>
+</ul>
+<ul>
+<li><code>sysctl -w net.core.rmem_max=8388608</code>
+<ul>
+<li>حداکثر سیستم عامل اندازه بافر را دریافت می کند</li>
+</ul>
+</li>
+<li><code>sysctl -w net.core.wmem_max=8388608</code>
+<ul>
+<li>حداکثر اندازه سیستم عامل ارسال بافر</li>
+</ul>
+</li>
+<li><code>sysctl -w net.core.rmem_default=65536</code>
+<ul>
+<li>درک سیستم عامل پیش فرض اندازه بافر را دریافت می کند</li>
+</ul>
+</li>
+<li><code>sysctl -w net.core.wmem_default=65536</code>
+<ul>
+<li>پیکربندی سیستم عامل پیش فرض اندازه بافر ارسال می کند</li>
+</ul>
+</li>
+</ul>
+<p>لطفا توجه داشته باشید که این ارزش ها لزوماً تنظیمات نهایی نیستند که می خواهید استفاده کنید. اگر شما یک پشتیبانی شرکت Redhat یا پشتیبانی از شرکت اوبونتو دارید، می توانند به شما کمک کنند.</p>
+<p><strong>توجه:</strong></p>
+</div>
+</div>
+</div>
+<script>
+function tcpwindowFunction() {
+    // Set variables from input
+    var linkspeed = document.getElementById("linkspeed").value;
+    var rtt = document.getElementById("rtt").value;
+
+    // Convert Gbps to bps
+    var bps = linkspeed * 1000000000;
+
+    var tcpwindow = bps * rtt;
+    var tcpwindowBytes = tcpwindow / 8;
+    var tcpwindowKBytes = tcpwindow / 8;
+
+    // Format numbers with commas for readability
+    var tcpwindowBytesResult = tcpwindowBytes.toLocaleString() + " Bytes";
+    var tcpwindowKBytesResult = (tcpwindowBytes/1024).toLocaleString(undefined, {maximumFractionDigits: 2}) + " Kilobytes";
+
+    document.getElementById("tcpwindowBytes").innerHTML = tcpwindowBytesResult;
+    document.getElementById("tcpwindowKBytes").innerHTML = tcpwindowKBytesResult;
+
+    // Show results section
+    document.getElementById("resultsSection").classList.add("show");
+
+    // Scroll to results
+    document.getElementById("resultsSection").scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function toggleSection(sectionId) {
+    const content = document.getElementById(sectionId + 'Content');
+    const header = content.previousElementSibling;
+
+    if (content.classList.contains('collapsed')) {
+        content.classList.remove('collapsed');
+        header.classList.remove('collapsed');
+    } else {
+        content.classList.add('collapsed');
+        header.classList.add('collapsed');
+    }
+}
+
+// Add enter key support
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('linkspeed').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            tcpwindowFunction();
+        }
+    });
+
+    document.getElementById('rtt').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            tcpwindowFunction();
+        }
+    });
+
+    // Auto-focus first input field
+    document.getElementById('linkspeed').focus();
+});
+</script>

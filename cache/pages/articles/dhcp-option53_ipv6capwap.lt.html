@@ -1,0 +1,59 @@
+<h3>Detali konfigūracija</h3>
+<p>Prašome atkreipti dėmesį, kad šios konfigūracijos prilausymas yra į seką, kad sistemos jau yra konfigūruotos pagal tiekėjo įdiegimo dokumentaciją.</p>
+<h4>Cisco IOS Switch: DHCP serveriu</h4>
+<div class="code"><pre class="code literal-block">configure<span class="w"> </span>terminal
+
+ipv6<span class="w"> </span>dhcp<span class="w"> </span>pool<span class="w"> </span><span class="o">[</span>pool<span class="w"> </span>name<span class="o">]</span>
+
+address<span class="w"> </span>prefix<span class="w"> </span><span class="o">[</span>IPv6-prefix<span class="o">]</span><span class="w"> </span>lifetime<span class="w"> </span><span class="o">[</span>TTL<span class="w"> </span><span class="k">in</span><span class="w"> </span>seconds<span class="w"> </span><span class="m">5</span><span class="w"> </span>to<span class="w"> </span><span class="m">4294967295</span><span class="w"> </span>OR<span class="w"> </span>infinite<span class="o">]</span>
+
+link-address<span class="w"> </span><span class="o">[</span>IPv6-prefix<span class="o">]</span>
+
+vendor-specific<span class="w"> </span><span class="o">[</span>Vendor<span class="w"> </span>ID<span class="o">]</span>
+
+suboption<span class="w"> </span><span class="o">[</span>number<span class="w"> </span><span class="m">1</span>-65535<span class="o">]</span><span class="w"> </span><span class="o">[</span>IPv6<span class="w"> </span>Address<span class="w"> </span>or<span class="w"> </span>ASCII<span class="w"> </span>text<span class="w"> </span>or<span class="w"> </span>HEX<span class="w"> </span>string<span class="w"> </span>*dependant<span class="w"> </span>on<span class="w"> </span>option<span class="w"> </span>used*<span class="o">]</span>
+
+<span class="w">  </span>*<span class="w"> </span>For<span class="w"> </span>option<span class="w"> </span><span class="m">52</span>
+<span class="w">  </span>*<span class="w"> </span>suboption<span class="w"> </span><span class="m">52</span><span class="w"> </span><span class="o">[</span>array<span class="w"> </span>of<span class="w"> </span>IPv6<span class="w"> </span>Controller<span class="w"> </span>Addresses<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>or<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+
+end
+</pre></div>
+
+<p>Vienuoreštės konfigūracija prilausymas yra į seką, kad vartai jau yra konfigūruoti atsakyti į DHCP užklausas.</p>
+<h4>Windows Server 2008 - 2012: DHCP serveriu</h4>
+<p>Atsidaryti DHCP vadovė</p>
+<p>Debesėti (į) IPv6</p>
+<p>Pasirinkti „Set Predefined Options</p>
+<p>I „Options Class“ pasirinkti „DHCP Standard Options“ ir paspausti „Įdėti“</p>
+<p>„Option Type“ langelyje</p>
+<ul>
+<li>Įvesti pavadinimą naujam parinktyje (pvz.: capwap-ac-v6)</li>
+<li>Nustatyti duomenų tipą į "IPv6 Address"</li>
+<li>Įvesti kodą „52“</li>
+<li>paspausti „OK“ ir „OK“</li>
+</ul>
+<p>Kad priskirti naują parinktį paečiai</p>
+<ul>
+<li>Išplėsti IPv6 Scope</li>
+<li>Debesėti „Scope Options“</li>
+<li>Pasirinkti „Configure Options“<ul>
+<li>„Scope Options“ langelyje</li>
+<li>Teikti parinkčių sąrašas - pasirinkti parinktį "00052 capwap-ac-v6"</li>
+<li>Į „New IPv6 address“ laukelį įvesti MGMT IPv6 adresus pagrindiniam, antrajiam, trečiam kontroleriams.</li>
+<li>Paspausti „Įdėti“</li>
+</ul>
+</li>
+</ul>
+<h4>Linux ISC (BIND kūrėjai) DHCP serveriu</h4>
+<p>Atsidaryti "dhcpd6.conf</p>
+<p>apibrėžti naują parinktį</p>
+<div class="code"><pre class="code literal-block">option<span class="w"> </span>dhcp6.capwap-ac-v6<span class="w"> </span>code<span class="w"> </span><span class="nv">52</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span>Controller<span class="w"> </span>IPv6<span class="w"> </span>Addresses<span class="w"> </span><span class="k">in</span><span class="w"> </span>an<span class="w"> </span>array<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>and<span class="w"> </span>line<span class="w"> </span>terminated<span class="w"> </span>by<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+</pre></div>
+
+<p>Ipažįstęs IPv6 paečiai</p>
+<div class="code"><pre class="code literal-block">option<span class="w"> </span>dhcp6.capwap-ac-v6<span class="w"> </span>code<span class="w"> </span><span class="nv">52</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span>Controller<span class="w"> </span>IPv6<span class="w"> </span>Addresses<span class="w"> </span><span class="k">in</span><span class="w"> </span>an<span class="w"> </span>array<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>and<span class="w"> </span>line<span class="w"> </span>terminated<span class="w"> </span>by<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+</pre></div>
+
+<p>Restartuoti DHCPv6 paslaugą</p>
+<p>```sh
+service isc-dhcp-server6 restart</p>

@@ -1,0 +1,21 @@
+{
+  "num": 5752,
+  "title": "multiple SignerInfo structures. If a signer attaches more than one SignerInfo, there are concerns that an attacker could perform a downgrade attack by removing the SignerInfo(s) with the 'strong' algorithm(s). This document defines the multiple-signatures attribute, its generation rules, and its processing rules to allow signers to convey multiple SignerInfo objects while protecting against downgrade attacks. Additionally, this attribute may assist during periods of algorithm migration.",
+  "authors": [
+    "S. Turner",
+    "J. Schaad",
+    "Soaring Hawk"
+  ],
+  "date": "January 2010",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC addresses a security vulnerability in the Cryptographic Message Syntax (CMS) where a signer using multiple SignerInfo structures may be subject to downgrade attacks. If an attacker removes SignerInfo objects that use stronger cryptographic algorithms, the relying party might be left with only weaker, compromised signatures. The primary motivation is to enable signers to safely include multiple SignerInfo objects while ensuring that any tampering—such as deletion of stronger algorithm SignerInfo entries—is detectable by relying parties.\n\nKey Concepts:  \nThe core concept introduced is the multiple-signatures attribute, a new CMS content type attribute that serves as a cryptographic pointer to all SignerInfo structures issued by a single signer. It ensures that all SignerInfo objects are treated as a cohesive set, enabling verification of completeness. This attribute prevents downgrade attacks by allowing relying parties to detect if any SignerInfo entries have been removed during transit.\n\nTechnical Details:  \nThe multiple-signatures attribute contains a sequence of digest values, each corresponding to a SignerInfo structure from the same signer. During signature generation, the signer computes the message digest of each SignerInfo and includes them in the attribute. Upon processing, a relying party verifies that all included SignerInfo digests are present and match the expected values. If any are missing or mismatched, the signature is considered invalid, indicating tampering.\n\nUpdates and Improvements:  \nThis RFC does not obsolete any prior RFCs but enhances the CMS specification by introducing a mechanism to secure multiple SignerInfo structures against selective deletion. It improves upon the existing CMS model by providing integrity protection for the set of signer signatures, particularly valuable during algorithm migration periods when multiple signature algorithms are in use.\n\nPractical Implications:  \nThis mechanism is especially useful in environments requiring long-term signature validity, such as digital archiving and legal documents, where multiple algorithms may be used for backward compatibility and future security. It enables robust migration from deprecated algorithms to stronger ones without exposing signatures to downgrade attacks.",
+  "abstract": "Purpose and Motivation:  \nThis RFC addresses a security vulnerability in the Cryptographic Message Syntax (CMS) where a signer using multiple SignerInfo structures may be subject to downgrade attacks. If an attacker removes SignerInfo objects that use stronger cryptographic algorithms, the relying p...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC5752",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

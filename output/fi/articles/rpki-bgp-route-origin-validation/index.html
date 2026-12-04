@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RPKI and BGP Route Origin Validation | Baud 9600</title>
+<meta name="description" content="How RPKI and Route Origin Validation protect BGP from hijacks and route leaks — covering ROAs, validation states, the RTR protocol, and deployment statistics.">
+<link rel="canonical" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="en" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="ar" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="de" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="es" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="fr" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="hi" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="id" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="it" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="ja" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="ko" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="nl" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="pt" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="ru" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="tr" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="zh_cn" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="az" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="bg" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="ca" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="cs" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="da" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="el" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="eo" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="et" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="eu" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="fa" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="fi" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="gl" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="he" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="hu" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="lt" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="nb" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="pl" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="sk" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="sl" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="sq" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="sv" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="th" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="uk" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="ur" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="vi" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="alternate" hreflang="zh_tw" href="https://www.baud9600.com/fi/articles/rpki-bgp-route-origin-validation/">
+<link rel="stylesheet" href="../../../assets/css/bootstrap.min.css">
+<link rel="stylesheet" href="../../../assets/css/baud9600-layout.css">
+</head>
+<body class="">
+
+<header class="site-topbar" role="banner"><button class="sidebar-hamburger" id="sidebarHamburger" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">
+        <span class="hamburger-icon">☰</span>
+    </button>
+
+    <button class="sidebar-collapser" id="sidebarCollapser" aria-label="Collapse sidebar" title="Collapse sidebar">
+        <span class="collapser-icon">‹</span>
+    </button>
+
+    <a class="site-title" href="../../../">Baud 9600</a>
+
+    <div class="topbar-actions">
+        <div class="lang-selector dropdown">
+            <span class="lang-current">Suomi ▾</span>
+            <ul class="lang-dropdown">
+<li><a href="../../../ar/">العربية</a></li>
+                <li><a href="../../../az/">Azərbaycan</a></li>
+                <li><a href="../../../bg/">Български</a></li>
+                <li><a href="../../../ca/">Català</a></li>
+                <li><a href="../../../cs/">Čeština</a></li>
+                <li><a href="../../../da/">Dansk</a></li>
+                <li><a href="../../../de/">Deutsch</a></li>
+                <li><a href="../../../el/">Ελληνικά</a></li>
+                <li><a href="../../../">English</a></li>
+                <li><a href="../../../eo/">Esperanto</a></li>
+                <li><a href="../../../es/">Español</a></li>
+                <li><a href="../../../et/">Eesti</a></li>
+                <li><a href="../../../eu/">Euskara</a></li>
+                <li><a href="../../../fa/">فارسی</a></li>
+                <li><a href="../../../fr/">Français</a></li>
+                <li><a href="../../../gl/">Galego</a></li>
+                <li><a href="../../../he/">עברית</a></li>
+                <li><a href="../../../hi/">हिन्दी</a></li>
+                <li><a href="../../../hu/">Magyar</a></li>
+                <li><a href="../../../id/">Bahasa Indonesia</a></li>
+                <li><a href="../../../it/">Italiano</a></li>
+                <li><a href="../../../ja/">日本語</a></li>
+                <li><a href="../../../ko/">한국어</a></li>
+                <li><a href="../../../lt/">Lietuvių</a></li>
+                <li><a href="../../../nb/">Norsk bokmål</a></li>
+                <li><a href="../../../nl/">Nederlands</a></li>
+                <li><a href="../../../pl/">Polski</a></li>
+                <li><a href="../../../pt/">Português</a></li>
+                <li><a href="../../../ru/">Русский</a></li>
+                <li><a href="../../../sk/">Slovenčina</a></li>
+                <li><a href="../../../sl/">Slovenščina</a></li>
+                <li><a href="../../../sq/">Shqip</a></li>
+                <li><a href="../../../sv/">Svenska</a></li>
+                <li><a href="../../../th/">ไทย</a></li>
+                <li><a href="../../../tr/">Türkçe</a></li>
+                <li><a href="../../../uk/">Українська</a></li>
+                <li><a href="../../../ur/">اردو</a></li>
+                <li><a href="../../../vi/">Tiếng Việt</a></li>
+                <li><a href="../../../zh/">简体中文</a></li>
+                <li><a href="../../../zh_tw/">繁體中文</a></li>
+            </ul>
+</div>
+
+    </div>
+</header><div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+
+<div class="layout-wrapper">
+
+    <nav class="site-sidebar" id="sidebar" role="navigation" aria-label="Tool categories"><div class="sidebar-search-wrap">
+            <div id="search"></div>
+        </div>
+
+        <ul class="sidebar-nav-list" role="list">
+<li class="nav-cat">
+
+                <a href="../../../ethernet-ip/" class="nav-cat-label" data-toggle="nav-sub-1" aria-expanded="false" aria-controls="nav-sub-1">
+                    <span class="nav-cat-name">Ethernet &amp; IP Tools</span>
+                    <span class="nav-cat-count" aria-label="25 tools">25</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-1" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">IP Addressing</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/network-calc/">
+                                    IPv4 Subnet Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ipv6-calc/">
+                                    IPv6 Subnet Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/subnet-planning-tool/">
+                                    Subnet Planning Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/mac-oui-lookup/">
+                                    MAC OUI Lookup
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Ethernet &amp; Fiber</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/poe-budgeter/">
+                                    PoE Budgeter
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/lacp-hash-distribution/">
+                                    LACP Hash Distribution
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/mtu-fragmentation-analyzer/">
+                                    MTU Fragmentation Analyzer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Switching &amp; VLANs</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/vlan-trunking-analyzer/">
+                                    VLAN Trunking Analyzer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/stp-convergence-simulator/">
+                                    STP/RSTP Convergence Simulator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/spanning-tree-visualizer/">
+                                    Spanning Tree Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ecmp-flow-hash-calculator/">
+                                    ECMP Flow Hash Calculator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Routing Protocols</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-planning/">
+                                    BGP Network Planner
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-whois-lookup/">
+                                    BGP WHOIS
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-decision-debugger/">
+                                    BGP Decision Debugger
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-route-viewer/">
+                                    BGP Route Viewer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ospf-lsa-analyzer/">
+                                    OSPF LSA Analyzer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ospf-spf-walkthrough/">
+                                    OSPF SPF Walkthrough
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/mpls-label-stack-visualizer/">
+                                    MPLS Label Stack Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bfd-ip-sla-calculator/">
+                                    BFD &amp; IP SLA Calculator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">QoS &amp; Packet Inspection</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/qos-dscp-calculator/">
+                                    QOS DSCP Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/packet-visualizer/">
+                                    Packet Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/tcpdump-visualizer/">
+                                    TCPDump Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/traceroute-visualizer/">
+                                    Traceroute Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/tcp-state-machine/">
+                                    TCP State Machine Diagram
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/nat-pat-visualizer/">
+                                    NAT/PAT Table Visualizer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../performance/" class="nav-cat-label" data-toggle="nav-sub-2" aria-expanded="false" aria-controls="nav-sub-2">
+                    <span class="nav-cat-name">Performance Tools</span>
+                    <span class="nav-cat-count" aria-label="10 tools">10</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-2" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Throughput &amp; Latency</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../performance/tcp-throughput-calculator/">
+                                    TCP Throughput Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/tcp-optimal-window-size-calculator/">
+                                    TCP Optimal Window Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/maximum-ethernet-tcp-throughput/">
+                                    Maximum Ethernet TCP Throughput
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/file-transfer-speed-calculator/">
+                                    File Transfer Speed
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/http2-http3-latency-modeler/">
+                                    HTTP/2 vs HTTP/3 Modeler
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">TCP Tuning</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../performance/buffer-bloat-bdp-tool/">
+                                    Buffer Bloat &amp; BDP Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/linux-tcp-sysctl-reference/">
+                                    Linux TCP Sysctl Reference
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/nic-ring-buffer-calculator/">
+                                    NIC Ring Buffer Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/tcp-congestion-control-comparison/">
+                                    TCP Congestion Control Comparison
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Load Distribution</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../performance/load-balancer-pool-distribution-analyzer/">
+                                    Load Balancer Pool Analyzer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../services-utilities/" class="nav-cat-label" data-toggle="nav-sub-3" aria-expanded="false" aria-controls="nav-sub-3">
+                    <span class="nav-cat-name">Services &amp; Utilities</span>
+                    <span class="nav-cat-count" aria-label="6 tools">6</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-3" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Network Services</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../services-utilities/dns-query-tracer-visualizer/">
+                                    DNS Query Tracer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/ntp-stratum-visualizer/">
+                                    NTP Stratum Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/dhcp-option43/">
+                                    DHCP Option 43
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Converters &amp; Utilities</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../services-utilities/decimal-to-hex-to-binary/">
+                                    Decimal to Hex to Binary
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/celsius-to-fahrenheit/">
+                                    Celsius to Fahrenheit
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/cli-output-parser/">
+                                    CLI Output Analyzer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../wireless/" class="nav-cat-label" data-toggle="nav-sub-4" aria-expanded="false" aria-controls="nav-sub-4">
+                    <span class="nav-cat-name">Wireless Tools</span>
+                    <span class="nav-cat-count" aria-label="11 tools">11</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-4" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">RF Survey &amp; Modeling</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../wireless/predictive-rf-modeling-tool/">
+                                    Predictive RF Modeling Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/wifi-survey-tool/">
+                                    Active WiFi Survey Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/mobile-wifi-survey-tool/">
+                                    Mobile WiFi Survey Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-ap-deployment-estimator/">
+                                    AP Deployment Estimator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Path Loss &amp; RF Math</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../wireless/rf-rss-path-loss-estimator/">
+                                    RF RSS Path Loss
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-freespacepathloss/">
+                                    Free Space Path Loss
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-friis-transmission-equation/">
+                                    Friis Transmission Equation
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-fresnel-zone/">
+                                    Fresnel Zone
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-milliwatt-to-dbm/">
+                                    Milliwatt to dBm
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-signaltonoiseratio/">
+                                    Signal to Noise Ratio
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Modulation</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../wireless/modulation-visualizer/">
+                                    Modulation Visualizer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../hardware/" class="nav-cat-label" data-toggle="nav-sub-5" aria-expanded="false" aria-controls="nav-sub-5">
+                    <span class="nav-cat-name">Hardware Planning</span>
+                    <span class="nav-cat-count" aria-label="5 tools">5</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-5" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Topology &amp; BOM</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../hardware/dynamic-network-mapping/">
+                                    Dynamic Network Diagrams
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../hardware/bom-assistant/">
+                                    BOM Assistant
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Power &amp; Optical</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../hardware/volt-watt-amp-converter/">
+                                    Volt to Watt to Amp
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../hardware/btu-heatload-calculator/">
+                                    BTU Heatload Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../hardware/optical-link-budget-calculator/">
+                                    Optical Link Budget Calculator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../security/" class="nav-cat-label" data-toggle="nav-sub-6" aria-expanded="false" aria-controls="nav-sub-6">
+                    <span class="nav-cat-name">Security Tools</span>
+                    <span class="nav-cat-count" aria-label="4 tools">4</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-6" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Policy &amp; Audit</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../security/firewall-policy-analyzer/">
+                                    Firewall Policy Analyzer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../security/acl-conflict-detector/">
+                                    ACL Conflict Detector
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../security/rpki-roa-validator/">
+                                    RPKI ROA Validator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../security/cisco-type7-password-decoder/">
+                                    Cisco Type 7 Password Decoder
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../sys-admin/" class="nav-cat-label" data-toggle="nav-sub-7" aria-expanded="false" aria-controls="nav-sub-7">
+                    <span class="nav-cat-name">Sys Admin</span>
+                    <span class="nav-cat-count" aria-label="4 tools">4</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-7" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Logging &amp; Scheduling</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../sys-admin/syslog-priority-calculator/">
+                                    Syslog Priority Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../sys-admin/cron-expression-builder/">
+                                    Cron Expression Builder
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Linux &amp; TLS</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../sys-admin/linux-namespace-visualizer/">
+                                    Network Namespace Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../sys-admin/ssl-certificate-decoder/">
+                                    SSL/TLS Certificate Decoder
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../articles/" class="nav-cat-label" data-toggle="nav-sub-8" aria-expanded="false" aria-controls="nav-sub-8">
+                    <span class="nav-cat-name">Articles</span>
+                    <span class="nav-cat-count" aria-label="17 tools">17</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-8" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Networking Fundamentals</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../articles/network-troubleshooting-methodology/">
+                                    Network Troubleshooting Methodology
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/network-acronyms/">
+                                    Network Acronyms
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/network-vendor-comparison/">
+                                    Network Vendor CLI Comparison
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/linux-commands/">
+                                    Linux Commands
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/system-buffer-tuning/">
+                                    System Buffer Tuning
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/whats-my-ip/">
+                                    What's My IP
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Physical Layer</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../articles/copper-cable-terminations/">
+                                    Copper Cable Terminations
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/fiber-optics-sfp-guide/">
+                                    Fiber Optic and SFP Guide
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/power-outlets-and-plugs/">
+                                    Power Outlets and Plugs
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Advanced Topics</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../articles/ebpf-xdp-networking/">
+                                    eBPF &amp; XDP Networking Primer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/evpn-vxlan-architecture/">
+                                    EVPN/VXLAN Architecture Deep Dive
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/ipv6-transition-mechanisms/">
+                                    IPv6 Transition Mechanisms
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/segment-routing-primer/">
+                                    Segment Routing Primer (SR-MPLS + SRv6)
+                                </a>
+                            </li>
+                            <li class="nav-tool active">
+                                <a href="../../../articles/rpki-bgp-route-origin-validation/" aria-current="page">
+                                    RPKI &amp; BGP Route Origin Validation
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">IETF RFC Summaries</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../articles/ietf-summaries/">
+                                    IETF RFC Summaries (index)
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/rfc791-internet-protocol/">
+                                    RFC 791 — Internet Protocol
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/rfc1918-ip4-privateaddress/">
+                                    RFC 1918 — IPv4 Private Address
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+        </ul></nav><main class="content-area" id="main-content" role="main" data-pagefind-body><nav class="breadcrumb-bar" aria-label="Breadcrumb"><a href="../../../">Home</a>
+    <span class="breadcrumb-sep">/</span>
+                <a href="../../../articles/">Articles</a>
+                <span class="breadcrumb-sep">/</span>
+                <span>RPKI and BGP Route Origin Validation</span>
+</nav><div class="tool-page">
+
+    <h1>RPKI and BGP Route Origin Validation</h1>
+
+    <details class="translation-bar"><summary>Also available in 40 other languages</summary><div class="translation-links">
+            <a href="https://www.baud9600.com/en/articles/rpki-bgp-route-origin-validation/"></a>
+            <a href="https://www.baud9600.com/ar/articles/rpki-bgp-route-origin-validation/">./ar</a>
+            <a href="https://www.baud9600.com/de/articles/rpki-bgp-route-origin-validation/">./de</a>
+            <a href="https://www.baud9600.com/es/articles/rpki-bgp-route-origin-validation/">./es</a>
+            <a href="https://www.baud9600.com/fr/articles/rpki-bgp-route-origin-validation/">./fr</a>
+            <a href="https://www.baud9600.com/hi/articles/rpki-bgp-route-origin-validation/">./hi</a>
+            <a href="https://www.baud9600.com/id/articles/rpki-bgp-route-origin-validation/">./id</a>
+            <a href="https://www.baud9600.com/it/articles/rpki-bgp-route-origin-validation/">./it</a>
+            <a href="https://www.baud9600.com/ja/articles/rpki-bgp-route-origin-validation/">./ja</a>
+            <a href="https://www.baud9600.com/ko/articles/rpki-bgp-route-origin-validation/">./ko</a>
+            <a href="https://www.baud9600.com/nl/articles/rpki-bgp-route-origin-validation/">./nl</a>
+            <a href="https://www.baud9600.com/pt/articles/rpki-bgp-route-origin-validation/">./pt</a>
+            <a href="https://www.baud9600.com/ru/articles/rpki-bgp-route-origin-validation/">./ru</a>
+            <a href="https://www.baud9600.com/tr/articles/rpki-bgp-route-origin-validation/">./tr</a>
+            <a href="https://www.baud9600.com/zh_cn/articles/rpki-bgp-route-origin-validation/">./zh</a>
+            <a href="https://www.baud9600.com/az/articles/rpki-bgp-route-origin-validation/">./az</a>
+            <a href="https://www.baud9600.com/bg/articles/rpki-bgp-route-origin-validation/">./bg</a>
+            <a href="https://www.baud9600.com/ca/articles/rpki-bgp-route-origin-validation/">./ca</a>
+            <a href="https://www.baud9600.com/cs/articles/rpki-bgp-route-origin-validation/">./cs</a>
+            <a href="https://www.baud9600.com/da/articles/rpki-bgp-route-origin-validation/">./da</a>
+            <a href="https://www.baud9600.com/el/articles/rpki-bgp-route-origin-validation/">./el</a>
+            <a href="https://www.baud9600.com/eo/articles/rpki-bgp-route-origin-validation/">./eo</a>
+            <a href="https://www.baud9600.com/et/articles/rpki-bgp-route-origin-validation/">./et</a>
+            <a href="https://www.baud9600.com/eu/articles/rpki-bgp-route-origin-validation/">./eu</a>
+            <a href="https://www.baud9600.com/fa/articles/rpki-bgp-route-origin-validation/">./fa</a>
+            <a href="https://www.baud9600.com/gl/articles/rpki-bgp-route-origin-validation/">./gl</a>
+            <a href="https://www.baud9600.com/he/articles/rpki-bgp-route-origin-validation/">./he</a>
+            <a href="https://www.baud9600.com/hu/articles/rpki-bgp-route-origin-validation/">./hu</a>
+            <a href="https://www.baud9600.com/lt/articles/rpki-bgp-route-origin-validation/">./lt</a>
+            <a href="https://www.baud9600.com/nb/articles/rpki-bgp-route-origin-validation/">./nb</a>
+            <a href="https://www.baud9600.com/pl/articles/rpki-bgp-route-origin-validation/">./pl</a>
+            <a href="https://www.baud9600.com/sk/articles/rpki-bgp-route-origin-validation/">./sk</a>
+            <a href="https://www.baud9600.com/sl/articles/rpki-bgp-route-origin-validation/">./sl</a>
+            <a href="https://www.baud9600.com/sq/articles/rpki-bgp-route-origin-validation/">./sq</a>
+            <a href="https://www.baud9600.com/sv/articles/rpki-bgp-route-origin-validation/">./sv</a>
+            <a href="https://www.baud9600.com/th/articles/rpki-bgp-route-origin-validation/">./th</a>
+            <a href="https://www.baud9600.com/uk/articles/rpki-bgp-route-origin-validation/">./uk</a>
+            <a href="https://www.baud9600.com/ur/articles/rpki-bgp-route-origin-validation/">./ur</a>
+            <a href="https://www.baud9600.com/vi/articles/rpki-bgp-route-origin-validation/">./vi</a>
+            <a href="https://www.baud9600.com/zh_tw/articles/rpki-bgp-route-origin-validation/">./zh_tw</a>
+        </div>
+    </details><div class="tool-content">
+        .. otsikko: RPKI ja BGP Route Origin Validation
+.. etana: rpki-bgp-route-origin-validation
+.. päivämäärä: 2026-04-07 12:00:00 UTC
+.. tunnisteet: rpki, bgp, turvallisuus, reititys, reittikaappaus, roa
+.. luokka: Artikkelit
+.. linkki:
+.. kuvaus: Kuinka RPKI ja Route Origin Validation suojaavat BGP:tä kaappauksilta ja reittivuodoilta – kattaa ROA:t, validointitilat, RTR-protokollan ja käyttöönottotilastot.
+.. tyyppi: teksti
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+.state-valid   { color: #276227; font-weight: 600; }
+.state-invalid { color: #b91c1c; font-weight: 600; }
+.state-unknown { color: #92400e; font-weight: 600; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>RPKI ja BGP Route Origin Validation</h2>
+<p>Kuinka resurssien julkisen avaimen infrastruktuuri estää reittikaappaukset – kattaa ROA-luottamusketjun, validointitilat, RTR-protokollan ja sen, missä käyttöönotto on nykyään.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="problem">1. Miksi BGP:llä ei ole alkuperäisen alkuperän vahvistusta</h3>
+<p>BGP on suunniteltu yhteistoiminnalliseen Internetiin, jossa kaikkiin osallistujiin luotettiin. Reititin hyväksyy UPDATE-sanoman ja välittää sen ilman kryptografista vahvistusta, että alkuperäisellä AS:lla on todella oikeus ilmoittaa kyseiset IP-etuliitteet. Tämä tarkoittaa, että mikä tahansa AS voi ilmoittaa jonkun toisen etuliitteitä, ja tämä ilmoitus voi levitä maailmanlaajuisesti muutamassa minuutissa.</p>
+<p>Huomattavia tapauksia, jotka nopeuttavat RPKI:n käyttöönottoa:</p>
+<ul>
+<li>
+<strong>2008 – Pakistan Telecom:</strong>PTCL ilmoitti vahingossa tarkemmasta etuliitteestä YouTuben osoiteavaruuteen (208.65.153.0/24), mikä pimensi YouTubea maailmanlaajuisesti noin 2 tuntia ennen kuin palveluntarjoajat peruuttivat reitin.</li>
+<li>
+<strong>2010 – China Telecom:</strong>China Telecom loi noin 50 000 etuliitettä, jotka kuuluivat Yhdysvaltain armeijalle, hallitukselle ja kaupallisille verkoille noin 18 minuutin ajan. Tapahtunutta vai tahallista ei koskaan vahvistettu.</li>
+<li>
+<strong>2018 – Amazon Route 53 DNS -kaappaus:</strong>Hyökkääjä käytti BGP:tä kaappaamaan 205.251.196.0/24 (Amazon DNS) ja ohjaamaan kryptovaluuttalompakkoliikenteen varastamaan varoja. Hyökkäys käytti eNetin BGP-päivitystä (AS10297).</li>
+<li>
+<strong>2019 – Euroopan liikenne ohjataan uudelleen China Telecomin kautta:</strong>Euroopan matkapuhelinliikenne (mukaan lukien Vodafone ja Sveitsin Swisscom) ohjattiin uudelleen China Telecomin kautta noin 2 tunnin ajaksi BGP-reittivuodon vuoksi.</li>
+</ul>
+<h3 id="rpki-trust">2. RPKI Trust Hierarkia</h3>
+<p>RPKI (<a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">RFC 6480</a>) rakentaa X.509-varmenteiden hierarkian, joka peilaa IP-osoitetilan delegointia:</p>
+<ol>
+<li>
+<strong>IANA</strong>pitää juuri luottamusankkurin. Se myöntää resurssivarmenteita viidelle RIR:lle (ARIN, RIPE NCC, APNIC, LACNIC, AFRINIC), joista jokainen kattaa osoiteavaruutensa.</li>
+<li>
+<strong>RIR:t</strong>myöntää varmenteita jäsenilleen (Internet-palveluntarjoajille, yrityksille) jäsenten hallussa olevalle osoiteavaruudelle.</li>
+<li>
+<strong>jäsenet</strong>myöntää End Entity (EE) -varmenteita ja allekirjoittaa<em>Reitin alkuperäluvat</em>(ROA) — allekirjoitetut todistukset, jotka antavat tietylle ASN:lle valtuudet luoda tiettyjä etuliitteitä.</li>
+</ol>
+<p>Todentajat lataavat tämän allekirjoitetun objektihierarkian viidestä RIR-tietovarastosta (sekä mahdollisista delegoiduista tietovarastoista), vahvistavat varmenneketjun ja rakentavat validoidun ROA-hyötykuormataulukon (VRP). Reitittimet tekevät sitten kyselyn paikallisesta RPKI-välimuistista<em>RTR-protokolla</em> (<a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a>) saadaksesi tämän taulukon ja suorittaaksesi alkuperän vahvistuksen saapuville BGP-päivityksille.</p>
+<h3 id="roa">3. Route Origin Authorizations (ROA)</h3>
+<p>ROA (<a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">RFC 6482</a>) on allekirjoitettu objekti, joka sisältää kolme kenttää:</p>
+<ul>
+<li>
+<strong>ASN</strong>: Autonominen järjestelmä, jolla on oikeus luoda etuliite.</li>
+<li>
+<strong>Etuliite</strong>: IP-etuliite (IPv4 tai IPv6) valtuutettu.</li>
+<li>
+<strong>maxPituus</strong>: Suurin etuliitteen pituus, jonka ASN on valtuutettu ilmoittamaan. Jos sitä ei ole määritetty, vain tarkka etuliite on sallittu. Jos arvoksi on asetettu esimerkiksi 24 /20-etuliitteelle, ASN voi myös ilmoittaa mitä tahansa tarkempaa väliltä /20 ja /24.</li>
+</ul>
+<div class="callout warn">
+<strong>maxLength on yleinen virhekonfiguraatiovektori.</strong>Jos ROA:ssa asetetaan maxLength = 32 (IPv4) tai maxLength = 128 (IPv6), ASN voi ilmoittaa minkä tahansa tarkemman aliverkon, mukaan lukien /32 isäntäreitit, joita voidaan käyttää kaappauksessa. Paras käytäntö: aseta maxLength pisimpään ilmoittamaasi etuliitteeseen (usein sama kuin etuliitteen pituus).</div>
+<p>Yksi ROA voi valtuuttaa useita etuliitteitä samalle ASN:lle, mutta yksi ROA ei voi valtuuttaa useita ASN:itä yhdelle etuliitteelle. Jos haluat sallia toissijaisen ASN:n (esim. liikenteen tarjoajan tai CDN:n) saada etuliitteesi, luo kyseiselle ASN:lle erillinen ROA.</p>
+<h3 id="validation-states">4. Validointitilat</h3>
+<p>Kun reititin vastaanottaa BGP-PÄIVITYKSEN, se suorittaa alkuperän vahvistuksen (<a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">RFC 6811</a>) paikallista VRP-taulukkoa vastaan:</p>
+<table>
+<tr>
+<th>Osavaltio</th>
+<th>Kunto</th>
+<th>Tyypillinen paikallinen etuuskohtelu</th>
+</tr>
+<tr>
+<td><span class="state-valid">Voimassa</span></td>
+<td>Ainakin yksi ROA kattaa etuliiteen (etuliite ⊆ ROA-etuliite JA etuliite-pituus ≤ maxLength) JA ROA:n ASN vastaa BGP-PÄIVITYKSEN ASN:ää.</td>
+<td>+20 tai mieluummin (yleinen)</td>
+</tr>
+<tr>
+<td><span class="state-invalid">Virheellinen</span></td>
+<td>Vähintään yksi ROA peittää etuliitettä, mutta yhdelläkään peittävällä ROA:lla ei ole vastaavaa ASN:a ja maxLength ≥ ilmoitettua etuliitepituutta</td>
+<td>Aseta local-pref 0 tai pudota (operaattorin valinta; RFC 6811 suosittelee sallimista, mutta merkitsemistä)</td>
+</tr>
+<tr>
+<td><span class="state-unknown">Ei löydy</span></td>
+<td>Ei ole olemassa ROA:ta, joka kattaisi ilmoitettua etuliitettä</td>
+<td>Muuttumaton (käsitelty kuten ennen RPKI:n olemassaoloa)</td>
+</tr>
+</table>
+<p>Keskeinen oivallus:<em>Virheellinen</em>on vahvempi todiste ongelmasta kuin<em>Ei löydy</em>. NotFound tarkoittaa yksinkertaisesti sitä, että etuliitteen omistaja ei ole vielä luonut ROA:ta. Virheellinen tarkoittaa, että ROA on olemassa, jossa sanotaan, että tämä ASN on<em>ei</em>valtuutettu — voimakas signaali virheellisestä määrityksestä tai kaappauksesta.</p>
+<h3 id="rtr">5. RTR-protokolla</h3>
+<p>Reitittimet eivät vahvista X.509-varmenneketjuja itse – se olisi laskennallisesti kallista ja vaatisi täyden RPKI-välimuistin säilyttämistä. Sen sijaan omistettu<em>RPKI-validaattori</em>(Routinator, OctoRPKI, Fort, rpki-client) lataa ja vahvistaa täyden RPKI-tietovaraston ja vie vain tuloksena saadut validoidut ROA-hyötykuormat (VRP:t) reitittimille RTR-protokollan kautta (<a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a>).</p>
+<p>RTR käyttää TCP:tä (IANA:n määrittämä portti 323; tarkistajat, kuten Routinator, oletuksena portiksi 3323, jotta ne eivät vaadi pääkäyttäjän oikeuksia) ja inkrementaalinen synkronointimekanismi: validaattori lähettää sarjanumerot ja reitittimet pyytävät vain deltaa edellisen synkronoinnin jälkeen. Tämä pitää kaistanleveyden alhaisena jopa suurille VRP-taulukoille (tällä hetkellä noin 400 000+ IPv4-merkintää maailmanlaajuisesti).</p>
+<h3 id="deployment">6. Käyttöönotto ja tilastot</h3>
+<p>Vuoden 2026 alusta lähtien RPKI:n käyttöönotto on saavuttanut merkittävän mittakaavan:</p>
+<ul>
+<li>Yli 50 %:lla maailmanlaajuisesti reititetyistä IPv4-etuliitteistä on vähintään yksi kattava ROA (noin 10 % vuonna 2019).</li>
+<li>Suurin osa tason 1 ja tason 2 Internet-palveluntarjoajista suorittaa nyt reitin alkuperän vahvistuksen ja hylkää tai priorisoi virheelliset reitit.</li>
+<li>MANRS (Mutually Agreed Norms for Routing Security) edellyttää RPKI:n ROA:n luomista jäsenyyden edellytyksenä ja julkaisee AS-yhteensopivuuden hallintapaneelin.</li>
+</ul>
+<p>Live tilastot:<a href="https://rpki-monitor.antd.nist.gov/" target="_blank">NIST RPKI -näyttö</a>, <a href="https://www.rov.rpki.net/" target="_blank">ROV++</a>, <a href="https://stats.labs.apnic.net/rpki" target="_blank">APNIC RPKI -tilastot</a>.</p>
+<h3 id="beyond-rov">7. ROV:n lisäksi: ASPA ja BGPsec</h3>
+<p>RPKI Route Origin Validation vain varmistaa, että<em>alkuperä ASN</em>on valtuutettu ilmoittamaan etuliitteen. Se ei vahvista AS_PATH-polkua – hyökkääjä voi silti muodostaa väärän AS_PATH:n, jonka lopussa on laillinen alkuperä AS. Kaksi IETF-standardia käsittelee tätä:</p>
+<ul>
+<li>
+<strong>BGPsec</strong> (<a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a>): Jokainen polun AS allekirjoittaa kryptografisesti PÄIVITYKSEN luoden katkeamattoman valvontaketjun. Edellyttää, että kaikki transit AS:t tukevat BGPseciä – merkittävän käyttöönoton esteen. Harvoin käytössä vuodesta 2026 lähtien.</li>
+<li>
+<strong>ASPA</strong>(Autonominen järjestelmätoimittajan valtuutus,<a href="https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-profile/" target="_blank">draft-ietf-sidrops-aspa-profiili</a>): AS allekirjoittaa objektin, jossa luetellaan sen valtuutetut ylävirran toimittajat. Todentajat voivat havaita virheelliset laaksovapaat polut (esim. asiakas ilmoittaa reittejä ikään kuin se olisi palveluntarjoaja). Helpompi ottaa käyttöön kuin BGPsec ja saada pitoa vuosina 2025–2026.</li>
+</ul>
+<h3 id="references">Viitteet</h3>
+<ul>
+<li>
+<a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">RFC 6480</a>- Infrastruktuuri turvallista Internet-reititystä tukevaksi (RPKI-yleiskatsaus)</li>
+<li>
+<a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">RFC 6482</a>— Profiili reitin alkuperälupia (ROA) varten</li>
+<li>
+<a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">RFC 6811</a>— BGP-etuliitteen alkuperän vahvistus</li>
+<li>
+<a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a>— RPKI to Router Protocol, versio 1 (RTR)</li>
+<li>
+<a href="https://www.rfc-editor.org/rfc/rfc8416" target="_blank">RFC 8416</a>- Yksinkertaistettu paikallisten Internet-numeroresurssien hallinta RPKI:n avulla (SLURM - paikalliset ohitukset)</li>
+<li>
+<a href="https://www.rfc-editor.org/rfc/rfc9286" target="_blank">RFC 9286</a>— Manifests for the Resource Public Key Infrastructure (RPKI)</li>
+<li>
+<a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a>— BGPsec-protokollamääritykset</li>
+<li>
+<a href="https://www.manrs.org/" target="_blank">MANRS</a>— Keskinäisesti sovitut reititysturvastandardit</li>
+<li>
+<a href="https://rpki.cloudflare.com/" target="_blank">Cloudflare RPKI -portaali</a>- suora ROA-haku</li>
+</ul>
+</div>
+</div>
+</div>
+    </div>
+
+
+    <div class="related-tools">
+        <h3 class="related-tools-title">Related tools</h3>
+        <div class="related-tools-links">
+            <a href="../../../articles/network-troubleshooting-methodology/" class="related-tool-link">Network Troubleshooting Methodology</a>
+            <a href="../../../articles/network-acronyms/" class="related-tool-link">Network Acronyms</a>
+            <a href="../../../articles/network-vendor-comparison/" class="related-tool-link">Network Vendor CLI Comparison</a>
+            <a href="../../../articles/linux-commands/" class="related-tool-link">Linux Commands</a>
+            <a href="../../../articles/system-buffer-tuning/" class="related-tool-link">System Buffer Tuning</a>
+            <a href="../../../articles/whats-my-ip/" class="related-tool-link">What's My IP</a>
+        </div>
+    </div>
+
+</div>
+
+
+    </main><aside class="ad-column" aria-label="Advertisements"><div class="ad-unit ad-300x250">
+            <ins class="adsbygoogle" style="display:block;width:300px;height:250px" data-ad-client="ca-pub-5672027502338700" data-ad-slot="" data-ad-format="rectangle"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+        <div class="ad-unit ad-300x600-sticky">
+            <ins class="adsbygoogle" style="display:block;width:300px;height:600px" data-ad-client="ca-pub-5672027502338700" data-ad-slot="" data-ad-format="rectangle"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+    </aside>
+</div>
+
+
+<footer class="site-footer" role="contentinfo"><p>Contents © 2026 — All contents of this site are provided as is and without warranty, support. All results are best effort.</p>
+</footer><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" data-ad-client="ca-pub-5672027502338700" crossorigin="anonymous"></script><script src="../../../assets/js/sidebar.js"></script><link rel="stylesheet" href="../../../pagefind/pagefind-ui.css">
+<script src="../../../pagefind/pagefind-ui.js"></script><script>
+    window.addEventListener('DOMContentLoaded', function () {
+        if (typeof PagefindUI !== 'undefined') {
+            new PagefindUI({ element: "#search", showSubResults: true });
+        }
+    });
+</script>
+</body>
+</html>

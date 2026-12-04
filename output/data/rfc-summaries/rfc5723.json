@@ -1,0 +1,22 @@
+{
+  "num": 5723,
+  "title": "A client can reconnect to a gateway from which it was disconnected. The proposed approach encodes partial IKE state into an opaque ticket, which can be stored on the client or in a centralized store, and is later made available to the IKEv2 responder for re- authentication. We use the term ticket to refer to the opaque data that is created by the IKEv2 responder. This document does not specify the format of the ticket but examples are provided.",
+  "authors": [
+    "Y. Sheffer",
+    "Check Point",
+    "H. Tschofenig",
+    "Session Resumption"
+  ],
+  "date": "January 2010",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC introduces an extension to the IKEv2 protocol to enable efficient re-establishment of interrupted security associations, particularly in remote access scenarios involving IPsec VPNs. The primary motivation is to reduce the latency and overhead associated with full re-authentication and key exchange after network disruptions, especially when EAP is involved. By allowing clients to resume prior sessions using a ticket, the protocol avoids redundant cryptographic operations and minimizes user interaction during recovery.\n\nKey Concepts:  \nThe core concept is the use of an opaque ticket that encapsulates partial IKEv2 state, enabling the responder to reconstruct a prior security association without starting from scratch. Two approaches are defined: \"ticket by reference,\" where the client receives a handle to server-stored state, and \"ticket by value,\" where the client receives an encrypted ticket containing the state itself. The client stores the ticket and presents it during reconnection attempts to resume the session.\n\nTechnical Details:  \nA client can request a ticket during IKE_AUTH, CREATE_CHILD_SA, or Informational exchanges, or in the context of resuming a session. The responder generates a ticket—either as a reference or an encrypted data structure—and returns it to the client. Upon reconnecting, the client includes the ticket in a new IKE_AUTH exchange. The responder validates and decrypts the ticket (if applicable) to recover the prior session state, then proceeds with session resumption, significantly reducing handshake length and computational cost.\n\nUpdates/Improvements:  \nThis RFC does not obsolete any prior documents but extends IKEv2 functionality by introducing session resumption capabilities. It improves upon the basic IKEv2 protocol by adding mechanisms to avoid full re-authentication, thereby enhancing performance, scalability, and usability in high-concurrency environments such as enterprise VPN gateways.\n\nPractical Implications:  \nThis extension is particularly beneficial for mobile users and large-scale deployments where frequent disconnections and reconnections occur. It reduces reconnection latency, lowers server load during SA re-establishment, and improves user experience by eliminating repeated authentication prompts. The flexible ticket model supports both client-side and centralized storage, making it adaptable to various deployment scenarios.",
+  "abstract": "Purpose and Motivation:  \nThis RFC introduces an extension to the IKEv2 protocol to enable efficient re-establishment of interrupted security associations, particularly in remote access scenarios involving IPsec VPNs. The primary motivation is to reduce the latency and overhead associated with full ...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC5723",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

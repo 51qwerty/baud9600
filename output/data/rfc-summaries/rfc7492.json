@@ -1,0 +1,23 @@
+{
+  "num": 7492,
+  "title": "This document analyzes the Bidirectional Forwarding Detection (BFD) protocol according to the guidelines set forth in Section 4.2 of RFC 6518, \"Keying and Authentication for Routing Protocols (KARP) Design Guidelines\".",
+  "authors": [
+    "M. Bhatia",
+    "D. Zhang",
+    "M. Jethanandani",
+    "Ciena Corporation",
+    "Design Guidelines"
+  ],
+  "date": "March 2015",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation:  \nThis RFC was created to evaluate the security of the Bidirectional Forwarding Detection (BFD) protocol against the security requirements defined in RFC 6518's KARP Design Guidelines. The motivation stems from the growing use of BFD in conjunction with routing protocols such as OSPF, IS-IS, and RIPv2, where BFD serves as a fast failure detection mechanism. The analysis highlights that BFD's current security model—based on weak cryptographic algorithms and limited replay protection—poses a risk when used with more robust routing protocols, potentially enabling attackers to disrupt network operations by exploiting BFD's weaker security.\n\nKey Concepts:  \nThe key concepts include cryptographic integrity protection using MD5 and SHA-1, which are now considered insecure due to known collision vulnerabilities. BFD employs a per-packet sequence number to prevent intra-connection replay attacks but lacks protection against inter-session replay attacks. The use of a Key ID enables dynamic key changes, but this does not mitigate algorithmic weaknesses. The analysis underscores the need for stronger cryptographic algorithms and improved replay protection to align BFD security with that of modern routing protocols.\n\nTechnical Details:  \nBFD secures its control packets using either MD5 or SHA-1 for integrity, with keys identified by a Key ID field. Each BFD packet includes a sequence number that increments monotonically, protecting against replay attacks within a single session. However, this mechanism does not prevent an attacker from replaying packets across different sessions, leaving BFD vulnerable to inter-session replay attacks. The protocol lacks mechanisms for session binding or time-based validation, which are essential for robust replay protection in dynamic network environments.\n\nUpdates or Obsoletes:  \nThis document does not obsolete or update any existing RFCs. It serves as an informational analysis of BFD's security posture according to established design guidelines, highlighting gaps that may inform future revisions of BFD specifications. It complements prior work such as RFC 6039, which identified cryptographic weaknesses in routing protocols, by focusing specifically on BFD's role and vulnerabilities within that ecosystem.\n\nPractical Implications:  \nNetwork operators should avoid using BFD with routing protocols that employ strong authentication if BFD itself uses MD5 or SHA-1, as this creates a security weak link. The findings recommend upgrading BFD to use more secure algorithms like HMAC-SHA-256 or higher, and implementing session-specific replay protection. This is particularly critical in high-security environments where routing protocol integrity is paramount.",
+  "abstract": "Purpose and Motivation:  \nThis RFC was created to evaluate the security of the Bidirectional Forwarding Detection (BFD) protocol against the security requirements defined in RFC 6518's KARP Design Guidelines. The motivation stems from the growing use of BFD in conjunction with routing protocols such...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC7492",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

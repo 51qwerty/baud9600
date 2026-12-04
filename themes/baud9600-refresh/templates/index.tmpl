@@ -1,0 +1,41 @@
+{% extends 'base.tmpl' %}
+
+{# Hub strings: kept inline so this template renders correctly regardless of
+   whether the category_hubs plugin populates context (Nikola's render_taxonomies
+   does not pass hub_strings). Falls back to English values per missing key. #}
+{% set _hub_strings_by_lang = {
+    'en':    {'home_title': 'Baud 9600', 'home_subtitle': 'Select a category from the sidebar or click a category below.', 'tools_and_calculators': 'tools and calculators'},
+    'es':    {'home_title': 'Baud 9600', 'home_subtitle': 'Selecciona una categoría en la barra lateral o haz clic abajo.', 'tools_and_calculators': 'herramientas y calculadoras'},
+    'de':    {'home_title': 'Baud 9600', 'home_subtitle': 'Wählen Sie eine Kategorie in der Seitenleiste oder unten.', 'tools_and_calculators': 'Werkzeuge und Rechner'},
+    'fr':    {'home_title': 'Baud 9600', 'home_subtitle': "Sélectionnez une catégorie dans la barre latérale ou ci-dessous.", 'tools_and_calculators': 'outils et calculatrices'},
+    'ja':    {'home_title': 'Baud 9600', 'home_subtitle': 'サイドバーから、または下のカテゴリをクリックして選択してください。', 'tools_and_calculators': 'ツールと計算機'},
+    'zh_cn': {'home_title': 'Baud 9600', 'home_subtitle': '从侧边栏选择一个类别，或点击下方类别。', 'tools_and_calculators': '工具与计算器'},
+    'ar':    {'home_title': 'Baud 9600', 'home_subtitle': 'اختر فئة من الشريط الجانبي أو انقر أدناه.', 'tools_and_calculators': 'أدوات وحاسبات'},
+    'pt':    {'home_title': 'Baud 9600', 'home_subtitle': 'Selecione uma categoria na barra lateral ou clique abaixo.', 'tools_and_calculators': 'ferramentas e calculadoras'},
+    'ru':    {'home_title': 'Baud 9600', 'home_subtitle': 'Выберите категорию в боковой панели или ниже.', 'tools_and_calculators': 'инструменты и калькуляторы'},
+    'it':    {'home_title': 'Baud 9600', 'home_subtitle': 'Seleziona una categoria dalla barra laterale o sotto.', 'tools_and_calculators': 'strumenti e calcolatori'},
+    'ko':    {'home_title': 'Baud 9600', 'home_subtitle': '사이드바에서 카테고리를 선택하거나 아래에서 클릭하세요.', 'tools_and_calculators': '도구 및 계산기'},
+    'nl':    {'home_title': 'Baud 9600', 'home_subtitle': 'Selecteer een categorie in de zijbalk of klik hieronder.', 'tools_and_calculators': 'tools en rekenmachines'},
+    'tr':    {'home_title': 'Baud 9600', 'home_subtitle': 'Kenar çubuğundan veya aşağıdan bir kategori seçin.', 'tools_and_calculators': 'araçlar ve hesaplayıcılar'},
+    'hi':    {'home_title': 'Baud 9600', 'home_subtitle': 'साइडबार से एक श्रेणी चुनें या नीचे क्लिक करें।', 'tools_and_calculators': 'उपकरण और कैलकुलेटर'},
+} %}
+{% set hs = _hub_strings_by_lang.get(lang, _hub_strings_by_lang['en']) %}
+{% set default_lang = 'en' %}
+{% set lang_seg = translations.get(lang, lang).lstrip('./').strip('/') if lang != default_lang else '' %}
+
+{% block content %}
+<div class="hub-page">
+    <h1 class="hub-title">{{ hs.home_title }}</h1>
+    <p class="hub-subtitle">{{ hs.home_subtitle }}</p>
+
+    <div class="hub-tool-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+        {% for cat in sidebar_nav %}
+        <a href="{% if lang_seg %}/{{ lang_seg }}{% endif %}{{ cat.url }}"
+           class="hub-tool-card">
+            <span class="hub-tool-card-name">{{ cat.label }}</span>
+            <span class="hub-tool-card-desc">{{ cat.count }} {{ hs.tools_and_calculators }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

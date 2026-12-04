@@ -1,0 +1,36 @@
+{
+  "num": 6238,
+  "title": "The proposed algorithm can be used across a wide range of network applications, from remote Virtual Private Network (VPN) access and Wi-Fi network logon to transaction-oriented Web applications. The authors believe that a common and shared algorithm will facilitate adoption of two-factor authentication on the Internet by enabling interoperability across commercial and open-source implementations.",
+  "authors": [
+    "D. M'Raihi",
+    "S. Machani",
+    "M. Pei",
+    "J. Rydell"
+  ],
+  "date": "May 2011",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation: This document introduces the Time-Based One-Time Password (TOTP) algorithm as an extension of the HMAC-based One-Time Password (HOTP) algorithm defined in RFC 4226. The primary motivation is to enhance security by using a time-based moving factor instead of an event counter, enabling short-lived OTP values that reduce the risk of replay attacks. TOTP supports widespread use in network applications such as VPN access, Wi-Fi logon, and web-based transactions, promoting interoperability across commercial and open-source two-factor authentication systems.\n\nKey Concepts: TOTP leverages the HOTP algorithm as a foundational component, replacing the event counter with a time-based value derived from Unix time. The time value is calculated as T = (Current Unix Time - T0) / X, where X is the time-step duration (default 30 seconds) and T0 is the initial Unix time (default 0). The resulting time value is used as the input to the HMAC-SHA-1 (or HMAC-SHA-256/512) function to generate the one-time password. The algorithm ensures synchronization between client and server through shared secrets and consistent time-step settings.\n\nTechnical Details: The TOTP algorithm computes the OTP using the formula: TOTP(K, T) = Truncate(HMAC-SHA-1(K, T)), where K is the shared secret and T is the time-based counter. The time value T is derived from the current Unix time, T0, and the time-step X. The output is truncated to a fixed-length numeric string (typically 6 digits). The algorithm supports multiple hash functions (SHA-1, SHA-256, SHA-512) for flexibility and security. Reference implementations and test vectors are provided in the appendices to ensure correct implementation and interoperability.\n\nUpdates or Improvements: TOTP improves upon HOTP by introducing time as the moving factor, resulting in one-time passwords that expire after a short interval (e.g., 30 seconds), significantly reducing the window of vulnerability. It enables automatic synchronization between client and server without requiring manual counter alignment. Additionally, it allows for greater scalability and ease of deployment in environments where maintaining counter synchronization is impractical.\n\nPractical Implications: TOTP has become a widely adopted standard for two-factor authentication, implemented in numerous security tokens, mobile apps (e.g., Google Authenticator), and enterprise systems. It enables secure access to services with minimal user friction. The standardization of TOTP through RFC 6238 promotes vendor interoperability and simplifies integration across platforms, making two-factor authentication more accessible and effective across the Internet.",
+  "abstract": "Purpose and Motivation: This document introduces the Time-Based One-Time Password (TOTP) algorithm as an extension of the HMAC-based One-Time Password (HOTP) algorithm defined in RFC 4226. The primary motivation is to enhance security by using a time-based moving factor instead of an event counter, ...",
+  "keywords": [
+    "TOTP",
+    "HOTP",
+    "One-Time Password",
+    "Time-Based",
+    "Two-Factor Authentication",
+    "HMAC-SHA-1",
+    "HMAC-SHA-256",
+    "HMAC-SHA-512",
+    "Unix Time",
+    "Time Step",
+    "Authentication",
+    "Security",
+    "Interoperability"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC6238",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

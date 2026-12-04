@@ -1,0 +1,97 @@
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+.state-valid   { color: #276227; font-weight: 600; }
+.state-invalid { color: #b91c1c; font-weight: 600; }
+.state-unknown { color: #92400e; font-weight: 600; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>RPKI og BGP Route Origin Validering</h2>
+<p>Hvordan Resource Public Key Infrastructure forhindrer route hijacks - der dækker ROA trust chain, validering stater, RTR-protokollen, og hvor implementering står i dag.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="problem">1. Hvorfor BGP har ingen indfødte oprindelse Validering</h3>
+<p>BGP er designet til et samarbejdsbaseret internet, hvor alle deltagere var betroede. En router accepterer en UPDATE meddelelse og formerer den uden kryptografisk verifikation af, at det oprindelige AS faktisk er bemyndiget til at annoncere disse IP-præfikser. Dette betyder, at ethvert AS - gennem forkert konfiguration eller ondskab - kan annoncere en andens præfikser, og at annonceringen kan sprede sig globalt inden for få minutter.</p>
+<p>Notable hændelser, der fremskyndede RPKI adoption:</p>
+<ul>
+<li><strong>2008 - Pakistan Telecom:</strong></li>
+<li><strong>2010 - China Telecom:</strong></li>
+<li><strong>2018 - Amazon Route 53 DNS kapring:</strong></li>
+<li><strong>2019 - Europæisk trafik omdirigeret gennem China Telecom:</strong></li>
+</ul>
+<h3 id="rpki-trust">2. RPKI Trust Hierarchy</h3>
+<p>RPKI () bygger et hierarki af X.509 certifikater afspejler hvordan IP-adresseplads er delegeret:</p>
+<ol>
+<li><strong>IANA</strong></li>
+<li><strong>RUR</strong></li>
+<li><strong>Medlemmerne</strong><em>Tilladelse til ruteoprindelse</em></li>
+</ol>
+<p>Verifikatorer henter dette underskrevne objekthierarki fra fem RIR-datalagre (plus eventuelle delegerede datalagre), validerer certifikatkæden og bygger en valideret ROA-nyttelast (VRP) tabel. Routere derefter spørge en lokal RPKI cache via  () til at få denne tabel og udføre oprindelsesvalidering på indgående BGP UPDATES.</p>
+<h3 id="roa">3. Route Oprindelse Tilladelser (ROAs)</h3>
+<p>En ROA () er et underskrevet objekt, der indeholder tre felter:</p>
+<ul>
+<li><strong>ASN</strong></li>
+<li><strong>Præfiks</strong></li>
+<li><strong>maxLængde</strong></li>
+</ul>
+<div class="callout warn"><strong>maxlength er en fælles vektor for fejlkonfiguration.</strong></div>
+<p>En enkelt ROA kan tillade flere præfikser for samme ASN, men en ROA kan ikke tillade flere ASN 'er for et enkelt præfiks. For at give en sekundær ASN (f.eks. en transitudbyder eller CDN) mulighed for at få dit præfiks, skal du oprette en separat ROA for det pågældende ASN.</p>
+<h3 id="validation-states">4. Valideringsstater</h3>
+<p>Når en router modtager en BGP UPDATE, udfører den oprindelsesvalidering () mod sin lokale VRP tabel:</p>
+<table>
+<tr><th>Tilstand</th><th>Betingelse</th><th>Typisk lokaliseringsbehandling</th></tr>
+<tr><td><span class="state-valid">Gyldig</span></td><td>Mindst én ROA dækker præfikset (præfiks arefiks og præfiks længde ≤ maxlength) OG ROA 's ASN matcher BGP UPDATE' s oprindelse ASN</td><td>+ 20 eller foretrækkes (almindelig)</td></tr>
+<tr><td><span class="state-invalid">Ugyldig</span></td><td>Mindst én ROA dækker præfikset, men ingen dækning af ROA har en matchende ASN og en maxLængde ≥ den annoncerede præfiks længde</td><td>Sæt local- pref 0 eller drop (operatørvalg; RFC 6811 anbefaler tillader, men mærkning)</td></tr>
+<tr><td><span class="state-unknown">NotFundet</span></td><td>Der findes ingen ROA, der dækker det annoncerede præfiks</td><td>Uændret (behandlet som før RPKI eksisterede)</td></tr>
+</table>
+<p>Den vigtigste indsigt:  er stærkere tegn på et problem end NotFundet betyder, at ejeren ikke har skabt en ROA endnu. Ugyldig betyder en ROA eksisterer siger dette ASN er  autoriseret - et stærkt signal om enten forkert konfiguration eller kapring.</p>
+<h3 id="rtr">5. RTR-protokollen</h3>
+<p>Routere validerer ikke selv X.509 certifikatkæder - det ville være computermæssigt dyrt og kræver at holde en fuld RPKI cache. I stedet en dedikeret  (Routator, OctoRPKI, Fort, rpki- client) downloader og validerer det fulde RPKI-arkiv og eksporterer netop de resulterende validerede ROA-indbetalinger (VRP) til routere via RTR-protokollen ().</p>
+<p>RTR bruger TCP (IANA-tildelt port 323; validatorer såsom Routator standard til port 3323 for at undgå kræver root privilegier) med en trinvis sync mekanisme: validatoren sender serienumre, og routere anmoder kun delta siden deres sidste sync. Dette holder båndbredden lav selv for store VRP tabeller (i øjeblikket ~ 400.000 + IPv4 indgange globalt).</p>
+<h3 id="deployment">6. Implementering og statistik</h3>
+<p>I begyndelsen af 2026 har RPKI-deployeringen nået et betydeligt omfang:</p>
+<ul>
+<li>Over 50% af de globalt styrede IPv4-præfikser har mindst én dækning af ROA (op fra ~ 10% i 2019).</li>
+<li>Et flertal af Tier-1 og Tier-2 ISP 'er udfører nu Route Origin Validering og slip eller fratage Ugyldige ruter.</li>
+<li>MANRS (Muligt aftalte standarder for Routing Security) kræver RPKI ROA skabelse som en forudsætning for medlemskab og udgiver en per- AS overensstemmelse dashboard.</li>
+</ul>
+<p>Levende statistikker: , , .</p>
+<h3 id="beyond-rov">7. Ud over ROV: ASPA og BGPsec</h3>
+<p>RPKI Route Origin Validering bekræfter kun, at  er bemyndiget til at offentliggøre præfikset. Det validerer ikke AS _ PATH - en angriber kan stadig konstruere en falsk AS _ PATH med en legitim oprindelse AS i slutningen. To IETF-standarder vedrører dette:</p>
+<ul>
+<li><strong>BGPsec</strong><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a></li>
+<li><strong>ASPA</strong><a href="https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-profile/" target="_blank">udkast- ietf- siderops- aspa- profil</a></li>
+</ul>
+<h3 id="references">Henvisninger</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">RFC 6480</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">RFC 6482</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">RFC 6811</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8416" target="_blank">RFC 8416</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9286" target="_blank">RFC 9286</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a></li>
+<li><a href="https://www.manrs.org/" target="_blank">HØRER</a></li>
+<li><a href="https://rpki.cloudflare.com/" target="_blank">Cloudflare RPKI Portal</a></li>
+</ul>
+</div>
+</div>
+</div>

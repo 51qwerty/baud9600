@@ -1,0 +1,32 @@
+{
+  "num": 7673,
+  "title": "Using DNS-Based Authentication of Named Entities (DANE)",
+  "authors": [
+    "T. Finch",
+    "M. Miller",
+    "P. Saint-Andre",
+    "V Records"
+  ],
+  "date": "October 2015",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document addresses the challenge of applying DNS-Based Authentication of Named Entities (DANE) via TLSA records to application protocols that use SRV records to indirectly identify server endpoints. RFC 6698 defines DANE for direct TLS certificate validation but does not cover protocols relying on SRV records for endpoint discovery. This specification provides clear guidelines for securely locating and validating TLSA records in such scenarios, ensuring that clients can authenticate TLS servers even when endpoints are discovered through SRV lookups. Key Concepts: The document establishes that DNSSEC-validated SRV records are used to discover TLS-capable server endpoints. TLSA records are then queried for each discovered endpoint using the target hostname, port, and transport protocol. The specification mandates that if valid TLSA records exist, the client must use TLS and validate the server's certificate against those records. If no usable TLSA records are found, fallback to traditional PKI validation is allowed, using the target hostname as a reference identifier. Technical Details: Clients must perform DNSSEC-validated SRV queries for the service domain name, then resolve each returned target server hostname and port. For each such endpoint, a DNSSEC-validated TLSA query is performed using the format: _<port>._<protocol>.<hostname>.<domain>. TLSA records are matched against the server's certificate during TLS handshake. The specification enforces that clients use TLS when TLSA records are present, regardless of whether the server supports cleartext. Updates or Improvements: This document extends DANE (RFC 6698) to support SRV-based protocols like XMPP and IMAP, which were previously excluded due to indirect endpoint discovery. It clarifies how DNSSEC validation of SRV records enables secure endpoint resolution, and ensures consistent behavior across protocols. Practical Implications: Application developers and server operators can now securely implement DANE for protocols using SRV records. Clients can authenticate servers without relying solely on public key infrastructure, improving security against man-in-the-middle attacks. The specification also enables backward compatibility by allowing fallback to traditional certificate validation when DNSSEC or TLSA records are not available.",
+  "abstract": "Purpose and Motivation: This document addresses the challenge of applying DNS-Based Authentication of Named Entities (DANE) via TLSA records to application protocols that use SRV records to indirectly identify server endpoints. RFC 6698 defines DANE for direct TLS certificate validation but does not...",
+  "keywords": [
+    "DANE",
+    "DNSSEC",
+    "TLSA",
+    "SRV",
+    "Transport Layer Security",
+    "Authentication",
+    "Security",
+    "DNS",
+    "Certificate Validation"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC7673",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

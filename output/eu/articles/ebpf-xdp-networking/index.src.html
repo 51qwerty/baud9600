@@ -1,0 +1,219 @@
+<!--
+.. title: Linux eBPF & XDP Networking Primer
+.. slug: ebpf-xdp-networking
+.. date: 2026-03-27 12:00:00 UTC
+.. tags: linux, ebpf, xdp, kernel, networking, advanced
+.. category: Articles
+.. link:
+.. description: In-depth guide to eBPF and XDP: hook points, AF_XDP kernel-bypass, tc BPF traffic shaping, bpftool/bpftrace introspection, and real-world examples with annotated C code.
+.. type: text
+-->
+
+<style>
+/* ── CANONICAL DESIGN SYSTEM ──────────────────────────────────────────────── */
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+/* Article content */
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Linux eBPF eta XDP Networking Primer</h2>
+<p>Gida praktikoa BPF programetarako, XDP gakoetarako eta kernel-bypass paketeen prozesatzeko sareko ingeniarientzat.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="what-is-ebpf">Zer da eBPF?</h3>
+<p>eBPF (Berkeley Packet Filter hedatua) Linux nukleoko azpisistema bat da, nukleoan sandboxatutako programak exekutatzeko aukera ematen duena, nukleoaren iturburu-kodea aldatu edo nukleo-moduluak kargatu gabe. Nukleoko bytecode egiaztatzaile batek egiaztatzen ditu programak exekutatu aurretik, segurtasuna bermatuz.</p>
+<p>Sareetarako, eBPF programak erantsi  nukleoaren sareko pilan, eta paketeak ikuskatu, aldatu, birbideratu edo jaregin ditzake. Gakoaren abantailaren gainetik  edo nukleo-moduluak errendimendua eta programagarritasuna dira: eBPF programak JIT-compiled dira jatorrizko kodearekin eta egoera partekatu dezakete honen bidez.  (Gunekoaren eta erabiltzaile-espazioaren artean partekatutako gako-balioko dendak).</p>
+<table>
+<tr><th>Hook</th><th>Kokalekua</th><th>Latentzia</th><th>Erabilera-kasua</th></tr>
+<tr><td>XDP</td><td>NIC kontrolatzailea, sk buff esleipenaren aurretik</td><td>Txikiena</td><td>DDoS tanta, karga orekatzea</td></tr>
+<tr><td>tc ingress/egress</td><td>Sk buff esleipenaren ondoren</td><td>Baxua</td><td>Trafikoa konformatzea, markatzea, birbideratzea</td></tr>
+<tr><td>socket iragazkia</td><td>Socket-ak bide-izena jasotzen du</td><td>Tartekoa</td><td>tcpdump estiloko iragazkia</td></tr>
+<tr><td>kprobe/tracepoint</td><td>Nukleo-funtzioaren sarrera/irteera</td><td>Varies</td><td>Behagarritasuna, jarraipena</td></tr>
+</table>
+<h3 id="xdp-hooks">2. XDP Hook puntuak</h3>
+<p>XDP (eXpress Data Path) programek sare-pilako punturik goiztiarrenean egiten dute lasterka, NIC-aren barruan, nukleoak nukleo bat esleitu aurretik. . Honek esan nahi du:</p>
+<ul>
+<li><strong>Jatorrizko XDP</strong></li>
+<li><strong>XDP generikoa</strong><code>sk_buff</code></li>
+<li><strong>XDP deskargatuta</strong></li>
+</ul>
+<p>XDP programak bost epaietako bat itzultzen du:</p>
+<table>
+<tr><th>Itzuli kodea</th><th>Ekintza</th></tr>
+<tr><td><code>XDP_DROP</code></td><td>Jaregin paketea berehala - latentzia baxuko baztertua</td></tr>
+<tr><td><code>XDP_PASS</code></td><td>Sartu sareko pila normalera</td></tr>
+<tr><td><code>XDP_TX</code></td><td>Itzul zaitez interfaze beretik (bounce)</td></tr>
+<tr><td><code>XDP_REDIRECT</code></td><td>Birbideratu beste interfaze batera edo AF XDP socketera</td></tr>
+<tr><td><code>XDP_ABORTED</code></td><td>Errorearen bidea - aztarna-gertaerarekin jaregin</td></tr>
+</table>
+<h3 id="xdp-example">3. XDP Packet Drop adibidea</h3>
+<p>Programa honek UDP pakete guztiak eBPF mapa batean gordetako iturburuko IP batetik jaisten ditu, erabiltzaile-espazioen kontrol-plano batek exekuzio-denboran blokea eguneratzeko aukera emanez.</p>
+<pre><code>// xdp_drop_udp.c — Drop UDP from IPs in a BPF map
+#include <linux/bpf.h>
+#include <linux/if_ether.h>
+#include <linux/ip.h>
+#include <linux/udp.h>
+#include <bpf/bpf_helpers.h>
+
+// BPF map: src IP → drop flag (1 = drop)
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 1024);
+    __type(key, __u32);    // source IPv4 address
+    __type(value, __u32);  // 1 = block
+} blocklist SEC(".maps");
+
+SEC("xdp")
+int xdp_drop_udp(struct xdp_md *ctx) {
+    void *data     = (void *)(long)ctx->data;
+    void *data_end = (void *)(long)ctx->data_end;
+
+    // Parse Ethernet header
+    struct ethhdr *eth = data;
+    if ((void *)(eth + 1) > data_end) return XDP_PASS;
+    if (eth->h_proto != __constant_htons(ETH_P_IP)) return XDP_PASS;
+
+    // Parse IPv4 header
+    struct iphdr *ip = (void *)(eth + 1);
+    if ((void *)(ip + 1) > data_end) return XDP_PASS;
+    if (ip->protocol != IPPROTO_UDP) return XDP_PASS;
+
+    // Check blocklist map
+    __u32 src = ip->saddr;
+    __u32 *val = bpf_map_lookup_elem(&blocklist, &src);
+    if (val && *val == 1) return XDP_DROP;
+
+    return XDP_PASS;
+}
+
+char _license[] SEC("license") = "GPL";</code></pre>
+<div class="callout"><strong>Mugak egiaztatzea derrigorrezkoa da.</strong><code>data_end</code></div>
+<p>Kargatu eta erantsi :</p>
+<pre><code># Compile
+clang -O2 -target bpf -c xdp_drop_udp.c -o xdp_drop_udp.o
+
+# Attach to interface (native XDP)
+ip link set eth0 xdp obj xdp_drop_udp.o sec xdp
+
+# Add an IP to the blocklist via bpftool
+bpftool map update name blocklist key 0x01 0x02 0x03 0x04 value 0x01 0x00 0x00 0x00
+
+# Remove XDP program
+ip link set eth0 xdp off</code></pre>
+<h3 id="af-xdp">AF XDP: Kernel-Bypass</h3>
+<p><code>AF_XDP</code><code>XDP_REDIRECT</code></p>
+<p>Gakoaren osagaiak:</p>
+<ul>
+<li><strong>UMEM</strong></li>
+<li><strong>Eraztunak</strong></li>
+<li><strong>Zero-kopia modua</strong></li>
+</ul>
+<p>AF XDP ezin hobea da pakete pertsonalizatuak lerro-maiztasunez prozesatzeko DPDK-ren konplexutasun operatiborik gabe (orri handirik ez, oinarrizko erabilerarako behar ez den PUZ-sarerik ez).</p>
+<h3 id="tc-bpf">5. tc BPF: trafikoaren itzalketa eta iragazketa</h3>
+<p><code>tc</code><code>clsact</code><code>sk_buff</code></p>
+<pre><code>// tc_mark.c — Mark packets with DSCP EF (46) for VoIP traffic on port 5060
+#include <linux/bpf.h>
+#include <linux/if_ether.h>
+#include <linux/ip.h>
+#include <linux/udp.h>
+#include <bpf/bpf_helpers.h>
+
+SEC("classifier")
+int tc_mark_voip(struct __sk_buff *skb) {
+    void *data     = (void *)(long)skb->data;
+    void *data_end = (void *)(long)skb->data_end;
+
+    struct ethhdr *eth = data;
+    if ((void *)(eth + 1) > data_end) return TC_ACT_OK;
+    if (eth->h_proto != __constant_htons(ETH_P_IP)) return TC_ACT_OK;
+
+    struct iphdr *ip = (void *)(eth + 1);
+    if ((void *)(ip + 1) > data_end) return TC_ACT_OK;
+    if (ip->protocol != IPPROTO_UDP) return TC_ACT_OK;
+
+    struct udphdr *udp = (void *)(ip + 1);
+    if ((void *)(udp + 1) > data_end) return TC_ACT_OK;
+
+    // Mark SIP traffic (port 5060) with DSCP EF (46 = 0xB8 in TOS byte)
+    if (udp->dest == __constant_htons(5060) || udp->source == __constant_htons(5060)) {
+        // DSCP EF = 46, shifted left 2 bits in TOS field = 184 (0xB8)
+        bpf_skb_store_bytes(skb, offsetof(struct iphdr, tos) + sizeof(struct ethhdr),
+                            &((__u8){184}), 1, BPF_F_RECOMPUTE_CSUM);
+    }
+    return TC_ACT_OK;
+}
+
+char _license[] SEC("license") = "GPL";</code></pre>
+<pre><code># Attach tc BPF program
+tc qdisc add dev eth0 clsact
+tc filter add dev eth0 egress bpf da obj tc_mark.o sec classifier</code></pre>
+<h3 id="rate-limiting">6. EBPF mapak murriztea</h3>
+<p>eBPF mapek egoera-prozesaketa ahalbidetzen dute. Eredu honek iturburuko IP-tasa ezartzen du, token-ontzi bat erabiliz mugatuta. :</p>
+<pre><code>// Conceptual token bucket per source IP — checks tokens, drops if exceeded
+struct ratelimit_entry {
+    __u64 tokens;        // current token count
+    __u64 last_update;   // nanoseconds timestamp
+};
+
+struct {
+    __uint(type, BPF_MAP_TYPE_LRU_HASH);
+    __uint(max_entries, 65536);
+    __type(key, __u32);                     // source IP
+    __type(value, struct ratelimit_entry);
+} rate_map SEC(".maps");
+
+// In XDP program:
+// 1. bpf_ktime_get_ns() — get current time
+// 2. Lookup entry for src IP
+// 3. Refill tokens: tokens += (elapsed_ns / 1e9) * rate_pps
+// 4. If tokens >= 1: decrement and XDP_PASS
+// 5. Else: XDP_DROP</code></pre>
+<h3 id="introspection">7. bpftool & bpftrace Introspection</h3>
+<p>Funtsezko bi tresna eBPF zuzeneko programekin lan egiteko:</p>
+<pre><code># bpftool — inspect loaded programs and maps
+bpftool prog list                         # list all loaded eBPF programs
+bpftool prog show id 42                   # details for program ID 42
+bpftool prog dump xlated id 42            # disassemble to eBPF bytecode
+bpftool prog dump jited id 42            # dump JIT-compiled native code
+bpftool map list                          # list all BPF maps
+bpftool map dump name blocklist           # dump all entries in map "blocklist"
+bpftool map update name blocklist \
+    key 192 168 1 100 value 1 0 0 0       # add entry (network byte order)</code></pre>
+<pre><code># bpftrace — DTrace-style one-liners for kernel tracing
+# Count XDP drops per second
+bpftrace -e 'tracepoint:xdp:xdp_exception { @drops[args->action] = count(); } interval:s:1 { print(@drops); clear(@drops); }'
+
+# Trace tcp_retransmit_skb — show retransmit events with comm name
+bpftrace -e 'kprobe:tcp_retransmit_skb { printf("%s retransmit\n", comm); }'
+
+# Histogram of packet sizes on eth0
+bpftrace -e 'tracepoint:net:netif_receive_skb /args->name == "eth0"/ { @size = hist(args->len); }'</code></pre>
+<h3 id="vs-dpdk">8. Konparazioa: eBPF/XDP vs DPDK vs RDMA</h3>
+<table>
+<tr><th>Eginbidea</th><th>eBPF/XDP</th><th>DPDK</th><th>RDMA</th></tr>
+<tr><td>Nukleoaren inplikazioa</td><td>Minimal (XDP kontrolatzailean)</td><td>Bat ere ez (pasabide osoa)</td><td>Bat ere ez (RDMA NIC)</td></tr>
+<tr><td>Memoria-eredua</td><td>Standard + AF XDP</td><td>Orri handiak behar dira</td><td>Memoria-eskualde erregistratuak</td></tr>
+<tr><td>Max throughput</td><td>~100 Gbps jatorrizko XDP</td><td>>100 Gbps</td><td>200+ Gbps (InfiniBand)</td></tr>
+<tr><td>PUZaren erabilera</td><td>Behe (aurkeztutakoa)</td><td>Goi-mailakoak (lokatzak)</td><td>Zero gertu (deskargatuta)</td></tr>
+<tr><td>Konplexutasunaren aurka</td><td>Tresna estandarrak</td><td>Goi-mailakoak - dedikatutako nukleoak, orri erraldoiak</td><td>Goi-mailakoa - ehunen kudeaketa</td></tr>
+<tr><td>Erabili maiuskulak eta minuskulak</td><td>DDoS arintzea, LB, behagarritasuna</td><td>Bideratzaile birtualak, NFV, pakete gen</td><td>Biltegiratzea (NVMe-oF), HPC MPI</td></tr>
+<tr><td>Hizkuntza</td><td>C / Rust murriztua</td><td>C / Rust</td><td>Aditzen APIa (C)</td></tr>
+</table>
+<div class="callout"><strong>Hatz lodiaren erregela:</strong></div>
+</div>
+</div>
+</div>

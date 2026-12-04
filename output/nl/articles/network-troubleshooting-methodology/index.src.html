@@ -1,0 +1,794 @@
+
+
+.. title: Methodologie voor netwerkprobleemoplossing - de systematische aanpak
+.. naaktslak: methodologie voor het oplossen van netwerkproblemen
+.. datum: 2026-02-02 18:00:00 UTC
+.. tags: netwerken, probleemoplossing, methodologie, diagnostiek
+.. categorie: artikelen
+.. link:
+.. beschrijving: Een systematische, wetenschappelijke benadering van netwerkprobleemoplossing die tijdverspilling en onjuiste oplossingen voorkomt
+.. typ: tekst
+<style>
+.article-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.8;
+    color: #333;
+}
+
+h1 {
+    color: #2c3e50;
+    border-bottom: 3px solid #3498db;
+    padding-bottom: 15px;
+    margin-bottom: 30px;
+}
+
+h2 {
+    color: #2c3e50;
+    margin-top: 40px;
+    margin-bottom: 20px;
+    border-left: 5px solid #3498db;
+    padding-left: 15px;
+}
+
+h3 {
+    color: #34495e;
+    margin-top: 30px;
+    margin-bottom: 15px;
+}
+
+.intro-box {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+}
+
+.intro-box h2 {
+    color: white;
+    border: none;
+    margin-top: 0;
+}
+
+.warning-box {
+    background: #fff3cd;
+    border-left: 5px solid #ffc107;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.info-box {
+    background: #d1ecf1;
+    border-left: 5px solid #17a2b8;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.success-box {
+    background: #d4edda;
+    border-left: 5px solid #28a745;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.danger-box {
+    background: #f8d7da;
+    border-left: 5px solid #dc3545;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.flowchart {
+    background: #f8f9fa;
+    padding: 30px;
+    border-radius: 12px;
+    margin: 30px 0;
+    border: 2px solid #dee2e6;
+}
+
+.flowchart-step {
+    background: white;
+    border: 2px solid #3498db;
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 8px;
+    position: relative;
+}
+
+.flowchart-step.decision {
+    border-color: #e74c3c;
+    background: #fee;
+}
+
+.flowchart-step.success {
+    border-color: #27ae60;
+    background: #efe;
+}
+
+.flowchart-arrow {
+    text-align: center;
+    font-size: 24px;
+    color: #3498db;
+    margin: 10px 0;
+}
+
+.command-box {
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    overflow-x: auto;
+    margin: 20px 0;
+}
+
+.command-box code {
+    color: #f8f8f2;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 25px 0;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #dee2e6;
+}
+
+th {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-weight: 600;
+}
+
+tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+.case-study {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 25px;
+    margin: 30px 0;
+    border-left: 5px solid #3498db;
+}
+
+.case-study h3 {
+    color: #3498db;
+    margin-top: 0;
+}
+
+.checklist {
+    list-style: none;
+    padding: 0;
+}
+
+.checklist li {
+    padding: 10px 10px 10px 35px;
+    margin: 8px 0;
+    background: #f8f9fa;
+    border-radius: 6px;
+    position: relative;
+}
+
+.checklist li:before {
+    content: '✓';
+    position: absolute;
+    left: 10px;
+    color: #28a745;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.tip-box {
+    background: #e7f3ff;
+    border-left: 5px solid #2196F3;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.tip-box strong {
+    color: #2196F3;
+}
+</style>
+<div class="article-container">
+<h1>Methodologie voor netwerkprobleemoplossing: de systematische aanpak</h1>
+<div class="intro-box">
+<h2>Waarom methodologie ertoe doet</h2>
+<p><strong>Het probleem:</strong>Een databasetoepassing is 'traag'. Het netwerkteam geeft het serverteam de schuld. Het serverteam geeft de schuld aan het netwerk. Ondertussen zijn gebruikers gefrustreerd en worden er uren verspild aan circulair debuggen.</p>
+<p><strong>De oplossing:</strong>Een systematische, wetenschappelijke benadering van probleemoplossing waarbij gebruik wordt gemaakt van bewijsmateriaal, en niet van aannames, om de hoofdoorzaken te identificeren.</p>
+<p><strong>De kosten van lukrake probleemoplossing:</strong>Tijdverspilling, onjuiste oplossingen die echte problemen maskeren, vingerwijzen tussen teams en een verslechterde gebruikerservaring.</p>
+</div>
+<h2>Inleiding: de wetenschappelijke methode toegepast op netwerken</h2>
+<p>Netwerkprobleemoplossing is in wezen een oefening in de wetenschappelijke methode:</p>
+<ol>
+<li><strong>Observeer</strong>de symptomen en het verzamelen van gegevens</li>
+<li><strong>Vorm een ​​hypothese</strong>over de grondoorzaak</li>
+<li><strong>Test de hypothese</strong>met diagnostische hulpmiddelen</li>
+<li><strong>Analyseer resultaten</strong>en de hypothese bevestigen of verwerpen</li>
+<li><strong>Implementeer een oplossing</strong>op basis van een bevestigde oorzaak</li>
+<li><strong>Verifiëren</strong>het probleem is opgelost</li>
+</ol>
+<p>Dit artikel biedt een gestructureerd raamwerk voor het oplossen van netwerkproblemen waarmee veelvoorkomende valkuilen worden voorkomen, zoals:</p>
+<ul>
+<li>Bevestigingsbias (alleen zoeken naar bewijs dat uw aanvankelijke inschatting ondersteunt)</li>
+<li>Willekeurige veranderingen zonder diagnose (de "spray and bid"-aanpak)</li>
+<li>Symptomen aanpakken in plaats van de hoofdoorzaken</li>
+<li>Circulair debuggen zonder te documenteren wat er is geprobeerd</li>
+</ul>
+<h2>De vijf sleutelvragen</h2>
+<p>Voordat u in de technische diagnostiek duikt, beantwoordt u deze vijf kritische vragen om uw onderzoeksbereik te beperken:</p>
+<div class="flowchart">
+<div class="flowchart-step decision">
+<strong>Vraag 1: Wat is er onlangs veranderd?</strong>
+<p>Configuratiewijzigingen? Nieuwe hardware? Software-updates? Topologiewijzigingen?</p>
+<ul>
+<li>Controleer de logboeken voor wijzigingsbeheer</li>
+<li>Beoordeel recente commits in configuratiebeheersystemen</li>
+<li>Vraag: "Werkte het gisteren?"</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step decision">
+<strong>Vraag 2: Wie wordt getroffen?</strong>
+<p>Eén gebruiker? Eén gebouw? Iedereen? Alleen specifieke toepassing?</p>
+<ul>
+<li><strong>Eén apparaat:</strong>Waarschijnlijk een lokaal probleem (NIC, kabel, configuratie)</li>
+<li><strong>Eén subnet:</strong>Gateway-, DHCP- of switchprobleem</li>
+<li><strong>Iedereen:</strong>Kerninfrastructuur, ISP of wijdverbreid probleem</li>
+<li><strong>Specifieke app:</strong>Applicatieserver, firewallregel of DNS</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step decision">
+<strong>Vraag 3: Is het constant of intermitterend?</strong>
+<p>Gebeurt het de hele tijd? Alleen tijdens bepaalde uren? Willekeurige gebeurtenissen?</p>
+<ul>
+<li><strong>Constante:</strong>Harde storing (kabeldoorsnede, verkeerde configuratie, downservice)</li>
+<li><strong>Op tijd gebaseerd:</strong>Congestie tijdens kantooruren, geplande processen</li>
+<li><strong>Intermitterend/willekeurig:</strong>Duplex-mismatch, defecte hardware, onderbroken verbinding</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step decision">
+<strong>Vraag 4: Kun je het reproduceren?</strong>
+<p>Kunt u het probleem op verzoek activeren?</p>
+<ul>
+<li><strong>Ja:</strong>Veel gemakkelijker te diagnosticeren (kan hypothesen testen)</li>
+<li><strong>Nee:</strong>Stel monitoring/logboekregistratie in en wacht op herhaling</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step decision">
+<strong>Vraag 5: Wat ziet de andere kant?</strong>
+<p>Controleer beide uiteinden van de verbinding</p>
+<ul>
+<li>Klantperspectief versus serverperspectief</li>
+<li>Pakketopname bij bron versus bestemming</li>
+<li>Asymmetrische routering? Verschillende paden voor verzenden versus ontvangen?</li>
+</ul>
+</div>
+</div>
+<h2>De OSI-modelgebaseerde diagnostische aanpak</h2>
+<p>Het OSI-model biedt een gestructureerd raamwerk voor het oplossen van problemen. Werk vanaf laag 1 (fysiek) naar boven, of vanaf laag 7 (toepassing) naar beneden, afhankelijk van de symptomen.</p>
+<h3>Bottom-up benadering (laag 1 → laag 7)</h3>
+<p><strong>Wanneer te gebruiken:</strong>Volledig connectiviteitsverlies, geen verbindingslicht of symptomen van de fysieke laag</p>
+<div class="flowchart">
+<div class="flowchart-step">
+<strong>Laag 1: Fysiek</strong>
+<ul>
+<li>Controleer: Kabel aangesloten? Linklampjes aan? Vezel schoon?</li>
+<li>Commando's:<code>show interfaces</code>, <code>ethtool eth0</code></li>
+<li>Zoek naar: CRC-fouten, botsingen, late botsingen, runts, reuzen</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step">
+<strong>Laag 2: Datalink</strong>
+<ul>
+<li>Controleer: correct VLAN? Poort ingeschakeld? STP-blokkering?</li>
+<li>Commando's:<code>show mac address-table</code>, <code>show spanning-tree</code></li>
+<li>Let op: MAC-fladderen, STP-topologieveranderingen, VLAN-mismatches</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step">
+<strong>Laag 3: Netwerk</strong>
+<ul>
+<li>Controleer: Kan de standaardgateway pingen? Routeringstabel correct?</li>
+<li>Commando's:<code>ping</code>, <code>traceroute</code>, <code>show ip route</code></li>
+<li>Zoek naar: ontbrekende routes, onjuiste volgende hop, routelussen</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step">
+<strong>Laag 4: Transport</strong>
+<ul>
+<li>Controleer: kan een TCP-verbinding tot stand worden gebracht? Firewall blokkeert poort?</li>
+<li>Commando's:<code>telnet host port</code>, <code>netstat -an</code>, pakketopname</li>
+<li>Zoek naar: TCP-hertransmissies, nul vensters, RST-pakketten</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step">
+<strong>Laag 5-7: Sessie/Presentatie/Applicatie</strong>
+<ul>
+<li>Controleer: DNS oplossen? Sollicitatie reageert? Authenticatie werkt?</li>
+<li>Commando's:<code>nslookup</code>, <code>dig</code>, <code>curl -v</code></li>
+<li>Zoek naar: DNS-fouten, toepassingsfouten, time-outproblemen</li>
+</ul>
+</div>
+</div>
+<h3>Top-down benadering (laag 7 → laag 1)</h3>
+<p><strong>Wanneer te gebruiken:</strong>Applicatiespecifieke problemen waarbij basisconnectiviteit bestaat</p>
+<div class="info-box">
+<strong>Voorbeeld:</strong>"Ik kan op internet surfen, maar ik heb geen toegang tot de SharePoint-site van het bedrijf."<p>Begin bij Laag 7 (Is de SharePoint-service actief? DNS wordt omgezet naar het juiste IP-adres?) en werk alleen verder als dat nodig is.</p>
+</div>
+<h2>De beslissingsboom: is het laag 1, 2 of 3?</h2>
+<p>Gebruik deze snelle diagnostische boom om te identificeren welke laag faalt:</p>
+<div class="flowchart">
+<div class="flowchart-step decision">
+<strong>Kun je localhost (127.0.0.1) pingen?</strong>
+</div>
+<div class="flowchart-arrow">↓ NEE</div>
+<div class="flowchart-step danger">
+<strong>Probleem: probleem met besturingssysteem/software</strong>
+<p>TCP/IP-stack functioneert niet. Controleer de OS-services, installeer de netwerkstuurprogramma's opnieuw.</p>
+</div>
+<div class="flowchart-arrow">↓ JA</div>
+<div class="flowchart-step decision">
+<strong>Kun je je eigen IP-adres pingen?</strong>
+</div>
+<div class="flowchart-arrow">↓ NEE</div>
+<div class="flowchart-step danger">
+<strong>Probleem: Laag 1/2 - Lokale netwerkinterface</strong>
+<p>NIC uitgeschakeld, verkeerde driver, kabel losgekoppeld. Rekening:<code>ip link show</code>of Apparaatbeheer</p>
+</div>
+<div class="flowchart-arrow">↓ JA</div>
+<div class="flowchart-step decision">
+<strong>Kun je de standaardgateway pingen?</strong>
+</div>
+<div class="flowchart-arrow">↓ NEE</div>
+<div class="flowchart-step danger">
+<strong>Probleem: Laag 1/2 - Lokaal netwerk</strong>
+<p>Controleer: fysieke kabel, status van switchpoort, VLAN-toewijzing, ARP-tabel</p>
+</div>
+<div class="flowchart-arrow">↓ JA</div>
+<div class="flowchart-step decision">
+<strong>Kun je een externe host pingen op IP-adres?</strong>
+</div>
+<div class="flowchart-arrow">↓ NEE</div>
+<div class="flowchart-step danger">
+<strong>Probleem: Laag 3 - Routering</strong>
+<p>Controleer: routeringstabel, firewallregels, ACL's. Gebruik<code>traceroute</code>om te vinden waar pakketten stoppen</p>
+</div>
+<div class="flowchart-arrow">↓ JA</div>
+<div class="flowchart-step decision">
+<strong>Kunt u DNS (nslookup-hostnaam) omzetten?</strong>
+</div>
+<div class="flowchart-arrow">↓ NEE</div>
+<div class="flowchart-step danger">
+<strong>Probleem: DNS-configuratie</strong>
+<p>Controleer: DNS-serverinstellingen, beschikbaarheid van DNS-server, firewall die poort 53 blokkeert</p>
+</div>
+<div class="flowchart-arrow">↓ JA</div>
+<div class="flowchart-step decision">
+<strong>Kunt u de applicatiepoort (telnet-hostpoort) bereiken?</strong>
+</div>
+<div class="flowchart-arrow">↓ NEE</div>
+<div class="flowchart-step danger">
+<strong>Probleem: Firewall/poortblokkering</strong>
+<p>Controleer: Firewallregels, beveiligingsgroepen, service luisteren op poort</p>
+</div>
+<div class="flowchart-arrow">↓ JA</div>
+<div class="flowchart-step success">
+<strong>Netwerk is in orde - probleem met applicatielaag</strong>
+<p>Het probleem ligt bij de applicatie zelf, de authenticatie of de applicatieconfiguratie</p>
+</div>
+</div>
+<h2>Isolatietechnieken</h2>
+<p>Als je een hypothese hebt over de hoofdoorzaak, gebruik dan deze isolatietechnieken om deze te bevestigen of te verwerpen:</p>
+<h3>1. Vervang componenten systematisch</h3>
+<div class="tip-box">
+<strong>Tip:</strong>Verander EEN variabele tegelijk. Als u zowel de kabel ALS de switchpoort verwisselt, weet u niet welke het probleem heeft opgelost.</div>
+<ul class="checklist">
+<li>Verwissel de patchkabel met een kabel waarvan u zeker weet dat hij goed is</li>
+<li>Test op een andere switchpoort</li>
+<li>Probeer een andere NIC (of USB-netwerkadapter)</li>
+<li>Test vanaf een ander clientapparaat</li>
+<li>Verplaats naar een ander VLAN/subnet</li>
+</ul>
+<h3>2. Pakketopnamen op meerdere punten</h3>
+<p>Leg verkeer vast bij de bron, tussenliggende punten en bestemming om te identificeren waar pakketten worden verwijderd of gewijzigd:</p>
+<div class="command-box">
+<code># Capture on client
+tcpdump -i eth0 -w client.pcap host server.example.com
+
+# Capture on server
+tcpdump -i eth0 -w server.pcap host client.example.com
+
+# Compare:
+# - Do packets leave client? (check client.pcap)
+# - Do packets arrive at server? (check server.pcap)
+# - If yes/no: problem is in the path between
+# - If yes/yes but server doesn't respond: server-side issue
+</code>
+</div>
+<h3>3. Loopback-testen</h3>
+<p>Elimineer externe variabelen door de connectiviteit binnen één apparaat te testen:</p>
+<div class="command-box">
+<code># Test TCP stack without network
+ping 127.0.0.1
+
+# Test application listening locally
+telnet localhost 80
+
+# Test loopback on network interface (if supported)
+# Some NICs support physical loopback for Layer 1 testing
+</code>
+</div>
+<h3>4. Bekende en goede basisvergelijkingen</h3>
+<p>Vergelijk configuratie en gedrag met een werkend systeem:</p>
+<div class="command-box">
+<code># Compare interface settings
+diff &lt;(ssh working-switch "show run int gi1/0/1") \
+     &lt;(ssh broken-switch "show run int gi1/0/1")
+
+# Compare routing tables
+diff &lt;(ssh router1 "show ip route") \
+     &lt;(ssh router2 "show ip route")
+</code>
+</div>
+<h2>Documentatie tijdens probleemoplossing</h2>
+<p>Goede documentatie voorkomt circulair debuggen waarbij je hetzelfde meerdere keren probeert zonder het te beseffen.</p>
+<h3>Sjabloon voor probleemoplossing</h3>
+<div class="command-box">
+<code><strong>Probleem-ID:</strong> TICKET-12345
+<strong>Datum/tijd:</strong> 2026-02-02 14:30 UTC
+<strong>Gerapporteerd door:</strong> Jane Smith (jane.smith@company.com)
+<strong>Betrokken gebruikers:</strong> ~50 users in Building A, 3rd floor
+<strong>Symptoom:</strong> Cannot access file server \\fileserver01
+
+<strong>Eerste observaties:</strong>
+- Issue started around 14:00 UTC
+- Only affects Building A, 3rd floor
+- Other buildings can access fileserver01
+- Ping to fileserver01 (10.1.50.10) times out from affected users
+- Ping to default gateway (10.1.30.1) succeeds
+
+<strong>Uitgevoerde tests:</strong>
+1. [14:35] Checked switch port status: gi1/0/15 is UP/UP
+2. [14:38] Checked VLAN assignment: Port is in VLAN 30 (correct)
+3. [14:42] Checked interface errors: 1,234 CRC errors on gi1/0/15
+4. [14:45] Replaced patch cable - still seeing CRC errors
+5. [14:50] Moved uplink to different port (gi1/0/16) - errors persist
+6. [14:55] Checked fiber cleanliness - dirty connector found
+
+<strong>Oorzaak:</strong>
+Dirty fiber connector on uplink between Building A floor switch
+and distribution switch causing CRC errors and packet loss
+
+<strong>Oplossing:</strong>
+Cleaned fiber connector with proper cleaning kit. CRC errors
+dropped to zero. File server access restored.
+
+<strong>Verificatie:</strong>
+Users confirmed file server accessible. Monitored for 15 minutes
+with no errors.
+
+<strong>Tijd tot oplossing:</strong> 25 minutes
+</code>
+</div>
+<div class="warning-box">
+<strong>Waarom documentatie belangrijk is:</strong>Zonder dit record zou iemand de volgende keer dat hij CRC-fouten op die switch ziet, tijd kunnen verspillen aan het vervangen van kabels en het testen van poorten in plaats van onmiddellijk de netheid van de vezels te controleren.</div>
+<h2>Casestudies uit de echte wereld</h2>
+<h3>Casestudy 1: "Het netwerk is traag" (eigenlijk: TCP-vensteruitputting)</h3>
+<div class="case-study">
+<h3>Symptoom</h3>
+<p>De responstijden van databaseapplicaties zijn verlaagd van &lt;100 ms naar 5+ seconden. Het applicatieteam gaf de schuld aan 'netwerklatentie'.</p>
+<h3>Initiële aannames (verkeerd)</h3>
+<ul>
+<li>Netwerkcongestie</li>
+<li>WAN-link verzadigd</li>
+<li>Firewall-knelpunt</li>
+</ul>
+<h3>Diagnostisch proces</h3>
+<ol>
+<li><strong>Ping-test:</strong>RTT = 2 ms (uitstekend, sluit Layer 3-latentie uit)</li>
+<li><strong>Bandbreedtetest (iperf):</strong>950 Mbps op 1 Gbps-verbinding (geen congestie)</li>
+<li><strong>Pakketopname:</strong>Onthuld TCP Zero Window-pakketten van databaseserver</li>
+<li><strong>Serverinspectie:</strong>Ontvangstbuffers van databaseserver = 64 KB (klein!)</li>
+</ol>
+<h3>Oorzaak</h3>
+<p>De besturingssysteembuffers van de databaseserver waren te klein voor een product met hoge bandbreedte × vertraging. Het TCP-venster werd gevuld, waardoor de afzender moest wachten.</p>
+<h3>Oplossing</h3>
+<div class="command-box">
+<code># Increased TCP receive buffers on Linux database server
+sysctl -w net.ipv4.tcp_rmem="4096 87380 16777216"
+sysctl -w net.core.rmem_max=16777216
+</code>
+</div>
+<h3>Les geleerd</h3>
+<p><strong>Ga er niet van uit:</strong>'Langzaam' betekent niet altijd 'netwerklatentie'. Verzamel altijd bewijsmateriaal (ping voor latentie, pakketregistratie voor gedrag) voordat u overhaaste conclusies trekt.</p>
+</div>
+<h3>Casestudy 2: Intermitterende connectiviteit (eigenlijk: duplex-mismatch)</h3>
+<div class="case-study">
+<h3>Symptoom</h3>
+<p>De serververbinding viel willekeurig weg, vooral onder belasting. Soms werkte het prima, soms reageerde het helemaal niet.</p>
+<h3>Initiële aannames (verkeerd)</h3>
+<ul>
+<li>Defecte NIC</li>
+<li>Slechte kabel</li>
+<li>Schakelhardwareprobleem</li>
+</ul>
+<h3>Diagnostisch proces</h3>
+<ol>
+<li><strong>Interface-inspectie:</strong>Server NIC = 1000/Volledig, Switchpoort = 1000/Half (mismatch!)</li>
+<li><strong>Fouttellers:</strong>Groot aantal botsingen op de schakelpoort</li>
+<li><strong>Late botsingen:</strong>Indicator van duplex-mismatch</li>
+</ol>
+<h3>Oorzaak</h3>
+<p>Automatische onderhandeling mislukt. Server onderhandelde over full-duplex, switch viel terug naar half-duplex. Botsingen vonden alleen onder belasting plaats als beide partijen tegelijkertijd probeerden te zenden.</p>
+<h3>Oplossing</h3>
+<div class="command-box">
+<code>! Cisco switch - force full duplex
+interface GigabitEthernet1/0/10
+ speed 1000
+ duplex full
+</code>
+</div>
+<h3>Les geleerd</h3>
+<p><strong>Controleer beide uiteinden:</strong>Interfacestatus toont de onderhandelde instellingen. Een mismatch betekent dat de automatische onderhandeling is mislukt. Altijd hardcode-snelheid/duplex voor servers.</p>
+</div>
+<h3>Casestudy 3: "Kan bepaalde websites niet bereiken" (eigenlijk: MTU/PMTUD Black Hole)</h3>
+<div class="case-study">
+<h3>Symptoom</h3>
+<p>Gebruikers konden op sommige websites surfen (Google, Yahoo), maar op andere niet (bankwebsite, bedrijfsportaal). Kleine HTTP-verzoeken werkten, bij grote pagina's trad een time-out op.</p>
+<h3>Initiële aannames (verkeerd)</h3>
+<ul>
+<li>DNS-probleem</li>
+<li>Firewall blokkeert specifieke sites</li>
+<li>ISP-routeringsprobleem</li>
+</ul>
+<h3>Diagnostisch proces</h3>
+<ol>
+<li><strong>DNS-resolutie:</strong>Werkt prima voor alle sites</li>
+<li><strong>Ping-test:</strong>Kan de "onbereikbare" sites pingen</li>
+<li><strong>Klein HTTP-verzoek (curl):</strong>Werkt voor kleine pagina's</li>
+<li><strong>Grote download:</strong>Loopt vast na TCP-handshake</li>
+<li><strong>MTU-test:</strong> <code>ping -M do -s 1472</code>slaagt,<code>ping -M do -s 1473</code>mislukt</li>
+<li><strong>ICMP-monitoring:</strong>Geen "Fragmentation Needed" (Type 3 Code 4) berichten ontvangen</li>
+</ol>
+<h3>Oorzaak</h3>
+<p>De VPN-tunnel verlaagde de MTU tot 1400, maar de firewall blokkeerde ICMP-berichten 'Fragmentation Needed'. Path MTU Discovery (PMTUD) kon niet werken, waardoor een MTU-zwart gat ontstond. Kleine pakketten pasten, grote pakketten met DF-bitset werden stilletjes verwijderd.</p>
+<h3>Oplossing</h3>
+<div class="command-box">
+<code>! Implemented TCP MSS clamping on router
+interface Tunnel0
+ ip tcp adjust-mss 1360
+
+! Alternative: Allow ICMP Type 3 Code 4 through firewall
+access-list 101 permit icmp any any packet-too-big
+</code>
+</div>
+<h3>Les geleerd</h3>
+<p><strong>Grootte is belangrijk:</strong>Als kleine verzoeken werken, maar grote overdrachten mislukken, vermoedt u MTU/fragmentatieproblemen. Gebruik ping met DF-bit om pad MTU te testen.</p>
+</div>
+<h3>Casestudy 4: Problemen met de VoIP-kwaliteit (eigenlijk: QoS-verkeerde configuratie)</h3>
+<div class="case-study">
+<h3>Symptoom</h3>
+<p>Spraakoproepen hadden schokkerig geluid en af ​​en toe uitval. Alleen tijdens kantooruren (9.00 - 17.00 uur).</p>
+<h3>Initiële aannames (verkeerd)</h3>
+<ul>
+<li>Onvoldoende bandbreedte</li>
+<li>VoIP-server overbelast</li>
+<li>Kwaliteit van de ISP-verbinding</li>
+</ul>
+<h3>Diagnostisch proces</h3>
+<ol>
+<li><strong>Bandbreedtetest:</strong>Link slechts 40% gebruikt tijdens drukke uren</li>
+<li><strong>QoS-inspectie:</strong>Spraakverkeer gemarkeerd met DSCP EF (46) correct</li>
+<li><strong>Wachtrijinspectie:</strong>Spraakwachtrij had slechts 5% bandbreedtetoewijzing (zou 33%) moeten zijn</li>
+<li><strong>Pakketopname:</strong>Spraakpakketten vallen weg tijdens congestie</li>
+</ol>
+<h3>Oorzaak</h3>
+<p>Er bestond een QoS-beleid, maar de toewijzing van bandbreedte was omgekeerd: de beste inspanning kreeg 60%, spraak kreeg 5%. Tijdens kantooruren, wanneer het dataverkeer toenam, vielen spraakpakketten weg vanwege overvolle wachtrijen.</p>
+<h3>Oplossing</h3>
+<div class="command-box">
+<code>! Corrected QoS policy
+policy-map WAN-QOS
+ class VOICE
+  priority percent 33
+ class VIDEO
+  bandwidth percent 25
+ class CRITICAL-DATA
+  bandwidth percent 20
+ class class-default
+  bandwidth percent 22
+</code>
+</div>
+<h3>Les geleerd</h3>
+<p><strong>Tijdgebonden vraagstukken = capaciteit:</strong>Als er zich alleen tijdens drukke uren problemen voordoen, is er geen sprake van een harde storing, maar van een capaciteits-/QoS-probleem. Controleer wachtrijstatistieken, niet alleen de totale bandbreedte.</p>
+</div>
+<h2>Commandoreferentie per symptoom</h2>
+<table>
+<thead>
+<tr>
+<th>Symptoom</th>
+<th>Laag</th>
+<th>Commando's om uit te voeren</th>
+<th>Waar u op moet letten</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Geen verbindingslampje</td>
+<td>Laag 1</td>
+<td><code>show interfaces<br/>ethtool eth0</code></td>
+<td>Status: uitgeschakeld, geen provider, kabel losgekoppeld</td>
+</tr>
+<tr>
+<td>Pakketverlies</td>
+<td>Laag 1/2</td>
+<td><code>show interfaces<br/>show interfaces counters errors</code></td>
+<td>CRC-fouten, runts, reuzen, botsingen, late botsingen</td>
+</tr>
+<tr>
+<td>Kan gateway niet pingen</td>
+<td>Laag 2</td>
+<td><code>arp -a<br/>show mac address-table<br/>show spanning-tree</code></td>
+<td>Geen ARP-invoer, MAC niet geleerd, STP-blokkering</td>
+</tr>
+<tr>
+<td>Kan het externe subnet niet bereiken</td>
+<td>Laag 3</td>
+<td><code>traceroute<br/>show ip route<br/>show ip route summary</code></td>
+<td>Ontbrekende route, verkeerde volgende hop, routeringslus</td>
+</tr>
+<tr>
+<td>Verbinding geweigerd</td>
+<td>Laag 4</td>
+<td><code>telnet host port<br/>netstat -an<br/>tcpdump</code></td>
+<td>Service luistert niet, firewall geblokkeerd, TCP RST</td>
+</tr>
+<tr>
+<td>Trage prestaties</td>
+<td>Laag 4+</td>
+<td><code>ping (RTT)<br/>iperf3<br/>tcpdump<br/>show interfaces</code></td>
+<td>Hoge latentie, bandbreedtelimiet, TCP-hertransmissies, nul vensters</td>
+</tr>
+<tr>
+<td>Kan de hostnaam niet omzetten</td>
+<td>Laag 7</td>
+<td><code>nslookup<br/>dig<br/>cat /etc/resolv.conf</code></td>
+<td>DNS-server onbereikbaar, verkeerde DNS-configuratie, NXDOMAIN</td>
+</tr>
+<tr>
+<td>Periodieke druppels</td>
+<td>Laag 1/2</td>
+<td><code>ping -f (flood)<br/>show logging<br/>show interfaces</code></td>
+<td>Duplex-mismatch, defecte kabel, STP-reconvergentie</td>
+</tr>
+<tr>
+<td>Werkt soms wel, andere niet</td>
+<td>Meerdere</td>
+<td><code>Extended ping<br/>Packet capture<br/>Interface statistics</code></td>
+<td>Probleem met taakverdeling, ECMP-asymmetrie, overloop van de statustabel</td>
+</tr>
+</tbody>
+</table>
+<h2>Wanneer escaleren</h2>
+<p>Weet wanneer u moet escaleren naar leverancier TAC of senior engineers. Escaleren wanneer:</p>
+<ul class="checklist">
+<li>U heeft alle stappen voor probleemoplossing in uw kennisbank doorlopen</li>
+<li>Voor het probleem zijn toegang/machtigingen vereist die u niet heeft</li>
+<li>Het probleem betreft een softwarefout van de leverancier of een hardwaredefect</li>
+<li>De zakelijke impact is van cruciaal belang en tijdgevoelig</li>
+<li>Meerdere teams moeten samenwerken (applicatie + netwerk + server)</li>
+</ul>
+<div class="tip-box">
+<strong>Voordat u escaleert:</strong>Documenteer alles wat je hebt geprobeerd. TAC-ingenieurs hebben deze informatie nodig om herhaling van uw stappen te voorkomen. Erbij betrekken:<ul>
+<li>Volledige symptoombeschrijving</li>
+<li>Tijdlijn van wanneer het probleem is begonnen</li>
+<li>Er worden diagnostische opdrachten uitgevoerd en hun uitvoer</li>
+<li>Configuratieback-ups</li>
+<li>Pakketopnamen (indien relevant)</li>
+<li>Wat je al hebt geprobeerd</li>
+</ul>
+</div>
+<h2>Bouw uw persoonlijke kennisbasis op</h2>
+<p>Elke probleemoplossingssessie is een leermogelijkheid. Bouw een persoonlijke kennisbank:</p>
+<h3>1. Maak een logboek voor probleemoplossing</h3>
+<div class="command-box">
+<code># Example structure
+~/troubleshooting-journal/
+├── 2026-01-15-duplex-mismatch.md
+├── 2026-01-22-mtu-black-hole.md
+├── 2026-02-02-tcp-window-exhaustion.md
+└── README.md  # Index of all issues
+
+# Each file contains:
+# - Symptom
+# - Diagnostic steps
+# - Root cause
+# - Resolution
+# - Lessons learned
+# - Related tickets/documentation
+</code>
+</div>
+<h3>2. Bouw een commando-spiekbriefje</h3>
+<p>Organiseer veelgebruikte opdrachten per scenario, zodat u ze snel kunt raadplegen tijdens het oplossen van problemen.</p>
+<h3>3. Documenteer uw netwerk</h3>
+<ul>
+<li>Topologiediagrammen (laag 2 en laag 3)</li>
+<li>Documentatie van het IP-adresschema</li>
+<li>VLAN-toewijzingen</li>
+<li>Standaardconfiguraties (sjablonen)</li>
+<li>Bekende goede basislijnen (interfacestatistieken vóór problemen)</li>
+</ul>
+<h2>Veel voorkomende antipatronen die u moet vermijden</h2>
+<div class="danger-box">
+<h3>❌ NIET DOEN: willekeurige wijzigingen aanbrengen zonder diagnose</h3>
+<p>Het veranderen van configuraties zonder het probleem te begrijpen, maakt de zaken vaak erger of maskeert het echte probleem.</p>
+</div>
+<div class="danger-box">
+<h3>❌ NIET DOEN: Ga ervan uit dat het netwerk altijd de schuld heeft</h3>
+<p>Vaak zijn 'netwerkproblemen' problemen aan de applicatie-, server- of clientzijde. Verzamel bewijsmateriaal voordat u de schuld aanvaardt.</p>
+</div>
+<div class="danger-box">
+<h3>❌ NIET DOEN: Sla het documenteren van uw stappen voor probleemoplossing over</h3>
+<p>Je verspilt tijd met het herhalen van tests die je al hebt gedaan, of je kunt niet aan collega's uitleggen wat je hebt geprobeerd.</p>
+</div>
+<div class="danger-box">
+<h3>❌ NIET DOEN: Negeer periodieke problemen</h3>
+<p>Periodieke problemen zijn vaak vroege waarschuwingssignalen voor een naderende mislukking. Onderzoek ze voordat ze kritisch worden.</p>
+</div>
+<div class="danger-box">
+<h3>❌ NIET DOEN: Verhelp de symptomen in plaats van de hoofdoorzaken</h3>
+<p>Het opnieuw opstarten van een apparaat kan de service herstellen, maar als u er niet achter komt WAAROM het opnieuw moet worden opgestart, zal het probleem zich opnieuw voordoen.</p>
+</div>
+<h2>Samenvatting: De systematische checklist voor probleemoplossing</h2>
+<div class="success-box">
+<h3>✓ Voordat u begint</h3>
+<ul class="checklist">
+<li>Beantwoord de vijf belangrijkste vragen (Wat is er veranderd? Wie heeft er last van? Constant of met tussenpozen? Reproduceerbaar? Wat ziet de andere kant?)</li>
+<li>Verzamel de eerste symptomen en gebruikersrapporten</li>
+<li>Controleer op recente wijzigingen of onderhoud</li>
+</ul>
+<h3>✓ Tijdens probleemoplossing</h3>
+<ul class="checklist">
+<li>Methodisch werken via OSI-lagen (bottom-up of top-down)</li>
+<li>Verander ÉÉN variabele tegelijk tijdens het testen</li>
+<li>Documenteer elke test en het resultaat ervan</li>
+<li>Gebruik pakketopnamen om het daadwerkelijke verkeersgedrag te zien</li>
+<li>Vergelijk met bekende-goede basislijnen</li>
+</ul>
+<h3>✓ Na oplossing</h3>
+<ul class="checklist">
+<li>Controleer of de oplossing het probleem daadwerkelijk heeft opgelost</li>
+<li>Documenteer de hoofdoorzaak en oplossing</li>
+<li>Update uw kennisbank</li>
+<li>Als de configuratie is gewijzigd, update dan de documentatie</li>
+<li>Denk eens na: had monitoring dit eerder kunnen opmerken?</li>
+</ul>
+</div>
+<h2>Conclusie</h2>
+<p>Netwerkprobleemoplossing is zowel wetenschap als kunst. De wetenschap volgt een systematische methodologie, gebruikt diagnostische hulpmiddelen correct en begrijpt protocollen. De kunst is om op basis van de symptomen te weten welke tests je als eerste moet uitvoeren, patronen uit ervaring te herkennen en te weten wanneer je moet escaleren.</p>
+<p>Door de systematische aanpak te volgen die in dit artikel wordt beschreven (de juiste vragen stellen, methodisch te werk gaan via het OSI-model, uw stappen documenteren en van elk probleem leren), wordt u efficiënter in het oplossen van problemen en vermijdt u de veelvoorkomende valkuilen die leiden tot tijdverspilling en onjuiste oplossingen.</p>
+<p><strong>Herinneren:</strong>Het doel is niet alleen om de service te herstellen, maar ook om te begrijpen WAAROM de service is mislukt, zodat u kunt voorkomen dat dit opnieuw gebeurt.</p>
+<hr style="margin-top: 40px;"/>
+<p style="text-align: center; color: #6c757d;">
+<em>Laatst bijgewerkt: 2 februari 2026 | Auteur: Baud9600 Technisch team</em>
+</p>
+</div>

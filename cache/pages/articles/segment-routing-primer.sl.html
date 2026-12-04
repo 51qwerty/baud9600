@@ -1,0 +1,121 @@
+.. naslov: Segment Routing Primer — SR-MPLS in SRv6
+.. slug: segment-routing-primer
+.. datum: 2026-04-07 12:00:00 UTC
+.. oznake: segmentno usmerjanje, sr-mpls, srv6, mpls, prometni inženiring, mreženje
+.. kategorija: Članki
+.. povezava:
+.. opis: Praktični vodnik za arhitekturo segmentnega usmerjanja, sklade oznak SR-MPLS, SRv6 SID in glavo segmentnega usmerjanja, prometni inženiring SR-TE in primerjavo z RSVP-TE.
+.. vrsta: besedilo
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Primer usmerjanja segmentov — SR-MPLS in SRv6</h2>
+<p>Izvorno usmerjanje brez stanja posameznega toka: kako SR nadomešča RSVP-TE, kaj počnejo Node-SID-ji in Adj-SID-ji, kako SRv6 kodira navodila v naslovih IPv6 in kje se SR-TE prilega prometnemu inženiringu.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="rsvp-problem">1. Težava z RSVP-TE</h3>
+<p>RSVP-TE (protokol za rezervacijo virov – prometni inženiring,<a href="https://www.rfc-editor.org/rfc/rfc3209" target="_blank">RFC 3209</a>) je omogočil ekspliciten nadzor poti v omrežjih MPLS, vendar je uvedel znatno kompleksnost delovanja:</p>
+<ul>
+<li><strong>Stanje na pretok:</strong>Vsak LSP zahteva stanje na vsakem usmerjevalniku na poti (sporočila RSVP PATH in RESV). V omrežju s tisoči LSP tranzitni usmerjevalniki vzdržujejo ogromne tabele mehkega stanja, ki jih je treba nenehno osveževati.</li>
+<li><strong>Signalizacija na glavi:</strong>Vstopni (glavni) usmerjevalnik signalizira pot prek RSVP. Vsaka sprememba topologije zahteva ponovno signalizacijo, kar ustvarja stroške konvergence.</li>
+<li><strong>Razširljivost:</strong>Število LSP-jev raste z O(N²) za polno mrežo in vsak LSP porabi vnose LFIB na vsakem tranzitnem usmerjevalniku.</li>
+<li><strong>Kompleksnost hitre preusmeritve:</strong>RSVP-FRR (RFC 4090) ščiti LSP-je z vnaprej izračunanimi obvozi ali tuneli za obvod objektov – funkcija, ki deluje, vendar doda še eno plast stanja.</li>
+</ul>
+<p>Usmerjanje segmenta (<a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>) v celoti odpravi stanje na pretok v tranzitnih vozliščih. Izvorni usmerjevalnik kodira celotno pot posredovanja kot urejen seznam<em>segmente</em>v sami glavi paketa. Tranzitni usmerjevalniki obdelujejo samo aktivni segment in ne potrebujejo stanja LSP.</p>
+<h3 id="sr-architecture">2. Arhitektura SR (RFC 8402)</h3>
+<p>A <em>segment</em>je navodilo, ki usmerjevalniku pove, kako naj posreduje paket — lahko pomeni "pojdi na to vozlišče", "izhod na tej specifični sosednji lokaciji" ali "uporabi to iskanje VPN." Segmenti so identificirani z identifikatorji segmentov (SID). Urejeni seznam SID-jev je<em>seznam segmentov</em>(ali seznam SID). Aktivni segment se obdela pri vsakem skoku; ko je obdelava končana, se segment odstrani in naslednji postane aktiven.</p>
+<p>Obstajata dve različici podatkovne ravnine:</p>
+<ul>
+<li><strong>SR-MPLS</strong>: SID-ji so oznake MPLS. Seznam segmentov je sklad oznak. Združljivost nazaj z obstoječo strojno opremo MPLS.</li>
+<li><strong>SRv6</strong>: SID-ji so 128-bitni naslovi IPv6. Seznam segmentov se prenaša v glavi usmerjanja segmenta (SRH, razširitvena glava IPv6). IPv6-native; MPLS ni potreben.</li>
+</ul>
+<h3 id="sr-mpls">3. SR-MPLS: Node-SID-ji, Adj-SID-ji in SRGB</h3>
+<p>SR-MPLS (<a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>) definira dve temeljni vrsti SID, ki ju oglašuje IS-IS (<a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>) ali OSPF (<a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>) kot razširitve TLV:</p>
+<table>
+<tr><th>Vrsta SID</th><th>Področje uporabe</th><th>Stabilnost</th><th>Pomen</th></tr>
+<tr><td><strong>Vozlišče-SID</strong></td><td>Globalno (SRGB)</td><td>Vztrajen</td><td>"Dostavi v to vozlišče po najkrajši poti IGP." Vsak usmerjevalnik ima en SID vozlišča na povratno zanko/ID usmerjevalnika. Vsi usmerjevalniki v domeni SR morajo programirati to oznako.</td></tr>
+<tr><td><strong>Sosedstvo-SID</strong>(Adj-SID)</td><td>Lokalno (SRLB ali dinamično)</td><td>Efemerno (na sejo)</td><td>"Posreduj ta poseben vmesnik temu določenemu sosedu." Uporablja se za vsiljevanje paketa na določeno povezavo ne glede na najkrajšo pot.</td></tr>
+<tr><td><strong>Anycast-SID</strong></td><td>Globalno</td><td>Vztrajen</td><td>V skupni rabi z nizom vozlišč (npr. skupina anycast reflektorjev poti ali podatkovnih centrov PoP). Paketi se dostavijo najbližjemu članu.</td></tr>
+</table>
+<p>The<strong>SRGB</strong>(Globalni blok usmerjanja segmenta) je obseg oznak, rezerviran za globalno pomembne SID-je. Običajna privzeta vrednost je 16000–23999 (Cisco, Juniper), čeprav jo je mogoče konfigurirati. SID-ji vozlišč so kodirani kot<em>vrednosti indeksa</em>(npr. indeks 100) in razrešen v oznako z dodajanjem indeksa k osnovi SRGB (npr. 16000 + 100 = oznaka 16100). Vsi usmerjevalniki morajo uporabljati isti SRGB, da so globalni SID-ji dosledni – neujemajoči se SGRB-ji med prodajalci ali konfiguracijami povzročajo napačno označevanje.</p>
+<div class="callout warn">
+<strong>Adj-SID-ji so lokalni in niso stabilni pri vnovičnih zagonih ali preklopih povezav.</strong>Nikoli ne uporabljajte Adj-SID v statičnem pravilniku SR ali ga vztrajajte v operativnih skriptih. Uporabite Node-SID za stabilne poti in Adj-SID samo znotraj dinamično izračunanih poti SR-TE, kjer krmilnik sledi trenutnim vrednostim.</div>
+<p><strong>Primer sklada nalepk SR-MPLS</strong>— pošiljanje prometa od R1 do R5 prek R3 (eksplicitna točka poti), izogibanje neposredni poti R1→R5:</p>
+<pre>Ingress R1 pushes: [Node-SID(R3)] [Node-SID(R5)]
+  R1→R2: outer label = SID(R3), inner = SID(R5)
+  R2→R3: pops SID(R3) (PHP or explicit-null)
+  R3 sees top label = SID(R5); forwards on shortest path to R5
+  R5 pops SID(R5); delivers to local application</pre>
+<h3 id="srv6">4. SRv6: SID-ji kot naslovi IPv6</h3>
+<p>SRv6 (<a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>) kodira SID-je kot 128-bitne naslove IPv6, strukturirane kot:</p>
+<pre>| Locator (e.g., /48) | Function (operator-defined, typically 16 bits) | Argument (remaining bits) |</pre>
+<ul>
+<li><strong>Lokator</strong>: Predpona IPv6 za usmerjanje, dodeljena vozlišču. Tranzitni usmerjevalniki običajno usmerjajo proti tej predponi. Lokator je objavljen v IGP.</li>
+<li><strong>funkcija</strong>: Identificira določeno operacijo za izvedbo na končni točki SID. Primeri: End (posredovanje na naslednji SID), End.X (posredovanje določene sosednje povezave), End.DT4 (decap in iskanje v tabeli IPv4 — uporablja se za IPv4 VPN), End.DX2 (decap in navzkrižna povezava L2).</li>
+<li><strong>Argument</strong>: Izbirni dodatni kontekst za funkcijo (npr. ID toka za entropijo).</li>
+</ul>
+<p>Seznam segmentov se prenaša v<strong>SRH</strong>(Glava usmerjanja segmenta,<a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>) — glava razširitve IPv6 z naslednjo glavo = 43 (glava usmerjanja), vrsto usmerjanja = 4. SRH vsebuje:</p>
+<ul>
+<li>Levi segment (SL): indeks na seznam segmentov, ki kaže na aktivni SID</li>
+<li>Oznaka: namig za klasifikacijo toka</li>
+<li>Seznam segmentov[0..n]: urejeni SID-ji (zadnji SID je cilj)</li>
+</ul>
+<p>V vsakem vozlišču, ki pozna SR, če se cilj IPv6 ujema z lokalnim SID-om, vozlišče izvede funkcijo SID-a, zmanjša segment levo in kopira seznam segmentov [segment levo] v IPv6 DA pred posredovanjem.</p>
+<h3 id="sr-te">5. Prometna tehnika s SR-TE</h3>
+<p>SR-TE (<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>— SR Policy Architecture) nadomešča RSVP-TE LSP z<em>Politike SR</em>, od katerih je vsak opredeljen z:</p>
+<ul>
+<li><strong>Glavni del</strong>: Vhodno vozlišče, ki instancira pravilnik</li>
+<li><strong>barva</strong>: 32-bitni identifikator, ki se uporablja za povezovanje prometa (prek razširjene skupnosti BGP Color) s pravilnikom</li>
+<li><strong>Končna točka</strong>: ciljno vozlišče</li>
+<li>Eno ali več<strong>poti kandidatov</strong>, vsak s ponderiranim seznamom segmentov</li>
+</ul>
+<p>Poti kandidatov izračuna glavni del (z uporabo lokalnega CSPF/PCE) ali pa jih razdeli centralizirani SR-PCE/krmilnik prek PCEP (<a href="https://www.rfc-editor.org/rfc/rfc5440" target="_blank">RFC 5440</a>) ali pravilnik BGP SR (glejte<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>§8). To v celoti odpravi signalno ravnino RSVP, hkrati pa ohrani eksplicitni nadzor poti.</p>
+<p><strong>Naslednji skok na zahtevo (ODN)</strong>je funkcija SR-TE, pri kateri glavna enota samodejno vzpostavi politiko SR, ko pot BGP prispe z določeno barvno skupnostjo, brez predhodnega zagotavljanja — omogoča samodejno usmerjanje prometa za VPN-je in predpone CDN.</p>
+<h3 id="comparison">6. SR-MPLS proti SRv6 proti RSVP-TE</h3>
+<table>
+<tr><th></th><th>SR-MPLS</th><th>SRv6</th><th>RSVP-TE</th></tr>
+<tr><td>Podatkovna ravnina</td><td>Sklad oznak MPLS</td><td>Glava razširitve IPv6 + SRH</td><td>Sklad oznak MPLS</td></tr>
+<tr><td>Stanje na pretok pri tranzitu</td><td>Noben</td><td>Noben</td><td>Da (mehko stanje RSVP)</td></tr>
+<tr><td>Protokol signalizacije</td><td>Razširitve IGP (IS-IS/OSPF).</td><td>razširitve IGP</td><td>RSVP-TE (PATH/RESV)</td></tr>
+<tr><td>HW združljivost</td><td>Vsak MPLS HW</td><td>Zahteva ASIC, ki podpira SRv6</td><td>Vsak MPLS HW</td></tr>
+<tr><td>Režijski stroški na paket</td><td>4 B na etiketo</td><td>8 + 16n B (SRH z n SID-ji)</td><td>0 (oznaka MPLS je že v skladu)</td></tr>
+<tr><td>VPN podpora</td><td>Prek oznak MPLS VPN</td><td>End.DT4/DT6/DX2 SID funkcije</td><td>Prek oznak MPLS VPN</td></tr>
+<tr><td>Hitra preusmeritev</td><td>TI-LFA (neodvisen od topologije, brez predkonfiguracije)</td><td>TI-LFA</td><td>RSVP-FRR (prednastavljen obvod)</td></tr>
+<tr><td>Zrelost uvajanja</td><td>Razširjeno v SP/DC</td><td>Gojenje; Podpora za ASIC še zori</td><td>Zrelo, a propadajoče</td></tr>
+</table>
+<h3 id="references">Reference</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>— Arhitektura usmerjanja segmentov</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>— Segmentno usmerjanje s podatkovno ravnino MPLS</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>— Razširitve OSPF za usmerjanje segmentov</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>— Razširitve IS-IS za usmerjanje segmentov</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8669" target="_blank">RFC 8669</a>— Razširitve SID predpone usmerjanja segmenta za BGP</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>— IPv6 Segment Routing Header (SRH)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>— Omrežno programiranje segmentnega usmerjanja prek IPv6 (SRv6).</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9252" target="_blank">RFC 9252</a>— Storitve prekrivanja BGP, ki temeljijo na usmerjanju segmentov prek IPv6 (SRv6)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>— Arhitektura politike usmerjanja segmentov</li>
+<li><a href="https://datatracker.ietf.org/wg/spring/documents/" target="_blank">Delovna skupina IETF SPRING</a>— Izvorno usmerjanje paketov v omrežju (aktivni osnutki SR)</li>
+</ul>
+</div>
+</div>
+</div>

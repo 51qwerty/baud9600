@@ -1,0 +1,108 @@
+
+
+.. título: Validación de origen de ruta RPKI y BGP
+.. slug: rpki-bgp-validación-de-origen-de-ruta
+.. fecha: 2026-04-07 12:00:00 UTC
+.. etiquetas: rpki, bgp, seguridad, enrutamiento, secuestro de rutas, roa
+.. categoría: Artículos
+.. enlace:
+.. descripción: Cómo RPKI y la validación del origen de la ruta protegen a BGP de secuestros y fugas de rutas, cubriendo ROA, estados de validación, el protocolo RTR y estadísticas de implementación.
+.. tipo: texto
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+.state-valid   { color: #276227; font-weight: 600; }
+.state-invalid { color: #b91c1c; font-weight: 600; }
+.state-unknown { color: #92400e; font-weight: 600; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Validación del origen de ruta RPKI y BGP</h2>
+<p>Cómo la infraestructura de clave pública de recursos previene los secuestros de rutas, cubriendo la cadena de confianza ROA, los estados de validación, el protocolo RTR y la situación actual de la implementación.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="problem">1. Por qué BGP no tiene validación de origen nativo</h3>
+<p>BGP fue diseñado para una Internet cooperativa donde se confiaba en todos los participantes. Un enrutador acepta un mensaje de ACTUALIZACIÓN y lo propaga sin verificación criptográfica de que el AS de origen esté realmente autorizado a anunciar esos prefijos de IP. Esto significa que cualquier AS (a través de una mala configuración o malicia) puede anunciar los prefijos de otra persona, y ese anuncio puede propagarse globalmente en cuestión de minutos.</p>
+<p>Incidentes notables que aceleraron la adopción de RPKI:</p>
+<ul>
+<li><strong>2008 - Pakistán Telecom:</strong>PTCL anunció accidentalmente un prefijo más específico para el espacio de direcciones de YouTube (208.65.153.0/24), bloqueando a YouTube a nivel mundial durante aproximadamente 2 horas antes de que los proveedores ascendentes retiraran la ruta.</li>
+<li><strong>2010 - Telecomunicaciones de China:</strong>China Telecom originó ~50.000 prefijos pertenecientes a redes militares, gubernamentales y comerciales de EE. UU. durante ~18 minutos. Nunca se confirmó si fue accidental o deliberado.</li>
+<li><strong>2018 – Secuestro de DNS de Amazon Route 53:</strong>Un atacante utilizó BGP para secuestrar 205.251.196.0/24 (DNS de Amazon), redirigiendo el tráfico de billeteras de criptomonedas para robar fondos. El ataque utilizó una ACTUALIZACIÓN BGP de eNet (AS10297).</li>
+<li><strong>2019: tráfico europeo redireccionado a través de China Telecom:</strong>El tráfico móvil europeo (incluidos Vodafone y Swisscom de Suiza) fue desviado a través de China Telecom durante aproximadamente 2 horas debido a una fuga de ruta BGP.</li>
+</ul>
+<h3 id="rpki-trust">2. La jerarquía de confianza de RPKI</h3>
+<p>RPKI (<a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">RFC 6480</a>) crea una jerarquía de certificados X.509 que reflejan cómo se delega el espacio de direcciones IP:</p>
+<ol>
+<li><strong>IANA</strong>sostiene el ancla de confianza raíz. Emite certificados de recursos para los cinco RIR (ARIN, RIPE NCC, APNIC, LACNIC, AFRINIC), cada uno de los cuales cubre su espacio de direcciones.</li>
+<li><strong>RIR</strong>emitir certificados a sus miembros (ISP, empresas) para el espacio de direcciones que poseen esos miembros.</li>
+<li><strong>Miembros</strong>emitir certificados de entidad final (EE) y firmar<em>Autorizaciones de origen de ruta</em>(ROA): certificaciones firmadas que autorizan a un ASN específico a originar prefijos específicos.</li>
+</ol>
+<p>Los verificadores descargan esta jerarquía de objetos firmados desde cinco repositorios RIR (más cualquier repositorio delegado), validan la cadena de certificados y crean una tabla de carga útil ROA (VRP) validada. Luego, los enrutadores consultan un caché RPKI local a través del<em>protocolo RTR</em> (<a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a>) para obtener esta tabla y realizar la validación de origen en las ACTUALIZACIONES de BGP entrantes.</p>
+<h3 id="roa">3. Autorizaciones de origen de ruta (EER)</h3>
+<p>UN ROA (<a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">RFC 6482</a>) es un objeto firmado que contiene tres campos:</p>
+<ul>
+<li><strong>ASN</strong>: El Sistema Autónomo autorizado para originar el prefijo.</li>
+<li><strong>Prefijo</strong>: El prefijo IP (IPv4 o IPv6) que se autoriza.</li>
+<li><strong>longitud máxima</strong>: La longitud máxima de prefijo que la ASN está autorizada a anunciar. Si no se especifica, sólo se autoriza el prefijo exacto. Si se establece, por ejemplo, 24 para un prefijo /20, la ASN también puede anunciar cualquier prefijo más específico entre /20 y /24.</li>
+</ul>
+<div class="callout warn">
+<strong>maxLength es un vector de configuración errónea común.</strong>Configurar maxLength = 32 (IPv4) o maxLength = 128 (IPv6) en un ROA permite que el ASN anuncie cualquier subred más específica, incluidas las rutas de host /32 que podrían usarse en un secuestro. Mejor práctica: establezca maxLength en el prefijo más largo que realmente anuncie (a menudo la misma longitud que el prefijo).</div>
+<p>Una única ROA puede autorizar múltiples prefijos para el mismo ASN, pero una ROA no puede autorizar múltiples ASN para un solo prefijo. Para permitir que un ASN secundario (por ejemplo, un proveedor de tránsito o CDN) origine su prefijo, cree un ROA separado para ese ASN.</p>
+<h3 id="validation-states">4. Estados de Validación</h3>
+<p>Cuando un enrutador recibe una ACTUALIZACIÓN de BGP, realiza la validación de origen (<a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">RFC 6811</a>) contra su tabla VRP local:</p>
+<table>
+<tr><th>Estado</th><th>Condición</th><th>Tratamiento típico de preferencia local</th></tr>
+<tr><td><span class="state-valid">Válido</span></td><td>Al menos un ROA cubre el prefijo (prefijo ⊆ prefijo de ROA Y longitud de prefijo ≤ maxLength) Y el ASN del ROA coincide con el ASN de origen de la ACTUALIZACIÓN de BGP</td><td>+20 o preferido (común)</td></tr>
+<tr><td><span class="state-invalid">Inválido</span></td><td>Al menos una ROA cubre el prefijo, pero ninguna ROA de cobertura tiene un ASN coincidente y una longitud máxima ≥ la longitud del prefijo anunciada.</td><td>Establezca local-pref 0 o elimine (elección del operador; RFC 6811 recomienda permitir pero marcar)</td></tr>
+<tr><td><span class="state-unknown">Extraviado</span></td><td>No existe ningún ROA que cubra el prefijo anunciado</td><td>Sin cambios (tratado como antes de que existiera RPKI)</td></tr>
+</table>
+<p>La idea clave:<em>Inválido</em>es una evidencia más fuerte de un problema que<em>Extraviado</em>. NotFound simplemente significa que el propietario del prefijo aún no ha creado un ROA. No válido significa que existe un ROA que dice que este ASN es<em>no</em>autorizado: una fuerte señal de mala configuración o secuestro.</p>
+<h3 id="rtr">5. El Protocolo RTR</h3>
+<p>Los enrutadores no validan las cadenas de certificados X.509 por sí mismos; eso sería computacionalmente costoso y requeriría mantener un caché RPKI completo. En cambio, un dedicado<em>validador RPKI</em>(Routinator, OctoRPKI, Fort, rpki-client) descarga y valida el repositorio RPKI completo y exporta solo las cargas útiles ROA validadas (VRP) resultantes a los enrutadores a través del protocolo RTR (<a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a>).</p>
+<p>RTR utiliza TCP (puerto 323 asignado por IANA; validadores como Routinator utilizan de forma predeterminada el puerto 3323 para evitar requerir privilegios de root) con un mecanismo de sincronización incremental: el validador envía números de serie y los enrutadores solicitan solo el delta desde su última sincronización. Esto mantiene el ancho de banda bajo incluso para tablas VRP grandes (actualmente ~400.000+ entradas IPv4 a nivel mundial).</p>
+<h3 id="deployment">6. Despliegue y Estadísticas</h3>
+<p>A principios de 2026, la implementación de RPKI ha alcanzado una escala significativa:</p>
+<ul>
+<li>Más del 50% de los prefijos IPv4 enrutados globalmente tienen al menos un ROA que cubre (frente a ~10% en 2019).</li>
+<li>La mayoría de los ISP de nivel 1 y 2 ahora realizan la validación del origen de la ruta y eliminan o restan prioridad a las rutas no válidas.</li>
+<li>MANRS (Normas mutuamente acordadas para la seguridad de enrutamiento) requiere la creación de RPKI ROA como requisito previo para ser miembro y publica un panel de conformidad por AS.</li>
+</ul>
+<p>Estadísticas en vivo:<a href="https://rpki-monitor.antd.nist.gov/" target="_blank">Monitor NIST RPKI</a>, <a href="https://www.rov.rpki.net/" target="_blank">ROV++</a>, <a href="https://stats.labs.apnic.net/rpki" target="_blank">Estadísticas de APNIC RPKI</a>.</p>
+<h3 id="beyond-rov">7. Más allá del ROV: ASPA y BGPsec</h3>
+<p>La validación del origen de la ruta RPKI solo verifica que la<em>origen ASN</em>está autorizado a anunciar el prefijo. No valida el AS_PATH: un atacante aún puede construir un AS_PATH falso con un AS de origen legítimo al final. Dos estándares del IETF abordan esto:</p>
+<ul>
+<li><strong>BGPsec</strong> (<a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a>): Cada AS en la ruta firma criptográficamente la ACTUALIZACIÓN, creando una cadena de custodia inquebrantable. Requiere que todos los AS de tránsito admitan BGPsec, una barrera de implementación importante. Rara vez implementado a partir de 2026.</li>
+<li><strong>ASPA</strong>(Autorización del Proveedor del Sistema Autónomo,<a href="https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-profile/" target="_blank">borrador-ietf-sidrops-aspa-perfil</a>): Un AS firma un objeto que enumera sus proveedores ascendentes autorizados. Los verificadores pueden detectar rutas sin valles no válidas (por ejemplo, un cliente que anuncia rutas como si fuera un proveedor). Más sencillo de implementar que BGPsec y ganando terreno a partir de 2025-2026.</li>
+</ul>
+<h3 id="references">Referencias</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">RFC 6480</a>— Una infraestructura para respaldar el enrutamiento seguro de Internet (descripción general de RPKI)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">RFC 6482</a>— Un perfil para las autorizaciones de origen de ruta (EER)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">RFC 6811</a>— Validación del origen del prefijo BGP</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a>— El protocolo RPKI a enrutador, versión 1 (RTR)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8416" target="_blank">RFC 8416</a>— Gestión simplificada de recursos de números de Internet locales con RPKI (SLURM — anulaciones locales)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9286" target="_blank">RFC 9286</a>— Manifiestos para la infraestructura de clave pública de recursos (RPKI)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a>— Especificación del protocolo BGPsec</li>
+<li><a href="https://www.manrs.org/" target="_blank">MANOS</a>— Normas mutuamente acordadas para la seguridad del enrutamiento</li>
+<li><a href="https://rpki.cloudflare.com/" target="_blank">Portal RPKI de Cloudflare</a>— búsqueda de ROA en vivo</li>
+</ul>
+</div>
+</div>
+</div>

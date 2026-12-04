@@ -1,0 +1,28 @@
+{
+  "num": 5819,
+  "title": "IMAP4 Extension for Returning STATUS Information in Extended LIST",
+  "authors": [
+    "A. Melnikov",
+    "T. Sirainen"
+  ],
+  "date": "March 2010",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This RFC introduces an extension to the IMAP4 LIST command to allow clients to request STATUS information (such as total messages and unseen messages) for mailboxes in a single round trip. This eliminates the need for clients to perform a separate STATUS command for each mailbox returned by LIST, thereby reducing bandwidth usage and improving performance, especially in non-pipelined environments. Key Concepts: The extension adds a new 'STATUS' return option to the LIST command, enabling the server to return both LIST and STATUS responses for each matching mailbox. The server must include the \\NoSelect attribute if a mailbox cannot be selected and thus cannot provide STATUS data. Technical Details: The extension uses the RETURN option in the LIST command, with a syntax that allows specifying which STATUS attributes (e.g., MESSAGES, UNSEEN) to return. The server returns untagged LIST responses followed by untagged STATUS responses for each selectable mailbox. If a mailbox is not selectable, the LIST response includes the \\NoSelect flag and no STATUS response is sent. Updates or Improvements: This RFC improves efficiency by consolidating multiple client-server interactions (LIST + STATUS) into one command, reducing round trips and bandwidth. It also addresses a common performance issue in IMAP clients that previously issued numerous STATUS commands after LIST. Practical Implications: IMAP clients can now efficiently display mailbox statistics (e.g., message counts) without significant performance degradation, leading to better user experience. Servers must handle the additional load of fetching STATUS data during LIST operations but can manage it using buffering and resource control.",
+  "abstract": "Purpose and Motivation: This RFC introduces an extension to the IMAP4 LIST command to allow clients to request STATUS information (such as total messages and unseen messages) for mailboxes in a single round trip. This eliminates the need for clients to perform a separate STATUS command for each mail...",
+  "keywords": [
+    "IMAP4",
+    "LIST command",
+    "STATUS command",
+    "mailbox statistics",
+    "performance optimization",
+    "round trip reduction",
+    "RFC 5819"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC5819",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

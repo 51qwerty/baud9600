@@ -1,0 +1,29 @@
+{
+  "num": 3430,
+  "title": "Simple Network Management Protocol (SNMP) over Transmission Control Protocol (TCP) Transport Mapping",
+  "authors": [
+    "J. Schoenwaelder",
+    "U Braunschweig"
+  ],
+  "date": "December 2002",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation: This document defines a transport mapping for using the Simple Network Management Protocol (SNMP) over TCP, enabling more efficient bulk data transfers compared to UDP. It is designed to address limitations of SNMP over UDP when handling large volumes of management data, reducing latency and improving throughput. The mapping is optional and extends the SNMP transport framework specified in RFC 3417.\n\nKey Concepts: SNMP over TCP uses a persistent TCP connection for multiple request-response exchanges, with messages serialized using BER encoding. Message boundaries are preserved through length fields in the BER-encoded data, ensuring proper framing. The transport supports full-duplex communication, allowing out-of-order responses and concurrent message exchanges. Well-known ports (161 for command responders, 162 for notification receivers) are recommended for consistency.\n\nTechnical Details: Each SNMP message is serialized into a single BER-encoded message and sent over a TCP connection without interleaving. Receiving engines use the length field to separate messages, and loss of framing results in connection closure. TCP connection management is handled by SNMP applications: command generators initiate connections to responders, and notification originators connect to receivers. Connections may be closed at any time by either party to manage resource usage. SNMP engines must support messages of at least 8192 octets.\n\nUpdates or Improvements: This document enhances the SNMP transport framework by adding a TCP-based transport mapping, improving efficiency for bulk operations. It updates the transport mapping specifications in RFC 3417 by introducing TCP-specific behaviors, such as persistent connections, message framing via length fields, and connection management policies.\n\nPractical Implications: SNMP over TCP is ideal for environments requiring large data transfers, such as configuration backups or bulk monitoring. It reduces network overhead from frequent small packets but increases resource usage due to connection maintenance. Implementations must balance performance and resource constraints. This mapping is not mandatory, and SNMP engines must still support SNMP over UDP as a fallback.",
+  "abstract": "Purpose and Motivation: This document defines a transport mapping for using the Simple Network Management Protocol (SNMP) over TCP, enabling more efficient bulk data transfers compared to UDP. It is designed to address limitations of SNMP over UDP when handling large volumes of management data, redu...",
+  "keywords": [
+    "SNMP",
+    "TCP",
+    "transport mapping",
+    "BER encoding",
+    "message framing",
+    "bulk transfer",
+    "connection management",
+    "network management"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC3430",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

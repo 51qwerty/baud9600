@@ -1,0 +1,21 @@
+{
+  "num": 8275,
+  "title": "In many environments, inheritable NFSv4 Access Control Entries (ACEs) can be rendered ineffective by the application of the per-process file mode creation mask (umask). This can be addressed by transmitting the umask and create mode as separate pieces of data, allowing the server to make more intelligent decisions about the permissions to set on new files. This document proposes a protocol extension to accomplish that.",
+  "authors": [
+    "J. Fields",
+    "A. Gruenbacher",
+    "Red Hat"
+  ],
+  "date": "December 2017",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC addresses a longstanding limitation in NFSv4 where inheritable Access Control Entries (ACEs) are often overridden by the client-side umask during file creation, leading to unintended or inconsistent permission settings. The motivation stems from environments requiring strict access control policies, where server-enforced ACLs must be respected regardless of client-side umask values. By decoupling the umask from the create mode, the server can apply permissions more predictably and securely based on both the client's intent and the server's access control policies.\n\nKey Concepts:  \nThe core concept is the introduction of a new NFSv4.1+ protocol operation that allows clients to send the create mode and umask as separate parameters during file creation. This enables the server to apply the umask after considering inheritable ACEs, ensuring that the final file permissions reflect the intended access control policy. The server uses both the create mode and the umask to compute the effective permissions, preserving the integrity of ACLs.\n\nTechnical Details:  \nDuring file creation, the client sends the requested create mode and the umask as distinct fields in the NFSv4.1 CREATE or CREATE4 operation. The server computes the final file permissions by first applying the inheritable ACEs to the create mode, then applying the umask to remove any bits that should be restricted. This allows the server to enforce access control policies consistently across heterogeneous clients and environments.\n\nUpdates or Improvements:  \nThis RFC updates NFSv4.1 by extending the CREATE operation to include separate umask and create mode fields, replacing the previous behavior where the umask was applied before ACL processing. It improves upon RFC 7862 by providing a more robust mechanism for preserving inheritable ACLs in environments with strict security requirements. It does not obsolete prior RFCs but enhances the security and predictability of file permission enforcement in NFSv4 deployments.",
+  "abstract": "Purpose and Motivation:  \nThis RFC addresses a longstanding limitation in NFSv4 where inheritable Access Control Entries (ACEs) are often overridden by the client-side umask during file creation, leading to unintended or inconsistent permission settings. The motivation stems from environments requir...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC8275",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

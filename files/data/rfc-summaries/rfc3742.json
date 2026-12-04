@@ -1,0 +1,23 @@
+{
+  "num": 3742,
+  "title": "Limited Slow-Start for TCP with Large Congestion Windows",
+  "authors": [
+    "S. Floyd"
+  ],
+  "date": "February 2004",
+  "status": "EXPERIMENTAL",
+  "category": "Transport",
+  "summary": "Purpose and Motivation: This document proposes an optional modification to TCP's slow-start mechanism for connections with large congestion windows, aiming to prevent excessive packet loss and improve performance by limiting the rate at which the congestion window grows during slow-start. The motivation arises from the fact that standard slow-start can increase the congestion window by thousands of segments in a single round-trip time, leading to massive packet drops and poor recovery behavior. Key Concepts: Limited Slow-Start introduces a parameter 'max_ssthresh' that caps the maximum increase in the congestion window per round-trip time during slow-start when the window exceeds this threshold. The growth rate is dynamically adjusted based on the current window size relative to max_ssthresh, ensuring a smoother and more controlled increase. Technical Details: For cwnd ≤ max_ssthresh, standard slow-start applies (cwnd += MSS per ACK). For cwnd > max_ssthresh, the increase per ACK is reduced to int(MSS / K), where K = int(cwnd / (0.5 * max_ssthresh)). This ensures the window grows by at most max_ssthresh/2 per RTT. The mechanism is designed to be backward-compatible and can coexist with other TCP enhancements. Updates or Improvements: The proposal improves TCP performance under high-bandwidth, high-latency conditions by reducing bursty packet arrivals and minimizing congestion-induced drops. It also helps avoid unnecessary retransmission timeouts and long recovery times. Practical Implications: Limited Slow-Start can significantly reduce transient queue sizes during slow-start (e.g., from over 32,000 to 100 packets), improving fairness and stability in shared network links. It is particularly beneficial for high-speed TCP connections and can be implemented without requiring changes to network infrastructure.",
+  "abstract": "Purpose and Motivation: This document proposes an optional modification to TCP's slow-start mechanism for connections with large congestion windows, aiming to prevent excessive packet loss and improve performance by limiting the rate at which the congestion window grows during slow-start. The motiva...",
+  "keywords": [
+    "TCP",
+    "transmission control protocol",
+    "congestion"
+  ],
+  "pages": 7,
+  "doi": "10.17487/RFC3742",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

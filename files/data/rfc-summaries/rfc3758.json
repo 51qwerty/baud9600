@@ -1,0 +1,31 @@
+{
+  "num": 3758,
+  "title": "Stream Control Transmission Protocol (SCTP)",
+  "authors": [
+    "R. Stewart",
+    "M. Ramalho",
+    "Q. Xie",
+    "M. Tuexen",
+    "P. Conrad"
+  ],
+  "date": "May 2004",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This RFC introduces an extension to the Stream Control Transmission Protocol (SCTP) that enables partial reliability in data transmission by allowing an SCTP endpoint to signal its peer to move the cumulative acknowledgment point forward. This mechanism supports the delivery of data with varying reliability requirements, particularly useful for time-sensitive applications where retransmission beyond a certain duration is unnecessary. The extension enhances SCTP's flexibility by enabling upper-layer protocols to specify reliability levels on a per-message basis.\n\nKey Concepts: The extension introduces two main components: (1) a new Forward-TSN-Supported parameter in the INIT and INIT ACK messages for capability negotiation, and (2) a new FORWARD TSN chunk type that instructs the receiver to skip acknowledgment of one or more DATA chunks, effectively abandoning them. The concept of 'abandoned' messages is defined in the context of partial reliability, where a sender stops retransmitting a message after a certain time or condition, signaling this to the receiver via the FORWARD TSN chunk.\n\nTechnical Details: The protocol extension involves modifications to the SCTP handshake (INIT/INIT ACK) to negotiate support for partial reliability. The FORWARD TSN chunk includes a TSN (Transmission Sequence Number) field indicating the point up to which acknowledgments are now considered valid. The sender may use this mechanism to stop retransmitting data that has exceeded a specified lifetime, thus freeing resources. The receiver, upon receiving a FORWARD TSN chunk, updates its cumulative acknowledgment point and treats all data chunks with TSNs less than or equal to the specified value as acknowledged, even if they were not received.\n\nUpdates or Improvements: This RFC enhances the base SCTP protocol (defined in RFC 2960) by adding support for partial reliability, which was not available in the original specification. It provides a standardized mechanism for applications to request time-limited reliability without modifying the underlying transport protocol. This allows for efficient handling of time-critical data while maintaining the reliability guarantees of SCTP for other data.\n\nPractical Implications: The extension enables the implementation of time-sensitive services such as 'timed reliability' where messages are only retransmitted for a limited duration. This is particularly useful in real-time applications like voice, video, or streaming data where outdated data is less valuable than timely delivery. It also allows for flexible, application-specific reliability policies without requiring changes to the SCTP protocol itself, promoting interoperability and reducing implementation complexity.",
+  "abstract": "Purpose and Motivation: This RFC introduces an extension to the Stream Control Transmission Protocol (SCTP) that enables partial reliability in data transmission by allowing an SCTP endpoint to signal its peer to move the cumulative acknowledgment point forward. This mechanism supports the delivery ...",
+  "keywords": [
+    "SCTP",
+    "Partial Reliability",
+    "Forward TSN",
+    "Cumulative Acknowledgment",
+    "Reliability Extension",
+    "Stream Control Transmission Protocol",
+    "Timed Reliability"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC3758",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

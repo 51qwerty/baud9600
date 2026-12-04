@@ -1,0 +1,23 @@
+{
+  "num": 8510,
+  "title": "This document describes the extensions to OSPF link-local signaling (LLS) to advertise the Local Interface ID.",
+  "authors": [
+    "P. Psenak",
+    "K. Talaulikar",
+    "W. Henderickx",
+    "P. Pillay-Esnault",
+    "D Advertisement"
+  ],
+  "date": "January 2019",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC addresses a critical issue in OSPFv2 where bidirectional connectivity cannot be reliably verified across parallel unnumbered links. When multiple unnumbered links exist between routers and each is advertised in only one direction, the network may incorrectly treat them as a single bidirectional link during route computation. To resolve this, the document introduces a standardized method to exchange Local Interface IDs using OSPF Link-Local Signaling (LLS), enabling routers to validate adjacency integrity by cross-checking interface identifiers from both sides of the link.\n\nKey Concepts:  \nThe core concept is the extension of OSPF Link-Local Signaling (LLS) to carry the Local Interface ID in a new LLS TLV (Type-Length-Value) structure. This allows each OSPF router to advertise its own Interface ID to its immediate neighbors on the same link. The mechanism operates without requiring additional LSAs or dependencies on TE-specific extensions, leveraging the existing LLS infrastructure for efficient, link-local communication.\n\nTechnical Details:  \nThe extension adds a new LLS TLV with type 1000 to the OSPF LLS packet. This TLV contains the router's assigned Local Interface ID, which is derived from the same source as the MIB-II ifIndex or other local identifier mechanisms. Routers use this information during adjacency formation to verify that both sides of a link agree on the interface identity, thereby enabling detection of unidirectional or misconfigured links.\n\nUpdates and Improvements:  \nThis RFC obsoletes the use of the Link Local TE Opaque LSA described in RFC 4203 for Local Interface ID exchange, providing a more efficient and standardized approach via LLS. It improves reliability and reduces dependency on GMPLS-specific mechanisms, making interface ID exchange more accessible and consistent across all OSPFv2 implementations. The solution enhances network robustness, particularly in complex topologies with parallel unnumbered links.\n\nPractical Implications:  \nThe extension enables more accurate adjacency validation in environments with multiple unnumbered links, preventing incorrect routing decisions due to unidirectional adjacencies. It is especially beneficial in service provider and data center networks where unnumbered links are common and high reliability is essential. The use of LLS ensures minimal overhead and compatibility with existing OSPF infrastructure.",
+  "abstract": "Purpose and Motivation:  \nThis RFC addresses a critical issue in OSPFv2 where bidirectional connectivity cannot be reliably verified across parallel unnumbered links. When multiple unnumbered links exist between routers and each is advertised in only one direction, the network may incorrectly treat ...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC8510",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

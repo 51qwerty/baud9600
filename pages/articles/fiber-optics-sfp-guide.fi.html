@@ -1,0 +1,957 @@
+<!--
+.. title: Fiber Optics and SFP/Transceiver Selection Guide
+.. slug: fiber-optics-sfp-guide
+.. date: 2026-02-02 19:00:00 UTC
+.. tags: networking, fiber, optics, sfp, transceivers, physical layer
+.. category: articles
+.. link:
+.. description: Comprehensive guide to selecting fiber optic transceivers, calculating optical budgets, and troubleshooting optical links
+.. type: text
+-->
+
+<style>
+.article-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.8;
+    color: #333;
+}
+
+h1 {
+    color: #2c3e50;
+    border-bottom: 3px solid #e74c3c;
+    padding-bottom: 15px;
+    margin-bottom: 30px;
+}
+
+h2 {
+    color: #2c3e50;
+    margin-top: 40px;
+    margin-bottom: 20px;
+    border-left: 5px solid #e74c3c;
+    padding-left: 15px;
+}
+
+h3 {
+    color: #34495e;
+    margin-top: 30px;
+    margin-bottom: 15px;
+}
+
+.intro-box {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+}
+
+.intro-box h2 {
+    color: white;
+    border: none;
+    margin-top: 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 25px 0;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #dee2e6;
+}
+
+th {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+    font-weight: 600;
+}
+
+tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+.warning-box {
+    background: #fff3cd;
+    border-left: 5px solid #ffc107;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.info-box {
+    background: #d1ecf1;
+    border-left: 5px solid #17a2b8;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.success-box {
+    background: #d4edda;
+    border-left: 5px solid #28a745;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.danger-box {
+    background: #f8d7da;
+    border-left: 5px solid #dc3545;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.calculation-box {
+    background: #f8f9fa;
+    border: 2px solid #dee2e6;
+    padding: 25px;
+    margin: 25px 0;
+    border-radius: 12px;
+}
+
+.calculation-box h3 {
+    margin-top: 0;
+    color: #e74c3c;
+}
+
+.formula {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    margin: 15px 0;
+    border-left: 5px solid #e74c3c;
+}
+
+.comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.comparison-card {
+    background: white;
+    border: 2px solid #dee2e6;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.comparison-card h4 {
+    color: #e74c3c;
+    margin-top: 0;
+}
+
+.fiber-spec {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 6px;
+    margin: 10px 0;
+}
+
+.troubleshooting-step {
+    background: white;
+    border-left: 5px solid #e74c3c;
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 6px;
+}
+
+code {
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+}
+
+.command-box {
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    overflow-x: auto;
+    margin: 20px 0;
+}
+</style>
+<div class="article-container">
+<h1>Kuituoptiikka ja SFP / Transsiverer valintaopas</h1>
+<div class="intro-box">
+<h2>Miksi tämä opas koskee</h2>
+<p>Sait juuri lähetyksen "yhteensopivia" SFP+-lähettimiä uusiin datakeskuskytkimiin. Laitat ne, etkä mitään. Ei linkinvaloa. Yhteensopivuusvirhe. Tai pahempaa: ajoittaisia tippoja, jotka maksavat tunteja vianmääritystä.</p>
+<p>Tämä opas auttaa sinua:</p>
+<ul>
+<li>Valitse sovelluksen oikea lähetin</li>
+<li>Laske optinen teho budjetit varmistaa linkit toimivat</li>
+<li>Ymmärrä yksitila vs. monitilakuitu</li>
+<li>Vianmääritys optinen linkki ongelmia tehokkaasti</li>
+<li>Tee tietoon perustuvia päätöksiä OEM vs. yhteensopivat lähettimet</li>
+</ul>
+</div>
+<h2>Kuitu Optic Basics</h2>
+<h3>Miten kuituoptiikka toimii</h3>
+<p>Kuituoptiset kaapelit välittävät tietoa valonpulsseina lasin tai muovisen ytimen kautta. Valo rajoittuu ytimeen  ytimen ja verhon välisellä rajalla (jossa on alempi taitekerroin).</p>
+<div class="comparison-grid">
+<div class="comparison-card">
+<h4>Yksivärinen kuitu</h4>
+<div class="fiber-spec"><strong>Ydinkoko:</strong><br/> 125 μm<strong>Aallonpituus:</strong><br/> Yksi valopolku<strong>Etäisyys:</strong><br/> Korkeammat siirtokustannukset<strong>Väri:</strong></div>
+<p><strong>Käyttötapaus:</strong></p>
+</div>
+<div class="comparison-card">
+<h4>Monitilakuitu (MMF)</h4>
+<div class="fiber-spec"><strong>Ydinkoko:</strong><br/> 125 μm<strong>Aallonpituus:</strong><br/> Useat valopolut<strong>Etäisyys:</strong><br/> Pienemmät siirtokustannukset<strong>Väri:</strong></div>
+<p><strong>Käyttötapaus:</strong></p>
+</div>
+</div>
+<h3>Monimuotokuitutyypit</h3>
+<table>
+<thead>
+<tr>
+<th>Tyyppi</th>
+<th>Ydin/katto</th>
+<th>Kadunleveys @ 850nm</th>
+<th>10G</th>
+<th>40G/100G</th>
+<th>Takin väri</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OM1</strong></td>
+<td>62,5/125 μm</td>
+<td>200 MHz·km</td>
+<td>33m</td>
+<td>Ei tuettu</td>
+<td>Oranssi</td>
+</tr>
+<tr>
+<td><strong>OM2</strong></td>
+<td>50/125 μm</td>
+<td>500 MHz·km</td>
+<td>82m</td>
+<td>Not supported</td>
+<td>Orange</td>
+</tr>
+<tr>
+<td><strong>OM3</strong></td>
+<td>50/125 µm</td>
+<td>2000 MHz*km</td>
+<td>300m</td>
+<td>100m (40G/100G SR 4)</td>
+<td>Aqua</td>
+</tr>
+<tr>
+<td><strong>OM4</strong></td>
+<td>50/125 µm</td>
+<td>4700 MHz·km</td>
+<td>400m</td>
+<td>150m (40G/100G SR 4)</td>
+<td>Aqua</td>
+</tr>
+<tr>
+<td><strong>OM5</strong></td>
+<td>50/125 µm</td>
+<td>4700 MHz·km @ 850nm2470 MHz·km @ 950nm</td>
+<td>400m</td>
+<td>150m</td>
+<td>Limetinvihreät</td>
+</tr>
+</tbody>
+</table>
+<div class="warning-box"><strong>Tärkeää:</strong></div>
+<h2>Lähettäjän muototekijät</h2>
+<table>
+<thead>
+<tr>
+<th>Muoto</th>
+<th>Nopeusalue</th>
+<th>Fyysinen koko</th>
+<th>Tila</th>
+<th>Huomautukset</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GBIC</strong></td>
+<td>1 Gbs</td>
+<td>Suuri (vanha suunnittelu)</td>
+<td>Perintö</td>
+<td>Korvattu SFP:llä, harvoin käytetty</td>
+</tr>
+<tr>
+<td><strong>SFP</strong></td>
+<td>100 Mbps - 1 Gbps</td>
+<td>Pienen muototekijän liitännäinen</td>
+<td>Kuluva</td>
+<td>Yleisin 1G-lähetin</td>
+</tr>
+<tr>
+<td><strong>SFP+</strong></td>
+<td>10 Gbs</td>
+<td>Sama kuin SFP</td>
+<td>Current</td>
+<td>Parannettu SFP 10G, ei taaksepäin yhteensopiva 1G</td>
+</tr>
+<tr>
+<td><strong>SFP28</strong></td>
+<td>25 Gbs</td>
+<td>Same as SFP</td>
+<td>Current</td>
+<td>Käytetään 25G-palvelimessa NIC:ssä</td>
+</tr>
+<tr>
+<td><strong>QSFP</strong></td>
+<td>40 Gbps (4×10G)</td>
+<td>Quad SFP (4 kanavaa)</td>
+<td>Current</td>
+<td>Voit päästä ulos 4×10G</td>
+</tr>
+<tr>
+<td><strong>QSFP+</strong></td>
+<td>40 Gbs</td>
+<td>Quad SFP</td>
+<td>Current</td>
+<td>Parannettu QSFP</td>
+</tr>
+<tr>
+<td><strong>QSFP28</strong></td>
+<td>100 Gbs (4×25G)</td>
+<td>Quad SFP</td>
+<td>Current</td>
+<td>Voi puhkaista 4×25G tai 2×50G</td>
+</tr>
+<tr>
+<td><strong>QSFP56</strong></td>
+<td>200 Gbps (4×50G)</td>
+<td>Quad SFP</td>
+<td>Current</td>
+<td>PAM4-modulointi</td>
+</tr>
+<tr>
+<td><strong>QSFP-DD</strong></td>
+<td>400 Gbps (8×50G)</td>
+<td>Tuplatiheys (8 kanavaa)</td>
+<td>Current</td>
+<td>Takaisin yhteensopiva QSFP28:n kanssa</td>
+</tr>
+<tr>
+<td><strong>OSFP</strong></td>
+<td>400-800 Gbps</td>
+<td>Suurempi muototekijä</td>
+<td>Kehittyvä</td>
+<td>Parempi jäähdytys kuin QSFP-DD</td>
+</tr>
+</tbody>
+</table>
+<h2>Nopeus- ja etäisyysmatriisi</h2>
+<h3>1 Gigabit Ethernet (1000BASE-X)</h3>
+<table>
+<thead>
+<tr>
+<th>Standardi</th>
+<th>Kuitutyyppi</th>
+<th>Aallonpituus</th>
+<th>Maksimietäisyys</th>
+<th>Käyttötapa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1000BASE-SX</strong></td>
+<td>Rahamarkkinarahasto (OM1-OM4)</td>
+<td>850nm</td>
+<td>220m (OM1), 550m (OM2-OM4)</td>
+<td>Rungon rakentaminen</td>
+</tr>
+<tr>
+<td><strong>1000BASE-LX</strong></td>
+<td>Rahamarkkinarahasto tai rahamarkkinarahasto</td>
+<td>1310nm</td>
+<td>10 km ( SMF), 550 m (MMF)</td>
+<td>Kampuksen selkäranka</td>
+</tr>
+<tr>
+<td><strong>1000BASE-ZX</strong></td>
+<td>SMF</td>
+<td>1550nm</td>
+<td>70-120 km</td>
+<td>Metro- ja WAN-yhteydet</td>
+</tr>
+</tbody>
+</table>
+<h3>10 Gigabit Ethernet (10GBASE-X)</h3>
+<table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Fiber Type</th>
+<th>Wavelength</th>
+<th>Max Distance</th>
+<th>Use Case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>10GBASE-SR</strong></td>
+<td>Rahamarkkinarahasto</td>
+<td>850nm</td>
+<td>26m (OM1), 82m (OM2), 300m (OM3), 400m (OM4)</td>
+<td>Rack-to-rack, datakeskus</td>
+</tr>
+<tr>
+<td><strong>10GBASE-LR</strong></td>
+<td>SMF</td>
+<td>1310nm</td>
+<td>10 km</td>
+<td>Rakentaminen</td>
+</tr>
+<tr>
+<td><strong>10GBASE-ER</strong></td>
+<td>SMF</td>
+<td>1550nm</td>
+<td>40 km</td>
+<td>Metroyhteydet</td>
+</tr>
+<tr>
+<td><strong>10GBASE-ZR</strong></td>
+<td>SMF</td>
+<td>1550nm</td>
+<td>80 km</td>
+<td>WAN-linkit</td>
+</tr>
+</tbody>
+</table>
+<h3>25/40/100 Gigabit Ethernet</h3>
+<table>
+<thead>
+<tr>
+<th>Nopeus</th>
+<th>Standard</th>
+<th>Fiber Type</th>
+<th>Max Distance</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>25G</strong></td>
+<td>25GBASE-SR</td>
+<td>Rahamarkkinarahasto (OM3/OM4)</td>
+<td>70m (OM3), 100m (OM4)</td>
+<td>Palvelimen kansalliset tunnisteet</td>
+</tr>
+<tr>
+<td><strong>25G</strong></td>
+<td>25GBASE-LR</td>
+<td>SMF</td>
+<td>10 km</td>
+<td>Datakeskusyhteys</td>
+</tr>
+<tr>
+<td><strong>40G</strong></td>
+<td>40GBASE-SR4</td>
+<td>Rahamarkkinarahasto (4 kuitua)</td>
+<td>100m (OM3), 150m (OM4)</td>
+<td>Vaaditaan MPO/MTP-liitin</td>
+</tr>
+<tr>
+<td><strong>40G</strong></td>
+<td>40GBASE-LR4</td>
+<td>SMF</td>
+<td>10 km</td>
+<td>WDM yli duplex kuitu</td>
+</tr>
+<tr>
+<td><strong>100G</strong></td>
+<td>100GBASE-SR4</td>
+<td>MMF (4 fibers)</td>
+<td>70m (OM3), 100m (OM4)</td>
+<td>Datakeskus selkärangan</td>
+</tr>
+<tr>
+<td><strong>100G</strong></td>
+<td>100GBASE-LR4</td>
+<td>SMF</td>
+<td>10 km</td>
+<td>CWDM 4 -aallonpituudet</td>
+</tr>
+<tr>
+<td><strong>100G</strong></td>
+<td>100GBASE-ER4</td>
+<td>SMF</td>
+<td>40 km</td>
+<td>Pitkä matka</td>
+</tr>
+</tbody>
+</table>
+<h2>Suora liitä kupari (DAC) kaapelit</h2>
+<p>Erittäin lyhyillä matkoilla telineessä tai vierekkäisten telineiden välissä kupariset suoraliitinkaapelit (DAC) ovat kustannustehokkaampia kuin optiset vastaanottimet.</p>
+<div class="comparison-grid">
+<div class="comparison-card">
+<h4>Passiivinen DAC</h4>
+<p><strong>Pituus:</strong></p>
+<p><strong>Teho:</strong></p>
+<p><strong>Kustannukset:</strong></p>
+<p><strong>Käyttötapaus:</strong></p>
+<p><strong>Ammattilaiset:</strong></p>
+<p><strong>Miinukset:</strong></p>
+</div>
+<div class="comparison-card">
+<h4>Aktiivinen DAC</h4>
+<p><strong>Pituus:</strong></p>
+<p><strong>Teho:</strong></p>
+<p><strong>Kustannukset:</strong></p>
+<p><strong>Käyttötapaus:</strong></p>
+<p><strong>Ammattilaiset:</strong></p>
+<p><strong>Miinukset:</strong></p>
+</div>
+<div class="comparison-card">
+<h4>Aktiivinen optinen kaapeli (AOC)</h4>
+<p><strong>Pituus:</strong></p>
+<p><strong>Teho:</strong></p>
+<p><strong>Kustannukset:</strong></p>
+<p><strong>Käyttötapaus:</strong></p>
+<p><strong>Ammattilaiset:</strong></p>
+<p><strong>Miinukset:</strong></p>
+</div>
+</div>
+<div class="info-box">
+<h3>Milloin käyttää DAC vs. kuitu:</h3>
+<ul>
+<li><strong>< 7m:</strong></li>
+<li><strong>7-15m:</strong></li>
+<li><strong>> 15m:</strong></li>
+<li><strong>Tarvitaan joustavuutta:</strong></li>
+<li><strong>Korkea ERI-ympäristö:</strong></li>
+</ul>
+</div>
+<h2>Optisen tehobudjetin laskeminen</h2>
+<p>Optinen tehobudjetti määrittää, toimiiko kuitulinkki luotettavasti. Sinun on varmistettava, että lähettimellä on riittävästi tehoa kaikkien menetysten voittamiseen ja että se täyttää vastaanottimen herkkyysvaatimukset.</p>
+<div class="calculation-box">
+<h3>Tehobudjetin kaava</h3>
+<div class="formula">Power Budget (dB) = TX Power (dBm) - RX Herkkyys (dBm)
+
+Käytettävissä oleva marginaali (dB) = tehobudjetti - kokonaistappio
+
+Jossa kokonaistappio = Kuituhäviö + liittimen tappio + saumahäviö + turvamarginaali
+ </div>
+<h3>Esimerkkilaskenta: 10GBASE-LR yli 5 km</h3>
+<div class="formula"><strong>Ottaen huomioon</strong><strong>Laskenta:</strong><strong>Käytettävissä oleva marginaali = 11 dB - 6,75 dB = 4,25 dB</strong></div>
+</div>
+<div class="success-box">
+<h3>Peukalon sääntö: linkkimarginaali</h3>
+<ul>
+<li><strong>> 3 dB:</strong></li>
+<li><strong>1-3 dB:</strong></li>
+<li><strong>0-1 dB:</strong></li>
+<li><strong>< 0 dB:</strong></li>
+</ul>
+</div>
+<h3>Tyypilliset tappioarvot</h3>
+<table>
+<thead>
+<tr>
+<th>Osa</th>
+<th>Tyypillinen tappio</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SMF @ 1310nm</td>
+<td>0,35 dB/km</td>
+<td>Laske 1550nm:ssä (0,25 dB/km)</td>
+</tr>
+<tr>
+<td>SMF @ 1550nm</td>
+<td>0,25 dB/km</td>
+<td>Suositellaan pitkän matkan</td>
+</tr>
+<tr>
+<td>Rahamarkkinarahasto @ 850nm (OM3/OM4)</td>
+<td>3,0 dB/km</td>
+<td>Suurempi tappio kuin SMF</td>
+</tr>
+<tr>
+<td>LC/SC-liitin (puhdas)</td>
+<td>0,3-0,5 dB</td>
+<td>Oikea puhdistus välttämätön</td>
+</tr>
+<tr>
+<td>LC/SC-liitin (likainen)</td>
+<td>1,0-3,0+ dB</td>
+<td>Voi aiheuttaa linkin epäonnistumisen</td>
+</tr>
+<tr>
+<td>MPO/MTP-liitin</td>
+<td>0,5-0,75 dB</td>
+<td>12 tai 24 kuitulajiketta</td>
+</tr>
+<tr>
+<td>Fusion Splice</td>
+<td>0,05-0,1 dB</td>
+<td>Pysyvä, hyvin pieni tappio</td>
+</tr>
+<tr>
+<td>Mekaaninen liitin</td>
+<td>0,2-0,5 dB</td>
+<td>Suurempi menetys kuin fuusio</td>
+</tr>
+<tr>
+<td>Paikkapaneeli</td>
+<td>0.5-0.75 dB</td>
+<td>2 liitintä (sisään + ulos)</td>
+</tr>
+<tr>
+<td>Taivutushäviö (tiivis taivutus)</td>
+<td>0,5-2,0+ dB</td>
+<td>Pienin taivutussäde</td>
+</tr>
+</tbody>
+</table>
+<h2>Optisten linkkien vianmääritys</h2>
+<h3>Yleinen Oire: Ei linkkiä / Ei valoa</h3>
+<div class="troubleshooting-step">
+<h4>Vaihe 1: Vahvista fyysinen yhteys</h4>
+<ul>
+<li>Ovatko lähettimet täysin paikallaan satamissa?</li>
+<li>Onko kuitukaapelit kytketty korjaamaan TX/RX-portteja?</li>
+<li>TX toisessa päässä → RX toisessa päässä (crossover-yhteys)</li>
+</ul>
+</div>
+<div class="troubleshooting-step">
+<h4>Vaihe 2: Tarkista siirtolaitteen yhteensopivuus</h4>
+<div class="command-box">Cisco
+näytä inventaario
+näytä liitännät lähetin
+
+# Etsi:
+- Lähetin havaittu?
+# - "Cisco Yhteensopiva" tai myyjän nimi
+- Onko virheviestejä?
+ </div>
+</div>
+<div class="troubleshooting-step">
+<h4>Vaihe 3: Optiset tehotasot (DOM/DDM)</h4>
+<p>Digital Optical Monitoring (DOM) tai Digital Diagnostics Monitoring (DDM) näyttää reaaliaikaista optista tehoa:</p>
+<div class="command-box">Cisco
+Näytä liitännät lähetin yksityiskohtaisesti
+
+# Etsi:
+# TX Power: Pitäisi olla sisällä spec (esim., -3 dBm 10GBASE-LR)
+# RX Power: Pitäisi olla RX-herkkyyden yläpuolella (esim. > -14 dBm)
+
+# Esimerkkituloste:
+Gi1/0/1
+Lämpötila: 35.5 C
+Jännite: 3,25 V
+TX Power: -2,8 dBm ← Lähetä teho (pitäisi olla lähellä spec)
+RX-teho: -8,5 dBm ← Vastaanottoteho (on oltava > herkkyys)
+ </div>
+<h4>Tehotasojen tulkinta:</h4>
+<table>
+<thead>
+<tr>
+<th>RX-teho</th>
+<th>Status</th>
+<th>Toiminto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normaalilla alueella</td>
+<td>- Hyvä.</td>
+<td>Toimia ei tarvita</td>
+</tr>
+<tr>
+<td>Hyvin alhainen (lähellä herkkyyttä)</td>
+<td>Varoitus</td>
+<td>Puhdista liittimet, tarkista mutkat/tauot</td>
+</tr>
+<tr>
+<td>Alle herkkyyden</td>
+<td>Kriittinen</td>
+<td>Linkki ei toimi - tarkista kuitupolku</td>
+</tr>
+<tr>
+<td>Erittäin korkea (> -3 dBm)</td>
+<td>⚠️ Warning</td>
+<td>Liian paljon tehoa voi tyydyttää vastaanotin (harvinainen kuitua, yleisempi lyhyt DAC)</td>
+</tr>
+<tr>
+<td>Ei RX- virtalukemista</td>
+<td>❌ Critical</td>
+<td>Ei valoa vastaan - tarkista kaapeli, TX-lähetin, kuitu jatkuvuus</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="troubleshooting-step">
+<h4>Vaihe 4: Puhtaan kuidun liittimet</h4>
+<p><strong>Tämä on # 1 syy kuitu ongelmia!</strong></p>
+<div class="danger-box"><strong>Älä koskaan jätä siivoamista väliin!</strong></div>
+<p><strong>Asianmukainen puhdistusmenettely:</strong></p>
+<ol>
+<li>Käytä kunnollista kuitujen puhdistuspakkausta (lint-free pyyhkeet, puhdistuskynä tai kasetti)</li>
+<li>Puhdasta kuitukaapelin molempia päitä</li>
+<li>Puhtaat lähetinportit (käytä puhdistustikkua tai paineilmaa)</li>
+<li>ÄLÄ koskaan koske sormin kuitupäähän</li>
+<li>ÄLÄ koskaan puhalla suuliittimiin (kosteuskontaminaatio)</li>
+<li>Tarkasta kuitumikroskoopilla, jos saatavilla</li>
+</ol>
+</div>
+<div class="troubleshooting-step">
+<h4>Vaihe 5: Testi tunnettujen hyvien komponenttien avulla</h4>
+<ul>
+<li>Vaihda lähettimet tunnettujen varaosien kanssa</li>
+<li>Testi eri kuitukaapelilla (vaihdetaan, jos mahdollista)</li>
+<li>Kokeile lähetintä eri portissa</li>
+</ul>
+</div>
+<div class="troubleshooting-step">
+<h4>Vaihe 6: Käytä optista tehomittaria / Valonlähdettä</h4>
+<p>Ammattikäyttöön tarkoitettujen vianmäärityslaitteiden käyttö:</p>
+<ul>
+<li><strong>Optinen tehomittari:</strong></li>
+<li><strong>Valolähde:</strong></li>
+<li><strong>Vikapaikannin (VFL):</strong></li>
+<li><strong>-Ei.</strong></li>
+</ul>
+</div>
+<h3>Yleinen Oire: Väliaikainen Link Drops</h3>
+<div class="troubleshooting-step">
+<h4>Mahdolliset syyt:</h4>
+<ul>
+<li><strong>Marginaalinen optinen teho:</strong></li>
+<li><strong>Lämpötilan vaihtelut:</strong></li>
+<li><strong>Likaiset liittimet:</strong></li>
+<li><strong>Vahingoittunut kuitu:</strong></li>
+<li><strong>Lähettimen yhteensopivuus:</strong></li>
+</ul>
+<h4>Diagnostiset vaiheet:</h4>
+<ol>
+<li>Tarkkaile RX-tehoa ajan myötä - vaihteleeko se?</li>
+<li>Tarkista lämpötila lukemat - Onko lähetin ylikuumeneminen?</li>
+<li>Etsi CRC- tai kehysvirheitä (ilmoittaa fysikaaliset kerrosongelmat)</li>
+<li>Tarkasta kuitu näkyvien vaurioiden, tiukka mutka, tai stressipisteitä</li>
+<li>Tarkista syslogia lähettimen syöttämisestä/poistamisesta</li>
+</ol>
+</div>
+<h2>Valmistaja yhteensopivuus: OEM vs. yhteensopivat Lähettimet</h2>
+<h3>Yhteensopivuus dilemma</h3>
+<table>
+<thead>
+<tr>
+<th>Kuva</th>
+<th>OEM (Cisco/Juniper/etc.)</th>
+<th>Yhteensopiva (3. osapuoli)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Hinta</strong></td>
+<td>(500-2000+)</td>
+<td>(50-300 dollaria)</td>
+</tr>
+<tr>
+<td><strong>Soveltuvuus yhteismarkkinoille</strong></td>
+<td>Taattu</td>
+<td>Yleensä toimii, joitakin riskejä</td>
+</tr>
+<tr>
+<td><strong>Takuutuki</strong></td>
+<td>Täysi toimittajatuki</td>
+<td>Voi mitätöidä takuun (vendor-riippuvainen)</td>
+</tr>
+<tr>
+<td><strong>Firmware-päivitykset</strong></td>
+<td>Tuettu</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Laadunvalvonta</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>DOM/DDM</strong></td>
+<td>Aina tuettu</td>
+<td>Yleensä tuettu</td>
+</tr>
+</tbody>
+</table>
+<h3>Riski vs. palkkioanalyysi</h3>
+<div class="success-box">
+<h4>Yhteensopivien lähettimien pieni riski:</h4>
+<ul>
+<li>Datakeskuspalvelin yhteydet (ei-kriittinen, helppo korvata)</li>
+<li>Laboratorio/testiympäristöt</li>
+<li>Suuret käyttöönottohankkeet, joissa kustannussäästöt ovat merkittäviä (100+ lähetintä)</li>
+<li>Pääsykerroskytkimet (vähemmän kriittinen kuin ydin)</li>
+<li>Kun käytetään hyvämaineisia yhteensopivia myyjiä (FS.com, 10Gtek, Fiberstore)</li>
+</ul>
+</div>
+<div class="warning-box">
+<h4>Suurempi riski - Harkitse OEM:</h4>
+<ul>
+<li>Ydinverkon infrastruktuuri (toimintakriittinen)</li>
+<li>WAN-linkit etäsivustoille (vaikeus korvata)</li>
+<li>Kun toimittaja tuki on kriittinen (TAC ei tue ongelmia kolmannen osapuolen optiikka)</li>
+<li>Ympäristöt, joissa noudatetaan tiukkoja vaatimuksia</li>
+<li>Kaukoyhteydet, joissa sähköbudjetti on tiukka</li>
+</ul>
+</div>
+<h3>Yhteensopivat Transceiverin parhaat käytännöt</h3>
+<ol>
+<li><strong>Osta hyvämaineisilta myyjiltä</strong></li>
+<li><strong>Testi huolellisesti</strong></li>
+<li><strong>Pidä OEM-varalaitteet</strong></li>
+<li><strong>Tarkista yhteensopivuustietokannat</strong></li>
+<li><strong>Varmista DOM/DDM-tuki</strong></li>
+<li><strong>Dokumentoi mitä käytät</strong></li>
+</ol>
+<h2>Yleiset virheet ja miten välttää niitä</h2>
+<div class="danger-box">
+<h3>Virhe #1: 850nm Optiikka SMF:n kanssa</h3>
+<p><strong>Miksi se epäonnistuu:</strong></p>
+<p><strong>Injektioneste:</strong></p>
+</div>
+<div class="danger-box">
+<h3>Virhe #2: suurempi DAC kaapelin pituus Arvostelut</h3>
+<p><strong>Miksi se epäonnistuu:</strong></p>
+<p><strong>Injektioneste:</strong></p>
+</div>
+<div class="danger-box">
+<h3>Virhe #3: Ei Patch Panel Tappiota</h3>
+<p><strong>Miksi se epäonnistuu:</strong></p>
+<p><strong>Injektioneste:</strong></p>
+</div>
+<div class="danger-box">
+<h3>Virhe #4: Unohda Bend Radius</h3>
+<p><strong>Miksi se epäonnistuu:</strong></p>
+<p><strong>Injektioneste:</strong></p>
+</div>
+<div class="danger-box">
+<h3>Virhe #5: Sekoittaminen OM3 ja OM4 ilman huomiota</h3>
+<p><strong>Miksi se voi epäonnistua:</strong></p>
+<p><strong>Injektioneste:</strong></p>
+</div>
+<h2>Kustannusoptimointistrategiat</h2>
+<h3>Milloin kutakin teknologiaa käytetään</h3>
+<table>
+<thead>
+<tr>
+<th>Etäisyys</th>
+<th>Teknologia</th>
+<th>Tyypilliset kustannukset</th>
+<th>Paras käyttötapa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-7m</td>
+<td>Passiivinen DAC</td>
+<td>20-50 dollaria</td>
+<td>Selkärangan yläosa (sama rivi)</td>
+</tr>
+<tr>
+<td>7-15m</td>
+<td>Aktiivinen DAC</td>
+<td>100-200 dollaria</td>
+<td>Useiden telineiden poikki</td>
+</tr>
+<tr>
+<td>15-100m</td>
+<td>Rahamarkkinarahasto (SR) + lentotoimintalupavaihtoehto</td>
+<td>150-400 dollaria</td>
+<td>Talossa, datakeskusrivit</td>
+</tr>
+<tr>
+<td>100-300m</td>
+<td>MMF (OM3/OM4)</td>
+<td>200-500 dollaria</td>
+<td>Building backbone</td>
+</tr>
+<tr>
+<td>300m-10km</td>
+<td>SMF (LR)</td>
+<td>300-800 dollaria</td>
+<td>kampus, metro</td>
+</tr>
+<tr>
+<td>10-40km</td>
+<td>SMF (ER)</td>
+<td>800-2000 dollaria</td>
+<td>Metro, WAN</td>
+</tr>
+<tr>
+<td>> 40 km</td>
+<td>SMF (ZR/DWDM)</td>
+<td>2000-5000+</td>
+<td>Pitkä kuljetusmatka</td>
+</tr>
+</tbody>
+</table>
+<h3>Breakout-kaapelit kustannussäästöihin</h3>
+<div class="info-box">
+<p><strong>Esimerkki:</strong></p>
+<p><strong>Säästöt:</strong></p>
+<p><strong>Käyttötapaus:</strong></p>
+</div>
+<h2>Tulevaa kehitystä koskevat pohdinnat</h2>
+<h3>Kuituvalinta uusille asennuksille</h3>
+<ul>
+<li><strong>Rahamarkkinarahaston osalta OM4 tai OM5:</strong></li>
+<li><strong>SMF jos jokin > 300 m:</strong></li>
+<li><strong>Suorita ylimääräinen tumma kuitu:</strong></li>
+<li><strong>Käytä MPO/MTP-runkoja:</strong></li>
+</ul>
+<h2>Yhteenveto tarkistuslista</h2>
+<div class="success-box">
+<h3>Lähettimien valinta</h3>
+<ul>
+<li>Match aallonpituus kuitutyyppi (850nm=MMF, 1310/1550nm= SMF)</li>
+<li>Varmista, että etäisyystiedot vastaavat tarpeitasi</li>
+<li>Tarkista muototekijän yhteensopivuus (SFP, SFP+, QSFP jne.)</li>
+<li>Laske tehobudjetti - varmista positiivinen marginaali</li>
+<li>Arvopapereilla toteutettavat rahoitustoimet</li>
+</ul>
+<h3>Asennus</h3>
+<ul>
+<li>Puhdista kaikki liittimet ennen kytkemistä</li>
+<li>Seuraa pienintä taivutussädettä</li>
+<li>Merkitse jokaisen kuidun molemmat päät</li>
+<li>Asiakirjalähetinmallit ja -paikat</li>
+</ul>
+<h3>Vianmääritys</h3>
+<ul>
+<li>Tarkista ensin fyysinen yhteys (aina!)</li>
+<li>Varmista kytkimen avulla havaittu siirtolaite</li>
+<li>Tarkista RX-tehotasot (DOM/DDM)</li>
+<li>Puhtaat liittimet (yleisin kiinnitys)</li>
+<li>Testi tunnetuilla komponenteilla</li>
+</ul>
+</div>
+<h2>Päätelmä</h2>
+<p>Kuituoptiikka on nykyaikaisen verkon selkäranka, mutta se vaatii ymmärrystä fysiikasta, määritelmistä ja asianmukaisista asennustekniikoista. Seuraamalla tässä artiklassa esitettyjä ohjeita ja laskemalla sähköbudjetit, valitsemalla sopivat lähettimet sovelluksellesi ja vianetsintä järjestelmällisesti voit rakentaa luotettavia ja suorituskykyisiä optisia verkkoja.</p>
+<p><strong>Avainostot:</strong></p>
+<ul>
+<li>Pitkän matkan rahamarkkinarahasto (> 300 m), lyhyen matkan rahamarkkinarahasto</li>
+<li>OM4:n tai OM5:n käyttö uusissa rahamarkkinarahastoissa</li>
+<li>DAC < 7m on halvin vaihtoehto</li>
+<li>Laske aina tehobudjetti ennen käyttöönottoa</li>
+<li>Puhtaat liittimet ratkaisevat 80% kuitu-ongelmista</li>
+<li>DOM/DDM-seuranta on olennaista vianmäärityksessä</li>
+<li>Yhteensopivat lähettimet toimivat hyvin, mutta testaa huolellisesti</li>
+</ul>
+<hr style="margin-top: 40px;"/>
+<p style="text-align: center; color: #6c757d;"><em>Viimeksi päivitetty: 2 helmikuu 2026 </em></p>
+</div>

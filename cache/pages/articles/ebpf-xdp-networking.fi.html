@@ -1,0 +1,208 @@
+<style>
+/* ── CANONICAL DESIGN SYSTEM ──────────────────────────────────────────────── */
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+/* Article content */
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Linux eBPF & XDP Networking Primer</h2>
+<p>Käytännön opas BPF-ohjelmiin, XDP-koukkuihin ja ytimen ohituspakettien käsittelyyn verkkoinsinööreille.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="what-is-ebpf">1. Mikä on eBPF?</h3>
+<p>eBPF (laajennettu Berkeley Packet Filter) on Linux-ytimen osajärjestelmä, jonka avulla voit ajaa hiekkalaatikko-ohjelmia ytimen sisällä muuttamatta ytimen lähdekoodia tai lastaus ytimen moduulit. Ohjelmat todentaa ydintavukooditodentaja ennen täytäntöönpanoa, mikä takaa turvallisuuden.</p>
+<p>Verkkoa varten eBPF-ohjelmat liitetään  ytimen verkko pino ja voi tarkastaa, muokata, ohjata, tai pudota paketteja. Tärkein etu verrattuna  tai ytimen moduulit ovat suorituskyky ja ohjelmoitavissa: eBPF-ohjelmat ovat JIT-komplied natiivi koodi ja voi jakaa tilan kautta  (ytimen ja käyttäjätilan väliset avainarvovarastot).</p>
+<table>
+<tr><th>Koukku</th><th>Sijainti</th><th>Latenssi</th><th>Käyttötapa</th></tr>
+<tr><td>XDP</td><td>Kansallisen henkilökortin kuljettaja, ennen sk buff-jakoa</td><td>Alin</td><td>DDoS:n pudotus, kuorman tasapainotus</td></tr>
+<tr><td>tc sisään-/uloskäynti</td><td>Jälkeen sk buff jako</td><td>Matala</td><td>Liikenteen muotoilu, merkinnät, uudelleenohjaus</td></tr>
+<tr><td>pistokesuodatin</td><td>Socket- polku</td><td>Keskisuuri</td><td>tcpdump-tyylinen suodatus</td></tr>
+<tr><td>kprobe/tracepoint</td><td>Ytimen funktion syöttäminen/poistuminen</td><td>Vaihtelee</td><td>Havaittavuus, jäljittäminen</td></tr>
+</table>
+<h3 id="xdp-hooks">2. XDP Koukkupisteet</h3>
+<p>XDP (eXpress Data Path) -ohjelmat toimivat mahdollisimman varhaisessa vaiheessa verkkopinossa . Tämä tarkoittaa:</p>
+<ul>
+<li><strong>Native XDP</strong></li>
+<li><strong>Tavallinen XDP</strong><code>sk_buff</code></li>
+<li><strong>Poistettu</strong></li>
+</ul>
+<p>XDP-ohjelma palauttaa yhden viidestä tuomiosta:</p>
+<table>
+<tr><th>Palauttamiskoodi</th><th>Toiminto</th></tr>
+<tr><td><code>XDP_DROP</code></td><td>Pudota pakkaus välittömästi ...</td></tr>
+<tr><td><code>XDP_PASS</code></td><td>Siirry normaaliin verkkopinoon</td></tr>
+<tr><td><code>XDP_TX</code></td><td>Lähetä takaisin sama käyttöliittymä (pomppi)</td></tr>
+<tr><td><code>XDP_REDIRECT</code></td><td>Siirrä toiseen käyttöliittymään tai AF XDP-pistokkeeseen</td></tr>
+<tr><td><code>XDP_ABORTED</code></td><td>Virhepolku ... pudota jäljitystapahtumalla</td></tr>
+</table>
+<h3 id="xdp-example">3. XDP Packet Drop Esimerkki</h3>
+<p>Seuraava ohjelma poistaa kaikki UDP-paketit eBPF-kartalle tallennetusta IP-lähteestä, jolloin käyttäjätilan ohjaustaso voi päivittää lohkolistan ajon aikana.</p>
+<pre><code>// xdp_drop_udp.c — Drop UDP from IPs in a BPF map
+#include <linux/bpf.h>
+#include <linux/if_ether.h>
+#include <linux/ip.h>
+#include <linux/udp.h>
+#include <bpf/bpf_helpers.h>
+
+// BPF map: src IP → drop flag (1 = drop)
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 1024);
+    __type(key, __u32);    // source IPv4 address
+    __type(value, __u32);  // 1 = block
+} blocklist SEC(".maps");
+
+SEC("xdp")
+int xdp_drop_udp(struct xdp_md *ctx) {
+    void *data     = (void *)(long)ctx->data;
+    void *data_end = (void *)(long)ctx->data_end;
+
+    // Parse Ethernet header
+    struct ethhdr *eth = data;
+    if ((void *)(eth + 1) > data_end) return XDP_PASS;
+    if (eth->h_proto != __constant_htons(ETH_P_IP)) return XDP_PASS;
+
+    // Parse IPv4 header
+    struct iphdr *ip = (void *)(eth + 1);
+    if ((void *)(ip + 1) > data_end) return XDP_PASS;
+    if (ip->protocol != IPPROTO_UDP) return XDP_PASS;
+
+    // Check blocklist map
+    __u32 src = ip->saddr;
+    __u32 *val = bpf_map_lookup_elem(&blocklist, &src);
+    if (val && *val == 1) return XDP_DROP;
+
+    return XDP_PASS;
+}
+
+char _license[] SEC("license") = "GPL";</code></pre>
+<div class="callout"><strong>Rajatarkastus on pakollista.</strong><code>data_end</code></div>
+<p>Kuorma ja liitä :</p>
+<pre><code># Compile
+clang -O2 -target bpf -c xdp_drop_udp.c -o xdp_drop_udp.o
+
+# Attach to interface (native XDP)
+ip link set eth0 xdp obj xdp_drop_udp.o sec xdp
+
+# Add an IP to the blocklist via bpftool
+bpftool map update name blocklist key 0x01 0x02 0x03 0x04 value 0x01 0x00 0x00 0x00
+
+# Remove XDP program
+ip link set eth0 xdp off</code></pre>
+<h3 id="af-xdp">4. AF XDP: Ytimen ohitus</h3>
+<p><code>AF_XDP</code><code>XDP_REDIRECT</code></p>
+<p>Tärkeimmät osatekijät:</p>
+<ul>
+<li><strong>UMEM</strong></li>
+<li><strong>Sormukset</strong></li>
+<li><strong>Nollakopiotila</strong></li>
+</ul>
+<p>AF XDP on ihanteellinen räätälöityjen pakettien käsittelyyn linjanopeudella ilman DPDK:n toiminnallista monimutkaisuutta (ei valtavia sivuja, ei suorittimen pinningiä peruskäyttöön).</p>
+<h3 id="tc-bpf">5. tc BPF: Liikenteen muotoilu ja suodatus</h3>
+<p><code>tc</code><code>clsact</code><code>sk_buff</code></p>
+<pre><code>// tc_mark.c — Mark packets with DSCP EF (46) for VoIP traffic on port 5060
+#include <linux/bpf.h>
+#include <linux/if_ether.h>
+#include <linux/ip.h>
+#include <linux/udp.h>
+#include <bpf/bpf_helpers.h>
+
+SEC("classifier")
+int tc_mark_voip(struct __sk_buff *skb) {
+    void *data     = (void *)(long)skb->data;
+    void *data_end = (void *)(long)skb->data_end;
+
+    struct ethhdr *eth = data;
+    if ((void *)(eth + 1) > data_end) return TC_ACT_OK;
+    if (eth->h_proto != __constant_htons(ETH_P_IP)) return TC_ACT_OK;
+
+    struct iphdr *ip = (void *)(eth + 1);
+    if ((void *)(ip + 1) > data_end) return TC_ACT_OK;
+    if (ip->protocol != IPPROTO_UDP) return TC_ACT_OK;
+
+    struct udphdr *udp = (void *)(ip + 1);
+    if ((void *)(udp + 1) > data_end) return TC_ACT_OK;
+
+    // Mark SIP traffic (port 5060) with DSCP EF (46 = 0xB8 in TOS byte)
+    if (udp->dest == __constant_htons(5060) || udp->source == __constant_htons(5060)) {
+        // DSCP EF = 46, shifted left 2 bits in TOS field = 184 (0xB8)
+        bpf_skb_store_bytes(skb, offsetof(struct iphdr, tos) + sizeof(struct ethhdr),
+                            &((__u8){184}), 1, BPF_F_RECOMPUTE_CSUM);
+    }
+    return TC_ACT_OK;
+}
+
+char _license[] SEC("license") = "GPL";</code></pre>
+<pre><code># Attach tc BPF program
+tc qdisc add dev eth0 clsact
+tc filter add dev eth0 egress bpf da obj tc_mark.o sec classifier</code></pre>
+<h3 id="rate-limiting">6. Hintarajoitus eBPF-kartoilla</h3>
+<p>eBPF-kartat mahdollistavat hienon käsittelyn. Seuraava kuvio toteuttaa per-source-IP-nopeus rajoittaa käyttämällä rahake kauha tallennetaan :</p>
+<pre><code>// Conceptual token bucket per source IP — checks tokens, drops if exceeded
+struct ratelimit_entry {
+    __u64 tokens;        // current token count
+    __u64 last_update;   // nanoseconds timestamp
+};
+
+struct {
+    __uint(type, BPF_MAP_TYPE_LRU_HASH);
+    __uint(max_entries, 65536);
+    __type(key, __u32);                     // source IP
+    __type(value, struct ratelimit_entry);
+} rate_map SEC(".maps");
+
+// In XDP program:
+// 1. bpf_ktime_get_ns() — get current time
+// 2. Lookup entry for src IP
+// 3. Refill tokens: tokens += (elapsed_ns / 1e9) * rate_pps
+// 4. If tokens >= 1: decrement and XDP_PASS
+// 5. Else: XDP_DROP</code></pre>
+<h3 id="introspection">7. bpftool & bpftrace Introspection</h3>
+<p>Kaksi keskeistä työkalua live-eBPF-ohjelmien kanssa työskentelyyn:</p>
+<pre><code># bpftool — inspect loaded programs and maps
+bpftool prog list                         # list all loaded eBPF programs
+bpftool prog show id 42                   # details for program ID 42
+bpftool prog dump xlated id 42            # disassemble to eBPF bytecode
+bpftool prog dump jited id 42            # dump JIT-compiled native code
+bpftool map list                          # list all BPF maps
+bpftool map dump name blocklist           # dump all entries in map "blocklist"
+bpftool map update name blocklist \
+    key 192 168 1 100 value 1 0 0 0       # add entry (network byte order)</code></pre>
+<pre><code># bpftrace — DTrace-style one-liners for kernel tracing
+# Count XDP drops per second
+bpftrace -e 'tracepoint:xdp:xdp_exception { @drops[args->action] = count(); } interval:s:1 { print(@drops); clear(@drops); }'
+
+# Trace tcp_retransmit_skb — show retransmit events with comm name
+bpftrace -e 'kprobe:tcp_retransmit_skb { printf("%s retransmit\n", comm); }'
+
+# Histogram of packet sizes on eth0
+bpftrace -e 'tracepoint:net:netif_receive_skb /args->name == "eth0"/ { @size = hist(args->len); }'</code></pre>
+<h3 id="vs-dpdk">8. Vertailu: eBPF/XDP vs DPDK vs RDMA</h3>
+<table>
+<tr><th>Aihe</th><th>eBPF/XDP</th><th>DPDK</th><th>RDMA</th></tr>
+<tr><td>Ytimen osallistuminen</td><td>Minimal (XDP kuljettajassa)</td><td>Ei mitään (täydellinen ohitusleikkaus)</td><td>Ei mitään (RDMA NIC)</td></tr>
+<tr><td>Muistimalli</td><td>Standard + AF XDP UMEM</td><td>Vaaditut valtavat sivut</td><td>Kirjatut muistialueet</td></tr>
+<tr><td>Max</td><td>~100 Gbps natiivi XDP</td><td>> 100 Gbps</td><td>200+ Gbps (InfiniBand)</td></tr>
+<tr><td>Suorittimen käyttö</td><td>Pieni (tapahtumavetoinen)</td><td>Korkeat (puhtaat)</td><td>Lähes nolla (ladattu)</td></tr>
+<tr><td>Oppositioiden monimutkaisuus</td><td>Matalat vakiotyökalut</td><td>Korkeat omistetut ytimet, valtavat sivut</td><td>Korkea ... kankaanhallinta</td></tr>
+<tr><td>Käyttötapa</td><td>DDOS:n lieventäminen, LB, observability</td><td>Virtuaalireitittimet, NFV, pakettien gen</td><td>Varastointi (NVMe-oF), HPC MPI</td></tr>
+<tr><td>Kieli</td><td>Rajoitettu C / Ruoste</td><td>C / Rust</td><td>Verbit API (C)</td></tr>
+</table>
+<div class="callout"><strong>Nyrkkisääntö:</strong></div>
+</div>
+</div>
+</div>

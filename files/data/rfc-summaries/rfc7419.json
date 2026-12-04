@@ -1,0 +1,24 @@
+{
+  "num": 7419,
+  "title": "values for BFD that we call \"Common Intervals\" and recommends implementations to support the defined intervals. This solves the problem of finding an interval value that both BFD speakers can support while allowing a simplified implementation as seen for hardware-based BFD. It does not restrict an implementation from supporting more intervals in addition to the Common Intervals.",
+  "authors": [
+    "N. Akiya",
+    "M. Binderberger",
+    "Cisco Systems",
+    "G. Mirsky"
+  ],
+  "date": "December 2014",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation:  \nThis RFC was created to address interoperability challenges in Bidirectional Forwarding Detection (BFD) when peers have limited support for transmission interval values, particularly in hardware-based implementations. As BFD deployments scale and demand for fast detection times—down to 3.3 milliseconds—hardware solutions like NP and FPGA-based systems face constraints in timer granularity, limiting the set of supported intervals. This can lead to failures in establishing BFD sessions due to lack of a common interval. The goal is to define a standardized, minimal set of interval values—known as Common Intervals—that all implementations should support to ensure reliable session establishment.\n\nKey Concepts:  \nThe primary concept introduced is the definition of a small, standardized set of BFD transmission intervals referred to as \"Common Intervals.\" These include 100 ms, 500 ms, 1 s, 3 s, and 10 s, with additional options for sub-second intervals such as 10 ms, 100 ms, and 1 ms at higher precision. The recommendation is that all BFD implementations, especially hardware-based ones, must support these values to enable consistent session negotiation. The Common Intervals are designed to provide a practical compromise between fast detection and hardware implementation feasibility.\n\nTechnical Details:  \nDuring BFD session establishment, peers exchange their supported interval values, and the negotiation process selects a common interval from the set of Common Intervals. This simplifies the selection logic, especially in hardware implementations where only a limited set of intervals can be accurately generated. By restricting the negotiation to these predefined values, the likelihood of finding a mutual interval increases significantly, reducing session setup failures. The mechanism operates within the existing BFD control packet exchange defined in RFC 5880, requiring no protocol changes.\n\nUpdates to Other RFCs:  \nThis RFC updates RFC 5880 by introducing a recommendation for mandatory support of a specific set of interval values—Common Intervals—during BFD session negotiation. While RFC 5880 specifies how intervals are calculated and negotiated, it does not mandate any particular values, leading to potential interoperability issues in constrained hardware environments. RFC 7419 fills this gap by specifying a minimal set of intervals that implementations should support, improving reliability and consistency across diverse BFD deployments.\n\nPractical Implications and Use Cases:  \nThis specification is particularly valuable in high-scale, low-latency environments such as MPLS-TP and carrier-grade networks, where hardware-based BFD is essential for performance and scalability. By standardizing on Common Intervals, vendors can design simpler, more predictable hardware timers, while operators benefit from consistent BFD behavior across multi-vendor equipment. It reduces configuration complexity and troubleshooting by eliminating interval negotiation failures due to unsupported values.",
+  "abstract": "Purpose and Motivation:  \nThis RFC was created to address interoperability challenges in Bidirectional Forwarding Detection (BFD) when peers have limited support for transmission interval values, particularly in hardware-based implementations. As BFD deployments scale and demand for fast detection t...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC7419",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    5880
+  ],
+  "updated_by": []
+}

@@ -1,0 +1,22 @@
+{
+  "num": 6304,
+  "title": "This document describes the steps required to install a new AS112 node and offers advice relating to such a node's operation.",
+  "authors": [
+    "J. Abley",
+    "W. Maton"
+  ],
+  "date": "July 2011",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation:  \nThis RFC provides practical guidance for deploying and operating a new AS112 DNS node, which is part of a global effort to mitigate the impact of reverse DNS queries for private IPv4 address space. The motivation stems from the widespread use of non-globally unique IPv4 addresses (e.g., those defined in RFC 1918) and the resulting flood of invalid reverse DNS queries that traverse the public DNS infrastructure, overwhelming the IN-ADDR.ARPA authoritative servers. By hosting AS112 nodes, organizations can help absorb and properly resolve these queries locally, reducing unnecessary load and improving overall DNS stability.\n\nKey Concepts:  \nThe core concept is the use of anycast-based DNS servers that serve as authoritative responders for reserved IPv4 reverse zones, primarily those defined in RFC 1918. Each AS112 node operates as part of a distributed anycast cloud under a shared ASN (AS112), ensuring that queries for private address ranges are efficiently handled at the network edge. The system relies on zone delegation and authoritative responses for specific in-addr.arpa subdomains to prevent query propagation into the public DNS.\n\nTechnical Details:  \nAS112 nodes are configured to respond authoritatively with NXDOMAIN or NODATA for queries within designated private IPv4 address ranges, such as 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16. These responses are delivered via anycast routing, so clients querying these zones are directed to the nearest available AS112 node. The nodes are not intended to resolve real reverse lookups but to act as sinks, preventing waste of public DNS resources.\n\nUpdates or Obsoletes:  \nRFC 6304 updates and supersedes earlier informational guidance on AS112 deployment, notably RFC 5855, by providing detailed, step-by-step installation instructions and operational best practices. It improves clarity around zone configuration, security considerations, and coordination within the AS112 community, offering a more practical and actionable resource for network operators.\n\nPractical Implications and Use Cases:  \nThis RFC enables network operators to contribute to Internet stability by deploying AS112 nodes that absorb and properly handle reverse DNS queries for private IP ranges. It is particularly useful for ISPs, large enterprises, and research networks that want to support the broader DNS ecosystem with minimal operational overhead. Deployment supports compliance with DNS best practices and reduces downstream congestion in the public DNS infrastructure.",
+  "abstract": "Purpose and Motivation:  \nThis RFC provides practical guidance for deploying and operating a new AS112 DNS node, which is part of a global effort to mitigate the impact of reverse DNS queries for private IPv4 address space. The motivation stems from the widespread use of non-globally unique IPv4 add...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC6304",
+  "obsoletes": [],
+  "obsoleted_by": [
+    7534
+  ],
+  "updates": [],
+  "updated_by": []
+}

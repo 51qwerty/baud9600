@@ -1,0 +1,116 @@
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+.callout.danger { background: #fde8e8; border-color: #f87171; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-right: 4px; }
+.tag-good { background: #d1fae5; color: #065f46; }
+.tag-deprecated { background: #fee2e2; color: #991b1b; }
+.tag-stateful { background: #dbeafe; color: #1e40af; }
+.tag-stateless { background: #fef3c7; color: #92400e; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Odkaz na přechodové mechanismy IPv6</h2>
+<p>Srovnávací a rozhodovací příručka pro 6rd, DS- Lite, NAT64 / DNS64, 464XLAT, MAP-E, MAP-T a znehodnocené mechanismy - s referencemi RFC a kontextem pro nasazení.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="why">1. Proč přechodové mechanismy neexistují</h3>
+<p>Vyčerpání adresy IPv4 dosáhlo úrovně IANA v únoru 2011; následovalo vyčerpání volného bazénu RIR (APNIC 2011, RIPE NCC 2012, ARIN 2015, LACNIC 2014, AFRINIC 2021). ISP se nyní spoléhají na to, že NAT (CGN) bude sdílet jednu IPv4 adresu na mnoha zákaznících - za cenu provozní složitosti, přídělového vedení a ztráty reakční schopnosti.</p>
+<p>Dlouhodobé řešení je nativní  nebo IPv6-pouze vytváření sítí. Přechodné mechanismy jsou mosty, které umožňují, aby sítě IPv6 dosáhly obsahu IPv4 nebo aby byly služby IPv6 rozmístěny nad infrastrukturou IPv4, zatímco migrace pokračuje.</p>
+<div class="callout"><strong>Nejlepší volba, pokud je k dispozici:</strong><a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">RFC 6555</a></div>
+<h3 id="tunnels">2. IPv6-over- IPv4 Tunel Mechanismy</h3>
+<h4>6rd - rychlé nasazení IPv6 ()</h4>
+<p><span class="tag tag-stateless">Bez státní příslušnosti</span><span class="tag tag-good">Legované</span></p>
+<p>ISP přiděluje a / 32 nebo kratší IPv6 prefix a vloží adresu každého zákazníka IPv4 do spodních bitů, aby odvodila a / 56 nebo / 60 zákaznické prefix. CPE (6rd CE) zapouzdřuje IPv6 pakety v IPv4 (proto 41) adresované 6rd BR ISP (Border Relay). Návratná doprava je v BR zrušena.</p>
+<ul>
+<li><strong>Pouzdro:</strong></li>
+<li><strong>Hlavní omezení:</strong></li>
+</ul>
+<h4>Ruční tunel 6in4 ()</h4>
+<p><span class="tag tag-stateless">Bez státní příslušnosti</span></p>
+<p>Ručně nakonfigurovaný point-to-point IPv6-in-IPv4 tunel (číslo protokolu 41) mezi dvěma pevnými koncovými body. Stále používán pro podnikové laboratorní připojení a Hurikán Electric je TunnelBroker služby.</p>
+<h3 id="nat64-dns64">3. NAT64 + DNS64</h3>
+<p><span class="tag tag-stateful">Stabilní</span><span class="tag tag-good">Široce nasazená</span></p>
+<p><strong>NAT64</strong><a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">RFC 6146</a></p>
+<p><strong>DNS64</strong><a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">RFC 6147</a></p>
+<div class="callout warn"><strong>DNS64 nepracuje s validací DNSSEC u klienta.</strong></div>
+<h3 id="464xlat">4. 464XLAT</h3>
+<p><span class="tag tag-stateful">Statutární (PLAT)</span><span class="tag tag-stateless">Bez státní příslušnosti (CLAT)</span><span class="tag tag-good">Standardní pro mobilní / mobilní</span></p>
+<p>464XLAT () řeší DNS64 / DNSSEC problém a také zpracovává aplikace, které zadávaly IPv4 literály. Má dvě složky:</p>
+<ul>
+<li><strong>CLAT</strong></li>
+<li><strong>PLAT</strong></li>
+</ul>
+<p>Čistý výsledek: aplikace běží na zařízení vidět skutečné IPv4 rozhraní. IPv4- doslovná spojení fungují. DNSSEC funguje. Jedná se o standardní model pro mobilní sítě IPv6-only LTE / 5G (T-Mobile US, mnoho provozovatelů EU).</p>
+<p>CLAT objeví prefix NAT64 pomocí DNS (: quering ipv4only.arpa) nebo prostřednictvím RA opcí ( Možnost PREF64).</p>
+<h3 id="ds-lite">5. DS- Lite - Dual- Stack Lite</h3>
+<p><span class="tag tag-stateful">Stabilní (AFTR)</span><span class="tag tag-good">Společné v širokopásmovém připojení</span></p>
+<p>DS- Lite () je určen pro ISP s přístupovou sítí IPv6, která stále potřebuje sloužit IPv4 zákazníkům. CPE dostane rodilou IPv6 adresu, ale ne veřejnou IPv4. Provoz IPv4 ze zákaznické sítě LAN je zapouzdřen v IPv6 (prvek B4 v CPE) a odeslán na adresu ISP Family Transition Router (AFTR).</p>
+<p>AFTR sesazuje a provádí CGN (nosné NAT) ze sdíleného IPv4 bazénu. IPv4 relace jsou sledovány na AFTR. Protože na přístupové smyčce není IPv4, ISP ukládají IPv4 adresy; protože přístupová síť je nativní IPv6, provoz IPv6 vede rychle bez překladu.</p>
+<ul>
+<li><strong>Pouzdro:</strong></li>
+<li><strong>Hlavní omezení:</strong></li>
+</ul>
+<h3 id="map">6. MAP- E a MAP- T</h3>
+<p><span class="tag tag-stateless">Bez státní příslušnosti</span><span class="tag tag-good">Rostoucí nasazení</span></p>
+<p>Mapování adres a portu (MAP) je rámec pro překlad / zapouzdření bez státní příslušnosti, který eliminuje tabulku zasedání CGN matematicky odvozením adresy IPv4 každého zákazníka a rozsahu portu z jejich předvolby IPv6. Žádný per- session stav v Border Relay - to může být jednoduchý router nebo dokonce funkce linky karty.</p>
+<ul>
+<li><strong>MAP- E</strong><a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">RFC 7597</a></li>
+<li><strong>MAP... T</strong><a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">RFC 7599</a></li>
+</ul>
+<p>MAP je čím dál oblíbenější v zavádění DOCSIS 3.1 a PON, kde jsou pro škálování přitažlivé nuly. Vyžaduje pečlivé plánování portrange: každý CE dostane omezený rozsah portů (např. 1024- 2047 65536 celkových portů) odvozený z jeho IPv6 / 56 prefix.</p>
+<h3 id="deprecated">7. Deprekované mechanismy - Nepoužívat</h3>
+<div class="callout danger"><strong>6to4 a Teredo jsou formálně zaostalé. Nerozmísťujte je ani je nepovolujte.</strong></div>
+<ul>
+<li><strong>6to4</strong><a href="https://www.rfc-editor.org/rfc/rfc3056" target="_blank">RFC 3056</a><a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">RFC 7526</a></li>
+<li><strong>Teredo</strong><a href="https://www.rfc-editor.org/rfc/rfc4380" target="_blank">RFC 4380</a></li>
+</ul>
+<h3 id="comparison">8. Srovnání tabulky</h3>
+<table>
+<tr><th>Mechanismus</th><th>Přístupová síť</th><th>IPv4 pro zákazníka?</th><th>Stabilní?</th><th>Overhead</th><th>Nejlepší pro</th></tr>
+<tr><td>Dual- Stack</td><td>IPv4 + IPv6</td><td>Ano (mateřský)</td><td>Ne.</td><td>Žádné</td><td>Preferované všude</td></tr>
+<tr><td>6rd</td><td>IPv4</td><td>Číslo (IPv6 přes tunel)</td><td>No</td><td>20B / pkt</td><td>ISP aktivuje IPv6 přes IPv4 přístup</td></tr>
+<tr><td>DS- Lite</td><td>IPv6</td><td>Ano (AFTR CGN)</td><td>Ano (AFTR)</td><td>40B / pkt</td><td>Broadband; ISP chce IPv6 přístup + IPv4 servis</td></tr>
+<tr><td>NAT64 + DNS64</td><td>Pouze IPv6</td><td>Via překlad</td><td>Ano (NAT64)</td><td>None</td><td>IPv6- pouze síť dosahující IPv4 Internet</td></tr>
+<tr><td>464XLAT</td><td>IPv6 only</td><td>Ano (CLAT na zařízení)</td><td>Ano (PLAT / NAT64)</td><td>None</td><td>Pouze mobilní / mobilní IPv6-only; aplikace potřebné IPv4 socket</td></tr>
+<tr><td>MAP- E</td><td>IPv6</td><td>Ano (bez státní příslušnosti)</td><td>No</td><td>40B/pkt</td><td>Scale CPE nasazení; nulový stav BR</td></tr>
+<tr><td>MAP... T</td><td>IPv6</td><td>Yes (stateless)</td><td>No</td><td>Žádné (přeložit)</td><td>Stejné jako MAP-E, ale bez čepice nad hlavou</td></tr>
+<tr><td>6to4</td><td>IPv4</td><td>No</td><td>No</td><td>20B/pkt</td><td><strong>Vytlačené - nepoužívejte</strong></td></tr>
+<tr><td>Teredo</td><td>IPv4 (za NAT)</td><td>No</td><td>No</td><td>8B / pkt UDP</td><td><strong>Deprecated — do not use</strong></td></tr>
+</table>
+<h3 id="references">Odkazy</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">RFC 6555</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc4213" target="_blank">RFC 4213</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5969" target="_blank">RFC 5969</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">RFC 6146</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">RFC 6147</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6333" target="_blank">RFC 6333</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6877" target="_blank">RFC 6877</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7050" target="_blank">RFC 7050</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">RFC 7526</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">RFC 7597</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">RFC 7599</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8781" target="_blank">RFC 8781</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8585" target="_blank">RFC 8585</a></li>
+</ul>
+</div>
+</div>
+</div>

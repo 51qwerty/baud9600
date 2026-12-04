@@ -1,0 +1,123 @@
+<!--
+.. title: Segment Routing Primer — SR-MPLS and SRv6
+.. slug: segment-routing-primer
+.. date: 2026-04-07 12:00:00 UTC
+.. tags: segment-routing, sr-mpls, srv6, mpls, traffic-engineering, networking
+.. category: Articles
+.. link:
+.. description: Practical guide to Segment Routing architecture, SR-MPLS label stacks, SRv6 SIDs and the Segment Routing Header, SR-TE traffic engineering, and comparison with RSVP-TE.
+.. type: text
+-->
+
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Segment  Rou   SR-MPLS and SRv6</h2>
+<p>Yüksək səhifəsiz yüksək səyahət olmadan səyahət: SR necə RSVP-TE, Node-SIDs və Adj-SIDs necə, SRv6 IPv6 ünvanlarında kodlaşdırılması və SR-TE trafik mühəndislikdə uyğun olduğu.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="rsvp-problem">1. RSVP-TE ilə problem</h3>
+<p>RSVP-TE (Güclük Rezervasyon Protokolu - Trafik Mühəndisliyi, ) MPLS şəbəkələrində açıq yol nəzarəti təqdim edib, lakin əsas məsələndiriciliyini təsdiq edin:</p>
+<ul>
+<li><strong>İngilis dili:</strong></li>
+<li><strong>Baş-end siqnal:</strong></li>
+<li><strong>Scalability:</strong></li>
+<li><strong>Fast-Reroute kompleksi:</strong></li>
+</ul>
+<p>kateqoriyaƏn yüksək səyahəti dəyişdirir. Mərkəzi router bütün proqram kod kodlaşdırır  Paket başlığının özü. Transit routerlar prosesi yalnız aktiv hissəsi və LSP dövlət lazım deyil.</p>
+<h3 id="sr-architecture">2. SR Architecture (RFC 8402)</h3>
+<p>Axtar  bir router haqqında paketi necə dəstəkləyən bir tətbiqdir - "bu hede" deyə bilər, "bu xüsusi kompüter" və ya "Bu VPN baxmaq". Departament Identifiers (SIDs). SIDs xidmət siyahısı  (or SID-list). Aktiv kateqoriya haqqında işlənir; emal tam olduqda, segment silinir və sonra aktiv olur.</p>
+<p>İki məlumatlar var:</p>
+<ul>
+<li><strong>Qalereya</strong></li>
+<li><strong>Qalereya</strong></li>
+</ul>
+<h3 id="sr-mpls">3. SR-MPLS: Node-SIDs, Adj-SIDs, və SRGB</h3>
+<p>SR-MPLSAzərbaycan Respublikasının Prezidenti, Azərbaycan Respublikası, Azərbaycan Respublikası)TLV uzantıları kimi:</p>
+<table>
+<tr><th>SID növü</th><th>Scope</th><th>Qeydiyyat</th><th>Meaning</th></tr>
+<tr><td><strong>Node-SID</strong></td><td>Global (SRGB)</td><td>İngilis</td><td>"Bu qısa IGP yolu istifadə etdiyiniz nömrəyə cavab ver." Hər bir router bir Node-SID per loopback/router-ID var. SR domain bütün routerlar bu etiket proqram olmalıdır.</td></tr>
+<tr><td><strong>Adjacency-SID</strong></td><td>Yerli (SRLB və dinamik)</td><td>Estoniya</td><td>"Bu xüsusi qrupa bu xüsusi interfeysə baxın." Ən yaxşı yol qədər xüsusi bir link üzərində paketi zorlamaq üçün istifadə edin.</td></tr>
+<tr><td><strong>Axtarış</strong></td><td>Qoca</td><td>Persistent</td><td>Bir sıra nömrə (e.g., yol reflektorları və ya data mərkəzi PoPs) ilə tanış olun. Packets ən yaxşı üzvə verilir.</td></tr>
+</table>
+<p>Axtarış  (Segment Routing Global Block) beynəlxalq səviyyəli SIDs üçün quraşdırılmış etiket sıradır. ümumi default 16000–23999 (Cisco, Juniper), konfiqurasiya edir. Node-SIDs kimi kodlanır  (e.g., indeks 100) və SRGB bazası indeksi (e.g., 16000 + 100 = etiket 16100). Bütün routerlar müxtəlif SIDs üçün eyni SRGB istifadə etmək lazımdır - satıcılar və ya konfiqurasiyalar arasında səhifəsiz SGRBs.</p>
+<div class="callout warn"><strong>Adj-SIDs yerlidir və reaksiyalar və ya link flaps arasında sabit deyil.</strong></div>
+<p><strong>SR-MPLS etiket yığın nümunə</strong></p>
+<pre>Ingress R1 pushes: [Node-SID(R3)] [Node-SID(R5)]
+  R1→R2: outer label = SID(R3), inner = SID(R5)
+  R2→R3: pops SID(R3) (PHP or explicit-null)
+  R3 sees top label = SID(R5); forwards on shortest path to R5
+  R5 pops SID(R5); delivers to local application</pre>
+<h3 id="srv6">4. SRv6: IPv6 Addresses kimi SIDs</h3>
+<p>SRv6SIDs 128-bit IPv6 ünvanı kimi yapılandırılmışdır:</p>
+<pre>| Locator (e.g., /48) | Function (operator-defined, typically 16 bits) | Argument (remaining bits) |</pre>
+<ul>
+<li><strong>Loktor</strong></li>
+<li><strong>Function</strong></li>
+<li><strong>Argu</strong></li>
+</ul>
+<p>Saytın siyahısı keçirilib  (Segment Routing Header, ) - Next Header = 43 (Routing Header), Routing Type = 4. SRH daxildir:</p>
+<ul>
+<li>Departament Sol (SL): aktiv SID göstərir bölgəsinə indeks</li>
+<li>Tag: axtarış ipucu</li>
+<li>Saytın siyahısı [0.n]: xidmət SIDs (last SID hedefdir)</li>
+</ul>
+<p>Hər bir SR-aware node, IPv6 mərkəzi yerli SID ilə qazanırsa, node SID funksiyasını, decrements bölməsi Sol və nümunələr siyahısı [Segment Sol] proqramdan əvvvəl IPv6 DA.</p>
+<h3 id="sr-te">5. SR-TE ilə Traffic Engineering</h3>
+<p>SR-TE — SR Policy Architecture) RSVP-TE LSPs dəyişdirir ,:</p>
+<ul>
+<li><strong>Qalereya</strong></li>
+<li><strong>Color</strong></li>
+<li><strong>Endpoint</strong></li>
+<li>Bir və daha çox , hər bir ağırlı bölmə siyahısı siyahısı</li>
+</ul>
+<p>Candidate yolları baş əvvəl (yer CSPF /PCE istifadə etmək və ya PCEP üzərində mövcud SR-PCE/kontroller ilə bölüşülür (BGP SR Siyasəti  §8). Bu, rəsmi yol nəzarətin qarşısını almaq üçün RSVP siqnalını tamamlayır.</p>
+<p><strong>On-Demand Next-Hop (ODN)</strong></p>
+<h3 id="comparison">6. SR-MPLS vs SRv6 vs RSVP-TE</h3>
+<table>
+<tr><th></th><th>Qalereya</th><th>Qalereya</th><th>Qalereya</th></tr>
+<tr><td>Elanlar</td><td>MPLS etiket yığını</td><td>IPv6 + SRH uzantı başlığı</td><td>MPLS label stack</td></tr>
+<tr><td>İqtisadi</td><td>Qeyd</td><td>None</td><td>Yes (RSVP soft state)</td></tr>
+<tr><td>Kompüter protokolu</td><td>IGP (IS-IS/OSPF) uzantıları</td><td>IGP uzantıları</td><td>RSVP-TE (PATH/RESV)</td></tr>
+<tr><td>HW uyğunluğu</td><td>HW</td><td>SRv6-ability ASIC</td><td>Any MPLS HW</td></tr>
+<tr><td>Paket başına üst</td><td>4 B etiket başına</td><td>8 + 16n B (SRH n SIDs ilə)</td><td>0 (MPLS etiket artıq yığında)</td></tr>
+<tr><td>VPN dəstək</td><td>VPN etiketləri</td><td>End.DT4/DT6/DX2 SID funksiyaları</td><td>Via MPLS VPN labels</td></tr>
+<tr><td>Fast reroute</td><td>TI-LFA (topologiya-inaktik, heç bir konfiqurasiya)</td><td>Qeydiyyat</td><td>RSVP-FRR (pre-provisioned jump)</td></tr>
+<tr><td>İştirakçılıq</td><td>SP/DC</td><td>Yadda saxla</td><td>Yetkin, lakin aşağı</td></tr>
+</table>
+<h3 id="references">References</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">E-poçt ünvanı</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">E-poçt ünvanı</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8669" target="_blank">E-poçt ünvanı</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9252" target="_blank">RFC 9252</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a></li>
+<li><a href="https://datatracker.ietf.org/wg/spring/documents/" target="_blank">IETF SPRING İşçi Qrupu</a></li>
+</ul>
+</div>
+</div>
+</div>

@@ -1,0 +1,32 @@
+{
+  "num": 4183,
+  "title": "Status of This Memo",
+  "authors": [
+    "E. Warnicke",
+    "G Note"
+  ],
+  "date": "September 2005",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation: This document proposes a DNS-based mechanism to resolve network information such as the network containing a given IP address, its netmask, and the addresses of first-hop routers. It addresses limitations in earlier standards like RFC 1101, particularly the lack of support for variable-length subnet masks and non-octet boundary delegation. The goal is to enable third-party devices to discover router information for a host in a standardized, scalable way.\n\nKey Concepts: The scheme uses a modified version of RFC 2317's notation, introducing a '-' delimiter instead of '/' for compatibility with legacy DNS servers. It defines a structured domain name format for networks with variable-length subnet masks. The method supports non-octet boundary delegation via 'maskedoctet' labels and uses PTR records to enumerate subnets and identify routers. Canonical domain names are used to represent networks unambiguously.\n\nTechnical Details: The lookup process begins with a 24-bit subnet assumption and recursively queries PTR records in reverse DNS. Each returned PTR record is reduced to a canonical form representing a subnet. If the subnet contains the original IP address, the process continues. The recursion stops when the PTR record values are not valid network domain names, and those values are treated as router hostnames. Non-octet boundary delegation is supported by allowing maskedoctet labels in intermediate DNS domains as delegation shims.\n\nUpdates or Improvements: This document improves upon RFC 1101 by supporting variable-length subnet masks and non-octet boundary delegation. It extends RFC 2317’s approach with a more robust and flexible structure for representing and resolving network information in DNS.\n\nPractical Implications: This mechanism enables automated discovery of network topology and router information, which is useful for network management, security services, and device provisioning. It allows for scalable and decentralized delegation of subnets across administrative boundaries without requiring updates to parent zones. It is particularly beneficial in complex, dynamic environments with classless inter-domain routing (CIDR) and multi-tiered network architectures.",
+  "abstract": "Purpose and Motivation: This document proposes a DNS-based mechanism to resolve network information such as the network containing a given IP address, its netmask, and the addresses of first-hop routers. It addresses limitations in earlier standards like RFC 1101, particularly the lack of support fo...",
+  "keywords": [
+    "DNS",
+    "network resolution",
+    "subnet",
+    "router discovery",
+    "variable-length subnet mask",
+    "non-octet boundary delegation",
+    "PTR record",
+    "in-addr.arpa",
+    "CIDR",
+    "RFC 2317",
+    "RFC 1101"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC4183",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

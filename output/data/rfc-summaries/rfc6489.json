@@ -1,0 +1,21 @@
+{
+  "num": 6489,
+  "title": "This document describes how a Certification Authority (CA) in the Resource Public Key Infrastructure (RPKI) performs a planned rollover of its key pair. This document also notes the implications of this key rollover procedure for relying parties (RPs). In general, RPs are expected to maintain a local cache of the objects that have been published in the RPKI repository, and thus the way in which a CA performs key rollover impacts RPs.",
+  "authors": [
+    "G. Huston",
+    "G. Michaelson",
+    "S. Kent"
+  ],
+  "date": "February 2012",
+  "status": "BEST CURRENT PRACTICE",
+  "category": "Best Current Practice",
+  "summary": "Purpose and Motivation:  \nThis RFC addresses the critical need for a reliable and non-disruptive method for Certification Authorities (CAs) in the Resource Public Key Infrastructure (RPKI) to perform planned key pair rollovers. The motivation stems from the fact that RPKI relies on relying parties (RPs) maintaining a local cache of validated objects, and any improper key rollover could lead to validation failures or service disruption. The procedure ensures that RPs can continuously validate RPKI objects using the current keying material, preserving the integrity and availability of RPKI-based validation throughout the transition.\n\nKey Concepts:  \nThe core concept is a phased key rollover process involving two key pairs: the current active key and a new key pair. The CA must issue a new certificate signed by the old key, which contains the new public key and a validity period overlapping with the old certificate. The old certificate is not revoked during this phase, ensuring RPs can continue validating objects with the old key while also learning about the new key through the new certificate. This overlapping period is essential for maintaining continuity.\n\nTechnical Details:  \nThe CA first generates a new certificate with the new public key, valid from a future date and including a validity period that overlaps with the old certificate. The CA signs this new certificate with the old private key and publishes it in the RPKI repository. RPs, upon retrieving the new certificate, can validate it using the old key and then update their local cache with the new key information. Once the old certificate expires, the CA may revoke it, but only after ensuring all RPs have had sufficient time to acquire the new certificate. The overlap ensures no gap in validation capability.\n\nUpdates/Improvements:  \nRFC 6489 does not obsolete any prior RFCs but provides best current practice guidance that complements earlier RPKI specifications such as RFC 6480 (RPKI framework), RFC 6481 (repository structure), and RFC 6487 (certificate profile). It improves upon prior informal practices by formalizing a conservative, interoperable rollover procedure, reducing the risk of RPKI validation outages due to key transitions. It enhances operational stability in large-scale RPKI deployments.\n\nPractical Implications:  \nThis procedure allows CAs to renew their keys without disrupting RPs, which is crucial for long-term RPKI security and trust. It enables smooth transitions in high-stakes environments like Internet routing, where uninterrupted validation is vital. RPs can safely update their key trust chains during the overlap period, minimizing the risk of false negatives or service interruptions during key changes.",
+  "abstract": "Purpose and Motivation:  \nThis RFC addresses the critical need for a reliable and non-disruptive method for Certification Authorities (CAs) in the Resource Public Key Infrastructure (RPKI) to perform planned key pair rollovers. The motivation stems from the fact that RPKI relies on relying parties (...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC6489",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

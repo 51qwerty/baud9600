@@ -1,0 +1,106 @@
+.. judul: Validasi Asal Rute RPKI dan BGP
+.. siput: rpki-bgp-route-origin-validation
+.. tanggal: 07-04-2026 12:00:00 UTC
+.. tag: rpki, bgp, keamanan, perutean, pembajakan rute, roa
+.. kategori: Artikel
+..tautan:
+.. deskripsi: Bagaimana RPKI dan Validasi Asal Rute melindungi BGP dari pembajakan dan kebocoran rute — mencakup ROA, status validasi, protokol RTR, dan statistik penerapan.
+.. ketik: teks
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+.state-valid   { color: #276227; font-weight: 600; }
+.state-invalid { color: #b91c1c; font-weight: 600; }
+.state-unknown { color: #92400e; font-weight: 600; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Validasi Asal Rute RPKI dan BGP</h2>
+<p>Bagaimana Infrastruktur Kunci Publik Sumber Daya mencegah pembajakan rute — mencakup rantai kepercayaan ROA, status validasi, protokol RTR, dan posisi penerapan saat ini.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="problem">1. Mengapa BGP Tidak Memiliki Validasi Asal Asli</h3>
+<p>BGP dirancang untuk internet kooperatif di mana semua peserta dipercaya. Sebuah router menerima pesan UPDATE dan menyebarkannya tanpa verifikasi kriptografi bahwa AS asal benar-benar berwenang untuk mengumumkan prefiks IP tersebut. Artinya, AS apa pun — karena kesalahan konfigurasi atau niat jahat — dapat mengumumkan prefiks orang lain, dan pengumuman tersebut dapat disebarkan secara global dalam hitungan menit.</p>
+<p>Insiden penting yang mempercepat penerapan RPKI:</p>
+<ul>
+<li><strong>2008 - Telekomunikasi Pakistan:</strong>PTCL secara tidak sengaja mengumumkan awalan yang lebih spesifik untuk ruang alamat YouTube (208.65.153.0/24), memblokir YouTube secara global selama ~2 jam sebelum penyedia hulu menarik rute tersebut.</li>
+<li><strong>2010 - Telekomunikasi Tiongkok:</strong>China Telecom menghasilkan ~50.000 awalan milik jaringan militer, pemerintah, dan komersial AS selama ~18 menit. Apakah disengaja atau tidak, tidak pernah dikonfirmasi.</li>
+<li><strong>2018 — Pembajakan DNS Amazon Route 53:</strong>Seorang penyerang menggunakan BGP untuk membajak 205.251.196.0/24 (Amazon DNS), mengalihkan lalu lintas dompet mata uang kripto untuk mencuri dana. Serangan tersebut menggunakan UPDATE BGP dari eNet (AS10297).</li>
+<li><strong>2019 — Lalu lintas Eropa dialihkan melalui China Telecom:</strong>Lalu lintas seluler Eropa (termasuk Vodafone dan Swisscom Swiss) dialihkan melalui China Telecom selama kurang lebih 2 jam karena kebocoran rute BGP.</li>
+</ul>
+<h3 id="rpki-trust">2. Hierarki Kepercayaan RPKI</h3>
+<p>RPKI (<a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">RFC 6480</a>) membangun hierarki sertifikat X.509 yang mencerminkan bagaimana ruang alamat IP didelegasikan:</p>
+<ol>
+<li><strong>IANA</strong>memegang jangkar kepercayaan akar. Ia menerbitkan sertifikat sumber daya ke lima RIR (ARIN, RIPE NCC, APNIC, LACNIC, AFRINIC), yang masing-masing mencakup ruang alamatnya.</li>
+<li><strong>RIR</strong>menerbitkan sertifikat kepada anggotanya (ISP, perusahaan) untuk ruang alamat yang dimiliki anggota tersebut.</li>
+<li><strong>Anggota</strong>menerbitkan sertifikat Entitas Akhir (EE) dan menandatanganinya<em>Otorisasi Asal Rute</em>(ROA) — pengesahan yang ditandatangani memberi wewenang kepada ASN tertentu untuk membuat awalan tertentu.</li>
+</ol>
+<p>Verifikator mengunduh hierarki objek yang ditandatangani ini dari lima repositori RIR (ditambah repositori yang didelegasikan), memvalidasi rantai sertifikat, dan membuat tabel payload ROA (VRP) yang divalidasi. Router kemudian menanyakan cache RPKI lokal melalui<em>Protokol RTR</em> (<a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a>) untuk mendapatkan tabel ini dan melakukan validasi asal pada UPDATE BGP yang masuk.</p>
+<h3 id="roa">3. Otorisasi Asal Rute (ROA)</h3>
+<p>ROA (<a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">RFC 6482</a>) adalah objek bertanda tangan yang berisi tiga bidang:</p>
+<ul>
+<li><strong>ASN</strong>: Sistem Otonom yang diberi wewenang untuk membuat awalan.</li>
+<li><strong>Awalan</strong>: Awalan IP (IPv4 atau IPv6) yang diotorisasi.</li>
+<li><strong>panjang maksimal</strong>: Panjang awalan maksimum yang boleh diumumkan oleh ASN. Jika tidak ditentukan, hanya awalan persisnya yang diizinkan. Jika disetel ke, katakanlah, 24 untuk awalan /20, ASN juga dapat mengumumkan hal yang lebih spesifik antara /20 dan /24.</li>
+</ul>
+<div class="callout warn">
+<strong>maxLength adalah vektor kesalahan konfigurasi yang umum.</strong>Menyetel maxLength = 32 (IPv4) atau maxLength = 128 (IPv6) pada ROA memungkinkan ASN mengumumkan subnet yang lebih spesifik, termasuk /32 rute host yang dapat digunakan dalam pembajakan. Praktik terbaik: setel maxLength ke awalan terpanjang yang sebenarnya Anda umumkan (sering kali sama dengan panjang awalan).</div>
+<p>Satu ROA dapat mengotorisasi beberapa prefiks untuk ASN yang sama, namun satu ROA tidak dapat mengotorisasi beberapa ASN untuk satu prefiks. Untuk mengizinkan ASN sekunder (misalnya, penyedia transportasi umum atau CDN) untuk membuat awalan Anda, buat ROA terpisah untuk ASN tersebut.</p>
+<h3 id="validation-states">4. Status Validasi</h3>
+<p>Ketika router menerima UPDATE BGP, ia melakukan validasi asal (<a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">RFC 6811</a>) terhadap tabel VRP lokalnya:</p>
+<table>
+<tr><th>Negara</th><th>Kondisi</th><th>Perlakuan Preferensi Lokal yang khas</th></tr>
+<tr><td><span class="state-valid">Sah</span></td><td>Setidaknya satu ROA mencakup awalan (awalan ⊆ awalan ROA DAN panjang awalan ≤ maxLength) DAN ASN ROA cocok dengan ASN asal UPDATE BGP</td><td>+20 atau lebih disukai (umum)</td></tr>
+<tr><td><span class="state-invalid">Tidak sah</span></td><td>Setidaknya satu ROA mencakup awalan, namun tidak ada ROA penutup yang memiliki ASN yang cocok dan maxLength ≥ panjang awalan yang diumumkan</td><td>Setel preferensi lokal 0 atau hapus (pilihan operator; RFC 6811 merekomendasikan mengizinkan tetapi menandai)</td></tr>
+<tr><td><span class="state-unknown">Tidak Ditemukan</span></td><td>Tidak ada ROA yang mencakup awalan yang diumumkan</td><td>Tidak berubah (diperlakukan seperti sebelum RPKI ada)</td></tr>
+</table>
+<p>Wawasan utama:<em>Tidak sah</em>merupakan bukti yang lebih kuat mengenai suatu masalah dibandingkan<em>Tidak Ditemukan</em>. NotFound berarti pemilik awalan belum membuat ROA. Tidak valid berarti ada ROA yang menyatakan ASN ini<em>bukan</em>diotorisasi — sinyal kuat adanya kesalahan konfigurasi atau pembajakan.</p>
+<h3 id="rtr">5. Protokol RTR</h3>
+<p>Router tidak memvalidasi rantai sertifikat X.509 sendiri — hal ini akan memakan biaya komputasi yang mahal dan memerlukan penyimpanan cache RPKI yang lengkap. Sebaliknya, yang berdedikasi<em>validator RPKI</em>(Routinator, OctoRPKI, Fort, rpki-client) mengunduh dan memvalidasi repositori RPKI lengkap dan mengekspor Payload ROA Tervalidasi (VRP) yang dihasilkan ke router melalui protokol RTR (<a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a>).</p>
+<p>RTR menggunakan TCP (port 323 yang ditetapkan IANA; validator seperti Routinator default ke port 3323 untuk menghindari memerlukan hak akses root) dengan mekanisme sinkronisasi tambahan: validator mengirimkan nomor seri, dan router hanya meminta delta sejak sinkronisasi terakhirnya. Hal ini menjaga bandwidth tetap rendah bahkan untuk tabel VRP besar (saat ini ~400.000+ entri IPv4 secara global).</p>
+<h3 id="deployment">6. Penerapan dan Statistik</h3>
+<p>Pada awal tahun 2026, penerapan RPKI telah mencapai skala yang signifikan:</p>
+<ul>
+<li>Lebih dari 50% prefiks IPv4 yang dirutekan secara global memiliki setidaknya satu ROA yang mencakup (naik dari ~10% pada tahun 2019).</li>
+<li>Mayoritas ISP Tier-1 dan Tier-2 sekarang melakukan Validasi Asal Rute dan menghilangkan atau menurunkan prioritas rute yang tidak valid.</li>
+<li>MANRS (Norma yang Disepakati Bersama untuk Keamanan Perutean) mensyaratkan pembuatan RPKI ROA sebagai prasyarat untuk keanggotaan dan menerbitkan dasbor kesesuaian per-AS.</li>
+</ul>
+<p>Statistik langsung:<a href="https://rpki-monitor.antd.nist.gov/" target="_blank">Pemantau NIST RPKI</a>, <a href="https://www.rov.rpki.net/" target="_blank">ROV++</a>, <a href="https://stats.labs.apnic.net/rpki" target="_blank">Statistik RPKI APNIC</a>.</p>
+<h3 id="beyond-rov">7. Melampaui ROV: ASPA dan BGPsec</h3>
+<p>Validasi Asal Rute RPKI hanya memverifikasi bahwa<em>asal ASN</em>berwenang mengumumkan awalan. Itu tidak memvalidasi AS_PATH — penyerang masih dapat membuat AS_PATH palsu dengan AS asal yang sah di akhir. Dua standar IETF membahas hal ini:</p>
+<ul>
+<li><strong>BGPsec</strong> (<a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a>): Setiap AS di jalur secara kriptografis menandatangani UPDATE, menciptakan lacak balak yang tidak dapat dipatahkan. Mengharuskan semua AS transit untuk mendukung BGPsec — sebuah hambatan penerapan yang signifikan. Jarang diterapkan pada tahun 2026.</li>
+<li><strong>ASPA</strong>(Otorisasi Penyedia Sistem Otonom,<a href="https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-profile/" target="_blank">draft-ietf-sidrops-aspa-profile</a>): AS menandatangani objek yang mencantumkan penyedia hulu resminya. Verifikator dapat mendeteksi jalur bebas lembah yang tidak valid (misalnya, pelanggan mengumumkan rute seolah-olah pelanggan adalah penyedia). Lebih mudah diterapkan dibandingkan BGPsec dan mendapatkan daya tarik pada tahun 2025–2026.</li>
+</ul>
+<h3 id="references">Referensi</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">RFC 6480</a>— Infrastruktur untuk Mendukung Perutean Internet Aman (ikhtisar RPKI)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">RFC 6482</a>— Profil untuk Otorisasi Asal Rute (ROA)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">RFC 6811</a>— Validasi Asal Awalan BGP</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a>— RPKI ke Protokol Router, Versi 1 (RTR)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8416" target="_blank">RFC 8416</a>— Manajemen Sumber Daya Nomor Internet Lokal yang Disederhanakan dengan RPKI (SLURM — penggantian lokal)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9286" target="_blank">RFC 9286</a>— Manifes untuk Infrastruktur Kunci Publik Sumber Daya (RPKI)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a>— Spesifikasi Protokol BGPsec</li>
+<li><a href="https://www.manrs.org/" target="_blank">MANRS</a>— Norma yang Disepakati Bersama untuk Keamanan Perutean</li>
+<li><a href="https://rpki.cloudflare.com/" target="_blank">Portal RPKI Cloudflare</a>— pencarian ROA langsung</li>
+</ul>
+</div>
+</div>
+</div>

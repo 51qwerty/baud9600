@@ -1,0 +1,127 @@
+<!--
+.. title: IPv6 Transition Mechanisms Reference
+.. slug: ipv6-transition-mechanisms
+.. date: 2026-04-07 12:00:00 UTC
+.. tags: ipv6, nat64, 464xlat, ds-lite, map-e, 6rd, transition, networking
+.. category: Articles
+.. link:
+.. description: Comparison and decision guide for IPv6 transition mechanisms — 6rd, DS-Lite, NAT64/DNS64, 464XLAT, MAP-E, MAP-T, and deprecated 6to4/Teredo — with RFC references.
+.. type: text
+-->
+
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+.callout.danger { background: #fde8e8; border-color: #f87171; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-right: 4px; }
+.tag-good { background: #d1fae5; color: #065f46; }
+.tag-deprecated { background: #fee2e2; color: #991b1b; }
+.tag-stateful { background: #dbeafe; color: #1e40af; }
+.tag-stateless { background: #fef3c7; color: #92400e; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>IPv6 perėjimo mechanizmų nuoroda</h2>
+<p>6, DS- Lite, NAT64 / DNS64, 464XLAT, MAP-E, MAP- T ir panaikintų mechanizmų palyginimas ir sprendimų priėmimo vadovas - su RFC nuorodomis ir diegimo kontekstu.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="why">1. Kodėl pereinamojo laikotarpio mechanizmai egzistuoja</h3>
+<p>IPv4 adreso išnaudojimas pasiekė IANA lygį 2011 m. vasarį; po jo sekė RIR nemokamo baseino išnaudojimas (APNIC 2011, RIPE NCC 2012, ARIN 2015, LACNIC 2014, AFRINIC 2021). IPT dabar priklauso nuo mašinisto lygio NAT (CGN) pasidalinti vienu IPv4 adresu daugeliui klientų - dėl operacinio sudėtingumo, porto paskirstymo pridėtinių išlaidų ir galutinio pasiekiamumo praradimo.</p>
+<p>Ilgainiui tirpalas yra vietinis  arba tik IPv6 tinkle. pereinamojo laikotarpio mechanizmai - tai tiltai, dėl kurių IPv6 tinklai gali pasiekti IPv4 turinį arba IPv6 paslaugos gali būti diegiamos IPv4 infrastruktūroje, o migracija vyksta.</p>
+<div class="callout"><strong>NAME OF TRANSLATORS</strong><a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">RFC 6555</a></div>
+<h3 id="tunnels">2. IPv6-Over- IPv4 tunelio mechanizmai</h3>
+<h4>6rd - IPv6 spartus diegimas ()</h4>
+<p><span class="tag tag-stateless">Bevizis</span><span class="tag tag-good">Nuluptas</span></p>
+<p>ISP paskirsto / 32 ar trumpesnį IPv6 priešdėlį ir įdeda kiekvieno kliento IPv4 adresą į apatinius bitus, kad gautų / 56 arba / 60 kliento priešdėlį. CPE (6rd CE) IPv4 (proto 41) talpina IPv6 paketus, skirtus IPP 6rd BR (Sienos Relay). Grįžimo srautas yra dekapsulated BR.</p>
+<ul>
+<li><strong>@ info: whatsthis</strong></li>
+<li><strong>Raktų apribojimas:</strong></li>
+</ul>
+<h4>6in4 Rankinis tunelis ()</h4>
+<p><span class="tag tag-stateless">Bevizis</span></p>
+<p>Rankiniu būdu sukonfigūruotas IPv6-IPv4 tunelis (protokolas Nr. 41) tarp dviejų fiksuotų rezultatų. Lieka naudoti įmonių laboratorijos junglumui ir Hurricane Electric 's TunnelBroker paslaugai.</p>
+<h3 id="nat64-dns64">3) NAT64 + DNS64</h3>
+<p><span class="tag tag-stateful">Potencialus</span><span class="tag tag-good">@ info: whatsthis</span></p>
+<p><strong>NAT64</strong><a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">RFC 6146</a></p>
+<p><strong>DNS64</strong><a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">RFC 6147</a></p>
+<div class="callout warn"><strong>DNS64 neveikia su DNSSEC patvirtinimo kliento.</strong></div>
+<h3 id="464xlat">464XLAT</h3>
+<p><span class="tag tag-stateful">(PLAT)</span><span class="tag tag-stateless">Bevizis (CLAT)</span><span class="tag tag-good">Mobiliojo / ląstelinio standarto</span></p>
+<p>464XLAT () sprendžia DNS64 / DNSSEC problemą, taip pat tvarko programas, kurios apima IPv4 literatūros. Jį sudaro dvi dalys:</p>
+<ul>
+<li><strong>CLAT</strong></li>
+<li><strong>PLAT</strong></li>
+</ul>
+<p>Grynasis rezultatas: programėlės veikia įrenginyje pamatyti tikrą IPv4 sąsaja. IPv4-pažodinis ryšys veikia. DNSSEC veikia. T- Mobile US, daugelis ES operatorių).</p>
+<p>CLAT per DNS suranda NAT64 priešdėlį (: užklausa ipv4only.arpa) arba per RA galimybes ( FREF64 variantas).</p>
+<h3 id="ds-lite">5. DS- Lite - Dual- Stack Lite</h3>
+<p><span class="tag tag-stateful">Galioja (AFTR)</span><span class="tag tag-good">Dažni plačiajuosčio ryšio srityje</span></p>
+<p>DS- Lite () yra skirtas IPT, turintiems IPv6 prieigos tinklą, kurie vis dar turi teikti IPv4 paslaugas klientams. CPE gauna vietinį IPv6 adresą, bet nėra viešo IPv4. IPv4 duomenų srautas iš kliento LAN yra IPv6 (B4 elementas CPE) ir siunčiamas į ISP adresų šeimos perėjimo maršrutizatorių (AFTR).</p>
+<p>AFTR dekapsulates ir atlieka CGN (carrier- range NAT) iš bendro IPv4 baseino. IPv4 sesijas stebi AFTR. IPv4 prieigos linijoje nėra IPv4, todėl IPT išsaugo IPv4 adresus, nes prieigos tinklas yra vietinis IPv6, todėl IPv6 duomenų srautas yra spartus kelias be vertimo.</p>
+<ul>
+<li><strong>@ info: whatsthis</strong></li>
+<li><strong>Raktų apribojimas:</strong></li>
+</ul>
+<h3 id="map">6. MAP- E ir MAP- T</h3>
+<p><span class="tag tag-stateless">Bevizis</span><span class="tag tag-good">Didėjantis diegimas</span></p>
+<p>Adreso ir uosto kartografavimas (MAP) - tai vertimo (įpakavimo) be pilietybės sistema, kuri pašalina CGN seanso lentelę matematiškai apskaičiuodama kiekvieno kliento IPv4 adresą ir prievadų asortimentą iš IPv6 priešdėlio. Nr persesijų valstybės Sienos Relės - tai gali būti paprastas maršrutizatorius ar net linijos kortelės funkcija.</p>
+<ul>
+<li><strong>MAP- E</strong><a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">RFC 7597</a></li>
+<li><strong>MK- T</strong><a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">RFC 7599</a></li>
+</ul>
+<p>MAP vis labiau populiarėja DOCSIS 3.1 ir PON diegimo srityse, kuriose nulinės būsenos BRS yra patrauklūs masto didinimui. Kruopščiai planuoti prievadus: kiekvienas CE gauna ribotą prievadų asortimentą (pvz., 1024-2047 iš 65536 visų prievadų), išvestą iš IPv6 / 56 priešdėlio.</p>
+<h3 id="deprecated">7. Nusilpę mechanizmai - Nenaudoti</h3>
+<div class="callout danger"><strong>6to4 ir Teredo oficialiai pasmerktas. Neliesk jų ir neleisk.</strong></div>
+<ul>
+<li><strong>6to4</strong><a href="https://www.rfc-editor.org/rfc/rfc3056" target="_blank">RFC 3056</a><a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">RFC 7526</a></li>
+<li><strong>Teredo</strong><a href="https://www.rfc-editor.org/rfc/rfc4380" target="_blank">RFC 4380</a></li>
+</ul>
+<h3 id="comparison">8. Palyginimo lentelė</h3>
+<table>
+<tr><th>Mechanizmas</th><th>Prieigos tinklas</th><th>IPv4 klientui?</th><th>-Tikrai?</th><th>Viršvalandžiai</th><th>Best</th></tr>
+<tr><td>Dual- kaminas</td><td>IPv4 + IPv6</td><td>Taip (gimtoji)</td><td>Nr.</td><td>Nieko</td><td>Visur pageidautinas</td></tr>
+<tr><td>6- ą @ item: inlistbox</td><td>IPv4</td><td>Nr (IPv6 per tunelį)</td><td>No</td><td>20B / pkt</td><td>IPv6 diegimas IPv4 prieigos režimu</td></tr>
+<tr><td>DS- Lite</td><td>IPv6</td><td>(AFTR CGN)</td><td>(MBR)</td><td>40B / pkt</td><td>Plačiajuostis ryšys; ISP nori IPv6 prieigos + IPv4 paslaugos</td></tr>
+<tr><td>NAT64 + DNS64</td><td>tik IPv6</td><td>Via translation</td><td>Taip (NAT64)</td><td>None</td><td>IPv6 Tik tinklas pasiekia IPv4 internetą</td></tr>
+<tr><td>464XLAT</td><td>IPv6 only</td><td>Taip (CLAT įrenginys)</td><td>Taip (PLAT / NAT64)</td><td>None</td><td>Mobilios ir (arba) korinės tik IPv6; programėlės, kurioms reikia IPv4 lizdo</td></tr>
+<tr><td>MAP- E</td><td>IPv6</td><td>Taip (be pilietybės)</td><td>No</td><td>40B/pkt</td><td>Skalės CPE diegimas; nulinės būsenos BR</td></tr>
+<tr><td>MK- T</td><td>IPv6</td><td>Yes (stateless)</td><td>No</td><td>Nr (išversti)</td><td>MAP- E, bet be viršutinės dangtelio dalies</td></tr>
+<tr><td>6to4</td><td>IPv4</td><td>No</td><td>No</td><td>20B/pkt</td><td><strong>Nusidėvėjęs - naudoti negalima</strong></td></tr>
+<tr><td>Teredo</td><td>IPv4 (už NAT)</td><td>No</td><td>No</td><td>8B / pkt UDP</td><td><strong>Deprecated — do not use</strong></td></tr>
+</table>
+<h3 id="references">Šaltiniai</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">RFC 6555</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc4213" target="_blank">RFC 4213</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5969" target="_blank">RFC 5969</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">RFC 6146</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">RFC 6147</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6333" target="_blank">RFC 6333</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6877" target="_blank">RFC 6877</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7050" target="_blank">RFC 7050</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">RFC 7526</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">RFC 7597</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">RFC 7599</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8781" target="_blank">RFC 8781</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8585" target="_blank">RFC 8585</a></li>
+</ul>
+</div>
+</div>
+</div>

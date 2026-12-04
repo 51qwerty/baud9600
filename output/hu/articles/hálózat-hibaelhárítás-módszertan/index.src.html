@@ -1,0 +1,794 @@
+
+
+.. cím: Hálózati hibaelhárítási módszertan – A szisztematikus megközelítés
+.. slug: hálózat-hibaelhárítás-módszertan
+.. dátum: 2026-02-02 18:00:00 UTC
+.. címkék: hálózatépítés, hibaelhárítás, módszertan, diagnosztika
+.. kategória: cikkek
+.. link:
+.. leírás: A hálózati hibaelhárítás szisztematikus, tudományos megközelítése, amely megakadályozza az időpazarlást és a helytelen javításokat
+.. típusa: szöveg
+<style>
+.article-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.8;
+    color: #333;
+}
+
+h1 {
+    color: #2c3e50;
+    border-bottom: 3px solid #3498db;
+    padding-bottom: 15px;
+    margin-bottom: 30px;
+}
+
+h2 {
+    color: #2c3e50;
+    margin-top: 40px;
+    margin-bottom: 20px;
+    border-left: 5px solid #3498db;
+    padding-left: 15px;
+}
+
+h3 {
+    color: #34495e;
+    margin-top: 30px;
+    margin-bottom: 15px;
+}
+
+.intro-box {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+}
+
+.intro-box h2 {
+    color: white;
+    border: none;
+    margin-top: 0;
+}
+
+.warning-box {
+    background: #fff3cd;
+    border-left: 5px solid #ffc107;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.info-box {
+    background: #d1ecf1;
+    border-left: 5px solid #17a2b8;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.success-box {
+    background: #d4edda;
+    border-left: 5px solid #28a745;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.danger-box {
+    background: #f8d7da;
+    border-left: 5px solid #dc3545;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.flowchart {
+    background: #f8f9fa;
+    padding: 30px;
+    border-radius: 12px;
+    margin: 30px 0;
+    border: 2px solid #dee2e6;
+}
+
+.flowchart-step {
+    background: white;
+    border: 2px solid #3498db;
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 8px;
+    position: relative;
+}
+
+.flowchart-step.decision {
+    border-color: #e74c3c;
+    background: #fee;
+}
+
+.flowchart-step.success {
+    border-color: #27ae60;
+    background: #efe;
+}
+
+.flowchart-arrow {
+    text-align: center;
+    font-size: 24px;
+    color: #3498db;
+    margin: 10px 0;
+}
+
+.command-box {
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    overflow-x: auto;
+    margin: 20px 0;
+}
+
+.command-box code {
+    color: #f8f8f2;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 25px 0;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #dee2e6;
+}
+
+th {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-weight: 600;
+}
+
+tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+.case-study {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 25px;
+    margin: 30px 0;
+    border-left: 5px solid #3498db;
+}
+
+.case-study h3 {
+    color: #3498db;
+    margin-top: 0;
+}
+
+.checklist {
+    list-style: none;
+    padding: 0;
+}
+
+.checklist li {
+    padding: 10px 10px 10px 35px;
+    margin: 8px 0;
+    background: #f8f9fa;
+    border-radius: 6px;
+    position: relative;
+}
+
+.checklist li:before {
+    content: '✓';
+    position: absolute;
+    left: 10px;
+    color: #28a745;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.tip-box {
+    background: #e7f3ff;
+    border-left: 5px solid #2196F3;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.tip-box strong {
+    color: #2196F3;
+}
+</style>
+<div class="article-container">
+<h1>Hálózati hibaelhárítási módszertan: a szisztematikus megközelítés</h1>
+<div class="intro-box">
+<h2>Miért számít a módszertan?</h2>
+<p><strong>A probléma:</strong>Egy adatbázis-alkalmazás "lassú". A hálózati csapat a szervercsapatot hibáztatja. A szervercsapat a hálózatot hibáztatja. Eközben a felhasználók csalódottak, és órákat vesztegetnek a körkörös hibakeresésben.</p>
+<p><strong>A megoldás:</strong>A hibaelhárítás szisztematikus, tudományos megközelítése, amely bizonyítékokat, nem feltételezéseket használ a kiváltó okok azonosítására.</p>
+<p><strong>A véletlenszerű hibaelhárítás költségei:</strong>Elpazarolt idő, helytelen javítások, amelyek valós problémákat takarnak el, ujjal mutogatás a csapatok között és leromlott felhasználói élmény.</p>
+</div>
+<h2>Bevezetés: A hálózatépítésre alkalmazott tudományos módszer</h2>
+<p>A hálózati hibaelhárítás alapvetően a tudományos módszer gyakorlata:</p>
+<ol>
+<li><strong>Figyeld meg</strong>a tüneteket és adatokat gyűjtsön</li>
+<li><strong>Alakíts ki egy hipotézist</strong>a kiváltó okról</li>
+<li><strong>Teszteld a hipotézist</strong>diagnosztikai eszközökkel</li>
+<li><strong>Eredmények elemzése</strong>és erősítse meg vagy utasítsa el a hipotézist</li>
+<li><strong>Hajtson végre egy javítást</strong>megerősített kiváltó ok alapján</li>
+<li><strong>Ellenőrizze</strong>a probléma megoldódott</li>
+</ol>
+<p>Ez a cikk strukturált keretrendszert kínál a hálózati hibaelhárításhoz, amely megakadályozza az olyan gyakori buktatókat, mint:</p>
+<ul>
+<li>Megerősítő torzítás (csak olyan bizonyítékokat keresünk, amelyek alátámasztják a kezdeti sejtést)</li>
+<li>Véletlenszerű változások diagnózis nélkül (a "spray and pray" megközelítés)</li>
+<li>A kiváltó okok helyett a tünetek javítása</li>
+<li>Körkörös hibakeresés a kipróbáltak dokumentálása nélkül</li>
+</ul>
+<h2>Az öt kulcskérdés</h2>
+<p>Mielőtt belemerülne a műszaki diagnosztikába, válaszoljon erre az öt kritikus kérdésre, hogy szűkítse vizsgálati körét:</p>
+<div class="flowchart">
+<div class="flowchart-step decision">
+<strong>1. kérdés: Mi változott a közelmúltban?</strong>
+<p>Változások a konfigurációban? Új hardver? Szoftverfrissítések? Topológia módosítások?</p>
+<ul>
+<li>Ellenőrizze a változáskezelési naplókat</li>
+<li>Tekintse át a legutóbbi véglegesítéseket a konfigurációkezelő rendszerekben</li>
+<li>Kérdezze meg: "Működött tegnap?"</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step decision">
+<strong>2. kérdés: Kit érint?</strong>
+<p>Egy felhasználó? Egy épület? Mindenki? Csak konkrét alkalmazás?</p>
+<ul>
+<li><strong>Egy eszköz:</strong>Valószínűleg helyi probléma (NIC, kábel, konfiguráció)</li>
+<li><strong>Egy alhálózat:</strong>Gateway, DHCP vagy switch probléma</li>
+<li><strong>Mindenki:</strong>Alapinfrastruktúra, internetszolgáltató vagy széles körben elterjedt probléma</li>
+<li><strong>Konkrét alkalmazás:</strong>Alkalmazásszerver, tűzfalszabály vagy DNS</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step decision">
+<strong>3. kérdés: Állandó vagy időszakos?</strong>
+<p>Mindig megtörténik? Csak bizonyos órákban? Véletlen előfordulások?</p>
+<ul>
+<li><strong>Állandó:</strong>Súlyos hiba (kábelszakadás, rossz konfiguráció, leállás)</li>
+<li><strong>Idő alapú:</strong>Torlódás munkaidőben, ütemezett folyamatok</li>
+<li><strong>Időszakos/Véletlen:</strong>Duplex eltérés, hardverhibák, szakaszos kapcsolat</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step decision">
+<strong>4. kérdés: Reprodukálhatod?</strong>
+<p>Igény szerint kiválthatja a problémát?</p>
+<ul>
+<li><strong>Igen:</strong>Sokkal könnyebb diagnosztizálni (hipotéziseket tesztelhet)</li>
+<li><strong>Nem:</strong>Állítsa be a megfigyelést/naplózást, és várja meg az ismétlődést</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step decision">
+<strong>5. kérdés: Mit lát a másik oldal?</strong>
+<p>Ellenőrizze a csatlakozás mindkét végét</p>
+<ul>
+<li>Kliens perspektíva kontra szerver perspektíva</li>
+<li>Csomag rögzítés a forrásnál és a célnál</li>
+<li>Aszimmetrikus útválasztás? Különböző útvonalak a küldéshez és a fogadáshoz?</li>
+</ul>
+</div>
+</div>
+<h2>Az OSI modell alapú diagnosztikai megközelítés</h2>
+<p>Az OSI modell strukturált keretet biztosít a hibaelhárításhoz. Dolgozzon az 1. rétegtől (fizikai) felfelé, vagy a 7. rétegtől (alkalmazás) lefelé, a tünetektől függően.</p>
+<h3>Alulról felfelé irányuló megközelítés (1. réteg → 7. réteg)</h3>
+<p><strong>Mikor kell használni:</strong>Teljes kapcsolatvesztés, nincs kapcsolatjelző fény vagy fizikai réteg tünetei</p>
+<div class="flowchart">
+<div class="flowchart-step">
+<strong>1. réteg: Fizikai</strong>
+<ul>
+<li>Ellenőrzés: Kábel csatlakoztatva? Linklámpák világítanak? Száltiszta?</li>
+<li>Parancsok:<code>show interfaces</code>, <code>ethtool eth0</code></li>
+<li>Keresse a következőket: CRC hibák, ütközések, késői ütközések, futások, óriások</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step">
+<strong>2. réteg: Adatkapcsolat</strong>
+<ul>
+<li>Ellenőrzés: Megfelelő VLAN? Port engedélyezve? STP blokkolás?</li>
+<li>Parancsok:<code>show mac address-table</code>, <code>show spanning-tree</code></li>
+<li>Keresse a következőket: MAC csapkodás, STP topológia változások, VLAN eltérések</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step">
+<strong>3. réteg: Hálózat</strong>
+<ul>
+<li>Ellenőrzés: Lehet pingelni az alapértelmezett átjárót? Jó az útválasztó táblázat?</li>
+<li>Parancsok:<code>ping</code>, <code>traceroute</code>, <code>show ip route</code></li>
+<li>Keresse: Hiányzó útvonalak, helytelen következő ugrás, útválasztási hurkok</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step">
+<strong>4. réteg: Szállítás</strong>
+<ul>
+<li>Ellenőrzés: Létrehozható a TCP kapcsolat? Tűzfal blokkoló port?</li>
+<li>Parancsok:<code>telnet host port</code>, <code>netstat -an</code>, csomagrögzítés</li>
+<li>Keresse: TCP újraküldések, nulla ablakok, RST-csomagok</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step">
+<strong>5-7. réteg: Munkamenet/Prezentáció/Alkalmazás</strong>
+<ul>
+<li>Ellenőrizze: DNS-feloldás? Az alkalmazás válaszol? A hitelesítés működik?</li>
+<li>Parancsok:<code>nslookup</code>, <code>dig</code>, <code>curl -v</code></li>
+<li>Keresse: DNS-hibák, alkalmazáshibák, időtúllépési problémák</li>
+</ul>
+</div>
+</div>
+<h3>Felülről lefelé irányuló megközelítés (7. réteg → 1. réteg)</h3>
+<p><strong>Mikor kell használni:</strong>Alkalmazás-specifikus problémák, ahol létezik alapvető kapcsolat</p>
+<div class="info-box">
+<strong>Példa:</strong>"Tudok böngészni az interneten, de nem érem el a vállalat SharePoint webhelyét."<p>Kezdje a 7. réteggel (fut a SharePoint szolgáltatás? A DNS-feloldás a helyes IP-címhez igazodik?), és csak szükség esetén dolgozzon.</p>
+</div>
+<h2>A döntési fa: 1., 2. vagy 3. réteg?</h2>
+<p>Használja ezt a gyors diagnosztikai fát a hibás réteg azonosításához:</p>
+<div class="flowchart">
+<div class="flowchart-step decision">
+<strong>Tud pingelni a localhost-ot (127.0.0.1)?</strong>
+</div>
+<div class="flowchart-arrow">↓ NEM</div>
+<div class="flowchart-step danger">
+<strong>Probléma: operációs rendszer/szoftver probléma</strong>
+<p>A TCP/IP verem nem működik. Ellenőrizze az operációs rendszer szolgáltatásokat, telepítse újra a hálózati illesztőprogramokat.</p>
+</div>
+<div class="flowchart-arrow">↓ IGEN</div>
+<div class="flowchart-step decision">
+<strong>Meg tudod pingelni a saját IP címedet?</strong>
+</div>
+<div class="flowchart-arrow">↓ NEM</div>
+<div class="flowchart-step danger">
+<strong>Probléma: 1/2 réteg – Helyi hálózati interfész</strong>
+<p>NIC letiltva, rossz driver, kábel kihúzva. Ellenőrzés:<code>ip link show</code>vagy Eszközkezelő</p>
+</div>
+<div class="flowchart-arrow">↓ IGEN</div>
+<div class="flowchart-step decision">
+<strong>Meg tudod pingelni az alapértelmezett átjárót?</strong>
+</div>
+<div class="flowchart-arrow">↓ NEM</div>
+<div class="flowchart-step danger">
+<strong>Probléma: 1/2 réteg – Helyi hálózat</strong>
+<p>Ellenőrizze: Fizikai kábel, kapcsoló port állapota, VLAN hozzárendelés, ARP táblázat</p>
+</div>
+<div class="flowchart-arrow">↓ IGEN</div>
+<div class="flowchart-step decision">
+<strong>Lehet pingelni a távoli gépet IP-cím alapján?</strong>
+</div>
+<div class="flowchart-arrow">↓ NEM</div>
+<div class="flowchart-step danger">
+<strong>Probléma: 3. réteg – Útválasztás</strong>
+<p>Ellenőrizze: Útválasztási tábla, tűzfalszabályok, ACL-ek. Használat<code>traceroute</code>hogy megtudja, hol állnak meg a csomagok</p>
+</div>
+<div class="flowchart-arrow">↓ IGEN</div>
+<div class="flowchart-step decision">
+<strong>Meg tudod oldani a DNS-t (nslookup gazdagépnév)?</strong>
+</div>
+<div class="flowchart-arrow">↓ NEM</div>
+<div class="flowchart-step danger">
+<strong>Probléma: DNS konfiguráció</strong>
+<p>Ellenőrizze: DNS-kiszolgáló beállításai, DNS-kiszolgáló elérhetősége, tűzfalblokkoló 53-as port</p>
+</div>
+<div class="flowchart-arrow">↓ IGEN</div>
+<div class="flowchart-step decision">
+<strong>Elérheti az alkalmazásportot (telnet gazdagép port)?</strong>
+</div>
+<div class="flowchart-arrow">↓ NEM</div>
+<div class="flowchart-step danger">
+<strong>Probléma: Tűzfal / Portblokkolás</strong>
+<p>Ellenőrzés: Tűzfalszabályok, biztonsági csoportok, szolgáltatás figyelés a porton</p>
+</div>
+<div class="flowchart-arrow">↓ IGEN</div>
+<div class="flowchart-step success">
+<strong>A hálózat rendben van – Alkalmazási réteg probléma</strong>
+<p>A probléma magával az alkalmazással, a hitelesítéssel vagy az alkalmazás konfigurációjával van</p>
+</div>
+</div>
+<h2>Izolációs technikák</h2>
+<p>Ha van egy hipotézise a kiváltó okkal kapcsolatban, használja az alábbi elkülönítési technikákat annak megerősítésére vagy elutasítására:</p>
+<h3>1. Rendszeresen cserélje ki az alkatrészeket</h3>
+<div class="tip-box">
+<strong>Tipp:</strong>Egyszerre EGY változó módosítása. Ha mind a kábelt, mind a kapcsolóportot kicseréled, nem tudod, melyik javította meg.</div>
+<ul class="checklist">
+<li>Cserélje ki a patch kábelt egy ismert jó kábelre</li>
+<li>Teszt különböző kapcsolóportokon</li>
+<li>Próbáljon ki másik NIC-et (vagy USB hálózati adaptert)</li>
+<li>Teszt különböző klienseszközökről</li>
+<li>Váltson másik VLAN-ra/alhálózatra</li>
+</ul>
+<h3>2. Csomagok rögzítése több ponton</h3>
+<p>Rögzítse a forgalmat a forrásnál, a közbenső pontoknál és a célállomásnál, hogy azonosítsa a csomagok eldobásának vagy módosításának helyét:</p>
+<div class="command-box">
+<code># Capture on client
+tcpdump -i eth0 -w client.pcap host server.example.com
+
+# Capture on server
+tcpdump -i eth0 -w server.pcap host client.example.com
+
+# Compare:
+# - Do packets leave client? (check client.pcap)
+# - Do packets arrive at server? (check server.pcap)
+# - If yes/no: problem is in the path between
+# - If yes/yes but server doesn't respond: server-side issue
+</code>
+</div>
+<h3>3. Visszahurkolási tesztelés</h3>
+<p>A külső változók kiküszöbölése egyetlen eszközön belüli csatlakoztathatóság tesztelésével:</p>
+<div class="command-box">
+<code># Test TCP stack without network
+ping 127.0.0.1
+
+# Test application listening locally
+telnet localhost 80
+
+# Test loopback on network interface (if supported)
+# Some NICs support physical loopback for Layer 1 testing
+</code>
+</div>
+<h3>4. Ismert-jó kiindulási összehasonlítások</h3>
+<p>Hasonlítsa össze a konfigurációt és a viselkedést egy működő rendszerrel:</p>
+<div class="command-box">
+<code># Compare interface settings
+diff &lt;(ssh working-switch "show run int gi1/0/1") \
+     &lt;(ssh broken-switch "show run int gi1/0/1")
+
+# Compare routing tables
+diff &lt;(ssh router1 "show ip route") \
+     &lt;(ssh router2 "show ip route")
+</code>
+</div>
+<h2>Dokumentáció a hibaelhárítás során</h2>
+<p>A megfelelő dokumentáció megakadályozza a körkörös hibakeresést, amikor ugyanazt a dolgot többször is megpróbálja anélkül, hogy észrevenné.</p>
+<h3>Hibaelhárítási sablon</h3>
+<div class="command-box">
+<code><strong>Probléma azonosítója:</strong> TICKET-12345
+<strong>Dátum/Idő:</strong> 2026-02-02 14:30 UTC
+<strong>Jelentette:</strong> Jane Smith (jane.smith@company.com)
+<strong>Érintett felhasználók:</strong> ~50 users in Building A, 3rd floor
+<strong>Tünet:</strong> Cannot access file server \\fileserver01
+
+<strong>Első észrevételek:</strong>
+- Issue started around 14:00 UTC
+- Only affects Building A, 3rd floor
+- Other buildings can access fileserver01
+- Ping to fileserver01 (10.1.50.10) times out from affected users
+- Ping to default gateway (10.1.30.1) succeeds
+
+<strong>Elvégzett tesztek:</strong>
+1. [14:35] Checked switch port status: gi1/0/15 is UP/UP
+2. [14:38] Checked VLAN assignment: Port is in VLAN 30 (correct)
+3. [14:42] Checked interface errors: 1,234 CRC errors on gi1/0/15
+4. [14:45] Replaced patch cable - still seeing CRC errors
+5. [14:50] Moved uplink to different port (gi1/0/16) - errors persist
+6. [14:55] Checked fiber cleanliness - dirty connector found
+
+<strong>Kiváltó ok:</strong>
+Dirty fiber connector on uplink between Building A floor switch
+and distribution switch causing CRC errors and packet loss
+
+<strong>Felbontás:</strong>
+Cleaned fiber connector with proper cleaning kit. CRC errors
+dropped to zero. File server access restored.
+
+<strong>Ellenőrzés:</strong>
+Users confirmed file server accessible. Monitored for 15 minutes
+with no errors.
+
+<strong>Megoldásig eltelt idő:</strong> 25 minutes
+</code>
+</div>
+<div class="warning-box">
+<strong>Miért fontos a dokumentáció:</strong>E rekord nélkül, amikor legközelebb valaki CRC-hibákat lát az adott kapcsolón, időt veszíthet a kábelek cseréjére és a portok tesztelésére, ahelyett, hogy azonnal ellenőrizné a szálak tisztaságát.</div>
+<h2>Valós esettanulmányok</h2>
+<h3>1. esettanulmány: "A hálózat lassú" (valójában: a TCP ablak kimerülése)</h3>
+<div class="case-study">
+<h3>Tünet</h3>
+<p>Az adatbázis-alkalmazások válaszideje &lt;100 ms-ról 5+ másodpercre csökkent. Az alkalmazáscsapat a "hálózati késleltetést" okolta.</p>
+<h3>Kezdeti feltételezések (rossz)</h3>
+<ul>
+<li>Hálózati torlódás</li>
+<li>A WAN-kapcsolat telített</li>
+<li>Tűzfal szűk keresztmetszet</li>
+</ul>
+<h3>Diagnosztikai folyamat</h3>
+<ol>
+<li><strong>Ping teszt:</strong>RTT = 2 ms (kiváló, kizárja a 3. réteg késleltetését)</li>
+<li><strong>Sávszélesség teszt (iperf):</strong>950 Mbps 1 Gbps kapcsolaton (nincs torlódás)</li>
+<li><strong>Csomag rögzítés:</strong>Feltárt TCP Zero Window csomagok az adatbázis-kiszolgálóról</li>
+<li><strong>Szerver ellenőrzése:</strong>Az adatbázis-kiszolgáló fogadó pufferei = 64 KB (apró!)</li>
+</ol>
+<h3>Kiváltó ok</h3>
+<p>Az adatbázis-kiszolgáló operációs rendszer pufferei túl kicsik voltak a nagy sávszélesség × késleltetésű termékhez. A TCP ablak megtelne, és várakozásra kényszerítené a feladót.</p>
+<h3>Felbontás</h3>
+<div class="command-box">
+<code># Increased TCP receive buffers on Linux database server
+sysctl -w net.ipv4.tcp_rmem="4096 87380 16777216"
+sysctl -w net.core.rmem_max=16777216
+</code>
+</div>
+<h3>Megtanult lecke</h3>
+<p><strong>Ne feltételezd:</strong>A „lassú” nem mindig jelenti a „hálózati késleltetést”. Mindig gyűjtsön bizonyítékot (ping a késleltetésre, csomagrögzítés a viselkedésre), mielőtt elhamarkodott következtetéseket vonna le.</p>
+</div>
+<h3>2. esettanulmány: Időszakos kapcsolódás (valójában: Duplex eltérés)</h3>
+<div class="case-study">
+<h3>Tünet</h3>
+<p>A szerverkapcsolat véletlenszerűen megszakad, különösen terhelés alatt. Néha jól működött, néha teljesen nem reagált.</p>
+<h3>Kezdeti feltételezések (rossz)</h3>
+<ul>
+<li>Hibás hálózati kártya</li>
+<li>Rossz kábel</li>
+<li>Kapcsoló hardver probléma</li>
+</ul>
+<h3>Diagnosztikai folyamat</h3>
+<ol>
+<li><strong>Interfész ellenőrzése:</strong>Szerver hálózati kártya = 1000/teljes, kapcsolóport = 1000/fél (nem egyezik!)</li>
+<li><strong>Hibaszámlálók:</strong>Hatalmas ütközések száma a kapcsolóporton</li>
+<li><strong>Késői ütközések:</strong>Duplex eltérés jelzője</li>
+</ol>
+<h3>Kiváltó ok</h3>
+<p>Az automatikus egyeztetés sikertelen. A szerver teljes duplexre egyeztetett, a váltás visszaesett félduplexre. Ütközés csak terhelés alatt fordult elő, amikor mindkét fél egyszerre próbált sugározni.</p>
+<h3>Felbontás</h3>
+<div class="command-box">
+<code>! Cisco switch - force full duplex
+interface GigabitEthernet1/0/10
+ speed 1000
+ duplex full
+</code>
+</div>
+<h3>Megtanult lecke</h3>
+<p><strong>Ellenőrizze mindkét végét:</strong>Az interfész állapota az egyeztetett beállításokat mutatja. Az eltérés azt jelenti, hogy az automatikus egyeztetés sikertelen volt. Mindig keménykódos sebesség/duplex a szerverekhez.</p>
+</div>
+<h3>3. esettanulmány: "Bizonyos webhelyeket nem lehet elérni" (valójában: MTU/PMTUD fekete lyuk)</h3>
+<div class="case-study">
+<h3>Tünet</h3>
+<p>A felhasználók böngészhetnek bizonyos webhelyeken (Google, Yahoo), de nem (bank webhelye, céges portál). A kis HTTP kérések működtek, a nagy oldalak időtúllépést jelentettek.</p>
+<h3>Kezdeti feltételezések (rossz)</h3>
+<ul>
+<li>DNS probléma</li>
+<li>A tűzfal bizonyos webhelyeket blokkol</li>
+<li>ISP útválasztási probléma</li>
+</ul>
+<h3>Diagnosztikai folyamat</h3>
+<ol>
+<li><strong>DNS felbontás:</strong>Minden webhelyen jól működik</li>
+<li><strong>Ping teszt:</strong>Pingelheti az "elérhetetlen" webhelyeket</li>
+<li><strong>Kis HTTP-kérés (curl):</strong>Kis oldalakhoz használható</li>
+<li><strong>Nagy letöltés:</strong>TCP kézfogás után leáll</li>
+<li><strong>MTU teszt:</strong> <code>ping -M do -s 1472</code>sikerül,<code>ping -M do -s 1473</code>nem sikerül</li>
+<li><strong>ICMP felügyelet:</strong>Nem érkezett „Fragmentation Needed” (Type 3 Code 4) üzenet</li>
+</ol>
+<h3>Kiváltó ok</h3>
+<p>A VPN tunnel az MTU-t 1400-ra csökkentette, de a tűzfal blokkolta az ICMP „Fragmentation Needed” üzeneteit. A Path MTU Discovery (PMTUD) nem működhetett, és MTU fekete lyukat hozott létre. A kis csomagok belefértek, a nagy csomagokat DF bitkészlettel csendben eldobták.</p>
+<h3>Felbontás</h3>
+<div class="command-box">
+<code>! Implemented TCP MSS clamping on router
+interface Tunnel0
+ ip tcp adjust-mss 1360
+
+! Alternative: Allow ICMP Type 3 Code 4 through firewall
+access-list 101 permit icmp any any packet-too-big
+</code>
+</div>
+<h3>Megtanult lecke</h3>
+<p><strong>A méret számít:</strong>Ha a kis kérések működnek, de a nagy átvitelek sikertelenek, gyanakodjon MTU/töredezettségi problémákra. Használja a ping-et DF bittel az MTU elérési út teszteléséhez.</p>
+</div>
+<h3>4. esettanulmány: VoIP minőségi problémák (valójában: QoS hibás konfiguráció)</h3>
+<div class="case-study">
+<h3>Tünet</h3>
+<p>A hanghívások hangja szaggatott volt, szaggatottan kimaradtak. Csak munkaidőben (9-17 óráig) történt.</p>
+<h3>Kezdeti feltételezések (rossz)</h3>
+<ul>
+<li>Elégtelen sávszélesség</li>
+<li>A VoIP szerver túlterhelt</li>
+<li>ISP kapcsolat minősége</li>
+</ul>
+<h3>Diagnosztikai folyamat</h3>
+<ol>
+<li><strong>Sávszélesség teszt:</strong>A link csak 40%-ban van kihasználva forgalmas időben</li>
+<li><strong>QoS ellenőrzés:</strong>A DSCP EF-vel (46) helyesen megjelölt hangforgalom</li>
+<li><strong>Sor ellenőrzése:</strong>A hangsorban csak 5%-os sávszélesség-kiosztás volt (33%-nak kell lennie)</li>
+<li><strong>Csomag rögzítés:</strong>Hangcsomagok eldobása torlódás közben</li>
+</ol>
+<h3>Kiváltó ok</h3>
+<p>A QoS-szabályzat létezett, de a sávszélesség-kiosztás visszafelé volt: a best-effort 60%, a hang 5%-ot kapott. Munkaidőben, amikor az adatforgalom megnőtt, a hangcsomagok kiestek a várólista túlcsordulása miatt.</p>
+<h3>Felbontás</h3>
+<div class="command-box">
+<code>! Corrected QoS policy
+policy-map WAN-QOS
+ class VOICE
+  priority percent 33
+ class VIDEO
+  bandwidth percent 25
+ class CRITICAL-DATA
+  bandwidth percent 20
+ class class-default
+  bandwidth percent 22
+</code>
+</div>
+<h3>Megtanult lecke</h3>
+<p><strong>Időalapú problémák = kapacitás:</strong>Ha a problémák csak a forgalmas órákban jelentkeznek, az nem súlyos hiba, hanem kapacitás/QoS probléma. Ellenőrizze a sorstatisztikát, ne csak a teljes sávszélességet.</p>
+</div>
+<h2>Parancshivatkozás tünetek szerint</h2>
+<table>
+<thead>
+<tr>
+<th>Tünet</th>
+<th>Réteg</th>
+<th>Parancsok a futtatásra</th>
+<th>Mit kell keresni</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nincs linklámpa</td>
+<td>1. réteg</td>
+<td><code>show interfaces<br/>ethtool eth0</code></td>
+<td>Állapot: le, nincs hordozó, kábel ki van húzva</td>
+</tr>
+<tr>
+<td>Csomagvesztés</td>
+<td>Réteg 1/2</td>
+<td><code>show interfaces<br/>show interfaces counters errors</code></td>
+<td>CRC hibák, rohamok, óriások, ütközések, késői ütközések</td>
+</tr>
+<tr>
+<td>Nem lehet pingelni az átjárót</td>
+<td>2. réteg</td>
+<td><code>arp -a<br/>show mac address-table<br/>show spanning-tree</code></td>
+<td>Nincs ARP bejegyzés, MAC nem tanult, STP blokkol</td>
+</tr>
+<tr>
+<td>Nem lehet elérni a távoli alhálózatot</td>
+<td>3. réteg</td>
+<td><code>traceroute<br/>show ip route<br/>show ip route summary</code></td>
+<td>Hiányzó útvonal, rossz következő ugrás, útválasztási hurok</td>
+</tr>
+<tr>
+<td>A csatlakozás elutasítva</td>
+<td>4. réteg</td>
+<td><code>telnet host port<br/>netstat -an<br/>tcpdump</code></td>
+<td>A szolgáltatás nem figyel, tűzfalblokk, TCP RST</td>
+</tr>
+<tr>
+<td>Lassú teljesítmény</td>
+<td>4+ réteg</td>
+<td><code>ping (RTT)<br/>iperf3<br/>tcpdump<br/>show interfaces</code></td>
+<td>Magas késleltetés, sávszélesség-korlát, TCP újraküldések, nulla ablak</td>
+</tr>
+<tr>
+<td>Nem lehet feloldani a gazdagép nevét</td>
+<td>7. réteg</td>
+<td><code>nslookup<br/>dig<br/>cat /etc/resolv.conf</code></td>
+<td>A DNS-kiszolgáló nem érhető el, rossz DNS-konfiguráció, NXDOMAIN</td>
+</tr>
+<tr>
+<td>Időszakos cseppek</td>
+<td>Réteg 1/2</td>
+<td><code>ping -f (flood)<br/>show logging<br/>show interfaces</code></td>
+<td>Duplex eltérés, kábelhiba, STP rekonvergencia</td>
+</tr>
+<tr>
+<td>Néha működik, máskor nem</td>
+<td>Több</td>
+<td><code>Extended ping<br/>Packet capture<br/>Interface statistics</code></td>
+<td>Terheléselosztási probléma, ECMP aszimmetria, állapottábla túlcsordulás</td>
+</tr>
+</tbody>
+</table>
+<h2>Mikor kell eszkalálni</h2>
+<p>Tudja, mikor kell a szállító TAC-hoz vagy vezető mérnökeihez fordulnia. Eszkaláció, amikor:</p>
+<ul class="checklist">
+<li>Kimerítette az összes hibaelhárítási lépést tudásbázisában</li>
+<li>A probléma olyan hozzáférést/engedélyeket igényel, amelyekkel Ön nem rendelkezik</li>
+<li>A probléma a gyártó szoftverhibája vagy hardverhibája</li>
+<li>Az üzleti hatás kritikus és időérzékeny</li>
+<li>Több csapatnak kell együttműködnie (alkalmazás + hálózat + szerver)</li>
+</ul>
+<div class="tip-box">
+<strong>Eszkaláció előtt:</strong>Dokumentáljon mindent, amit kipróbált. A TAC mérnökeinek szükségük van erre az információra, hogy elkerüljék a lépések megismétlését. Tartalmazza:<ul>
+<li>A tünet teljes leírása</li>
+<li>A probléma kezdetének időpontja</li>
+<li>A diagnosztikai parancsok futnak és kimenetük</li>
+<li>Konfigurációs biztonsági mentések</li>
+<li>Csomag rögzítés (ha releváns)</li>
+<li>Amit már kipróbáltál</li>
+</ul>
+</div>
+<h2>Személyes tudásbázis létrehozása</h2>
+<p>Minden hibaelhárítás egy tanulási lehetőség. Személyes tudásbázis kialakítása:</p>
+<h3>1. Hozzon létre egy hibaelhárítási naplót</h3>
+<div class="command-box">
+<code># Example structure
+~/troubleshooting-journal/
+├── 2026-01-15-duplex-mismatch.md
+├── 2026-01-22-mtu-black-hole.md
+├── 2026-02-02-tcp-window-exhaustion.md
+└── README.md  # Index of all issues
+
+# Each file contains:
+# - Symptom
+# - Diagnostic steps
+# - Root cause
+# - Resolution
+# - Lessons learned
+# - Related tickets/documentation
+</code>
+</div>
+<h3>2. Készíts egy Command Cheat Sheet-et</h3>
+<p>Rendszerezze a gyakran használt parancsokat forgatókönyvek szerint, hogy gyorsan tájékozódhasson a hibaelhárítás során.</p>
+<h3>3. Dokumentálja hálózatát</h3>
+<ul>
+<li>Topológia diagramok (2. réteg és 3. réteg)</li>
+<li>IP-cím séma dokumentációja</li>
+<li>VLAN hozzárendelések</li>
+<li>Szabványos konfigurációk (sablonok)</li>
+<li>Jól ismert alapvonalak (interfészstatisztikák a problémák előtt)</li>
+</ul>
+<h2>Gyakori anti-minták, amelyeket kerülni kell</h2>
+<div class="danger-box">
+<h3>❌ NE: Véletlenszerű változtatásokat végezzen diagnózis nélkül</h3>
+<p>A konfigurációk megváltoztatása a probléma megértése nélkül gyakran rontja a dolgokat, vagy elfedi a valódi problémát.</p>
+</div>
+<div class="danger-box">
+<h3>❌ NE: Tegyük fel, hogy mindig a hálózat a hibás</h3>
+<p>A "hálózati problémák" gyakran alkalmazás-, kiszolgáló- vagy ügyféloldali problémák. Gyűjts bizonyítékokat, mielőtt elfogadnád a vádat.</p>
+</div>
+<div class="danger-box">
+<h3>❌ NE: hagyja ki a hibaelhárítási lépések dokumentálását</h3>
+<p>Időt pazarol a már elvégzett tesztek megismétlésére, vagy nem fogja tudni elmagyarázni a kollégáknak, hogy mit próbált.</p>
+</div>
+<div class="danger-box">
+<h3>❌ NE: hagyja figyelmen kívül az időszakos problémákat</h3>
+<p>Az időszakos problémák gyakran a közelgő kudarc korai figyelmeztető jelei. Vizsgálja meg őket, mielőtt kritikussá válnának.</p>
+</div>
+<div class="danger-box">
+<h3>❌ NE: A kiváltó okok helyett a tüneteket javítsa</h3>
+<p>Egy eszköz újraindítása visszaállíthatja a szolgáltatást, de ha nem derül ki, hogy MIÉRT volt szükség az újraindításra, a probléma megismétlődik.</p>
+</div>
+<h2>Összegzés: A szisztematikus hibaelhárítási ellenőrzőlista</h2>
+<div class="success-box">
+<h3>✓ Mielőtt elkezdené</h3>
+<ul class="checklist">
+<li>Válaszoljon az öt kulcskérdésre (Mi változott? Kit érintett? Állandó vagy időszakos? Reprodukálható? Mit lát a másik oldal?)</li>
+<li>Gyűjtsd össze a kezdeti tüneteket és a felhasználói jelentéseket</li>
+<li>Ellenőrizze a legutóbbi változtatásokat vagy karbantartást</li>
+</ul>
+<h3>✓ Hibaelhárítás közben</h3>
+<ul class="checklist">
+<li>Módszeresen dolgozzon az OSI rétegeken keresztül (alulról felfelé vagy felülről lefelé)</li>
+<li>A tesztelés során egyszerre EGY változót módosítson</li>
+<li>Minden tesztet és annak eredményét dokumentálja</li>
+<li>Használja a csomagrögzítéseket a tényleges forgalmi viselkedés megtekintéséhez</li>
+<li>Hasonlítsa össze az ismert jó alapértékekkel</li>
+</ul>
+<h3>✓ Feloldás után</h3>
+<ul class="checklist">
+<li>Ellenőrizze, hogy a javítás valóban megoldotta a problémát</li>
+<li>Dokumentálja a kiváltó okot és a megoldást</li>
+<li>Frissítse tudásbázisát</li>
+<li>Ha a konfiguráció megváltozott, frissítse a dokumentációt</li>
+<li>Fontolja meg: Lehet, hogy a monitorozás korábban felfoghatta ezt?</li>
+</ul>
+</div>
+<h2>Következtetés</h2>
+<p>A hálózati hibaelhárítás egyszerre tudomány és művészet. A tudomány szisztematikus módszertant követ, helyesen használja a diagnosztikai eszközöket és megérti a protokollokat. A művészet az, hogy a tünetek alapján tudjuk, melyik tesztet kell először lefuttatni, a tapasztalatok alapján felismerjük a mintákat, és tudjuk, mikor kell fokozni.</p>
+<p>Az ebben a cikkben felvázolt szisztematikus megközelítés követésével – a megfelelő kérdések feltevésével, az OSI-modell módszeres átdolgozásával, a lépések dokumentálásával és az egyes problémákból való tanulással – hatékonyabbá válik a hibaelhárítás, és elkerülheti a gyakori buktatókat, amelyek időpazarláshoz és helytelen javításokhoz vezetnek.</p>
+<p><strong>Ne feledje:</strong>A cél nem csak a szolgáltatás visszaállítása, hanem annak megértése, hogy MIÉRT nem sikerült, így megakadályozhatja, hogy újra megtörténjen.</p>
+<hr style="margin-top: 40px;"/>
+<p style="text-align: center; color: #6c757d;">
+<em>Utolsó frissítés: 2026. február 2. | Szerző: Baud9600 műszaki csapat</em>
+</p>
+</div>

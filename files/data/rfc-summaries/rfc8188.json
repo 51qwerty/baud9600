@@ -1,0 +1,19 @@
+{
+  "num": 8188,
+  "title": "payloads to be encrypted.",
+  "authors": [
+    "M. Thomson"
+  ],
+  "date": "June 2017",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC introduces a new HTTP content coding mechanism to enable encryption of message payloads directly within HTTP messages, addressing use cases where data confidentiality is required beyond what TLS provides. It is particularly useful when storing or replicating data on servers without exposing its contents to those servers, such as in cloud storage or distributed file systems. The motivation stems from the limitations of TLS, which only secures the transport channel and not the data at rest, making it insufficient for scenarios requiring end-to-end encryption of content.\n\nKey Concepts:  \nThe core concept is a content coding that allows HTTP message bodies to be encrypted using authenticated encryption with associated data (AEAD), following principles from RFC 5116. It supports stream processing, making it suitable for HTTP's real-time, byte-stream nature. The format enables the encryption of arbitrary payload data while preserving the ability to process the message incrementally, and it allows for integration with existing key management systems through external mechanisms.\n\nTechnical Details:  \nThe encrypted content is encoded using a specific content coding identifier and structured as a sequence of encrypted blocks with metadata that includes the encryption algorithm, key identifier, and initialization vector. The format is designed to be compatible with streaming and chunked transfer encoding, enabling efficient processing of large payloads. Decryption is performed by the recipient using the appropriate key and associated metadata, which must be shared out-of-band.\n\nChanges and Improvements:  \nRFC 8188 does not obsolete any prior RFCs but provides a new standard for encrypting HTTP payloads, filling a gap in the HTTP ecosystem for application-layer content encryption. It improves upon previous message-based encryption formats like JWE or OpenPGP by being optimized for streaming and HTTP's use cases, while maintaining compatibility with common cryptographic primitives. It complements TLS by adding end-to-end encryption capabilities for data at rest and in transit.\n\nPractical Implications and Use Cases:  \nThis mechanism enables secure file storage in untrusted environments, offline data access, and data replication without compromising confidentiality. It is especially valuable in scenarios involving third-party storage providers, backup systems, or distributed content delivery networks where the server must not have access to plaintext data. Developers must implement separate key management solutions, but the RFC provides a standardized way to encrypt payload content within HTTP.",
+  "abstract": "Purpose and Motivation:  \nThis RFC introduces a new HTTP content coding mechanism to enable encryption of message payloads directly within HTTP messages, addressing use cases where data confidentiality is required beyond what TLS provides. It is particularly useful when storing or replicating data o...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC8188",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

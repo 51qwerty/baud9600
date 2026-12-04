@@ -1,0 +1,33 @@
+{
+  "num": 7794,
+  "title": "This document introduces new sub-TLVs to support advertisement of IPv4 and IPv6 prefix attribute flags and the source router ID of the router that originated a prefix advertisement.",
+  "authors": [
+    "L. Ginsberg",
+    "Cisco Systems",
+    "B. Decraene",
+    "S. Previdi",
+    "U. Chunduri"
+  ],
+  "date": "March 2016",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document introduces new sub-TLVs to enhance the IS-IS protocol's capability to advertise IPv4 and IPv6 prefix attributes, including attribute flags and the source router ID of the originating router. The motivation stems from the need to support advanced routing use cases such as Segment Routing, where determining whether a prefix is directly connected or identifying the originator of a prefix is critical for correct label processing and service support. The existing fixed format of Extended Reachability TLVs does not allow for future expansion without breaking backward compatibility, necessitating a new extensible mechanism.\n\nKey Concepts: The document defines two new sub-TLVs: (1) IPv4/IPv6 Extended Reachability Attribute Flags to carry additional flags like External Prefix (X), Re-advertisement (R), and Node (N), and (2) IPv4/IPv6 Source Router ID to identify the router that originated the prefix advertisement. These sub-TLVs are designed to be used within TLVs 135, 235, 236, and 237, enabling consistent and scalable advertisement of prefix attributes across IS-IS levels.\n\nTechnical Details: The Attribute Flags sub-TLV uses a variable-length bit field where each bit represents a specific flag. Bit 0 (X-Flag) indicates redistribution from another protocol, Bit 1 (R-Flag) indicates prefix leakage between IS-IS levels, and Bit 2 (N-Flag) identifies the prefix as a node (host) prefix. Undefined bits must be set to 0 and ignored. The Source Router ID sub-TLV carries the 32-bit Router ID of the originator, enabling cross-area or cross-level identification of the advertising router, even when prefixes are advertised outside their native area.\n\nUpdates or Improvements: This document improves upon the static structure of IS-IS Extended Reachability TLVs by introducing an extensible sub-TLV mechanism that avoids backward compatibility issues. It enables richer prefix information exchange without requiring changes to the core TLV formats. It also resolves ambiguity in tracking the source of leaked prefixes, which was previously not possible in IS-IS.\n\nPractical Implications: The enhancements enable more intelligent routing decisions in modern networks, particularly in Segment Routing deployments, where the origin and connectivity of prefixes directly affect label stack manipulation. It also improves support for services like Remote Loop Free Alternate (RLFA) by allowing accurate identification of node addresses. The ability to track the source router ID facilitates troubleshooting, network visibility, and policy enforcement across multi-area or multi-level IS-IS topologies.",
+  "abstract": "Purpose and Motivation: This document introduces new sub-TLVs to enhance the IS-IS protocol's capability to advertise IPv4 and IPv6 prefix attributes, including attribute flags and the source router ID of the originating router. The motivation stems from the need to support advanced routing use case...",
+  "keywords": [
+    "IS-IS",
+    "Extended Reachability",
+    "Prefix Attributes",
+    "Segment Routing",
+    "Router ID",
+    "Attribute Flags",
+    "IPv4",
+    "IPv6",
+    "Link-State Routing"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC7794",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

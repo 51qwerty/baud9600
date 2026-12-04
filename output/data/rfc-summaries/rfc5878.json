@@ -1,0 +1,35 @@
+{
+  "num": 5878,
+  "title": "Transport Layer Security (TLS) Authorization Extensions",
+  "authors": [
+    "M. Brown",
+    "R. Housley"
+  ],
+  "date": "May 2010",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation: This document introduces authorization extensions to the Transport Layer Security (TLS) Handshake Protocol to enable the exchange of authorization information—such as attribute certificates (ACs) or SAML assertions—between clients and servers before any protected data is transmitted. The goal is to support environments where authorization data must be established early in the TLS handshake, particularly in scenarios where multiple application protocols can leverage the same authorization context. The extensions ensure compatibility across TLS versions 1.0, 1.1, and 1.2, and maintain backward compatibility by only including supported authorization types.\n\nKey Concepts: The extensions are implemented via client and server hello messages to negotiate supported authorization data formats. If both parties support a format, authorization data is exchanged in the supplemental data handshake message. The design leverages existing TLS extension mechanisms and maintains alignment with certificate validation error reporting via TLS alerts. Authorization data is extensible and not limited to specific formats like SAML or ACs.\n\nTechnical Details: The client indicates supported authorization data types in the ClientHello, and the server responds in ServerHello with its supported types. Mutual support is required for the exchange to proceed. If no common types are found, the extension is omitted. Authorization data is carried in the SupplementalData message, which is defined in RFC 4680. The format of the data is opaque but must be digitally signed by a trusted issuer. The extensions follow the conventions of TLS extensions as defined in RFC 3546 and RFC 4366, and are integrated into TLS 1.2.\n\nUpdates or Improvements: This document updates RFC 5246 (TLS 1.2) by defining new handshake extensions for authorization, enabling early authorization negotiation. It improves on prior TLS extension mechanisms by explicitly supporting structured authorization data exchange, reducing the need to embed such data within application-layer protocols. It also provides a standardized way to handle authorization failures using TLS alert messages.\n\nPractical Implications: The extensions are useful in enterprise and identity-centric deployments where clients and servers need to exchange authorization credentials early in the TLS handshake. This supports single sign-on and role-based access control scenarios. The extensibility allows adoption in diverse environments without requiring changes to the core TLS protocol. However, as an experimental protocol, it is not intended for production use without further evaluation and standardization.",
+  "abstract": "Purpose and Motivation: This document introduces authorization extensions to the Transport Layer Security (TLS) Handshake Protocol to enable the exchange of authorization information—such as attribute certificates (ACs) or SAML assertions—between clients and servers before any protected data is tran...",
+  "keywords": [
+    "TLS",
+    "Transport Layer Security",
+    "Authorization",
+    "Attribute Certificate",
+    "SAML",
+    "Supplemental Data",
+    "Handshake Protocol",
+    "Extensible Authorization",
+    "Security Assertion Markup Language",
+    "TLS Extensions"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC5878",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    5246
+  ],
+  "updated_by": [
+    8996
+  ]
+}

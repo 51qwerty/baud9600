@@ -1,0 +1,97 @@
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+.state-valid   { color: #276227; font-weight: 600; }
+.state-invalid { color: #b91c1c; font-weight: 600; }
+.state-unknown { color: #92400e; font-weight: 600; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>RPKI ja BGP marsruudi päritolu valideerimine</h2>
+<p>Kuidas ressursside avaliku võtme infrastruktuur takistab marsruudi kaaperdamist – hõlmab ROA usaldusahelat, valideerimisseisundeid, RTR-protokolli ja seda, kus kasutuselevõtt praegu on.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="problem">1 Miks BGP-l ei ole põlispäritolu valideerimist</h3>
+<p>BGP oli mõeldud koostööks internetiga, kus usaldati kõiki osalejaid. Ruuter aktsepteerib UPDATE-sõnumit ja levitab seda ilma krüptograafilise kontrollita, et pärinev AS on tegelikult volitatud neid IP-eesliideid välja kuulutama. See tähendab, et mis tahes AS - läbi valesti seadistamise või pahatahtlikkuse - võib teatada kellegi teise eesliited ja see teade võib levida kogu maailmas mõne minuti jooksul.</p>
+<p>Märkimisväärsed juhtumid, mis kiirendasid RPKI vastuvõtmist:</p>
+<ul>
+<li><strong>2008 – Pakistan Telecom:</strong></li>
+<li><strong>2010 – China Telecom:</strong></li>
+<li><strong>2018 – Amazon Route 53 DNS kaaperdamine:</strong></li>
+<li><strong>2019 – Euroopa lennuliiklus suunati ümber China Telecomi kaudu:</strong></li>
+</ul>
+<h3 id="rpki-trust">2. RPKI usaldushierarhia</h3>
+<p>RPKI* loob X.509 sertifikaatide hierarhia, mis peegeldab IP-aadressi ruumi delegeerimist:</p>
+<ol>
+<li><strong>IANA</strong></li>
+<li><strong>RIRs</strong></li>
+<li><strong>Liikmed</strong><em>Marsruudi algupära autentimine</em></li>
+</ol>
+<p>Tõendajad laadivad selle allkirjastatud objektihierarhia alla viiest RIR-hoidlast (pluss mis tahes delegeeritud hoidlatest), valideerivad sertifikaadiahela ja loovad valideeritud ROA kasuliku koormuse (VRP) tabeli. Ruuterid pärivad seejärel kohaliku RPKI vahemälu kaudu  (()Selle tabeli hankimine ja päritolu valideerimine sissetulevatel BGP UPDATE-del.</p>
+<h3 id="roa">3. Marsruudi päritolu autoriseeringud</h3>
+<p>ROA) on allkirjastatud objekt, mis sisaldab kolme välja:</p>
+<ul>
+<li><strong>ASN</strong></li>
+<li><strong>Prefiks</strong></li>
+<li><strong>maxLength</strong></li>
+</ul>
+<div class="callout warn"><strong>MaxLength on tavaline valesti seadistamise vektor.</strong></div>
+<p>Üks ROA võib lubada sama ASN-i jaoks mitut eesliidet, kuid üks ROA ei saa lubada mitut ASN-i ühe eesliide jaoks. Et võimaldada teisene ASN (nt transiidi pakkuja või CDN) käivitada oma prefiks, luua eraldi ROA selle ASN.</p>
+<h3 id="validation-states">4. Valideerimisriigid</h3>
+<p>Kui ruuter saab BGP UPDATE, teostab ta päritolu valideerimise ({{commentsTotal}})) kohaliku VRP tabeli suhtes:</p>
+<table>
+<tr><th>osariik</th><th>Seisund</th><th>Tüüpiline koht-eelistusravi</th></tr>
+<tr><td><span class="state-valid">Kehtiv</span></td><td>Vähemalt üks ROA katab eesliidet (eesliide ⊆ ROA eesliide JA eesliide-pikkus ≤ maxLength) JA ROA ASN vastab BGP UPDATE päritolule ASN</td><td>+20 või eelistatud (sage)</td></tr>
+<tr><td><span class="state-invalid">Vigane</span></td><td>Vähemalt üks ROA katab eesliite, kuid ühelgi kattev ROA-l ei ole vastavat ASN-i ja maxLength ≥ teatatud eesliite pikkus</td><td>Määra lokaalne pref 0 või drop (operaatori valik; RFC 6811 soovitab lubada aga märgistamist)</td></tr>
+<tr><td><span class="state-unknown">NotFound</span></td><td>Väljakuulutatud eesliidet ei hõlma ükski ROA</td><td>Muutumata (käsitletud nagu enne RPKI eksisteerimist)</td></tr>
+</table>
+<p>Põhiline ülevaade:  See on tugevam tõend probleemist kui NotFound tähendab lihtsalt, et eesliite omanik pole veel ROA-d loonud. Vigane tähendab, et ROA on olemas, öeldes, et see ASN on  Volitatud – tugev signaal kas valesti seadistamisest või kaaperdamisest.</p>
+<h3 id="rtr">5. RTR-protokoll</h3>
+<p>Ruuterid ei valideeri X.509 sertifikaadikette ise - see oleks arvutuslikult kallis ja nõuaks täieliku RPKI vahemälu säilitamist. Selle asemel pühendatud  (Routinator, OctoRPKI, Fort, rpki-klient) laadib alla ja valideerib kogu RPKI hoidla ja ekspordib RTR-protokolli kaudu ruuteritele ainult saadud valideeritud ROA Payloads (VRPs).).</p>
+<p>RTR kasutab TCP-d (IANA-ga määratud port 323; valideerijad, nagu ruuteri vaikeport 3323, et vältida juurõiguste nõudmist) astmelise sünkroonimismehhanismiga: valideerija saadab seerianumbrid ja ruuterid nõuavad ainult deltat alates nende viimasest sünkroonist. See hoiab ribalaiust madalal isegi suurte VRP tabelite puhul (praegu ~ 400 000+) IPv4 kirjed globaalselt.</p>
+<h3 id="deployment">6. Kasutuselevõtt ja statistika</h3>
+<p>Alates 2026. aasta algusest on RPKI kasutuselevõtt saavutanud märkimisväärse ulatuse:</p>
+<ul>
+<li>Üle 50% ülemaailmselt marsruuditud IPv4 eesliidetest on vähemalt üks kattev ROA (kuni ~10% 2019. aastal).</li>
+<li>Enamik Tier-1 ja Tier-2 ISP-dest teostab nüüd Route Origini valideerimist ja loobub või kaotab invaliidide marsruudid.</li>
+<li>MANRS (Mutually Agreed Norms for Routing Security) nõuab RPKI ROA loomist liikmelisuse eeltingimusena ja avaldab AS-i nõuetele vastavuse armatuurlaua.</li>
+</ul>
+<p>Otsestatistika: , , .</p>
+<h3 id="beyond-rov">7. Beyond ROV: ASPA ja BGPsec</h3>
+<p>RPKI Route Origin Validation ainult kontrollib, et  on volitatud prefiksi teatavaks tegema. See ei kinnita AS PATH-i - ründaja võib lõpuks ikkagi luua vale AS PATH-i, millel on õigustatud päritolu AS. Seda käsitlevad kaks IETFi standardit:</p>
+<ul>
+<li><strong>BGPsec</strong><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a></li>
+<li><strong>ASPA</strong><a href="https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-profile/" target="_blank">draft-ietf-sidrops- aspa- profile</a></li>
+</ul>
+<h3 id="references">Viited</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">RFC 6480</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">RFC 6482</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">RFC 6811</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8416" target="_blank">RFC 8416</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9286" target="_blank">RFC 9286</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a></li>
+<li><a href="https://www.manrs.org/" target="_blank">MANRS</a></li>
+<li><a href="https://rpki.cloudflare.com/" target="_blank">Cloudflare RPKI portaal</a></li>
+</ul>
+</div>
+</div>
+</div>

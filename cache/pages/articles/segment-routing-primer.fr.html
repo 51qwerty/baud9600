@@ -1,0 +1,112 @@
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Primeur de routage du segment — SR-MPLS et SRv6</h2>
+<p>Routage des sources sans état de flux: comment SR remplace RSVP-TE, ce que les ID de nœud et Adj-SID font, comment SRv6 code les instructions dans les adresses IPv6 et où SR-TE s'intègre dans l'ingénierie du trafic.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="rsvp-problem">1. Le problème avec RSVP-TE</h3>
+<p>RSVP-TE (Protocole de réservation de ressources — Génie du trafic, ) a permis un contrôle explicite du chemin dans les réseaux MPLS, mais a introduit une complexité opérationnelle importante:</p>
+<ul>
+<li><strong>État par flux:</strong></li>
+<li><strong>Signalisation de la tête de lit:</strong></li>
+<li><strong>Échelle :</strong></li>
+<li><strong>complexité de la route rapide :</strong></li>
+</ul>
+<p>Routage par segments () élimine complètement l'état par flux aux nœuds de transit. Le routeur source code l'ensemble du chemin de renvoi comme une liste ordonnée de  dans l'en-tête du paquet lui-même. Les routeurs de transit ne traitent que le segment actif et n'ont pas besoin d'un état LSP.</p>
+<h3 id="sr-architecture">2. Architecture de la SR (RFC 8402)</h3>
+<p>A  est une instruction qui dit à un routeur comment faire suivre le paquet — cela pourrait signifier « aller à ce nœud », « sortir sur cette adjacence spécifique », ou « appliquer cette recherche VPN ». Les segments sont identifiés par les identificateurs de segments (IDS). Une liste ordonnée des SID est la  (ou liste SID). Le segment actif est traité à chaque saut; lorsque le traitement est terminé, le segment est enlevé et le suivant devient actif.</p>
+<p>Il existe deux actuations de plan de données :</p>
+<ul>
+<li><strong>SR-MPLS</strong></li>
+<li><strong>SRv6</strong></li>
+</ul>
+<h3 id="sr-mpls">3. SR-MPLS: SID de nœud, Adj-SID et SRGB</h3>
+<p>SR-MPLS () définit deux types de SID fondamentaux, annoncés par IS-IS () ou OSPF () comme extensions TLV:</p>
+<table>
+<tr><th>Type SID</th><th>Portée</th><th>Stabilité</th><th>Signification</th></tr>
+<tr><td><strong>Numéro</strong></td><td>Global (SRGB)</td><td>Résistant</td><td>"Livré à ce nœud en utilisant le chemin IGP le plus court." Chaque routeur a un nœud-SID par loopback/routeur-ID. Tous les routeurs du domaine SR doivent programmer cette étiquette.</td></tr>
+<tr><td><strong>Adjacence-SID</strong></td><td>Local (SRLB ou dynamique)</td><td>Éphémère (par session)</td><td>"Envoyez cette interface spécifique à ce voisin spécifique." Utilisé pour forcer un paquet sur un lien particulier quel que soit le chemin le plus court.</td></tr>
+<tr><td><strong>Toute distribution</strong></td><td>Mondial</td><td>Persistent</td><td>Partage par un ensemble de nœuds (p. ex., un groupe de réflecteurs de route ou des poPs du centre de données). Les paquets sont livrés au membre le plus proche.</td></tr>
+</table>
+<p>Les  (Segment Routing Global Block) est la gamme d'étiquettes réservée aux SID d'importance mondiale. La valeur par défaut courante est 16000–23999 (Cisco, Juniper), mais elle est configurable. Les ID de nœuds sont codés comme suit:  (p. ex., indice 100) et ont été résolus sur une étiquette en ajoutant l'indice à la base du SRGB (p. ex., 16000 + 100 = étiquette 16100). Tous les routeurs doivent utiliser le même SRGB pour les SID globaux pour être cohérents — les SGRB mal appariés entre les fournisseurs ou les configurations provoquent une erreur d'étiquetage.</p>
+<div class="callout warn"><strong>Les Adj-SID sont locaux et ne sont pas stables à travers les reboots ou les volets de liaison.</strong></div>
+<p><strong>Exemple de pile d'étiquette SR-MPLS</strong></p>
+<pre>Ingress R1 pushes: [Node-SID(R3)] [Node-SID(R5)]
+  R1→R2: outer label = SID(R3), inner = SID(R5)
+  R2→R3: pops SID(R3) (PHP or explicit-null)
+  R3 sees top label = SID(R5); forwards on shortest path to R5
+  R5 pops SID(R5); delivers to local application</pre>
+<h3 id="srv6">4. SRv6: SID comme adresses IPv6</h3>
+<p>SRv6 () code les SID comme adresses IPv6 128 bits structurées comme suit:</p>
+<pre>| Locator (e.g., /48) | Function (operator-defined, typically 16 bits) | Argument (remaining bits) |</pre>
+<ul>
+<li><strong>Indice</strong></li>
+<li><strong>Fonction</strong></li>
+<li><strong>Argument</strong></li>
+</ul>
+<p>La liste des segments est transmise dans la  (En-tête d'acheminement du segment, ) — un en-tête d'extension IPv6 avec l'en-tête suivant = 43 (en-tête de coupure), type d'acheminement = 4. Le SRH contient:</p>
+<ul>
+<li>Segment Gauche (SL): index dans la liste des segments pointant vers le SID actif</li>
+<li>Tag: indice de classification du flux</li>
+<li>Liste des segments[0..n]: les SID commandés (le dernier SID est la destination)</li>
+</ul>
+<p>Dans chaque nœud SR-aware, si la destination IPv6 correspond à un SID local, le nœud exécute la fonction du SID, décroît Segment Left et copie la liste de segment[Segment Left] dans l'IPv6 DA avant de la renvoyer.</p>
+<h3 id="sr-te">5. Génie de la circulation avec SR-TE</h3>
+<p>SR-TE ( — RS Architecture des politiques) remplace les FSL RSVP-TE par , chacune définie par:</p>
+<ul>
+<li><strong>Entête</strong></li>
+<li><strong>Couleur</strong></li>
+<li><strong>Point final</strong></li>
+<li>Un ou plusieurs , chacune avec une liste de segments pondérée</li>
+</ul>
+<p>Les trajectoires des candidats sont calculées par l'entête (en utilisant la FCSP/PCE locale) ou distribuées par un SR-PCE centralisé/contrôleur sur le PCCE () ou BGP RS Politique (voir  Chapitre 8. Ceci élimine entièrement le plan de signalisation RSVP tout en préservant le contrôle explicite du chemin.</p>
+<p><strong>Sur demande Next-Hop (ODN)</strong></p>
+<h3 id="comparison">6. SR-MPLS vs SRv6 vs RSVP-TE</h3>
+<table>
+<tr><th></th><th>SR-MPLS</th><th>SRv6</th><th>RSVP-TE</th></tr>
+<tr><td>Plan de données</td><td>Empilement d'étiquette MPLS</td><td>En-tête d'extension IPv6 + SRH</td><td>MPLS label stack</td></tr>
+<tr><td>État par flux au moment du transit</td><td>Aucune</td><td>None</td><td>Oui (état mou du RSVP)</td></tr>
+<tr><td>Protocole de signalisation</td><td>Prorogations de l ' IGP (IS-IS/OSPF)</td><td>Extensions IGP</td><td>RSVP-TE (PATH/RESV)</td></tr>
+<tr><td>Compatibilité HW</td><td>Tout MPLS HW</td><td>Nécessite une CAS compatible SRv6</td><td>Any MPLS HW</td></tr>
+<tr><td>Frais généraux par paquet</td><td>4 B par étiquette</td><td>8 + 16n B (SRH avec n ID)</td><td>0 (étiquette MPLS déjà en pile)</td></tr>
+<tr><td>Support VPN</td><td>Via les étiquettes VPN MPLS</td><td>Fonctions SID end.DT4/DT6/DX2</td><td>Via MPLS VPN labels</td></tr>
+<tr><td>Réacheminement rapide</td><td>TI-LFA (indépendant de la topologie, pas de préconfiguration)</td><td>TI-LFA</td><td>RSVP-FRR (passage préalable)</td></tr>
+<tr><td>Échéance du déploiement</td><td>Largement répandu en SP/DC</td><td>Croissance; le soutien de l'ASIC est encore en maturité</td><td>matures mais en déclin</td></tr>
+</table>
+<h3 id="references">Références</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8669" target="_blank">RFC 8669</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9252" target="_blank">RFC 9252</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a></li>
+<li><a href="https://datatracker.ietf.org/wg/spring/documents/" target="_blank">Groupe de travail IETF SPRING</a></li>
+</ul>
+</div>
+</div>
+</div>

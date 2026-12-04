@@ -1,0 +1,59 @@
+<h3>विस्तृत विन्यास</h3>
+<p>कृपया ध्यान दें, यह कॉन्फ़िगरेशन मानता है कि सिस्टम पहले से ही विक्रेता परिनियोजन दस्तावेज़ीकरण का पालन करते हुए कॉन्फ़िगर किए गए हैं।</p>
+<h4>Cisco IOS स्विच: DHCP सर्वर</h4>
+<div class="code"><pre class="code literal-block">configure<span class="w"> </span>terminal
+
+ipv6<span class="w"> </span>dhcp<span class="w"> </span>pool<span class="w"> </span><span class="o">[</span>pool<span class="w"> </span>name<span class="o">]</span>
+
+address<span class="w"> </span>prefix<span class="w"> </span><span class="o">[</span>IPv6-prefix<span class="o">]</span><span class="w"> </span>lifetime<span class="w"> </span><span class="o">[</span>TTL<span class="w"> </span><span class="k">in</span><span class="w"> </span>seconds<span class="w"> </span><span class="m">5</span><span class="w"> </span>to<span class="w"> </span><span class="m">4294967295</span><span class="w"> </span>OR<span class="w"> </span>infinite<span class="o">]</span>
+
+link-address<span class="w"> </span><span class="o">[</span>IPv6-prefix<span class="o">]</span>
+
+vendor-specific<span class="w"> </span><span class="o">[</span>Vendor<span class="w"> </span>ID<span class="o">]</span>
+
+suboption<span class="w"> </span><span class="o">[</span>number<span class="w"> </span><span class="m">1</span>-65535<span class="o">]</span><span class="w"> </span><span class="o">[</span>IPv6<span class="w"> </span>Address<span class="w"> </span>or<span class="w"> </span>ASCII<span class="w"> </span>text<span class="w"> </span>or<span class="w"> </span>HEX<span class="w"> </span>string<span class="w"> </span>*dependant<span class="w"> </span>on<span class="w"> </span>option<span class="w"> </span>used*<span class="o">]</span>
+
+<span class="w">  </span>*<span class="w"> </span>विकल्प<span class="w"> </span><span class="m">52</span><span class="w"> </span>के<span class="w"> </span>लिए
+<span class="w">  </span>*<span class="w"> </span>suboption<span class="w"> </span><span class="m">52</span><span class="w"> </span><span class="o">[</span>array<span class="w"> </span>of<span class="w"> </span>IPv6<span class="w"> </span>Controller<span class="w"> </span>Addresses<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>or<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+
+end
+</pre></div>
+
+<p>उपरोक्त कॉन्फ़िगरेशन मानता है कि एक इंटरफ़ेस को DHCP अनुरोधों का उत्तर देने के लिए पहले ही कॉन्फ़िगर किया जा चुका है।</p>
+<h4>Windows सर्वर 2008 - 2012: DHCP सर्वर</h4>
+<p>DHCP प्रबंधक खोलें</p>
+<p>IPv6 पर राइट क्लिक करें</p>
+<p>"प्रीडिफाइंड विकल्प सेट करें" चुनें</p>
+<p>"विकल्प वर्ग" से "DHCP मानक विकल्प" चुनें और "जोड़ें" पर क्लिक करें</p>
+<p>"विकल्प प्रकार" विंडो में</p>
+<ul>
+<li>नए विकल्प के लिए एक नाम दर्ज करें (उदाहरण: capwap-ac-v6)</li>
+<li>डेटा प्रकार को "IPv6 Address" पर सेट करें</li>
+<li>कोड "52" दर्ज करें</li>
+<li>"ठीक है" और "ठीक है" पर क्लिक करें</li>
+</ul>
+<p>नए विकल्प को एक दायरे को असाइन करने के लिए</p>
+<ul>
+<li>IPv6 दायरा का विस्तार करें</li>
+<li>"दायरा विकल्प" पर राइट क्लिक करें</li>
+<li>"विकल्प कॉन्फ़िगर करें" चुनें<ul>
+<li>दायरा विकल्प विंडो में</li>
+<li>उपलब्ध विकल्प सूची - विकल्प "00052 capwap-ac-v6" चुनें</li>
+<li>"नया IPv6 पता" फ़ील्ड में प्राथमिक, द्वितीयक, तृतीयक नियंत्रकों के लिए MGMT IPv6 पते दर्ज करें।</li>
+<li>जोड़ें पर क्लिक करें</li>
+</ul>
+</li>
+</ul>
+<h4>Linux ISC (BIND के निर्माता) DHCP सर्वर</h4>
+<p>"dhcpd6.conf" खोलें</p>
+<p>नया विकल्प परिभाषित करें</p>
+<div class="code"><pre class="code literal-block">option<span class="w"> </span>dhcp6.capwap-ac-v6<span class="w"> </span>code<span class="w"> </span><span class="nv">52</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span>Controller<span class="w"> </span>IPv6<span class="w"> </span>Addresses<span class="w"> </span><span class="k">in</span><span class="w"> </span>an<span class="w"> </span>array<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>and<span class="w"> </span>line<span class="w"> </span>terminated<span class="w"> </span>by<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+</pre></div>
+
+<p>IPv6 दायरे का पता लगाएँ</p>
+<div class="code"><pre class="code literal-block">option<span class="w"> </span>dhcp6.capwap-ac-v6<span class="w"> </span>code<span class="w"> </span><span class="nv">52</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span>Controller<span class="w"> </span>IPv6<span class="w"> </span>Addresses<span class="w"> </span><span class="k">in</span><span class="w"> </span>an<span class="w"> </span>array<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>and<span class="w"> </span>line<span class="w"> </span>terminated<span class="w"> </span>by<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+</pre></div>
+
+<p>DHCPv6 सेवा पुनरारंभ करें</p>
+<p>```sh
+service isc-dhcp-server6 restart</p>

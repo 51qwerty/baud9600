@@ -1,0 +1,30 @@
+{
+  "num": 9437,
+  "title": "Publish/Subscribe Functionality for the Locator/ID Separation Protocol (LISP)",
+  "authors": [
+    "Alberto Rodriguez-Natal",
+    "Vina Ermagan",
+    "Albert Cabellos",
+    "Sharon Barkai",
+    "Mohamed Boucadair"
+  ],
+  "date": "08 2023",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document introduces a Publish/Subscribe (PubSub) extension to the Locator/ID Separation Protocol (LISP) control plane, enabling real-time notification of EID-to-RLOC mapping changes. The primary motivation is to reduce latency in propagating mapping updates and to centralize management of these updates within the Mapping System, improving efficiency and reliability compared to traditional pull-based mechanisms.\n\nKey Concepts: The core concept involves ITRs/RTRs/PITRs subscribing to mapping changes for specific EID-Prefixes via a Map-Request with the Notification-Requested (N-bit) set. Map-Servers maintain subscription state and proactively send Map-Notify messages upon any change, ensuring timely updates. The mechanism relies on secure, authenticated communication between ITRs and Map-Servers, using xTR-ID and Site-ID for identity validation.\n\nTechnical Details: The process begins with an ITR/RTR/PITR sending a Map-Request including the N-bit, xTR-ID, and Site-ID. The Map-Server validates the request via a Map-Resolver, creates subscription state, and responds with a Map-Notify. Upon receipt, the ITR acknowledges with a Map-Notify-Ack. Subsequently, the Map-Server publishes Map-Notify messages to all subscribed ITRs/RTRs/PITRs whenever a mapping change occurs, with each receiver acknowledging receipt. The system supports multiple EID-Prefixes in a single request and includes security associations (e.g., PubSubKey) for authentication and DDoS mitigation.\n\nUpdates or Improvements: This specification improves upon the existing LISP model by enabling push-based, event-driven updates instead of relying solely on periodic or on-demand polling. It enhances the responsiveness of the LISP control plane, reduces stale map-cache entries, and supports better serviceability, monitoring, and mobility management.\n\nPractical Implications: The PubSub extension enables faster convergence in dynamic environments such as mobile networks or cloud infrastructures. It supports improved debugging by ensuring map-cache accuracy, mitigates negative cache entries, and allows for dynamic redistribution of prefixes. Deployments must ensure secure access control, proper configuration of xTR-ID/Site-ID, and secure key management between ITRs and Map-Servers.",
+  "abstract": "Purpose and Motivation: This document introduces a Publish/Subscribe (PubSub) extension to the Locator/ID Separation Protocol (LISP) control plane, enabling real-time notification of EID-to-RLOC mapping changes. The primary motivation is to reduce latency in propagating mapping updates and to centra...",
+  "keywords": [
+    "lisp",
+    "publish",
+    "subscribe",
+    "subscription",
+    "sdn",
+    "nfv"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC9437",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

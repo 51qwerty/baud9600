@@ -1,0 +1,21 @@
+{
+  "num": 4943,
+  "title": "IPv6 Neighbor Discovery On-Link Assumption Considered Harmful",
+  "authors": [
+    "S. Roy",
+    "A. Durand",
+    "J. Paugh"
+  ],
+  "date": "September 2007",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation:  \nThis RFC addresses a long-standing issue in IPv6 Neighbor Discovery where hosts would assume all destinations are on-link when no default routers were available, leading to unintended behavior. The motivation was to eliminate this assumption, which caused problems in environments with IPv6-enabled interfaces but no off-link IPv6 connectivity, such as isolated networks or misconfigured systems. The on-link assumption led to unnecessary address resolution, connection delays, and complications in destination address selection, undermining the reliability and performance of IPv6 communication.\n\nKey Concepts:  \nThe core concept is the removal of the on-link assumption from the IPv6 host sending algorithm. Instead of assuming all destinations are on-link when no default router is present, hosts now treat destinations as off-link by default. This aligns with the actual network topology and avoids spurious neighbor discovery attempts. The change supports more accurate routing decisions and better integration with address selection policies defined in RFC 3484.\n\nTechnical Details:  \nThe revised algorithm in RFC 4861 no longer defaults to an on-link assumption when the default router list is empty. Hosts must now rely on prefix information from router advertisements or explicit configuration to determine link reachability. If no such information is available, the host treats destinations as off-link and proceeds with sending packets through the default route if one exists, or discards them if no route is available. This avoids unnecessary neighbor solicitation and reduces network overhead.\n\nChanges and Improvements:  \nThis RFC updates the conceptual sending algorithm in RFC 4861 by formally removing the on-link assumption present in RFC 2461. It clarifies that hosts should not assume on-link reachability without valid routing information. The change improves interoperability, reduces latency due to failed address resolution, and eliminates undefined behavior on multi-interface systems. It also mitigates subtle security risks associated with incorrect on-link assumptions.\n\nPractical Implications:  \nThis change improves IPv6 behavior in real-world deployments where interfaces are enabled for IPv6 but attached to networks without IPv6 routing. It prevents systems from attempting to reach off-link destinations via inefficient or failed neighbor discovery processes. Developers and network administrators benefit from more predictable and efficient IPv6 communication, especially in mixed or transitional network environments.",
+  "abstract": "Purpose and Motivation:  \nThis RFC addresses a long-standing issue in IPv6 Neighbor Discovery where hosts would assume all destinations are on-link when no default routers were available, leading to unintended behavior. The motivation was to eliminate this assumption, which caused problems in enviro...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC4943",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

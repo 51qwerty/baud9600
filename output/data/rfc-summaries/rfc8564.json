@@ -1,0 +1,35 @@
+{
+  "num": 8564,
+  "title": "Point-to-multipoint (P2MP) Bidirectional Forwarding Detection (BFD) is designed to verify multipoint connectivity. This document specifies the support of P2MP BFD in Transparent Interconnection of Lots of Links (TRILL). Similar to TRILL point-to-point BFD, BFD Control packets in TRILL P2MP BFD are transmitted using RBridge",
+  "authors": [
+    "M. Zhang",
+    "Huawei Technologies",
+    "S. Pallagatti",
+    "V. Govindan",
+    "Cisco Systems"
+  ],
+  "date": "April 2019",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document specifies the support of Point-to-Multipoint (P2MP) Bidirectional Forwarding Detection (BFD) in Transparent Interconnection of Lots of Links (TRILL), enabling rapid detection of multicast forwarding failures in TRILL-based networks. It addresses the need for efficient, scalable failure detection in multicast environments by extending TRILL's existing point-to-point BFD mechanism to support multipoint connectivity verification.\n\nKey Concepts: P2MP BFD, TRILL, RBridge Channel messages, multicast forwarding, active tail tracking, discriminators, packet demultiplexing, BFD control packets, TRILL LSPs, BFD-Enabled TLV.\n\nTechnical Details: A new RBridge Channel message with protocol code point 0x007 is defined for P2MP BFD Control packets. Unlike point-to-point BFD, where the M bit in the TRILL Header must be zero, P2MP BFD requires the M bit to be set to 1 for multicast transmission. The processing logic for packet demultiplexing is adjusted accordingly: packets with M bit = 1 are processed, while those with M bit = 0 are discarded. The capability to support P2MP BFD is advertised in the RBridge Channel Protocols sub-TLV within TRILL Link State PDUs (LSPs). The head end uses multicast to send BFD Control packets to all tails, and tails that lose connectivity notify the head via unicast BFD Control packets using the existing RBridge Channel message.\n\nUpdates or Improvements: This document updates RFC 7175 by modifying the handling of BFD Control packets in multicast scenarios and updating the RBridge Channel message specification. It also updates RFC 7177 by revising the wording in Section 6 to include support for P2MP BFD and adding a normative reference to this document. These updates enable TRILL to support P2MP BFD in a backward-compatible and scalable manner.\n\nPractical Implications: Network operators can now implement faster failure detection in TRILL multicast environments, improving network reliability and convergence time. The mechanism supports global protection of distribution trees in TRILL, allowing the head end to track active tails and react promptly to connectivity loss. The use of existing RBridge Channel infrastructure minimizes deployment complexity and ensures interoperability with current BFD implementations.",
+  "abstract": "Purpose and Motivation: This document specifies the support of Point-to-Multipoint (P2MP) Bidirectional Forwarding Detection (BFD) in Transparent Interconnection of Lots of Links (TRILL), enabling rapid detection of multicast forwarding failures in TRILL-based networks. It addresses the need for eff...",
+  "keywords": [
+    "TRILL",
+    "P2MP BFD",
+    "Bidirectional Forwarding Detection",
+    "RBridge Channel",
+    "multicast forwarding",
+    "active tail tracking",
+    "fault detection",
+    "network reliability"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC8564",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    7175,
+    7177
+  ],
+  "updated_by": []
+}

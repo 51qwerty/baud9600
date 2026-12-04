@@ -1,0 +1,94 @@
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>EVPN/VXLAN-arkkitehtuuri</h2>
+<p>BGP EVPN-reittityypit, VTEP-löydökset, symmetriset vs epäsymmetriset IRB-arvot, ARP-suppressio ja moniasuminen .</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="why-vxlan">1. Miksi VXLAN?</h3>
+<p>IEEE 802.1Q VLAN:ien enimmäismäärä on 4 094 ID:tä lähetysverkkoa kohti. VXLAN (virtuaalinen eXtensible LAN, ) ratkaisee tämän tiivistämällä Ethernet-kehykset UDP:n/IP:n sisällä käyttäen 24-bittistä VNI:tä (VXLAN Network Identifier) tukemaan jopa 16,7 miljoonaa loogista segmenttiä.</p>
+<p>VXLAN poistaa virtuaalikerroksen 2 topologian fyysisestä kerroksesta 3, jolloin normaali IP-reititys (ECMP, OSPF, BGP) VXLAN-tunnelin päätepisteiden (VTEPs) välillä ilman venyttelyä. Ulkoinen UDP-otsikko käyttää kohdeporttia  (IANA-kohdennettu; varhaisessa vaiheessa käytetyt joukot 8472). Kokonaiskapselointi yläpuolella on ~50 tavua yli IPv4, ~70 tavua yli IPv6.</p>
+<div class="callout"><strong>Kapselointipino (RFC 7348):</strong></div>
+<h3 id="vtep-discovery">2. VTEP- hakumenetelmät</h3>
+<p>VTEPs on löydettävä vertais VTEPs rakentaa tunneleita ja jakaa BUM (Broadcast, tuntematon unicast, Multicast) liikennettä. Käytännössä käytetään kolmea mekanismia:</p>
+<table>
+<tr><th>Menetelmä</th><th>Miten se toimii?</th><th>Pros</th><th>Ei</th></tr>
+<tr><td><strong>Multicast</strong></td><td>Jokainen VNI kartat PIM multicast ryhmä underlay; BUM liikenne tulvii kyseiseen ryhmään</td><td>Yksinkertainen; automaattinen vertaislöytö</td><td>Vaaditaan PIM multicast underlay; monet operaattorit poistaa multicast</td></tr>
+<tr><td><strong>Hyökkäys</strong></td><td>Kullakin VTEP: llä on yksiselitteinen luettelo kauko-ohjaajista VTEP: stä VNI: ssä; BUM- liikenne toistetaan jokaiselle käyttäjälle</td><td>Multicastia ei tarvita</td><td>Päänpää ei O(N) replikaatiota per BUM paketti; staattiset vertaisluettelot vaativat manuaalista huoltoa</td></tr>
+<tr><td><strong>BBP EVPN</strong></td><td>RT IMET-reitit mainostavat VTEP-jäsenyyttä; RT-2-reitit jakavat MAC+IP-sidoksia; ei tulva- ja oppimisjaksoa</td><td>Control-plane MAC-oppiminen; ARP-suppressio; asteikot tuhansille VTEPs; standardi</td><td>BBP-pino vaaditaan kaikissa VTEP- tai reittiheijastimissa</td></tr>
+</table>
+<p>Modern greenfield datakeskukset käyttävät BGP EVPN yksinomaan. Multicast ja ingress-replikaatiot ovat perinteikkäitä lähestymistapoja, joita esiintyy yhä brownfield-ympäristöissä.</p>
+<h3 id="bgp-evpn">3. BBP EVPN Reittityypit</h3>
+<p>BBP EVPN () käyttää AFI 25 (L2VPN) / SAFI 70 (EVPN) jakaa viisi reittityyppiä. RT 5  (lokakuu 2021).</p>
+<table>
+<tr><th>NT1</th><th>Nimi</th><th>Aihe</th><th>NLRI:n keskeiset alat</th></tr>
+<tr><td><strong>1</strong></td><td>Ethernet Auto-Discovery</td><td>Per-ES- ja per-EVI-massanvaihtolinkin vikaantuessa; peitenimi: all-active multi-homing-kuormatasapainotus</td><td>RD, ESI, Ethernet Tag ID, MPLS-tarra</td></tr>
+<tr><td><strong>2</strong></td><td>MAC/IP-mainos</td><td>Jaetaan MAC-osoitteita (ja valinnaisesti sidottua IP-osoitetta) ARP:n eston mahdollistamiseksi ja tulva- ja opintojen poistamiseksi</td><td>RD, ESI, VLAN-tunniste, MAC-osoite, IP-osoite (valinnainen), L2VNI + L3VNI-etiketit</td></tr>
+<tr><td><strong>3</strong></td><td>Inclusive Multicast Ethernet Tag (IMET)</td><td>Mainostaa VTEP tavoittavuutta / VNI; käytetään rakentaa sisäänpääsy-toisto luetteloita ja käynnistää BUM huolinta</td><td>RD, Ethernet Tag ID, Originating Reititin IP (VTEP-osoite); PMSI Tunnelin ominaisuus kuljettaa VNI ja tunnelityyppi</td></tr>
+<tr><td><strong>4</strong></td><td>Ethernet-segmentin reitti</td><td>Nimetty Forwarder (DF) vaaleissa PE jakaa Ethernet Segment; varmistaa vain yhden PE eteenpäin BUM osaksi CE-segmentti</td><td>RD, ERI, Originating Reititin IP</td></tr>
+<tr><td><strong>5</strong></td><td>IP- etuliitteen reitti </td><td>Mainostaa IP-etuliitteitä EVPN overlay inter-subnet reititystä varten; vaatii oma L3VNI (passitus VNI)</td><td>RD, Ethernet Tag ID, IP-etuliite pituus, IP-etuliite, GW IP-osoite, L3VNI etiketti</td></tr>
+</table>
+<div class="callout warn"><strong>Yleinen dokumentaatiovirhe:</strong></div>
+<h3 id="irb">4. Symmetrinen vs. epäsymmetrinen IRB</h3>
+<p>Integroitu reititys ja risteys (IRB) kuvaa sitä, miten VTEPs liikennöi aliverkkojen välillä. Kaksi mallia on määritelty :</p>
+<p><strong>Epäsymmetrinen IRB:</strong><em>Määräpaikka</em></p>
+<p><strong>Symmetrinen IRB:</strong><em>L3VNI</em></p>
+<table>
+<tr><th></th><th>Asymmetrinen IRB</th><th>Symmetrinen IRB</th></tr>
+<tr><td>Tarvittavat L2VNI:t VTEP:tä kohti</td><td>Kaikki VNI:t kankaassa</td><td>Ainoastaan paikallisesti liitetyt aliverkot</td></tr>
+<tr><td>L3VNI (passitus VNI)</td><td>Ei tarpeen</td><td>Vaadittu</td></tr>
+<tr><td>Humala</td><td>Vain sisääntulo VTEP</td><td>VTE:t</td></tr>
+<tr><td>Mittakaava</td><td>Huono (kaikki VNI:t kaikkialla)</td><td>Hyvä (ainoastaan paikalliset aliverkot)</td></tr>
+<tr><td>RT etuliitteet</td><td>Ei tuettu</td><td>Tuettu (käyttää L3VNI)</td></tr>
+</table>
+<h3 id="arp-suppression">5. ARP-suppressio</h3>
+<p>Ilman EVPN, ARP pyyntö isäntä lähetetään sen VNI ja tulvii jokaiseen VTEP kankaassa. BGP EVPN:n avulla RT-2-reitit jakavat MAC+IP-siteet kaikille VTEP-potilaille heti kun isännät ovat oppineet. Kun isäntä ARPs varten kauko IP, paikallinen VTEP vastaa suoraan sen BBP-asuttu taulukko ... mikään ARP paketti ylittää VXLAN kangasta. Tämä poistaa BUM tulvat tunnettujen isäntien ja on erityisen vaikutusvaltainen kankaisiin tuhansia VMs per VTEP.</p>
+<p>ND (Naapuri Discovery) esto toimii identtisesti IPv6:n RT-2 reittien IPv6-osoitteet NLRI:n IP-kentässä, ja VTEP vastaa NS-viesteihin paikallisesti.</p>
+<h3 id="multihoming">6. Multi-Homing ja ERI</h3>
+<p>Ethernet Segment Identifier (ESI) on 10 tavun tunniste, joka on osoitettu loogiseen nippuun, joka yhdistää CE-laitteen useisiin PE-VTEP-yhdisteisiin. On olemassa kaksi välitysmuotoa:</p>
+<ul>
+<li><strong>Yksitoiminen</strong></li>
+<li><strong>Kaikki toimet</strong></li>
+</ul>
+<h3 id="vendor-cli">7. Valmistaja CLI Quick Reference</h3>
+<table>
+<tr><th>Tehtävä</th><th>Cisco NX- OS</th><th>Arista EOS</th><th>Junos Junos</th></tr>
+<tr><td>Näytä EVPN- reitit</td><td><code>show bgp l2vpn evpn</code></td><td><code>show bgp evpn</code></td><td><code>show route table bgp.evpn.0</code></td></tr>
+<tr><td>Näytä VTEP- vertaiset</td><td><code>show nve peers</code></td><td><code>show vxlan vtep</code></td><td><code>show evpn instance</code></td></tr>
+<tr><td>Näytä overlay Macit</td><td><code>show mac address-table</code></td><td><code>show vxlan address-table</code></td><td><code>show evpn mac-ip-table</code></td></tr>
+<tr><td>Näytä ARP- estovälimuisti</td><td><code>show ip arp suppression-cache detail</code></td><td><code>show vxlan address-table detail</code></td><td><code>show evpn mac-ip-table extensive</code></td></tr>
+<tr><td>Näytä VNI- VRF- kartoitus</td><td><code>show nve vni</code></td><td><code>show vxlan vni</code></td><td><code>show evpn instance extensive</code></td></tr>
+<tr><td>Näytä ERI- moniasunto</td><td><code>show nve ethernet-segment</code></td><td><code>show bgp evpn instance</code></td><td><code>show evpn instance extensive</code></td></tr>
+</table>
+<h3 id="references">Lähteet</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8365" target="_blank">RFC 8365</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136</a></li>
+<li><a href="https://datatracker.ietf.org/wg/bess/documents/" target="_blank">IETF BESS -työryhmä</a></li>
+</ul>
+</div>
+</div>
+</div>

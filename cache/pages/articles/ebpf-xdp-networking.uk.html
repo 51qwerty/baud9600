@@ -1,0 +1,150 @@
+// BPF map: src IP → drop flag (1 = drop)
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 1024);
+    __type(key, __u32);    // source IPv4 address
+    __type(value, __u32);  // 1 = block
+} blocklist SEC(".maps");
+
+SEC("xdp")
+int xdp_drop_udp(struct xdp_md *ctx) {
+    void *data     = (void *)(long)ctx-&gt;data;
+    void *data_end = (void *)(long)ctx-&gt;data_end;
+
+    // Parse Ethernet header
+    struct ethhdr *eth = data;
+    if ((void *)(eth + 1) &gt; data_end) return XDP_PASS;
+    if (eth-&gt;h_proto != __constant_htons(ETH_P_IP)) return XDP_PASS;
+
+    // Parse IPv4 header
+    struct iphdr *ip = (void *)(eth + 1);
+    if ((void *)(ip + 1) &gt; data_end) return XDP_PASS;
+    if (ip-&gt;protocol != IPPROTO_UDP) return XDP_PASS;
+
+    // Check blocklist map
+    __u32 src = ip-&gt;saddr;
+    __u32 *val = bpf_map_lookup_elem(&amp;blocklist, &amp;src);
+    if (val &amp;&amp; *val == 1) return XDP_DROP;
+
+    return XDP_PASS;
+}
+
+char _license[] SEC("license") = "GPL";</code></pre>
+<div class="callout">
+<strong>Перевірка меж обов'язкова.</strong>Верифікатор eBPF відхиляє програми, які отримують доступ до пам’яті поза межами<code>data_end</code>. Кожна арифметична операція вказівника має супроводжуватися перевіркою меж, інакше програма не завантажиться.</div>
+<p>Завантажте та прикріпіть с<code>ip</code>:</p>
+<pre><code># Compile
+clang -O2 -target bpf -c xdp_drop_udp.c -o xdp_drop_udp.o
+
+# Attach to interface (native XDP)
+ip link set eth0 xdp obj xdp_drop_udp.o sec xdp
+
+# Add an IP to the blocklist via bpftool
+bpftool map update name blocklist key 0x01 0x02 0x03 0x04 value 0x01 0x00 0x00 0x00
+
+# Remove XDP program
+ip link set eth0 xdp off</code></pre>
+<h3 id="af-xdp">4. AF_XDP: обхід ядра</h3>
+<p><code>AF_XDP</code>це сімейство сокетів, яке в поєднанні з XDP<code>XDP_REDIRECT</code>вердикт, доставляє пакети безпосередньо в область пам’яті користувача (UMEM) без участі ядра для кожного пакета. Це відповідь екосистеми eBPF на модель обходу ядра DPDK.</p>
+<p>Ключові компоненти:</p>
+<ul>
+<li><strong>UMEM</strong>: Область пам’яті, зареєстрована в просторі користувача, розділена на кадри. Спільний доступ між ядром і простором користувача через спільну пам’ять.</li>
+<li><strong>Кільця</strong>: Чотири кільця без блокування на сокет: заповнення (простір користувача → ядро ​​з вільними кадрами), завершення (ядро → простір користувача з кадрами TX-done), кільце RX (ядро → простір користувача з отриманими кадрами), кільце TX (простір користувача → ядро ​​з кадрами для надсилання).</li>
+<li><strong>Режим нульового копіювання</strong>: якщо драйвер підтримує це, кадри передаються без копіювання — лише передача вказівника.</li>
+</ul>
+<p>AF_XDP ідеально підходить для нестандартної обробки пакетів зі швидкістю рядка без операційної складності DPDK (без великих сторінок, без закріплення процесора для базового використання).</p>
+<h3 id="tc-bpf">5. tc BPF: Формування та фільтрація трафіку</h3>
+<p><code>tc</code>(регулювання дорожнього руху) Програми БНФ додаються на ст<code>clsact</code>qdisc і може працювати на вході чи виході. На відміну від XDP, вони бачать повну<code>sk_buff</code>і може отримати доступ до метаданих сокетів, мереж VLAN і заголовків тунелів.</p>
+<pre><code>// tc_mark.c — Mark packets with DSCP EF (46) for VoIP traffic on port 5060
+#include &lt;linux/bpf.h&gt;
+#include &lt;linux/if_ether.h&gt;
+#include &lt;linux/ip.h&gt;
+#include &lt;linux/udp.h&gt;
+#include &lt;bpf/bpf_helpers.h&gt;
+
+SEC("classifier")
+int tc_mark_voip(struct __sk_buff *skb) {
+    void *data     = (void *)(long)skb-&gt;data;
+    void *data_end = (void *)(long)skb-&gt;data_end;
+
+    struct ethhdr *eth = data;
+    if ((void *)(eth + 1) &gt; data_end) return TC_ACT_OK;
+    if (eth-&gt;h_proto != __constant_htons(ETH_P_IP)) return TC_ACT_OK;
+
+    struct iphdr *ip = (void *)(eth + 1);
+    if ((void *)(ip + 1) &gt; data_end) return TC_ACT_OK;
+    if (ip-&gt;protocol != IPPROTO_UDP) return TC_ACT_OK;
+
+    struct udphdr *udp = (void *)(ip + 1);
+    if ((void *)(udp + 1) &gt; data_end) return TC_ACT_OK;
+
+    // Mark SIP traffic (port 5060) with DSCP EF (46 = 0xB8 in TOS byte)
+    if (udp-&gt;dest == __constant_htons(5060) || udp-&gt;source == __constant_htons(5060)) {
+        // DSCP EF = 46, shifted left 2 bits in TOS field = 184 (0xB8)
+        bpf_skb_store_bytes(skb, offsetof(struct iphdr, tos) + sizeof(struct ethhdr),
+                            &amp;((__u8){184}), 1, BPF_F_RECOMPUTE_CSUM);
+    }
+    return TC_ACT_OK;
+}
+
+char _license[] SEC("license") = "GPL";</code></pre>
+<pre><code># Attach tc BPF program
+tc qdisc add dev eth0 clsact
+tc filter add dev eth0 egress bpf da obj tc_mark.o sec classifier</code></pre>
+<h3 id="rate-limiting">6. Обмеження швидкості за допомогою карт eBPF</h3>
+<p>Карти eBPF забезпечують обробку з урахуванням стану. У наведеному нижче шаблоні реалізовано обмеження швидкості для кожного джерела-IP за допомогою сегмента маркерів, що зберігається в a<code>BPF_MAP_TYPE_LRU_HASH</code>:</p>
+<pre><code>// Conceptual token bucket per source IP — checks tokens, drops if exceeded
+struct ratelimit_entry {
+    __u64 tokens;        // current token count
+    __u64 last_update;   // nanoseconds timestamp
+};
+
+struct {
+    __uint(type, BPF_MAP_TYPE_LRU_HASH);
+    __uint(max_entries, 65536);
+    __type(key, __u32);                     // source IP
+    __type(value, struct ratelimit_entry);
+} rate_map SEC(".maps");
+
+// In XDP program:
+// 1. bpf_ktime_get_ns() — get current time
+// 2. Lookup entry for src IP
+// 3. Refill tokens: tokens += (elapsed_ns / 1e9) * rate_pps
+// 4. If tokens &gt;= 1: decrement and XDP_PASS
+// 5. Else: XDP_DROP</code></pre>
+<h3 id="introspection">7. bpftool &amp; bpftrace Інтроспекція</h3>
+<p>Два основних інструменти для роботи з живими програмами eBPF:</p>
+<pre><code># bpftool — inspect loaded programs and maps
+bpftool prog list                         # list all loaded eBPF programs
+bpftool prog show id 42                   # details for program ID 42
+bpftool prog dump xlated id 42            # disassemble to eBPF bytecode
+bpftool prog dump jited id 42            # dump JIT-compiled native code
+bpftool map list                          # list all BPF maps
+bpftool map dump name blocklist           # dump all entries in map "blocklist"
+bpftool map update name blocklist \
+    key 192 168 1 100 value 1 0 0 0       # add entry (network byte order)</code></pre>
+<pre><code># bpftrace — DTrace-style one-liners for kernel tracing
+# Count XDP drops per second
+bpftrace -e 'tracepoint:xdp:xdp_exception { @drops[args-&gt;action] = count(); } interval:s:1 { print(@drops); clear(@drops); }'
+
+# Trace tcp_retransmit_skb — show retransmit events with comm name
+bpftrace -e 'kprobe:tcp_retransmit_skb { printf("%s retransmit\n", comm); }'
+
+# Histogram of packet sizes on eth0
+bpftrace -e 'tracepoint:net:netif_receive_skb /args-&gt;name == "eth0"/ { @size = hist(args-&gt;len); }'</code></pre>
+<h3 id="vs-dpdk">8. Порівняння: eBPF/XDP проти DPDK проти RDMA</h3>
+<table>
+<tr><th>Особливість</th><th>eBPF/XDP</th><th>ДПДК</th><th>RDMA</th></tr>
+<tr><td>Залучення ядра</td><td>Мінімальний (XDP у драйвері)</td><td>Немає (повний обхід)</td><td>Немає (RDMA NIC)</td></tr>
+<tr><td>Модель пам'яті</td><td>Стандарт + AF_XDP UMEM</td><td>Потрібні величезні сторінки</td><td>Зареєстровані області пам'яті</td></tr>
+<tr><td>Максимальна пропускна здатність</td><td>~100 Гбіт/с рідний XDP</td><td>&gt;100 Гбіт/с</td><td>200+ Гбіт/с (InfiniBand)</td></tr>
+<tr><td>використання ЦП</td><td>Низький (керований подіями)</td><td>Високий (завантажені ядра опитування)</td><td>Близько нуля (розвантажено)</td></tr>
+<tr><td>Складність операції</td><td>Низькі — стандартні інструменти</td><td>Високий — виділені ядра, величезні сторінки</td><td>Високий — управління тканиною</td></tr>
+<tr><td>Випадок використання</td><td>Пом'якшення DDoS, LB, спостережливість</td><td>Віртуальні маршрутизатори, NFV, генерація пакетів</td><td>Сховище (NVMe-oF), HPC MPI</td></tr>
+<tr><td>Мова</td><td>Обмежений C / Rust</td><td>C / Іржа</td><td>API дієслів (C)</td></tr>
+</table>
+<div class="callout">
+<strong>Емпіричне правило:</strong>Почніть з eBPF/XDP — він інтегрується з наявними інструментами ядра, не потребує спеціального обладнання чи величезних сторінок і обробляє більшість випадків використання високопродуктивної мережі під 100 Гбіт/с. Переходьте до DPDK лише тоді, коли вам потрібні виділені ядра ЦП і ви не можете терпіти будь-які накладні витрати на планування ядра.</div>
+</div>
+</div>
+</div>

@@ -1,0 +1,94 @@
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>EVPN / VXLAN Arsitektur Deep Dive</h2>
+<p>Tipe rute BGP EVPN, penemuan VTEP, simetris vs asimetris IRB, tekanan ARP, dan multi- homing - dengan Cisco NX-OS, Arista EOS, dan Contoh Junos CLI.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="why-vxlan">Kenapa VXLAN?</h3>
+<p>IEEE 802.1Q VLANs adalah capped di 4.094 ID per siaran domain - kendala keras dalam multi- penyewa pusat data di mana ribuan segmen pelanggan harus hidup bersama pada infrastruktur bersama. VXLAN (LAN EXtensible virtual, ) memecahkan masalah ini dengan merangkum bingkai Ethernet di dalam UDP / IP, menggunakan sebuah VNI 24- bit (identifikasi jaringan VXLAN) untuk mendukung hingga 16,7 juta segmen logical.</p>
+<p>VXLAN melepas lapisan maya 2 topologi dari lapisan fisik 3 underlay, memungkinkan standar IP routing (ECMP, OSPF, BGP) antara Terowongan VXLAN Endpoints (VTEPs) tanpa peregangan VLANs. Header UDP luar menggunakan port tujuan  (IANA- ditugaskan; pengiriman awal digunakan 8472). Total encapsulasi overhead adalah ~ 50 byte lebih IPv4, ~ 70 bytes atas IPv6.</p>
+<div class="callout"><strong>Encapsulasi stack (RFC 7348):</strong></div>
+<h3 id="vtep-discovery">VTEP Discovery Metode</h3>
+<p>VTEPs harus menemukan peer VTEPs untuk mengatur terowongan dan mendistribusikan BUM (Broadcast, Unknown unicast, Multicast) lalu lintas. Tiga mekanisme dikerahkan dalam praktek:</p>
+<table>
+<tr><th>Metode</th><th>Bagaimana cara kerjanya</th><th>Pro</th><th>Kons</th></tr>
+<tr><td><strong>Multicast</strong></td><td>Setiap peta VNI untuk grup PIM multicast di underlay; lalu lintas BUM dibanjiri oleh kelompok tersebut</td><td>Penemuan peer sederhana; otomatis</td><td>Butuh multicast PIM dalam underlay; banyak operator menonaktifkan multicast</td></tr>
+<tr><td><strong>Replikasi Ingress</strong></td><td>Setiap VTEP mempertahankan daftar unicast eksplisit dari remote VTEPs per VNI; lalu lintas BUM direplikasi ke setiap peer</td><td>Tak diperlukan multicast</td><td>Head-end tidak O (N) replikasi per paket BUM; daftar peer statis membutuhkan perawatan manual</td></tr>
+<tr><td><strong>BGP EVPN</strong></td><td>RT-3 rute IMET mengiklankan keanggotaan VTEP; RT-2 rute mendistribusikan MAC + IP binding; tidak ada flood- dan-belajar</td><td>Kontrol-pesawat MAC belajar; penekanan ARP; skala ke ribuan VTEP; standar</td><td>BGP stack dibutuhkan pada semua VTEPs atau route- reflektor</td></tr>
+</table>
+<p>Pusat data modern menggunakan BGP EVPN secara eksklusif. Multicast dan investasi - replikasi adalah pendekatan warisan masih ditemukan dalam lingkungan brownfield.</p>
+<h3 id="bgp-evpn">BGP EVPN Route Types</h3>
+<p>BGP EVPN () menggunakan AFI 25 (L2VPN) / SAFI 70 (EVPN) untuk mendistribusikan lima tipe rute. RT-5 didefinisikan secara terpisah  (Oktober 2021).</p>
+<table>
+<tr><th>RT</th><th>Nama</th><th>Tujuan</th><th>Ruas kunci NLRI</th></tr>
+<tr><td><strong>1</strong></td><td>Ethernet Auto- Discovery</td><td>Per-ES dan per- EDI banding pada link gagal; aliasing untuk semua-aktif multi- homing load- keseimbangan</td><td>RD, ESI, Ethernet Tag ID, MPLS label</td></tr>
+<tr><td><strong>2</strong></td><td>Advertisement MAC / IP</td><td>Distribute MAC alamat (dan mungkin IP terikat) untuk mengaktifkan penekanan ARP dan menghilangkan flood-and-learn</td><td>RD, ESI, VLAN tag, alamat MAC, alamat IP (opsional), L2VNI + L3VNI label</td></tr>
+<tr><td><strong>3</strong></td><td>Sertakan Tag Ethernet Multicast (IMET)</td><td>Advertial VTEP reachability per VNI; digunakan untuk membangun daftar replikasi-estiss- dan memicu penerusan BUM</td><td>RD, Ethernet Tag ID, Menghidupkan IP Router (alamat VTEP); atribut Tunnel PMSI membawa VNI dan tipe terowongan</td></tr>
+<tr><td><strong>4</strong></td><td>Ethernet Segmen Route</td><td>Dirancang Forwarder (DF) pemilihan di antara PEs berbagi segmen Ethernet; memastikan hanya satu PE ke BuM ke segmen CE</td><td>RD, ESI, Menghidupkan IP Router</td></tr>
+<tr><td><strong>5</strong></td><td>Rute Prefix IP </td><td>Advertial IP prefix ke overlay EVPN untuk routing inter- subnet; membutuhkan L3VNI yang didedikasikan (transit VNI)</td><td>RD, Ethernet Tag ID, panjang awalan IP, awalan IP, alamat GW IP, label L3VNI</td></tr>
+</table>
+<div class="callout warn"><strong>Kesalahan dokumentasi umum:</strong></div>
+<h3 id="irb">4.</h3>
+<p>Terpadu Routing dan Bridging (IRB) menggambarkan bagaimana lalu lintas rute VTEP antara subnets overlay. Dua model didefinisikan dalam :</p>
+<p><strong>IRB asimetris:</strong><em>tujuan</em></p>
+<p><strong>IRB Simetric:</strong><em>L3VNI</em></p>
+<table>
+<tr><th></th><th>IRB asimetris</th><th>IRB Simetric</th></tr>
+<tr><td>L2VNIS dibutuhkan per VTEP</td><td>Semua VNIs dalam kain</td><td>Hanya subnets terpasang lokal</td></tr>
+<tr><td>L3VNI (transit VNI)</td><td>Tidak diperlukan</td><td>Diperlukan - satu per VRF</td></tr>
+<tr><td>Routing hops</td><td>Hanya VTEP Ingress</td><td>Ingress dan keluar VTEPs</td></tr>
+<tr><td>Skala</td><td>Malang (semua VNIs di mana-mana)</td><td>Bagus (hanya subnets lokal)</td></tr>
+<tr><td>Prefiks RT-5</td><td>Tidak didukung</td><td>Didukung (memakai L3VNI)</td></tr>
+</table>
+<h3 id="arp-suppression">5.</h3>
+<p>Tanpa EVPN, permintaan ARP dari host disiarkan ke VNI nya dan membanjiri setiap VTEP dalam kain. Dengan BGP EVPN, RT-2 rute mendistribusikan MAC + IP binding ke semua VTEPs segera setelah host dipelajari. Ketika sebuah host ARP untuk remote IP, VTEP lokal jawaban langsung dari tabel BGP- nya dihuni - tidak ada paket ARP melintasi kain VXLAN. Ini menghilangkan banjir BUM bagi host yang dikenal dan secara khusus berdampak dalam kain dengan ribuan VM per VTEP.</p>
+<p>ND (Neibor Discovery) tekanan bekerja sama untuk IPv6 - RT-2 rute membawa alamat IPv6 di bidang IP dari NLRI, dan VTEP menjawab pesan NS lokal.</p>
+<h3 id="multihoming">6.</h3>
+<p>Sebuah identifier Ethernet segment (ESI) adalah identifier 10- byte yang ditugaskan ke bundel logical menghubungkan perangkat CE ke beberapa PE VTEP. Dua modus penerusan ada:</p>
+<ul>
+<li><strong>Single-Active</strong></li>
+<li><strong>Semua-Aktif</strong></li>
+</ul>
+<h3 id="vendor-cli">7.</h3>
+<table>
+<tr><th>Tugas</th><th>Cisco NX- OS</th><th>Arista EOS</th><th>Juniper Junos</th></tr>
+<tr><td>Tampilkan rute EVPN</td><td><code>show bgp l2vpn evpn</code></td><td><code>show bgp evpn</code></td><td><code>show route table bgp.evpn.0</code></td></tr>
+<tr><td>Tampilkan peer VTEP</td><td><code>show nve peers</code></td><td><code>show vxlan vtep</code></td><td><code>show evpn instance</code></td></tr>
+<tr><td>Tampilkan MAC overlay</td><td><code>show mac address-table</code></td><td><code>show vxlan address-table</code></td><td><code>show evpn mac-ip-table</code></td></tr>
+<tr><td>Tampilkan singgahan tekanan ARP</td><td><code>show ip arp suppression-cache detail</code></td><td><code>show vxlan address-table detail</code></td><td><code>show evpn mac-ip-table extensive</code></td></tr>
+<tr><td>Tampilkan pemetaan VNI- to - VRF</td><td><code>show nve vni</code></td><td><code>show vxlan vni</code></td><td><code>show evpn instance extensive</code></td></tr>
+<tr><td>Tampilkan multi- homing ESI</td><td><code>show nve ethernet-segment</code></td><td><code>show bgp evpn instance</code></td><td><code>show evpn instance extensive</code></td></tr>
+</table>
+<h3 id="references">Referensi</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8365" target="_blank">RFC 8365</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136</a></li>
+<li><a href="https://datatracker.ietf.org/wg/bess/documents/" target="_blank">IETF BESS Working Group</a></li>
+</ul>
+</div>
+</div>
+</div>

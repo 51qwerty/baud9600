@@ -1,0 +1,25 @@
+{
+  "num": 3948,
+  "title": "UDP Encapsulation of IPsec ESP Packets",
+  "authors": [
+    "A. Huttunen",
+    "B. Swander",
+    "V. Volpe",
+    "Cisco Systems",
+    "L. DiBurro",
+    "M. Stenberg",
+    "P Packets"
+  ],
+  "date": "January 2005",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC was created to address the challenge of IPsec ESP packets traversing Network Address Translators (NATs), which typically break IPsec due to modification of IP headers and port numbers. By encapsulating ESP packets within UDP, the protocol enables secure communication through NAT devices while preserving end-to-end security. This solution is essential for remote access scenarios, such as mobile users connecting via NATed networks, where traditional IPsec would fail.\n\nKey Concepts:  \nThe core concept is UDP encapsulation of IPsec ESP packets, using standardized UDP port 4500 for both IKE and ESP traffic. This shared port enables efficient NAT traversal by allowing a single NAT mapping for both control and data traffic. The protocol relies on IKEv1 or IKEv2 for SA negotiation and mandates that ESP SPI values be non-zero to distinguish ESP packets from IKE packets.\n\nTechnical Details:  \nESP packets are wrapped in a UDP header with source and destination ports set to 4500, followed by an outer IP header. The original IPsec ESP packet becomes the UDP payload. At the receiving end, the outer UDP and IP headers are stripped, and the inner ESP packet is processed. This mechanism preserves the integrity of the IPsec payload while enabling NAT traversal.\n\nUpdates and Improvements:  \nRFC 3948 obsoletes RFC 3947, which previously defined UDP encapsulation for IPsec but lacked clarity on port usage and interoperability. It improves upon earlier specifications by standardizing port 4500 for both IKE and ESP, reducing configuration complexity and enabling better NAT behavior. It also clarifies the mandatory use of non-zero SPIs and aligns with modern IPsec implementations.\n\nPractical Implications:  \nThis protocol is widely used in site-to-site and remote access IPsec VPNs, especially in environments with NATs. It simplifies firewall and NAT device configuration by reducing the number of required ports and enables seamless connectivity for mobile clients. Developers must ensure that both endpoints support UDP encapsulation and properly handle the 4500 port for both IKE and ESP traffic.",
+  "abstract": "Purpose and Motivation:  \nThis RFC was created to address the challenge of IPsec ESP packets traversing Network Address Translators (NATs), which typically break IPsec due to modification of IP headers and port numbers. By encapsulating ESP packets within UDP, the protocol enables secure communicati...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC3948",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

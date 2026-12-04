@@ -1,0 +1,38 @@
+{
+  "num": 6604,
+  "title": "The Domain Name System (DNS) has long provided means, such as the CNAME (Canonical Name), whereby a DNS query can be redirected to a different name. A DNS response header has an RCODE (Response Code) field, used for indicating errors, and response status bits. This document clarifies, in the case of such redirected queries, how the RCODE and status bits correspond to the initial query cycle (where the CNAME or the like was detected) and subsequent or final query cycles.",
+  "authors": [
+    "Unknown Author"
+  ],
+  "date": "April 2012",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This RFC clarifies how the DNS Response Code (RCODE) and status bits (AA, AD) in DNS responses relate to the initial query cycle and subsequent query cycles when processing xNAME chains (e.g., CNAME, DNAME). The goal is to resolve ambiguities in existing specifications (RFC 1035, RFC 2308, RFC 2672) regarding the correct setting of RCODE in redirected queries, ensuring consistent implementation across DNS resolvers and servers.\n\nKey Concepts: xNAME RRs (CNAME, DNAME, and similar redirection mechanisms), xNAME chains (sequential redirections), RCODE (response code indicating error status), AA bit (Authoritative Answer), AD bit (Authentic Data), and the distinction between initial, intermediate, and final query cycles in DNS resolution.\n\nTechnical Details: The RCODE in the final DNS response must reflect the outcome of the last query cycle in an xNAME chain. If the chain terminates with an error, the RCODE is that error code; if it terminates successfully, RCODE is zero. The AA and AD bits are determined based on the server that provides the final answer, not the initial one. This clarification aligns with existing DNSSEC semantics and resolves discrepancies in prior RFCs.\n\nUpdates or Improvements: This document updates RFC 1035, RFC 2308, and RFC 2672 by providing explicit guidance on RCODE handling in the presence of xNAME chains, improving interoperability and consistency in DNS implementations.\n\nPractical Implications: DNS resolvers and servers must now correctly propagate the RCODE from the final query cycle in a chain, ensuring accurate error reporting. This prevents misleading or inconsistent error indications in recursive DNS resolution, enhancing reliability and debugging in DNS infrastructure.",
+  "abstract": "Purpose and Motivation: This RFC clarifies how the DNS Response Code (RCODE) and status bits (AA, AD) in DNS responses relate to the initial query cycle and subsequent query cycles when processing xNAME chains (e.g., CNAME, DNAME). The goal is to resolve ambiguities in existing specifications (RFC 1...",
+  "keywords": [
+    "DNS",
+    "xNAME",
+    "CNAME",
+    "DNAME",
+    "RCODE",
+    "Response Code",
+    "Authoritative Answer",
+    "Authentic Data",
+    "DNSSEC",
+    "DNS Resolution",
+    "Redirect",
+    "Chain",
+    "Query Cycle"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC6604",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    1035,
+    2308,
+    2672,
+    2012
+  ],
+  "updated_by": []
+}

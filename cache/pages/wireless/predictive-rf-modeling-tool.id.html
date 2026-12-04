@@ -1,0 +1,201 @@
+.. judul: Alat Pemodelan RF Prediktif
+.. slug: alat pemodelan-rf prediktif
+.. tanggal: 29-12-2025 16:00:00 UTC
+.. tag: jaringan, kalkulator, alat, wifi, rf, nirkabel
+..kategori:
+..tautan:
+.. deskripsi: Pemodelan RF WiFi profesional dan alat survei lokasi untuk merencanakan penerapan jaringan nirkabel
+.. ketik: teks
+<link href="/assets/css/rf-modeling-tool.css" rel="stylesheet"/>
+TABEL LUAR: Sidebar | Area Kanvas
+<table class="rf-outer-table">
+<tr>
+SIDEBAR KIRI (lebar tetap 250 piksel)
+<td class="rf-sidebar-cell">
+<div class="rf-sidebar-title">Alat Pemodelan RF</div>
+<div class="rf-sidebar-subtitle">Cakupan WiFi Prediktif</div>
+Bagian Unggah
+<div class="rf-section" id="uploadSection">
+<div class="rf-section-title">Unggah Denah Lantai</div>
+<div class="rf-upload-area" id="uploadArea">
+<div class="rf-upload-icon">📁</div>
+<div class="rf-upload-text">Klik untuk mengunggah denah lantai</div>
+<div class="rf-upload-hint">(PNG, JPG, atau PDF)</div>
+</div>
+<input accept="image/*,.pdf" id="floorPlanInput" style="display: none;" type="file"/>
+</div>
+Bagian Kalibrasi
+<div class="rf-section" id="calibrationSection">
+<div class="rf-section-title">Kalibrasi Skala</div>
+<div class="rf-form-group">
+<label class="rf-label" for="calibrationDistance">Jarak yang Diketahui</label>
+<input class="rf-input" id="calibrationDistance" min="0" placeholder="Enter distance" step="0.1" type="number"/>
+</div>
+<div class="rf-form-group">
+<label class="rf-label" for="calibrationUnit">Satuan</label>
+<select class="rf-select" id="calibrationUnit">
+<option value="feet">Kaki</option>
+<option value="meters">Meter</option>
+</select>
+</div>
+<button class="rf-btn rf-btn-primary" disabled="" id="startCalibrationBtn">Mulai Kalibrasi</button>
+<span class="rf-hint">Klik dua titik pada denah lantai untuk mengatur skala</span>
+</div>
+Bagian Properti AP
+<div class="rf-section" id="apPropertiesSection" style="display: none;">
+<div class="rf-section-title">Properti Titik Akses</div>
+<div class="rf-form-group">
+<label class="rf-label">Nama</label>
+<input class="rf-input" id="apName" placeholder="AP Name" type="text"/>
+</div>
+<div class="rf-slider-group">
+<label class="rf-slider-label">Kekuatan TX<span class="rf-slider-value" id="txPowerValue">20</span>dBm</label>
+<input class="rf-slider" id="txPower" max="30" min="0" step="1" type="range" value="20"/>
+</div>
+<div class="rf-slider-group">
+<label class="rf-slider-label">Memperoleh<span class="rf-slider-value" id="gainValue">4</span>dBi</label>
+<input class="rf-slider" id="gain" max="20" min="0" step="0.5" type="range" value="4"/>
+</div>
+<div class="rf-form-group">
+<label class="rf-label">Frekuensi</label>
+<select class="rf-select" id="frequency">
+<option value="2400">2,4GHz</option>
+<option selected="" value="5000">5GHz</option>
+<option value="6000">6GHz</option>
+</select>
+</div>
+<div class="rf-slider-group" id="orientationGroup" style="display: none;">
+<label class="rf-slider-label">Orientasi<span class="rf-slider-value" id="orientationValue">0</span>°
+          </label>
+<input class="rf-slider" id="orientation" max="360" min="0" step="5" type="range" value="0"/>
+</div>
+<div class="rf-slider-group" id="beamwidthGroup" style="display: none;">
+<label class="rf-slider-label">lebar pancaran<span class="rf-slider-value" id="beamwidthValue">360</span>°
+          </label>
+<input class="rf-slider" id="beamwidth" max="360" min="30" step="5" type="range" value="360"/>
+</div>
+<button class="rf-btn rf-btn-primary" id="applyAPBtn">Terapkan Perubahan</button>
+<button class="rf-btn rf-btn-danger" id="deleteAPBtn">Hapus AP</button>
+</div>
+Bagian Simulasi
+<div class="rf-section" id="simulationSection">
+<div class="rf-section-title">Simulasi RF</div>
+<div style="margin-bottom: 10px;">
+<label style="display: block; margin-bottom: 5px;">
+<input id="showHeatmap" style="margin-right: 5px;" type="checkbox"/>Tampilkan Peta Panas Cakupan</label>
+</div>
+<button class="rf-btn rf-btn-primary" id="regenerateHeatmapBtn" style="margin-bottom: 10px; width: 100%;">🔄 Regenerasi Peta Panas</button>
+<div class="rf-slider-group">
+<label class="rf-slider-label">Resolusi Jaringan<span class="rf-slider-value" id="gridResValue">20</span>piksel</label>
+<input class="rf-slider" id="gridResolution" max="50" min="10" step="5" type="range" value="20"/>
+</div>
+<div class="rf-slider-group">
+<label class="rf-slider-label">Sinyal Minimal<span class="rf-slider-value" id="minSignalValue">-85</span>dBm</label>
+<input class="rf-slider" id="minSignal" max="-60" min="-100" step="5" type="range" value="-85"/>
+</div>
+<div style="margin-top: 10px; font-size: 11px; color: #6c757d;">
+<div><strong>Legenda:</strong></div>
+<div style="display: flex; align-items: center; margin-top: 3px;">
+<span style="display: inline-block; width: 40px; height: 12px; background: linear-gradient(to right, #ff0000, #ffff00, #00ff00); border: 1px solid #ccc;"></span>
+<span style="margin-left: 5px;">Lemah → Kuat</span>
+</div>
+</div>
+</div>
+Lihat Bagian Kontrol
+<div class="rf-section" id="viewControlsSection">
+<div class="rf-section-title">Lihat Kontrol</div>
+<div style="display: flex; gap: 5px; margin-bottom: 10px;">
+<button class="rf-btn rf-btn-secondary" id="zoomInBtn" style="flex: 1;">➕ Memperbesar</button>
+<button class="rf-btn rf-btn-secondary" id="zoomOutBtn" style="flex: 1;">➖ Perkecil</button>
+</div>
+<button class="rf-btn rf-btn-secondary" id="resetViewBtn" style="width: 100%; margin-bottom: 10px;">🔄 Atur Ulang Tampilan</button>
+<div style="font-size: 11px; color: #6c757d;">
+<div><strong>Perbesar:</strong> <span id="zoomLevel">100%</span></div>
+<div style="margin-top: 5px;">
+<strong>Kontrol:</strong><br/>• Roda mouse untuk memperbesar<br/>• Spasi + seret untuk menggeser<br/>• Mouse tengah untuk menggeser</div>
+</div>
+</div>
+</td>
+AREA KANVAS YANG TEPAT
+<td class="rf-canvas-cell">
+TABEL BERSARANG: kotak 3x3 untuk penggaris dan kanvas
+<table class="rf-ruler-table">
+<tr>
+Pojok kiri atas
+<td class="rf-ruler-corner"></td>
+Penguasa tertinggi
+<td class="rf-ruler-top" id="rulerTop"></td>
+Pojok kanan atas
+<td class="rf-ruler-corner"></td>
+</tr>
+<tr>
+Penguasa kiri
+<td class="rf-ruler-left" id="rulerLeft"></td>
+KANVAS di tengah
+<td class="rf-canvas-container">
+<canvas height="600" id="rfCanvas" width="800"></canvas>
+</td>
+Penguasa yang tepat
+<td class="rf-ruler-right" id="rulerRight"></td>
+</tr>
+<tr>
+Pojok kiri bawah
+<td class="rf-ruler-corner"></td>
+Penguasa bawah
+<td class="rf-ruler-bottom" id="rulerBottom"></td>
+Pojok kanan bawah
+<td class="rf-ruler-corner"></td>
+</tr>
+</table>
+Bilah status di bawah tabel bersarang
+<div class="rf-status-bar">
+<span class="rf-status-left">
+<span id="statusText">Siap - Unggah denah lantai untuk memulai</span>
+<span class="rf-mode-indicator inactive" id="wallModeIndicator">Mode Dinding: OFF (Tekan W)</span>
+</span>
+<span class="rf-status-right" id="cursorPosition">X: 0, Y: 0</span>
+</div>
+</td>
+SIDEBAR KANAN (lebar tetap 250 piksel)
+<td class="rf-right-sidebar-cell">
+<div class="rf-sidebar-title">Alat &amp; Bahan</div>
+Bagian Perangkat Keras
+<div class="rf-section" id="hardwareSection" style="display: none;">
+<div class="rf-section-title">Titik Akses</div>
+<select class="rf-select" id="vendorFilter">
+<option value="all">Semua Vendor</option>
+</select>
+<div id="hardwareList" style="max-height: 400px; overflow-y: auto;">
+<div style="color: #6c757d; font-size: 12px;">Memuat perangkat keras...</div>
+</div>
+<span class="rf-hint">Seret dan lepas AP ke kanvas</span>
+</div>
+Bagian Bahan Dinding
+<div class="rf-section" id="materialsSection">
+<div class="rf-section-title">Bahan Dinding</div>
+<div id="materialList">
+<div style="color: #6c757d; font-size: 12px;">Memuat materi...</div>
+</div>
+<div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #dee2e6;">
+<label style="display: block; margin-bottom: 5px; font-size: 12px;">
+<input id="continuousDrawing" style="margin-right: 5px;" type="checkbox"/>Gambar Dinding Berkelanjutan</label>
+<label style="display: block; margin-bottom: 5px; font-size: 12px;">
+<input checked="" id="snapToEndpoints" style="margin-right: 5px;" type="checkbox"/>Jepret ke Titik Akhir Dinding</label>
+<label style="display: block; margin-bottom: 5px; font-size: 12px;">
+<input id="wallSelectionMode" style="margin-right: 5px;" type="checkbox"/>Mode Pemilihan (Klik untuk Memilih)</label>
+<div id="wallSelectionControls" style="margin-top: 10px;">
+<button class="rf-btn rf-btn-secondary" disabled="" id="copyWallsBtn" style="margin-bottom: 5px;">📋 Salin yang Dipilih (<span id="selectedWallCount">0</span>)
+            </button>
+<button class="rf-btn rf-btn-secondary" disabled="" id="pasteWallsBtn" style="margin-bottom: 5px;">📄 Tempel Dinding</button>
+<button class="rf-btn rf-btn-danger" disabled="" id="deleteWallsBtn" style="margin-bottom: 5px;">🗑️ Hapus yang Dipilih</button>
+</div>
+<div style="font-size: 10px; color: #6c757d; margin-top: 5px;">
+<strong>Modus Dinding:</strong>Tekan W<br/>
+<strong>Pilihan:</strong>Ctrl+Klik untuk memilih banyak<br/>
+<strong>Pintasan:</strong>Ctrl+C (salin), Ctrl+V (tempel), Del (hapus)</div>
+</div>
+</div>
+</td>
+</tr>
+</table>
+<script src="/assets/js/rf-modeling-tool.js"></script>

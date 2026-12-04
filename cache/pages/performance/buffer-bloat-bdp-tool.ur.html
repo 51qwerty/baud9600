@@ -1,0 +1,73 @@
+function bdpBytes(bwMbps, rttMs) {
+    return (bwMbps * 1e6 / 8) * (rttMs / 1000);
+}
+
+function fmtBytes(b) {
+    if (b >= 1e9) return (b/1e9).toFixed(2) + ' GB';
+    if (b >= 1e6) return (b/1e6).toFixed(2) + ' MB';
+    if (b >= 1e3) return (b/1e3).toFixed(1) + ' KB';
+    return Math.round(b) + ' B';
+}
+
+// Build reference table
+(function buildRefTable() {
+    const table = document.getElementById('bdpRefTable');
+    BW_ROWS.forEach(bw => {
+        const tr = document.createElement('tr');
+        const label = bw >= 1000 ? `${bw/1000} Gbps` : `${bw} Mbps`;
+        tr.innerHTML = `<td><strong>${label}</strong></td>`;
+        RTT_COLS.forEach(rtt => {
+            const bytes = bdpBytes(bw, rtt);
+            tr.innerHTML += `<td>${fmtBytes(bytes)}</td>`;
+        });
+        table.appendChild(tr);
+    });
+})();
+
+function calcBdp() {
+    const bw = parseFloat(document.getElementById('bwMbps').value);
+    const rtt = parseFloat(document.getElementById('rttMs').value);
+    const bufMs = parseFloat(document.getElementById('bufMs').value);
+    const div = document.getElementById('bdpResult');
+    const section = document.getElementById('bdpResultSection');
+    section.style.display = 'block';
+    div.style.display = 'block';
+    if (isNaN(bw) || isNaN(rtt) || bw <= 0 || rtt <= 0) {
+        div.innerHTML = '<div class="result-box"><strong style="color:red">Enter valid bandwidth (&gt; 0 Mbps) and RTT (&gt; 0 ms).</strong></div>';
+        return;
+    }
+    const bdp = bdpBytes(bw, rtt);
+    const bufBytes = !isNaN(bufMs) && bufMs > 0 ? bdpBytes(bw, bufMs) : null;
+    const bufRatio = bufBytes ? bufBytes / bdp : null;
+    const bloat = bufRatio !== null && bufRatio > 4;
+
+    // AQM recommendation
+    let aqmRec = 'fq_codel';
+    let aqmReason = 'general-purpose, excellent for most scenarios';
+    if (bw < 20) { aqmRec = 'CAKE'; aqmReason = 'low-bandwidth link — CAKE\'s shaping prevents queue buildup'; }
+    else if (bufRatio && bufRatio > 10) { aqmRec = 'CAKE'; aqmReason = 'severe buffer bloat — CAKE + shaping will reclaim latency'; }
+
+    let bloatHtml = '';
+    if (bufBytes !== null) {
+        const cls = bloat ? 'warn' : 'good';
+        bloatHtml = `<div class="result-box ${cls}" style="margin-top:12px">
+            <strong>Buffer analysis:</strong> ${fmtBytes(bufBytes)} buffer (${bufMs} ms at ${bw} Mbps)<br>
+            <strong>Buffer / BDP ratio:</strong> ${bufRatio.toFixed(1)}&times;<br>
+            ${bloat
+                ? `<strong style="color:#b06000">Buffer bloat likely.</strong> Buffer is ${bufRatio.toFixed(1)}&times; the BDP. Latency under load may spike by ~${Math.round(bufMs - rtt)} ms.`
+                : `<strong style="color:#155724">Buffer sizing looks reasonable.</strong> Buffer is ${bufRatio.toFixed(1)}&times; the BDP.`}
+        </div>`;
+    }
+
+    div.innerHTML = `<div class="result-box">
+        <div class="metric-grid">
+            <div class="metric-card"><div class="val">${fmtBytes(bdp)}</div><div class="lbl">BDP (bandwidth × RTT / 8)</div></div>
+            <div class="metric-card"><div class="val">${(bdp/1500).toFixed(0)}</div><div class="lbl">BDP in 1500-byte packets</div></div>
+            <div class="metric-card"><div class="val">${bw} Mbps</div><div class="lbl">Link bandwidth</div></div>
+            <div class="metric-card"><div class="val">${rtt} ms</div><div class="lbl">RTT</div></div>
+        </div>
+        <hr style="margin:12px 0;border-color:#c8dfff">
+        <strong>AQM Recommendation:</strong> <code>${aqmRec}</code> — ${aqmReason}
+    </div>${bloatHtml}`;
+}
+</script>

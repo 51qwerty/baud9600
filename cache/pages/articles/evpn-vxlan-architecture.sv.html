@@ -1,0 +1,94 @@
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>EVPN/VXLAN Architecture Deep Dive</h2>
+<p>BGP EVPN-rutttyper, VTEP-upptäckt, symmetrisk vs asymmetrisk IRB, ARP-undertryckning och multihoming - med Cisco NX-OS, Arista EOS och Junos CLI-exempel.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="why-vxlan">Varför VXLAN?</h3>
+<p>IEEE 802.1Q VLANs är begränsade till 4 094 ID per sändningsdomän - en hård begränsning i multi-tenant datacenter där tusentals kundsegment måste samexistera på delad infrastruktur. VXLAN (Virtual eXtensible LAN, ) löser detta genom att aktivera Ethernet-ramar inuti UDP/IP, med hjälp av en 24-bitars VNI (VXLAN Network Identifier) för att stödja upp till 16,7 miljoner logiska segment.</p>
+<p>VXLAN frikopplar den virtuella Layer 2 topologin från den fysiska Layer 3 underlag, vilket möjliggör standard IP routing (ECMP, OSPF, BGP) mellan VXLAN Tunnel Endpoints (VTEPs) utan att sträcka VLANs. Den yttre UDP-rubriken använder destinationsport  (IANA-tilldelade; tidiga utplaceringar användes 8472). Total inkapsling över huvudet är ~ 50 byte över IPv4, ~ 70 byte över IPv6.</p>
+<div class="callout"><strong>Inkapslingsstapel (RFC 7348):</strong></div>
+<h3 id="vtep-discovery">VTEP Discovery Methods</h3>
+<p>VTEPs måste upptäcka peer VTEPs för att ställa in tunnlar och distribuera BUM (Broadcast, Unknown unicast, Multicast) trafik. Tre mekanismer används i praktiken:</p>
+<table>
+<tr><th>Metod</th><th>Hur det fungerar</th><th>Fördelar</th><th>Cons</th></tr>
+<tr><td><strong>Multicast</strong></td><td>Varje VNI-kartor till en PIM-multicastgrupp i underlaget; BUM-trafiken översvämmas till den gruppen</td><td>Enkel; automatisk peer upptäckt</td><td>Kräver PIM multicast i underlag; många operatörer inaktiverar multicast</td></tr>
+<tr><td><strong>Ingress Replikation</strong></td><td>Varje VTEP upprätthåller en explicit unicast lista över fjärr VTEP per VNI; BUM-trafik replikeras till varje peer</td><td>Ingen multicast krävs</td><td>Head-end gör O(N) replikering per BUM-paket; statiska peer listor kräver manuellt underhåll</td></tr>
+<tr><td><strong>BGP EVPN</strong></td><td>RT-3 IMET-rutter annonserar VTEP-medlemskap; RT-2-rutter distribuerar MAC+IP-bindningar; inga översvämningar och läror</td><td>Kontrollplan MAC lärande; ARP förtryck; skalor till tusentals VTEPs; standard</td><td>BGP stack krävs på alla VTEPs eller ruttreflektorer</td></tr>
+</table>
+<p>Moderna greenfield datacenter använder BGP EVPN uteslutande. Multicast och ingressreplikation är äldre metoder som fortfarande finns i brunfältmiljöer.</p>
+<h3 id="bgp-evpn">BGP EVPN Route Typer</h3>
+<p>BGP EVPN (BGP EVPN)) använder AFI 25 (L2VPN) / SAFI 70 (EVPN) för att distribuera fem rutttyper. RT-5 definierades separat i  (Oktober 2021).</p>
+<table>
+<tr><th>RT</th><th>Namnnamn</th><th>Syfte</th><th>Nyckel NLRI-fält</th></tr>
+<tr><td><strong>1 1</strong></td><td>Ethernet Auto-Discovery</td><td>Per-ES och per-EVI mass-utdrag på länkfel; aliasing för all-aktiv multi-homing lastbalansering</td><td>RD, ESI, Ethernet Tag ID, MPLS-märkning</td></tr>
+<tr><td><strong>2 2 2</strong></td><td>MAC/IP-reklam</td><td>Distribuera MAC-adresser (och valfritt den bundna IP) för att möjliggöra ARP-undertryckning och eliminera översvämningar och lära</td><td>RD, ESI, VLAN tag, MAC-adress, IP-adress (valfritt), L2VNI + L3VNI-etiketter</td></tr>
+<tr><td><strong>3 3 3 3 3</strong></td><td>Inclusive Multicast Ethernet Tag (IMET)</td><td>Annonsera VTEP nåbarhet per VNI; används för att bygga ingress-replikationslistor och utlösa BUM vidarebefordran</td><td>RD, Ethernet Tag ID, Originating Routers IP (VTEP-adress); PMSI Tunnel attribut bär VNI och tunneltyp</td></tr>
+<tr><td><strong>4.4 4.</strong></td><td>Ethernet Segment Route</td><td>Utsedd Forwarder (DF) val bland PE: er som delar ett Ethernet Segment, garanterar endast en PE framåt BUM i CE segmentet</td><td>RD, ESI, Originating Router IP</td></tr>
+<tr><td><strong>5.5 5.5 5.5</strong></td><td>IP Prefix Route </td><td>Annonsera IP-prefix i EVPN-överlägget för inter-subnet-routing; kräver en dedikerad L3VNI (transit VNI)</td><td>RD, Ethernet Tag ID, IP prefixlängd, IP prefix, GW IP-adress, L3VNI-märkning</td></tr>
+</table>
+<div class="callout warn"><strong>Vanligt dokumentationsfel:</strong></div>
+<h3 id="irb">Symmetrisk vs asymmetrisk IRB</h3>
+<p>Integrerad Routing och Bridging (IRB) beskriver hur VTEPs trafikerar mellan överliggande subnetter. Två modeller definieras i Från:</p>
+<p><strong>Asymmetrisk IRB:</strong><em>destination destination</em></p>
+<p><strong>Symmetrisk IRB:</strong><em>L3VNI</em></p>
+<table>
+<tr><th></th><th>Asymmetrisk IRB</th><th>Symmetrisk IRB</th></tr>
+<tr><td>L2VNI behövs per VTEP</td><td>Alla VNI i tyget</td><td>Endast lokalt fästa subnät</td></tr>
+<tr><td>L3VNI (transit VNI)</td><td>Inte nödvändigt</td><td>Krävs – en per VRF</td></tr>
+<tr><td>Routing hops</td><td>Ingress VTEP endast</td><td>Ingress och egress VTEPs</td></tr>
+<tr><td>Skala</td><td>Dåliga (alla VNI överallt)</td><td>Bra (endast lokala undernät)</td></tr>
+<tr><td>RT-5 prefix</td><td>Inte stödd</td><td>Stöd (använder L3VNI)</td></tr>
+</table>
+<h3 id="arp-suppression">ARP Suppression</h3>
+<p>Utan EVPN sänds en ARP-begäran från en värd till sin VNI och översvämmas till varje VTEP i tyget. Med BGP EVPN distribuerar RT-2-rutter MAC+IP-bindningar till alla VTEPs så snart som värdar lärs. När en värd ARP för en fjärr IP svarar den lokala VTEP direkt från sitt BGP-befolkade bord - inget ARP-paket korsar VXLAN-tyget. Detta eliminerar BUM översvämningar för kända värdar och är särskilt effektiva i tyger med tusentals VM per VTEP.</p>
+<p>ND (Neighbor Discovery) förtryck fungerar identiskt för IPv6 - RT-2-rutter bär IPv6-adresser i NLRI:s IP-fält och VTEP svarar lokalt på NS-meddelanden.</p>
+<h3 id="multihoming">Multi-Homing och ESI</h3>
+<p>En Ethernet Segment Identifier (ESI) är en 10-byte identifierare tilldelad den logiska bunt som ansluter en CE-enhet till flera PE VTEPs. Två framåtgående lägen finns:</p>
+<ul>
+<li><strong>Single-Active</strong></li>
+<li><strong>All-Active</strong></li>
+</ul>
+<h3 id="vendor-cli">7. Leverantör CLI Snabb Referens</h3>
+<table>
+<tr><th>Uppgift</th><th>Cisco NX- OS</th><th>Arista EOS</th><th>Juniper Junos</th></tr>
+<tr><td>Visa EVPN-rutter</td><td><code>show bgp l2vpn evpn</code></td><td><code>show bgp evpn</code></td><td><code>show route table bgp.evpn.0</code></td></tr>
+<tr><td>Visa VTEP peers</td><td><code>show nve peers</code></td><td><code>show vxlan vtep</code></td><td><code>show evpn instance</code></td></tr>
+<tr><td>Show overlay MACs</td><td><code>show mac address-table</code></td><td><code>show vxlan address-table</code></td><td><code>show evpn mac-ip-table</code></td></tr>
+<tr><td>Visa ARP suppression cache</td><td><code>show ip arp suppression-cache detail</code></td><td><code>show vxlan address-table detail</code></td><td><code>show evpn mac-ip-table extensive</code></td></tr>
+<tr><td>Visa VNI-to-VRF kartläggning</td><td><code>show nve vni</code></td><td><code>show vxlan vni</code></td><td><code>show evpn instance extensive</code></td></tr>
+<tr><td>Visa ESI multihoming</td><td><code>show nve ethernet-segment</code></td><td><code>show bgp evpn instance</code></td><td><code>show evpn instance extensive</code></td></tr>
+</table>
+<h3 id="references">Referenser</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8365" target="_blank">RFC 8365</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136</a></li>
+<li><a href="https://datatracker.ietf.org/wg/bess/documents/" target="_blank">IETF BESS Working Group</a></li>
+</ul>
+</div>
+</div>
+</div>

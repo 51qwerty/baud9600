@@ -1,0 +1,37 @@
+{
+  "num": 8796,
+  "title": "RSVP-TE Summary Fast Reroute Extensions for Label Switched Path (LSP) Tunnels",
+  "authors": [
+    "Mike Taillon",
+    "Tarek Saad",
+    "Rakesh Gandhi",
+    "Abhishek Deshmukh",
+    "Markus Jork",
+    "Vishnu Pavan Beeram"
+  ],
+  "date": "07 2020",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document updates RFC 4090 to improve the scalability and efficiency of RSVP-TE Fast Reroute (FRR) procedures for Label Switched Paths (LSPs) by introducing summary signaling extensions. The primary motivation is to reduce the control-plane overhead and processing load on Point of Local Repair (PLR) and Merge Point (MP) nodes during FRR convergence after a link or node failure, especially in large-scale deployments where thousands of LSPs may be affected simultaneously. The existing per-LSP signaling approach in RFC 4090 leads to significant resource consumption and latency issues under failure conditions.\n\nKey Concepts: The key innovation is the introduction of bypass tunnel groups, allowing multiple protected LSPs to be managed collectively. The document defines two new extended ASSOCIATION objects—B-SFRR-Ready and B-SFRR-Active—to enable the PLR and MP nodes to coordinate and signal FRR state changes at the group level rather than per LSP. This leverages the concept of summary refresh from RFC 3209, using MESSAGE_IDs for group-level state refresh, significantly reducing message volume.\n\nTechnical Details: The extensions introduce new RSVP-TE signaling objects: B-SFRR-Ready Extended ASSOCIATION (used during pre-failure setup to signal group membership) and B-SFRR-Active Extended ASSOCIATION (used during failure to indicate active rerouting). These objects carry group identifiers and are processed independently of the number of protected LSPs. The signaling between PLR and MP nodes becomes decoupled from the number of LSPs, enabling scalable FRR operation. The mechanism is fully backward compatible with nodes that do not support the extensions.\n\nUpdates or Improvements: This document improves upon RFC 4090 by eliminating per-LSP signaling during FRR, reducing message count, CPU usage, and memory consumption during failure recovery. It enables efficient handling of large numbers of LSPs, improves convergence time, and enhances overall network resilience in large-scale MPLS-TE environments. The solution is lightweight and integrates seamlessly with existing RSVP-TE infrastructure.\n\nPractical Implications: The implementation of these extensions allows network operators to scale RSVP-TE deployments with higher LSP density without facing control-plane bottlenecks during failures. It is particularly beneficial in backbone and data center interconnect (DCI) networks where rapid, scalable recovery is critical. The backward compatibility ensures smooth deployment in mixed environments, enabling gradual adoption without disrupting existing FRR operations.",
+  "abstract": "Purpose and Motivation: This document updates RFC 4090 to improve the scalability and efficiency of RSVP-TE Fast Reroute (FRR) procedures for Label Switched Paths (LSPs) by introducing summary signaling extensions. The primary motivation is to reduce the control-plane overhead and processing load on...",
+  "keywords": [
+    "RSVP-TE",
+    "Fast Reroute",
+    "LSP",
+    "Bypass Tunnel",
+    "PLR",
+    "MP",
+    "Summary Signaling",
+    "Scalability",
+    "Facility Backup",
+    "Traffic Engineering"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC8796",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    4090
+  ],
+  "updated_by": []
+}

@@ -1,0 +1,23 @@
+{
+  "num": 7586,
+  "title": "RFC 7586 SARP June 2015",
+  "authors": [
+    "Y. Nachum",
+    "L. Dunbar",
+    "I. Yerushalmi",
+    "T. Mizrahi",
+    "Independent Submission"
+  ],
+  "date": "June 2015",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation:  \nRFC 7586 introduces the Scalable Address Resolution Protocol (SARP) to address scalability challenges in large data center networks where virtual machines (VMs) are distributed across multiple access domains within a single subnet or VLAN. The primary motivation is to reduce the size of switches' Filtering Database (FDB) tables and minimize the load caused by ARP and Neighbor Discovery (ND) traffic, which becomes problematic as VM mobility increases and subnets span geographically dispersed locations. SARP aims to enable efficient Layer 2 communication across distributed environments without requiring switches to maintain MAC address entries for every host in the entire subnet.\n\nKey Concepts:  \nSARP introduces proxy gateways, known as SARP proxies, that act as intermediaries for address resolution within each access domain. Instead of switches learning MAC addresses of all VMs across the data center, they only learn the MAC addresses of local SARP proxies and the local hosts. Hosts use the MAC address of the remote SARP proxy to communicate with VMs in other domains, effectively abstracting the full network topology. This design reduces FDB size and limits broadcast and discovery traffic to within local domains.\n\nTechnical Details:  \nWhen a host in one access domain needs to communicate with a host in another domain, it resolves the destination MAC address to that of the remote SARP proxy for the destination domain rather than the actual destination host. The SARP proxy intercepts the packet, performs internal address resolution, and forwards the packet to the correct destination host using its real MAC address. This process occurs transparently to end hosts and leverages existing proxy ARP and ND mechanisms, but in a coordinated and scalable way across multiple domains.\n\nUpdates or Obsoletes:  \nRFC 7586 does not obsolete or update any prior RFCs. It proposes a new experimental architecture that complements existing standards such as Layer 2 VPN (RFC 4664), proxy ARP (RFC 925), proxy ND (RFC 4389), and ARP mediation (RFC 6575). It offers an alternative approach to managing large-scale VM mobility and subnet spanning, but the IESG notes that many of the same problems can be addressed using combinations of existing, standardized techniques.\n\nPractical Implications and Use Cases:  \nSARP is particularly useful in massive data centers with high VM density and frequent migration across physical locations. It helps reduce switch memory usage, lowers control plane overhead, and improves network stability in environments where traditional L2 scaling fails. The architecture supports seamless communication across distributed access domains while maintaining simplicity and compatibility with standard Layer 2 protocols.",
+  "abstract": "Purpose and Motivation:  \nRFC 7586 introduces the Scalable Address Resolution Protocol (SARP) to address scalability challenges in large data center networks where virtual machines (VMs) are distributed across multiple access domains within a single subnet or VLAN. The primary motivation is to reduc...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC7586",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

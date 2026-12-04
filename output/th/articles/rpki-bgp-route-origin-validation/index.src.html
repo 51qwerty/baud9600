@@ -1,0 +1,108 @@
+<!--
+.. title: RPKI and BGP Route Origin Validation
+.. slug: rpki-bgp-route-origin-validation
+.. date: 2026-04-07 12:00:00 UTC
+.. tags: rpki, bgp, security, routing, route-hijacking, roa
+.. category: Articles
+.. link:
+.. description: How RPKI and Route Origin Validation protect BGP from hijacks and route leaks — covering ROAs, validation states, the RTR protocol, and deployment statistics.
+.. type: text
+-->
+
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+.state-valid   { color: #276227; font-weight: 600; }
+.state-invalid { color: #b91c1c; font-weight: 600; }
+.state-unknown { color: #92400e; font-weight: 600; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>RPKI และ BGP เส้นทางตรวจความถูกต้อง</h2>
+<p>วิธี ที่ กรม ทรัพยากร ฉุกเฉิน อินฟรา ป้องกัน การ ขโมย เส้น ทาง — ครอบ คลุม ลูก โซ่ ที่ ไว้ วางใจ ROA, รัฐ ที่ มี การ รับรอง, โปรโตคอล อาร์ ที อาร์, และ ที่ ใช้ ใน ปัจจุบัน.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="problem">1. เหตุ ผล ที่ บีจี พี ไม่ มี ต้น กําเนิด มา จาก ชน พื้น เมือง</h3>
+<p>BGP ถูกออกแบบมาเพื่อความร่วมมือในอินเตอร์เน็ต ที่ซึ่งผู้เข้าร่วมทุกคนได้รับความเชื่อถือ The Righter รับข้อความแบบ UPDATE และกระจายออกไปโดยไม่มีการตรวจสอบทางราชการ ว่าการเริ่มต้นของ AS นั้นจริง ๆ แล้วมีอํานาจที่จะประกาศคํานําหน้า IP เหล่านั้น นี่ หมาย ความ ว่า ใคร ก็ ตาม — โดย การ กําหนด ล่วง หน้า หรือ การ มุ่ง ร้าย อย่าง ผิด ๆ — สามารถ ประกาศ คํา ก่อน หน้า คน อื่น ได้ และ การ ประกาศ อาจ แพร่ ไป ทั่ว โลก ภาย ใน ไม่ กี่ นาที.</p>
+<p>เหตุการณ์ที่โดดเด่นที่เร่งให้ RPKI เป็นบุตรบุญธรรม:</p>
+<ul>
+<li><strong>2008 — ปากีสถาน เทเลคอม: ค.ศ.</strong></li>
+<li><strong>2010 — จีน เทเลคอม: ค.ศ.</strong></li>
+<li><strong>2018 — ถนน แอ มะ ซอน 53 จี้ จี้: พ.ศ.</strong></li>
+<li><strong>2019 — การจราจรของยุโรปกลับมาอีกครั้งผ่านทางประเทศจีนเทเลคอม: พ.ศ.</strong></li>
+</ul>
+<h3 id="rpki-trust">2. อาร์พีเคไอ ความเชื่อถือ ปริญญาตรี</h3>
+<p>RPKI (พ.ศ.*) สร้างลําดับชั้นของใบรับรอง X.509 เพื่อสะท้อนวิธีแสดงที่อยู่ของ IP:</p>
+<ol>
+<li><strong>อินา</strong></li>
+<li><strong>RIRS</strong></li>
+<li><strong>สมาชิก</strong><em>การ รับรอง ต้น กําเนิด ทาง</em></li>
+</ol>
+<p>Verifiers. ดาวน์โหลดลําดับวัตถุที่ลงนามนี้จาก RIR 5 Repostorition (เพิ่มส่วนเพิ่มเติมใด ๆ), ตรวจสอบห่วงโซ่ใบรับรอง, และสร้างตารางจ่ายของ ROA ที่รับรองแล้ว (VRP). Proeters แล้วสอบถามแคช RPKI ภายในผ่านทาง  (เพื่อไปเอาโต๊ะนี้ และทําการตรวจสอบ จาก BGP UPDates ที่เข้ามา</p>
+<h3 id="roa">3. การรับรองแหล่งกําเนิด (ROA).</h3>
+<p>ROA (พ.ศ.) เป็นวัตถุที่ลงนามไว้ มีพื้นที่ 3 สนาม</p>
+<ul>
+<li><strong>ASS</strong></li>
+<li><strong>นําหน้า</strong></li>
+<li><strong>ขยายใหญ่สุด</strong></li>
+</ul>
+<div class="callout warn"><strong>สูงสุด Longth เป็นเวกเตอร์ที่คํานวณผิดทั่วไป</strong></div>
+<p>ROA หนึ่งเดียวสามารถอนุมัติคํานําหน้าหลาย ๆ ครั้งสําหรับ ASA เดียวกัน แต่หนึ่ง ROA ไม่สามารถอนุญาตให้หลาย ASTN สําหรับคํานําหน้าเดียว เพื่ออนุญาตให้เอเอสเอ็นลําดับที่ 2 (เช่น ผู้ให้บริการการขนส่งหรือ CDN) ได้เริ่มสร้างคํานําหน้าของคุณ สร้าง ROA สําหรับ ASA นั้น</p>
+<h3 id="validation-states">4. การตรวจสอบความถูกต้อง</h3>
+<p>เมื่อผู้ติดตามได้รับค่า BGP UPDate มันจะทําการตรวจสอบสิทธิ์จากแหล่งกําเนิด (SP)ต่อโต๊ะ VRP ท้องถิ่น:</p>
+<table>
+<tr><th>สถานะ</th><th>เงื่อนไข</th><th>การรักษาที่ควรใช้ภายในระบบ</th></tr>
+<tr><td><span class="state-valid">ใช้ได้</span></td><td>ROA อย่างน้อยหนึ่งครอบคลุมคํานําหน้า (Prefix ⊆ ROA นําหน้าและนําหน้า ≤ Maxenngth) และ ROAN ตรงกับต้นกําเนิดของ BGP UP update</td><td>+ 20 หรือมากกว่า (คอมมอน)</td></tr>
+<tr><td><span class="state-invalid">ไม่ถูกต้อง</span></td><td>ROA อย่างน้อยหนึ่งครอบคลุมคํานําหน้า แต่ไม่มี ROA ครอบคลุมมี APN ตรงกันและสูงสุด Longth ความยาวคํานําหน้าประกาศ</td><td>ตั้งค่า pref ภายในระบบ 0 หรือวาง (ตัวเลือก OPerator; RFC 6811 แนะนําให้อนุญาตให้ใช้แต่ให้ทําเครื่องหมาย)</td></tr>
+<tr><td><span class="state-unknown">ไม่Found</span></td><td>ไม่มี ROA ที่ครอบคลุมคํานําหน้าประกาศ</td><td>ไม่มีการเปลี่ยนแปลง (รักษาเหมือนก่อนมี RPKI)</td></tr>
+</table>
+<p>ความเข้าใจสําคัญ:  มีหลักฐานของปัญหามากกว่า Notfound ก็แค่หมายถึง เจ้าของที่อยู่ก่อนยังไม่ได้สร้าง ROA ไม่ถูกต้องหมายความว่า ROA มีอยู่จริงที่บอกว่า ASA นี้  มี อํานาจ — ซึ่ง เป็น สัญญาณ แรง ของ การ ปรับ ตัว ผิด หรือ ไม่ ก็ การ จี้.</p>
+<h3 id="rtr">5. โปรโตคอล RTR</h3>
+<p>ผู้ ที่ เดิน ทาง ไม่ ได้ รับ การ รับรอง ว่า จะ มี การ ล่าม โซ่ ประกาศนียบัตร. แทนที่จะอุทิศตน  (Routinator, CTORPKI, Fort, rpki-client) ดาวน์โหลดและตรวจสอบคลังเพลง RPKI เต็ม และส่งออกเพียง แต่ผลการตรวจสอบ ROA partloads (VRPPS) ถึงผู้ติดตามผ่านทางโปรโตคอล RTR (พ.ศ.)</p>
+<p>RTR ใช้ TCP (AA-asignized พอร์ต 323; ผู้ตรวจความถูกต้องเช่น รูเตอร์ปริยายไปยังพอร์ต 3323 เพื่อหลีกเลี่ยงการเรียกดูสิทธิ์ของ root) ด้วยกลไกปรับเทียบข้อมูลแบบเพิ่ม: ตัวตรวจความถูกต้องส่งหมายเลขต่อเนื่อง และผู้ติดตามขอเพียงระบบ Delta นับตั้งแต่การจับคู่ครั้งสุดท้าย นี้ช่วยให้แบนด์วิธต่ําแม้สําหรับตารางขนาดใหญ่ VRP (ปัจจุบันคือ ~400,000 + IPv4 รายการทั่วโลก).</p>
+<h3 id="deployment">6. การว่างงานและสถิติ</h3>
+<p>2026 เมื่อต้นปี ค.ศ.</p>
+<ul>
+<li>กว่า 50% ของระบบ IPv4 นําหน้าด้วย IPV4 มีอย่างน้อย 1 อันครอบคลุม ROA (จาก ~10% ใน 2019).</li>
+<li>Tier-1 และ Tier-2 ISPs ส่วนมาก ดําเนินการตรวจสอบแหล่งกําเนิดและลดลงหรือเสื่อมสภาพเส้นทางไม่ถูกต้อง</li>
+<li>MANRS (ยอมรับอย่างถ่องแท้ Norms for Rusing Security) ต้องการการสร้าง RPKI ROA เป็นเงื่อนไขสําหรับสมาชิกและตีพิมพ์ continuation ASPE.</li>
+</ul>
+<p>สถิติชีวิต: . . .</p>
+<h3 id="beyond-rov">7. นอกเหนือจาก ROV: ASAPA และ BGPSec</h3>
+<p>RPKI Course Recember การตรวจสอบหลักฐานเฉพาะว่า  ได้รับอนุญาตให้ประกาศคํานําหน้า คัมภีร์ ไบเบิล ไม่ ได้ รับ การ พิสูจน์ ว่า เป็น พระ พร จาก พระเจ้า. มาตรฐาน ของ IETF สองข้อ ตรง นี้:</p>
+<ul>
+<li><strong>ขนาด BGPsec</strong><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a></li>
+<li><strong>ISPA</strong><a href="https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-profile/" target="_blank">ภาพร่าง</a></li>
+</ul>
+<h3 id="references">อ้างอิง</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">RFC 6480</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">RFC 6482</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">RFC 6811</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8416" target="_blank">RFC 8416</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9286" target="_blank">RFC 9286</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a></li>
+<li><a href="https://www.manrs.org/" target="_blank">MANRS</a></li>
+<li><a href="https://rpki.cloudflare.com/" target="_blank">พอร์ทัล RPKI</a></li>
+</ul>
+</div>
+</div>
+</div>

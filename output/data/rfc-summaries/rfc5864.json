@@ -1,0 +1,34 @@
+{
+  "num": 5864,
+  "title": "This document specifies how to use DNS (Domain Name Service) SRV RRs (Resource Records) to locate services for the AFS distributed file system and how the priority and weight values of the SRV RR should be 1183 to deprecate the use of the AFSDB RR to locate AFS cell database servers and provides guidance for backward compatibility.",
+  "authors": [
+    "R. Allbery",
+    "Stanford University",
+    "V RRs"
+  ],
+  "date": "April 2010",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document specifies the use of DNS SRV Resource Records (RRs) to locate AFS (Andrew File System) services, particularly VLDB and PTS servers, replacing the previously used AFSDB RR. It updates RFC 1183 to deprecate AFSDB RRs due to their limitations in supporting priority, port flexibility, protocol diversity, and separation of services. The motivation is to leverage the more robust and widely adopted DNS SRV mechanism for improved service discovery and administration.\n\nKey Concepts: DNS SRV RRs are used to locate AFS services via standardized labels (_afs3-vlserver._udp.<cellname> and _afs3-prserver._udp.<cellname>). The priority and weight fields in SRV RRs are interpreted as AFS preference ranks, enabling administrators to control client server selection. The document emphasizes strict matching of cell names and discourages wildcard or partial name lookups.\n\nTechnical Details: The SRV record format follows [RFC2782], with service types afs3-vlserver for VLDB and afs3-prserver for PTS, protocol 'udp' for current AFS, and the AFS cell name as the domain. Priority and weight values are used to rank servers, with lower priority values preferred and equal-priority servers selected based on weight. Clients must query exact cell names and not traverse DNS hierarchies.\n\nUpdates or Improvements: This document updates RFC 1183 by deprecating the AFSDB RR for AFS service location and provides guidance for backward compatibility during migration. It introduces standardized SRV record usage, enabling better control over server selection, support for multiple protocols and ports, and separation of VLDB and PTS services.\n\nPractical Implications: AFS administrators can now use DNS SRV RRs for more flexible, scalable, and manageable service discovery. Clients can be configured to use SRV records instead of static CellServDB files, reducing administrative overhead. Transition strategies are provided to maintain compatibility with legacy systems still relying on AFSDB RRs.",
+  "abstract": "Purpose and Motivation: This document specifies the use of DNS SRV Resource Records (RRs) to locate AFS (Andrew File System) services, particularly VLDB and PTS servers, replacing the previously used AFSDB RR. It updates RFC 1183 to deprecate AFSDB RRs due to their limitations in supporting priority...",
+  "keywords": [
+    "DNS",
+    "SRV",
+    "AFS",
+    "VLDB",
+    "PTS",
+    "service location",
+    "resource record",
+    "deprecation",
+    "backward compatibility"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC5864",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    1183,
+    2010
+  ],
+  "updated_by": []
+}

@@ -1,0 +1,19 @@
+{
+  "num": 2937,
+  "title": "The Name Service Search Option for DHCP",
+  "authors": [
+    "C. Smith"
+  ],
+  "date": "September 2000",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC introduces a standardized way for DHCP servers to communicate the preferred order in which name services should be queried during hostname resolution. Prior to this specification, while DHCP could deliver configuration data for individual name services (such as DNS, NIS+, or NetBIOS), it lacked a mechanism to define the search order among them. This gap forced clients to rely on local configuration or platform-specific defaults, leading to inconsistent behavior across systems. The motivation was to centralize and standardize name service prioritization within DHCP, improving interoperability and simplifying network administration.\n\nKey Concepts:  \nThe core concept is the Name Service Search Option (option code 117), which lists DHCP option codes in the order of preference for name resolution. Each entry in the list corresponds to a known name service type defined in RFC 2132, such as DNS (option 6), NIS+ (option 65), or NetBIOS (option 44). A value of zero indicates local naming sources like /etc/hosts. This option enables DHCP servers to influence how clients resolve hostnames by specifying a prioritized sequence of name services without requiring new configuration mechanisms.\n\nTechnical Details:  \nThe option is encoded as a sequence of 16-bit integers in network byte order, with each integer representing the DHCP option code of a supported name service. The client interprets this list to build a search order for name resolution, attempting each service in sequence until a result is obtained. The client may ignore unsupported or unconfigured services in the list, and the behavior for missing corresponding server addresses is implementation-dependent. The option is optional and does not require the client to use all listed services.\n\nUpdates and Improvements:  \nThis RFC does not obsolete any prior documents but extends the functionality defined in RFC 2132 by adding a mechanism to specify search order for name services. It complements existing DHCP name service options by providing a standardized way to prioritize them, eliminating the need for ad hoc client-side configuration. This improves consistency across heterogeneous environments and supports centralized management of naming policies.\n\nPractical Implications:  \nNetwork administrators can now use DHCP to enforce a consistent name resolution order across all clients in a domain, reducing configuration drift and simplifying troubleshooting. For example, a corporate network can ensure all devices first query internal DNS, then NIS+, and fall back to local files. This is particularly useful in environments with multiple name services and varying client platforms, enhancing both usability and security through standardized configuration.",
+  "abstract": "Purpose and Motivation:  \nThis RFC introduces a standardized way for DHCP servers to communicate the preferred order in which name services should be queried during hostname resolution. Prior to this specification, while DHCP could deliver configuration data for individual name services (such as DNS...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC2937",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

@@ -1,0 +1,121 @@
+.. כותרת: Primer ניתוב מקטע - SR-MPLS ו-SRv6
+.. שבלול: מקטע-ניתוב-פריימר
+.. תאריך: 2026-04-07 12:00:00 UTC
+.. תגיות: ניתוב מקטעים, sr-mpls, srv6, mpls, הנדסת תנועה, רשת
+.. קטגוריה: מאמרים
+.. קישור:
+.. תיאור: מדריך מעשי לארכיטקטורת ניתוב מקטעים, ערימות תוויות SR-MPLS, SIDs SRv6 וכותרת ניתוב מקטעים, הנדסת תעבורה SR-TE, והשוואה עם RSVP-TE.
+.. סוג: טקסט
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Primer ניתוב מקטע - SR-MPLS ו-SRv6</h2>
+<p>ניתוב מקור ללא מצב פר-זרימה: כיצד SR מחליף את RSVP-TE, מה עושים Node-SIDs ו-Adj-SIDs, כיצד SRv6 מקודד הוראות בכתובות IPv6, והיכן SR-TE מתאים בהנדסת תעבורה.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="rsvp-problem">1. הבעיה עם RSVP-TE</h3>
+<p>RSVP-TE (פרוטוקול שמירת משאבים - הנדסת תנועה,<a href="https://www.rfc-editor.org/rfc/rfc3209" target="_blank">RFC 3209</a>) אפשר בקרת נתיב מפורשת ברשתות MPLS אך הציג מורכבות תפעולית משמעותית:</p>
+<ul>
+<li><strong>מצב לכל זרימה:</strong>כל LSP דורש מצב בכל נתב לאורך הנתיב (הודעות RSVP PATH ו-RESV). ברשת עם אלפי LSPs, נתבי מעבר שומרים על טבלאות ענק של מצבים רכים שיש לרענן באופן רציף.</li>
+<li><strong>איתות מקצה ראש:</strong>הנתב הנכנס (ראשי) מסמן את הנתיב דרך RSVP. כל שינוי בטופולוגיה דורש איתות מחדש, יצירת התכנסות תקורה.</li>
+<li><strong>מדרגיות:</strong>מספר ה-LSPs גדל עם O(N²) עבור רשת מלאה, וכל LSP צורך ערכי LFIB בכל נתב תחבורה.</li>
+<li><strong>מורכבות ניתוב מחדש:</strong>RSVP-FRR (RFC 4090) מגן על LSPs עם עקיפות מחושבות מראש או מנהרות עוקפות של מתקנים - תכונה שעובדת אך מוסיפה שכבה נוספת של מצב.</li>
+</ul>
+<p>ניתוב פלחים (<a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>) מבטל לחלוטין מצב פר-זרימה בצמתי מעבר. נתב המקור מקודד את כל נתיב ההעברה כרשימה מסודרת של<em>קטעים</em>בכותרת החבילה עצמה. נתבי מעבר מעבדים רק את הקטע הפעיל ואינם זקוקים למצב LSP.</p>
+<h3 id="sr-architecture">2. SR Architecture (RFC 8402)</h3>
+<p>A <em>מִגזָר</em>היא הוראה שאומרת לנתב כיצד להעביר את החבילה - זה יכול להיות "עבור לצומת זה", "צא בסמוך הספציפי הזה", או "החל את בדיקת ה-VPN הזה." פלחים מזוהים על ידי מזהי פלחים (SIDs). רשימה מסודרת של SIDs היא<em>רשימת פלחים</em>(או רשימת SID). הקטע הפעיל מעובד בכל קפיצה; כאשר העיבוד מסתיים, הקטע מוסר והאחר הופך לפעיל.</p>
+<p>קיימים שני מופעי מישור נתונים:</p>
+<ul>
+<li><strong>SR-MPLS</strong>: SIDs הם תוויות MPLS. רשימת הפלחים היא ערימת תוויות. תואם לאחור עם חומרת MPLS קיימת.</li>
+<li><strong>SRv6</strong>: SIDs הם כתובות IPv6 של 128 סיביות. רשימת הפלחים נישאת בכותרת ניתוב הפלחים (SRH, IPv6 header extension). IPv6 מקורי; אין צורך ב-MPLS.</li>
+</ul>
+<h3 id="sr-mpls">3. SR-MPLS: Node-SIDs, Adj-SIDs ו-SRGB</h3>
+<p>SR-MPLS (<a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>) מגדיר שני סוגי SID בסיסיים, המפורסמים על ידי IS-IS (<a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>) או OSPF (<a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>) בתור הרחבות TLV:</p>
+<table>
+<tr><th>סוג SID</th><th>תְחוּם</th><th>יַצִיבוּת</th><th>מַשְׁמָעוּת</th></tr>
+<tr><td><strong>Node-SID</strong></td><td>גלובלי (SRGB)</td><td>מַתְמִיד</td><td>"שלח לצומת זה באמצעות נתיב ה-IGP הקצר ביותר." לכל נתב יש Node-SID אחד לכל loopback/נתב-ID. כל הנתבים בדומיין SR חייבים לתכנת תווית זו.</td></tr>
+<tr><td><strong>סמיכות-SID</strong>(Adj-SID)</td><td>מקומי (SRB או דינמי)</td><td>ארעית (לכל הפעלה)</td><td>"העבר את הממשק הספציפי הזה לשכן הספציפי הזה." משמש כדי לכפות מנה על קישור מסוים ללא קשר לנתיב הקצר ביותר.</td></tr>
+<tr><td><strong>Anycast-SID</strong></td><td>גלוֹבָּלִי</td><td>מַתְמִיד</td><td>משותף על ידי קבוצה של צמתים (למשל, קבוצת Anycast של מחזירי מסלול או PoPs של מרכזי נתונים). מנות נמסרות לחבר הקרוב ביותר.</td></tr>
+</table>
+<p>ה<strong>SRGB</strong>(Segment Routing Global Block) הוא טווח התוויות השמור עבור SIDs בעלי משמעות גלובלית. ברירת המחדל הנפוצה היא 16000–23999 (Cisco, Juniper), אם כי היא ניתנת להגדרה. Node-SIDs מקודדים כ<em>ערכי אינדקס</em>(לדוגמה, אינדקס 100) ונפתר לתווית על ידי הוספת האינדקס לבסיס ה-SRGB (לדוגמה, 16000 + 100 = תווית 16100). כל הנתבים חייבים להשתמש באותו SRGB כדי ש-SIDs גלובליים יהיו עקביים - SGRBs לא תואמים בין ספקים או תצורות גורמים לתיוג שגוי.</p>
+<div class="callout warn">
+<strong>Adj-SIDs הם מקומיים ואינם יציבים על פני אתחולים מחדש או דשי קישור.</strong>לעולם אל תשתמש ב-Adj-SID במדיניות SR סטטית ואל תתמיד בו בסקריפטים תפעוליים. השתמש ב-Node-SIDs עבור נתיבים יציבים וב-Adj-SIDs רק בנתיבי SR-TE מחושבים דינמיים שבהם הבקר עוקב אחר ערכים נוכחיים.</div>
+<p><strong>דוגמה למחסנית תווית SR-MPLS</strong>- שליחת תנועה מ-R1 ל-R5 דרך R3 (נקודת ציון מפורשת), תוך הימנעות מהנתיב הישיר R1 →R5:</p>
+<pre>Ingress R1 pushes: [Node-SID(R3)] [Node-SID(R5)]
+  R1→R2: outer label = SID(R3), inner = SID(R5)
+  R2→R3: pops SID(R3) (PHP or explicit-null)
+  R3 sees top label = SID(R5); forwards on shortest path to R5
+  R5 pops SID(R5); delivers to local application</pre>
+<h3 id="srv6">4. SRv6: SIDs ככתובות IPv6</h3>
+<p>SRv6 (<a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>) מקודד מזהי SID ככתובות IPv6 של 128 סיביות הבנויות כך:</p>
+<pre>| Locator (e.g., /48) | Function (operator-defined, typically 16 bits) | Argument (remaining bits) |</pre>
+<ul>
+<li><strong>איתור</strong>: קידומת IPv6 הניתנת לניתוב שהוקצתה לצומת. נתבי תחבורה ציבורית מנתבים לעבר הקידומת הזו בדרך כלל. האיתור מפורסם ב-IGP.</li>
+<li><strong>פוּנקצִיָה</strong>: מזהה את הפעולה הספציפית שיש לבצע בנקודת הקצה של SID. דוגמאות: End (העבר ל-SID הבא), End.X (העברה החוצה סמיכות ספציפית), End.DT4 (חיפוש טבלת כיסוי ו-IPv4 - משמש ל-VPNs IPv4), End.DX2 (חיבור צולב של decap ו-L2).</li>
+<li><strong>טַעֲנָה</strong>: הקשר נוסף אופציונלי עבור הפונקציה (למשל, מזהה זרימה עבור אנטרופיה).</li>
+</ul>
+<p>רשימת הפלחים נישאת ב-<strong>SRH</strong>(כותרת ניתוב פלחים,<a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>) — כותרת הרחבה IPv6 עם כותרת הבאה = 43 (כותרת ניתוב), סוג ניתוב = 4. ה-SRH מכיל:</p>
+<ul>
+<li>פלח שמאלי (SL): אינדקס לרשימת הפלחים המצביע על ה-SID הפעיל</li>
+<li>תגית: רמז לסיווג זרימה</li>
+<li>רשימת פלחים[0..n]: ה-SIDs שהוזמנו (SID אחרון הוא היעד)</li>
+</ul>
+<p>בכל צומת שמודע ל-SR, אם יעד ה-IPv6 תואם ל-SID מקומי, הצומת מבצע את הפונקציה של ה-SID, מקטין את הפלח שמאלה ומעתיק את רשימת הפלחים [המקטע שמאלה] אל ה-IPv6 DA לפני ההעברה.</p>
+<h3 id="sr-te">5. הנדסת תנועה עם SR-TE</h3>
+<p>SR-TE (<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>— ארכיטקטורת מדיניות SR) מחליפה RSVP-TE LSPs עם<em>מדיניות SR</em>, כל אחד מוגדר על ידי:</p>
+<ul>
+<li><strong>קצה ראש</strong>: צומת הכניסה שמציג את המדיניות</li>
+<li><strong>צֶבַע</strong>: מזהה 32 סיביות המשמש לשיוך תעבורה (דרך הקהילה המורחבת של BGP Color) עם המדיניות</li>
+<li><strong>נקודת קצה</strong>: צומת היעד</li>
+<li>אחד או יותר<strong>נתיבי מועמדים</strong>, כל אחד עם רשימת פלחים משוקללת</li>
+</ul>
+<p>נתיבים מועמדים מחושבים על ידי ה-headend (באמצעות CSPF/PCE מקומי) או מופצים על ידי SR-PCE/בקר מרכזי על PCEP (<a href="https://www.rfc-editor.org/rfc/rfc5440" target="_blank">RFC 5440</a>) או BGP SR Policy (ראה<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>§8). זה מבטל את מישור האיתות RSVP לחלוטין תוך שמירה על בקרת נתיב מפורשת.</p>
+<p><strong>Next-Hop לפי דרישה (ODN)</strong>היא תכונת SR-TE שבה ה-headend מייצר אוטומטית מדיניות SR כאשר מסלול BGP מגיע עם קהילת צבע ספציפית, ללא הקצאה מוקדמת - מה שמאפשר היגוי תעבורה אוטומטי עבור VPNs וקידומות CDN.</p>
+<h3 id="comparison">6. SR-MPLS מול SRv6 מול RSVP-TE</h3>
+<table>
+<tr><th></th><th>SR-MPLS</th><th>SRv6</th><th>RSVP-TE</th></tr>
+<tr><td>מישור נתונים</td><td>ערימת תוויות MPLS</td><td>כותרת סיומת IPv6 + SRH</td><td>ערימת תוויות MPLS</td></tr>
+<tr><td>מצב לכל זרימה במעבר</td><td>אַף לֹא אֶחָד</td><td>אַף לֹא אֶחָד</td><td>כן (מצב רך RSVP)</td></tr>
+<tr><td>פרוטוקול איתות</td><td>הרחבות IGP (IS-IS/OSPF).</td><td>הרחבות IGP</td><td>RSVP-TE (PATH/RESV)</td></tr>
+<tr><td>תאימות HW</td><td>כל MPLS HW</td><td>דורש ASIC תומך SRv6</td><td>כל MPLS HW</td></tr>
+<tr><td>תקורה לכל חבילה</td><td>4 ב' לכל תווית</td><td>8 + 16n B (SRH עם n SIDs)</td><td>0 (תווית MPLS כבר בערימה)</td></tr>
+<tr><td>תמיכה ב-VPN</td><td>באמצעות תוויות MPLS VPN</td><td>פונקציות SID End.DT4/DT6/DX2</td><td>באמצעות תוויות MPLS VPN</td></tr>
+<tr><td>מסלול מחדש מהיר</td><td>TI-LFA (ללא טופולוגיה, ללא תצורה מראש)</td><td>TI-LFA</td><td>RSVP-FRR (עקיפה שהוגדרה מראש)</td></tr>
+<tr><td>בשלות פריסה</td><td>נפוץ ב-SP/DC</td><td>גָדֵל; תמיכת ASIC עדיין מתבגרת</td><td>בוגר אבל בדעיכה</td></tr>
+</table>
+<h3 id="references">הפניות</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>- ארכיטקטורת ניתוב מקטעים</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>- ניתוב פילוח עם מישור הנתונים MPLS</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>- הרחבות OSPF לניתוב פלחים</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>- הרחבות IS-IS לניתוב פלחים</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8669" target="_blank">RFC 8669</a>— תוספות SID של קידומת ניתוב מקטעים עבור BGP</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>— כותרת IPv6 Segment Routing (SRH)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>— ניתוב מקטעים על פני תכנות רשת IPv6 (SRv6).</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9252" target="_blank">RFC 9252</a>— שירותי שכבת-על של BGP המבוססים על ניתוב פלחים דרך IPv6 (SRv6)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>- ארכיטקטורת מדיניות ניתוב פלחים</li>
+<li><a href="https://datatracker.ietf.org/wg/spring/documents/" target="_blank">קבוצת העבודה של IETF SPRING</a>- ניתוב מנות מקור ברשתות (טיוטות SR פעילות)</li>
+</ul>
+</div>
+</div>
+</div>

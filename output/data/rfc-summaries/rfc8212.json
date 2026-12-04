@@ -1,0 +1,23 @@
+{
+  "num": 8212,
+  "title": "BGP speaker when there is no Import or Export Policy associated with an External BGP session.",
+  "authors": [
+    "J. Mauch",
+    "J. Snijders",
+    "G. Hankins"
+  ],
+  "date": "July 2017",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC addresses the inherent security and stability risks in BGP by changing the default behavior of BGP speakers when no import or export policies are configured for External BGP (EBGP) sessions. Historically, BGP implementations automatically accepted and advertised all routes on EBGP sessions, increasing the risk of route leaks, misconfigurations, and accidental propagation of invalid or malicious routes. The motivation is to improve Internet routing security by requiring explicit configuration for route import and export, thereby reducing the impact of software defects and operator errors.\n\nKey Concepts:  \nThe core concept introduced is the default rejection of routes on EBGP sessions unless explicitly permitted by an import or export policy. This applies to all enabled address families and covers customer, peer, and confederation connections. The policy behavior is enforced at the Adj-RIBs-In and Adj-RIBs-Out levels, where import policies filter incoming routes and export policies control outgoing routes. BGP speakers must now explicitly configure policies to allow any route exchange, ensuring that no routes are processed by default.\n\nTechnical Details:  \nWhen no import or export policy is configured for an EBGP session, the BGP speaker must not install any received routes into its RIB and must not advertise any routes to the peer. This behavior is enforced through the Policy Information Base (PIB), where the absence of a policy results in a default deny action. The BGP decision process only considers routes that pass through a configured import policy, and only routes selected by a configured export policy are sent to the peer.\n\nChanges and Improvements:  \nRFC 8212 updates RFC 4271 by explicitly defining the default behavior for EBGP sessions in the absence of policies. It mandates that route exchange must be explicitly enabled via configuration, correcting the prior default behavior of automatic route acceptance and advertisement. This change improves consistency across BGP implementations, reduces the attack surface for route leaks, and aligns with modern operational best practices for routing security.\n\nPractical Implications:  \nNetwork operators must now explicitly configure import and export policies for all EBGP sessions, which increases configuration complexity but significantly reduces the risk of accidental route leaks and misconfigurations. This change promotes safer, more predictable routing behavior and supports automated policy validation and monitoring tools. It is especially critical in multi-homed environments, peering relationships, and large-scale deployments where default permissive behavior poses systemic risks.",
+  "abstract": "Purpose and Motivation:  \nThis RFC addresses the inherent security and stability risks in BGP by changing the default behavior of BGP speakers when no import or export policies are configured for External BGP (EBGP) sessions. Historically, BGP implementations automatically accepted and advertised al...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC8212",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    4271
+  ],
+  "updated_by": []
+}

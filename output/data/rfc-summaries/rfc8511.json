@@ -1,0 +1,22 @@
+{
+  "num": 8511,
+  "title": "(CE) Explicit Congestion Notification (ECN) mark indicates that an AQM mechanism is used at the bottleneck, and the bottleneck network queue is therefore likely to be short. Feedback of this signal allows the TCP sender-side ECN reaction in congestion avoidance to reduce the Congestion Window (cwnd) by a smaller amount than the congestion control algorithm's reaction to inferred packet loss. Therefore, this specification defines an experimental change to the TCP reaction specified in RFC 3168, as permitted by RFC 8311.",
+  "authors": [
+    "N. Khademi",
+    "M. Welzl",
+    "G. Armitage",
+    "G. Fairhurst"
+  ],
+  "date": "December 2018",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation:  \nThis RFC introduces an experimental modification to TCP's congestion control behavior when ECN marks are received, aiming to improve performance on networks with Active Queue Management (AQM) mechanisms. The motivation arises from the observation that traditional loss-based congestion control reacts aggressively to packet loss, leading to excessive buffering and high latency, even when AQM keeps queues short. By allowing a reduced cwnd reduction in response to ECN marks—compared to loss-induced reductions—this change seeks to better align TCP behavior with modern AQM goals of low queuing delay and high efficiency.\n\nKey Concepts:  \nThe core concept is a differentiated response to ECN marks versus inferred packet loss, specifically in congestion avoidance. It introduces the idea that ECN marks signal the presence of a well-managed bottleneck with short queues, indicating that a smaller cwnd reduction is appropriate. This is intended to prevent unnecessary throughput degradation when network conditions do not warrant a full loss-based reaction.\n\nTechnical Details:  \nWhen a TCP sender receives an ECN-marked packet during congestion avoidance, it reduces its congestion window by a smaller factor than it would for a loss event, as defined in RFC 3168. This reduced reaction is based on the assumption that the network is actively managing queue length, making aggressive cwnd reduction unnecessary. The change is implemented as an optional experimental behavior, not replacing the standard ECN processing but offering an alternative path for ECN-capable transports.\n\nUpdates/Improvements:  \nThis RFC updates the behavior specified in RFC 3168 for ECN reactions by relaxing the requirement that ECN marks be treated identically to packet loss. It is permitted under RFC 8311, which allows experimental modifications to ECN processing. The change improves compatibility with modern AQM schemes like PIE and CoDel, enabling better performance on high-BDP or low-flow networks without requiring changes to the underlying AQM.\n\nPractical Implications:  \nThis specification is particularly beneficial in environments with high-bandwidth, high-latency links or low flow counts where traditional TCP can underutilize the available bandwidth due to overly aggressive cwnd reductions. It enables more efficient use of short queues, reduces latency, and improves fairness and responsiveness in modern, buffer-optimized networks. It is intended for testing and evaluation, not general deployment.",
+  "abstract": "Purpose and Motivation:  \nThis RFC introduces an experimental modification to TCP's congestion control behavior when ECN marks are received, aiming to improve performance on networks with Active Queue Management (AQM) mechanisms. The motivation arises from the observation that traditional loss-based...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC8511",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

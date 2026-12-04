@@ -1,0 +1,41 @@
+{
+  "num": 11,
+  "title": "Unknown Title",
+  "authors": [
+    "G. Deloche",
+    "Chapter                                                        Page"
+  ],
+  "date": "August 1969",
+  "status": "UNKNOWN",
+  "category": "Unknown",
+  "summary": "Purpose and Motivation: This document describes a vendor-specific mechanism for out-of-band (OOB) Link State Database (LSDB) resynchronization in OSPF, allowing routers to synchronize their LSDBs without disrupting adjacencies or causing routing table flaps. The need arises because standard OSPF resynchronization requires transitioning neighbors to the ExStart state, which removes adjacencies from router-LSAs and may trigger unwanted routing changes. The mechanism enables resynchronization while maintaining adjacency stability.\n\nKey Concepts: The solution introduces the LR-bit (LSDB Resynchronization bit) in the LLS Extended Options TLV to signal OOB resynchronization capability. It modifies OSPF neighbor data structures with an OOBResync flag to track the resynchronization process. DBD packets during OOB resynchronization carry the R-bit (Resynchronization bit), distinguishing them from standard DBD packets. The mechanism preserves the standard OSPF neighbor FSM while adding a layer of control for resynchronization.\n\nTechnical Details: The LR-bit is set in both Hello and DBD packets to advertise OOB capability. The OOBResync flag in the neighbor data structure is set when initiating OOB resynchronization and cleared when the FSM transitions out of ExStart, Exchange, or Loading states. DBD packets sent during OOB resynchronization always have the R-bit set. The mechanism is backward compatible as it does not alter the core OSPF FSM or standard Options field.\n\nUpdates or Improvements: This mechanism improves upon standard OSPF by enabling LSDB resynchronization without adjacency flaps, which is particularly useful after router reloads or maintenance. It predated the standardized Graceful OSPF Restart (RFC 3623), offering a practical, field-deployed alternative for maintaining routing stability during database updates.\n\nPractical Implications: The technique is implemented and deployed by at least one major vendor, demonstrating real-world utility. It supports stable network operations during maintenance or restarts. However, as it is not an IETF standard, interoperability across vendors is not guaranteed. It serves as a documented reference for vendor-specific implementations and provides insight into non-standard enhancements to OSPF.",
+  "abstract": "Purpose and Motivation: This document describes a vendor-specific mechanism for out-of-band (OOB) Link State Database (LSDB) resynchronization in OSPF, allowing routers to synchronize their LSDBs without disrupting adjacencies or causing routing table flaps. The need arises because standard OSPF res...",
+  "keywords": [
+    "OSPF",
+    "LSDB",
+    "resynchronization",
+    "out-of-band",
+    "LR-bit",
+    "R-bit",
+    "neighbor FSM",
+    "database synchronization",
+    "vendor-specific",
+    "adjacency stability"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC11",
+  "obsoletes": [],
+  "obsoleted_by": [
+    5345
+  ],
+  "updates": [],
+  "updated_by": [
+    4272,
+    6881,
+    1503,
+    6509,
+    5555,
+    5617,
+    7186
+  ]
+}

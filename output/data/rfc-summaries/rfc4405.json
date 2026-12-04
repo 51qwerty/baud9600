@@ -1,0 +1,20 @@
+{
+  "num": 4405,
+  "title": "SMTP Service Extension for Indicating the Responsible Submitter of an E-Mail Message",
+  "authors": [
+    "E. Allman",
+    "H. Katz"
+  ],
+  "date": "April 2006",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation:  \nThis RFC introduces an SMTP extension to explicitly identify the responsible submitter of an email message, addressing the widespread problem of email spoofing used in spam and phishing attacks. By allowing the SMTP client to declare the purported responsible address (PRA), receiving servers can validate whether the client is authorized to send mail on behalf of the PRA's domain, improving sender authentication and reducing abuse. The motivation is to enhance email trustworthiness by enabling early validation of sender legitimacy during the SMTP transaction.\n\nKey Concepts:  \nThe core concept is the Purported Responsible Address (PRA), which identifies the most recent entity that submitted a message to the email transport stream. The Purported Responsible Domain (PRD) is derived from the PRA and used for authorization checks. The extension introduces the SMTP command XPRR (Extended Purported Responsible Receiver) to convey the PRA during the SMTP session, enabling receiving servers to perform policy-based validation before message delivery.\n\nTechnical Details:  \nDuring the SMTP transaction, the client sends the XPRR command with the PRA as an argument. The receiving server extracts the PRD and checks it against established policies, such as SPF or DKIM records, to verify if the client is authorized to submit mail for that domain. Validation can occur early in the session, allowing for immediate rejection of unauthorized submissions without receiving the full message body.\n\nUpdates or Obsoletes:  \nThis RFC does not obsolete or update any previous RFCs. It is an experimental proposal that extends SMTP functionality to support responsible submitter identification, building on existing standards like RFC 2821 (SMTP) and RFC 2822 (Message Format) without modifying them. It provides a new mechanism for sender authentication that complements but does not replace existing methods like SPF or DKIM.\n\nPractical Implications:  \nThe extension enables mail servers to detect unauthorized mail submissions more reliably, especially in scenarios where the MAIL FROM address does not reflect the true origin of the message. It supports better spam and phishing mitigation by allowing strict policy enforcement based on the actual submitter’s domain, particularly in complex email delivery chains involving intermediaries or gateways.",
+  "abstract": "Purpose and Motivation:  \nThis RFC introduces an SMTP extension to explicitly identify the responsible submitter of an email message, addressing the widespread problem of email spoofing used in spam and phishing attacks. By allowing the SMTP client to declare the purported responsible address (PRA),...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC4405",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

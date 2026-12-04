@@ -1,0 +1,105 @@
+<!--
+.. title: EVPN/VXLAN Architecture Deep Dive
+.. slug: evpn-vxlan-architecture
+.. date: 2026-04-07 12:00:00 UTC
+.. tags: evpn, vxlan, bgp, datacenter, overlay, networking
+.. category: Articles
+.. link:
+.. description: BGP EVPN route types RT-1 through RT-5, VTEP discovery, symmetric and asymmetric IRB, ARP suppression, and multi-homing with ESI — with vendor CLI examples.
+.. type: text
+-->
+
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>EVPN / VXLAN Architecture Deep Dive</h2>
+<p>BGP EVPN ruttyper, VTEP opdagelse, symmetrisk vs asymmetrisk IRB, ARP undertrykkelse, og multi- homing - med Cisco NX- OS, Arista EOS, og Junos CLI eksempler.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="why-vxlan">1. Hvorfor VXLAN?</h3>
+<p>IEEE 802.1Q VLANs er begrænset til 4,094 ID 'er pr udsendelse domæne - en hård begrænsning i multi-lejer datacentre, hvor tusindvis af kundesegmenter skal sameksistere på delt infrastruktur. VXLAN (virtuel eXtensible LAN, ) løser dette ved at indkapsle Ethernet rammer inde UDP / IP, ved hjælp af en 24- bit VNI (VXLAN Network Identifier) til at understøtte op til 16,7 millioner logiske segmenter.</p>
+<p>VXLAN afkobler det virtuelle lag 2-topologi fra det fysiske lag 3-underlag, hvilket muliggør standard IP-routing (ECMP, OSPF, BGP) mellem VXLAN Tunnel Endpoints (VTEP) uden at strække VLANs. Den ydre UDP-header bruger destinationsport  (IANA-tildelt; tidlige installationer brugt 8472). Total indkapsling overhead er ~ 50 bytes over IPv4, ~ 70 bytes over IPv6.</p>
+<div class="callout"><strong>Enkapselstak (RFC 7348):</strong></div>
+<h3 id="vtep-discovery">2. VTEP Discovery Metoder</h3>
+<p>VTEP 'er skal opdage peer VTEP' er for at opsætte tunneller og distribuere BUM-trafik (Broadcast, Ukendt unicast, Multicast). Der anvendes tre mekanismer i praksis:</p>
+<table>
+<tr><th>Metode</th><th>Sådan virker det</th><th>Fordele</th><th>Cons</th></tr>
+<tr><td><strong>Multicast</strong></td><td>Hvert VNI kort til en PIM multicast gruppe i underlaget; BUM trafik oversvømmes til denne gruppe</td><td>Enkel; automatisk peer-opdagelse</td><td>Kræver PIM multicast i underlag; mange operatører deaktivere multicast</td></tr>
+<tr><td><strong>Ingres- replikation</strong></td><td>Hver VTEP vedligeholder en eksplicit unicast liste over eksterne VTEP pr VNI; BUM trafik er kopieret til hver peer</td><td>Ingen multicast påkrævet</td><td>Head- end gør O (N) replikation per BUM pakke; statiske peer lister kræver manuel vedligeholdelse</td></tr>
+<tr><td><strong>BGP EVPN</strong></td><td>RT3 - IMET-ruter, der reklamerer for VTEP-medlemskab; RT-2-ruter, der distribuerer MAC + IP-bindinger; ingen flood- and-learn</td><td>Kontrol-plan MAC læring; ARP undertrykkelse; skalaer til tusindvis af VTEP; standard</td><td>BGP stak kræves på alle VTEP 'er eller router- reflektorer</td></tr>
+</table>
+<p>Moderne greenfield datacentre bruger udelukkende BGP EVPN. Multicast og ingres- replikation er arv tilgange, der stadig findes i brownfield miljøer.</p>
+<h3 id="bgp-evpn">3. BGP EVPN Route Typer</h3>
+<p>BGP EVPN () bruger AFI 25 (L2VPN) / SAFI 70 (EVPN) til at distribuere fem rutetyper. RT- 5 blev defineret separat i  (oktober 2021).</p>
+<table>
+<tr><th>RT</th><th>Navn</th><th>Formål</th><th>Nøglefelter i NLRI</th></tr>
+<tr><td><strong>1</strong></td><td>Ethernet Auto- Discovery</td><td>Per- ES og per- EVI masse- repulsion ved linkfejl; aliasing for all- active multi- homing load- balancering</td><td>RD, ESI, Ethernet Tag ID, MPLS etiket</td></tr>
+<tr><td><strong>2</strong></td><td>MAC / IP-reklame</td><td>Fordel MAC adresser (og eventuelt den bundne IP) for at muliggøre ARP undertrykkelse og fjerne flood- and - learn</td><td>RD, ESI, VLAN tag, MAC adresse, IP adresse (valgfri), L2VNI + L3VNI etiketter</td></tr>
+<tr><td><strong>3</strong></td><td>Inclusive multicast Ethernet Tag (IMET)</td><td>Annoncer VTEP adgang per VNI; bruges til at bygge ingress- replikation lister og udløse BUM videresendelse</td><td>RD, Ethernet Tag ID, med oprindelse i Router IP (VTEP adresse); PMSI Tunnel attribut bærer VNI og tunnel type</td></tr>
+<tr><td><strong>4</strong></td><td>Ethernetsegmentrute</td><td>Udpegede Forwarder (DF) valg blandt PEs deler et Ethernet Segment; sikrer kun én PE videresender BUM til CE-segmentet</td><td>RD, ESI, Original Router IP</td></tr>
+<tr><td><strong>5</strong></td><td>IP- præfiks rute </td><td>Annoncer IP-præfikser i EVPN-overspillet for inter- subnet routing; kræver en dedikeret L3VNI (transit VNI)</td><td>RD, Ethernet Tag ID, IP præfiks længde, IP præfiks, GW IP adresse, L3VNI etiket</td></tr>
+</table>
+<div class="callout warn"><strong>Fælles dokumentationsfejl:</strong></div>
+<h3 id="irb">4. Symmetrisk vs Asymmetrisk IRB</h3>
+<p>Integreret rute- og brolægning (IRB) beskriver, hvordan VTEP-rutetrafikken mellem overlay-undernet. To modeller er defineret i :</p>
+<p><strong>Asymmetrisk IRB:</strong><em>Bestemmelsessted</em></p>
+<p><strong>Synmetrisk IRB:</strong><em>L3VNI</em></p>
+<table>
+<tr><th></th><th>Asymmetrisk IRB</th><th>Synmetrisk IRB</th></tr>
+<tr><td>L2VN er nødvendig pr. VTEP</td><td>Alle VNI 'er i stoffet</td><td>Kun lokalt fastgjort undernet</td></tr>
+<tr><td>L3VNI (transit VNI)</td><td>Ikke påkrævet</td><td>Krævet - en pr. VRF</td></tr>
+<tr><td>Routing humle</td><td>Kun Ingress VTEP</td><td>Ingress and egress VTEPs</td></tr>
+<tr><td>Skala</td><td>Stakkels (alle VNI 'er overalt)</td><td>Godt (kun lokale undernet)</td></tr>
+<tr><td>RT- 5 præfikser</td><td>Ikke understøttet</td><td>Understøttede (bruger L3VNI)</td></tr>
+</table>
+<h3 id="arp-suppression">5. ARP undertrykkelse</h3>
+<p>Uden EVPN sendes en ARP-anmodning fra en vært ind i sin VNI og oversvømmes til hver VTEP i stoffet. Med BGP EVPN distribuerer RT-2 ruter MAC + IP-bindinger til alle VTEPs, så snart værterne er lært. Når en vært ARPs til en ekstern IP, svarer den lokale VTEP direkte fra sin BGP-befolket tabel - ingen ARP pakke krydser VXLAN stof. Dette eliminerer BUM oversvømmelser for kendte værter og er især virkningsfuld i stoffer med tusindvis af VM pr VTEP.</p>
+<p>ND (Nabo Discovery) undertrykkelse virker identisk for IPv6 - RT-2 ruter bære IPv6 adresser i IP-feltet af NLRI, og VTEP besvarer NS-meddelelser lokalt.</p>
+<h3 id="multihoming">6. Multi- Homing og ESI</h3>
+<p>En Ethernet Segment Identifier (ESI) er en 10- byte identifikator tildelt den logiske bundt forbinder en CE-enhed til flere PE VTEPs. Der findes to fremsendelsesmåder:</p>
+<ul>
+<li><strong>Single- Aktiv</strong></li>
+<li><strong>All- Aktiv</strong></li>
+</ul>
+<h3 id="vendor-cli">7. Vender CLI Quick Reference</h3>
+<table>
+<tr><th>Opgave</th><th>Cisco NX- OS</th><th>Arista EOS</th><th>Juniper Junos</th></tr>
+<tr><td>Vis EVPN - ruter</td><td><code>show bgp l2vpn evpn</code></td><td><code>show bgp evpn</code></td><td><code>show route table bgp.evpn.0</code></td></tr>
+<tr><td>Vis VTEP- jævnaldrende</td><td><code>show nve peers</code></td><td><code>show vxlan vtep</code></td><td><code>show evpn instance</code></td></tr>
+<tr><td>Vis overliggende MAC</td><td><code>show mac address-table</code></td><td><code>show vxlan address-table</code></td><td><code>show evpn mac-ip-table</code></td></tr>
+<tr><td>Vis ARP- undertrykkelsescache</td><td><code>show ip arp suppression-cache detail</code></td><td><code>show vxlan address-table detail</code></td><td><code>show evpn mac-ip-table extensive</code></td></tr>
+<tr><td>Vis VNI- to- VRF mapping</td><td><code>show nve vni</code></td><td><code>show vxlan vni</code></td><td><code>show evpn instance extensive</code></td></tr>
+<tr><td>Vis ESI multi- homing</td><td><code>show nve ethernet-segment</code></td><td><code>show bgp evpn instance</code></td><td><code>show evpn instance extensive</code></td></tr>
+</table>
+<h3 id="references">Henvisninger</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8365" target="_blank">RFC 8365</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136</a></li>
+<li><a href="https://datatracker.ietf.org/wg/bess/documents/" target="_blank">Arbejdsgruppen vedrørende IETF BES</a></li>
+</ul>
+</div>
+</div>
+</div>

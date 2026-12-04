@@ -1,0 +1,946 @@
+<style>
+.article-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.8;
+    color: #333;
+}
+
+h1 {
+    color: #2c3e50;
+    border-bottom: 3px solid #e74c3c;
+    padding-bottom: 15px;
+    margin-bottom: 30px;
+}
+
+h2 {
+    color: #2c3e50;
+    margin-top: 40px;
+    margin-bottom: 20px;
+    border-left: 5px solid #e74c3c;
+    padding-left: 15px;
+}
+
+h3 {
+    color: #34495e;
+    margin-top: 30px;
+    margin-bottom: 15px;
+}
+
+.intro-box {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+}
+
+.intro-box h2 {
+    color: white;
+    border: none;
+    margin-top: 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 25px 0;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #dee2e6;
+}
+
+th {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+    font-weight: 600;
+}
+
+tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+.warning-box {
+    background: #fff3cd;
+    border-left: 5px solid #ffc107;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.info-box {
+    background: #d1ecf1;
+    border-left: 5px solid #17a2b8;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.success-box {
+    background: #d4edda;
+    border-left: 5px solid #28a745;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.danger-box {
+    background: #f8d7da;
+    border-left: 5px solid #dc3545;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.calculation-box {
+    background: #f8f9fa;
+    border: 2px solid #dee2e6;
+    padding: 25px;
+    margin: 25px 0;
+    border-radius: 12px;
+}
+
+.calculation-box h3 {
+    margin-top: 0;
+    color: #e74c3c;
+}
+
+.formula {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    margin: 15px 0;
+    border-left: 5px solid #e74c3c;
+}
+
+.comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.comparison-card {
+    background: white;
+    border: 2px solid #dee2e6;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.comparison-card h4 {
+    color: #e74c3c;
+    margin-top: 0;
+}
+
+.fiber-spec {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 6px;
+    margin: 10px 0;
+}
+
+.troubleshooting-step {
+    background: white;
+    border-left: 5px solid #e74c3c;
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 6px;
+}
+
+code {
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+}
+
+.command-box {
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    overflow-x: auto;
+    margin: 20px 0;
+}
+</style>
+<div class="article-container">
+<h1>Fiber Optik ve SFP/Transceiver Selection Guide</h1>
+<div class="intro-box">
+<h2>Neden Bu Kılavuz Maddeleri</h2>
+<p>Sadece yeni veri merkezi anahtarlarınız için "konuşsuz" SFP+ transceivers gönderdiniz. Onları eklersiniz ve... hiçbir şey. Hiçbir bağlantı ışığı yok. Uyumluluk hatası. Ya da daha kötüsü: intermittent, bu maliyetin saatlerini gider.</p>
+<p>Bu kılavuz size yardımcı olur:</p>
+<ul>
+<li>Uygulamanız için gerekli transceiver seçin</li>
+<li>Bağlantıların çalışmasını sağlamak için optik güç bütçelerini hesaplayın</li>
+<li>Tek mod vs. multimode fiber fiber</li>
+<li>Problemshoot optik bağlantı sorunları etkin bir şekilde</li>
+<li>OEM vs. uyumlu transceivers hakkında bilgilendirilmiş kararlar verin.</li>
+</ul>
+</div>
+<h2>Fiber Optik Temeller</h2>
+<h3>Fiber Optik Nasıl Çalışır</h3>
+<p>Fiber optik kablolar verileri bir cam veya plastik çekirdek ile ışık pulları olarak iletir. Işık, özü ile sınırlı  Ana ve cladding arasındaki sınır (daha düşük bir refraktif indekse sahiptir).</p>
+<div class="comparison-grid">
+<div class="comparison-card">
+<h4>Single-Mode Fiber (SMF)</h4>
+<div class="fiber-spec"><strong>Core Boyut:</strong><br/> 125 μm<strong>Wavelong:</strong><br/> Bir ışık yolu<strong>Mesafe:</strong><br/> Yüksek transceiver maliyeti<strong>Renk:</strong></div>
+<p><strong>Vakayı kullanın:</strong></p>
+</div>
+<div class="comparison-card">
+<h4>Multimode Fiber (MMF)</h4>
+<div class="fiber-spec"><strong>Core Boyut:</strong><br/> 125 μm<strong>Wavelong:</strong><br/> Birden fazla ışık yolları<strong>Mesafe:</strong><br/> Alt transceiver maliyeti<strong>Renk:</strong></div>
+<p><strong>Vakayı kullanın:</strong></p>
+</div>
+</div>
+<h3>Multimode Fiber Tipi</h3>
+<table>
+<thead>
+<tr>
+<th>Tipi Tipi Tipi Tipi</th>
+<th>Core/Cladding</th>
+<th>Band Wide @ 850nm</th>
+<th>10G Distance</th>
+<th>40G/100G Uzaktan</th>
+<th>ceket Renk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OM1</strong></td>
+<td>62.5 /125 μm</td>
+<td>200 MHz·km</td>
+<td>33m</td>
+<td>desteklenmedi</td>
+<td>Portakal</td>
+</tr>
+<tr>
+<td><strong>OM2</strong></td>
+<td>50/125 μm</td>
+<td>500 MHz·km</td>
+<td>82m</td>
+<td>Not supported</td>
+<td>Orange</td>
+</tr>
+<tr>
+<td><strong>OM3</strong></td>
+<td>50/125 µm</td>
+<td>2000 MHz·km</td>
+<td>300m</td>
+<td>100m (40G/100G SRG SR 4) 4) 4)</td>
+<td>Aqua Aqua Aqua</td>
+</tr>
+<tr>
+<td><strong>OM4</strong></td>
+<td>50/125 µm</td>
+<td>4700 MHz·km</td>
+<td>400m</td>
+<td>150m (40G/100G SRG SR 4) 4) 4)</td>
+<td>Aqua</td>
+</tr>
+<tr>
+<td><strong>OM5</strong></td>
+<td>50/125 µm</td>
+<td>4700 MHz·km @ 850nm2470 MHz·km @ 950nm</td>
+<td>400m</td>
+<td>150m</td>
+<td>Lime Green</td>
+</tr>
+</tbody>
+</table>
+<div class="warning-box"><strong>Önemli:</strong></div>
+<h2>Transceiver Form Faktörleri</h2>
+<table>
+<thead>
+<tr>
+<th>Form Faktör</th>
+<th>Hız Aralığı</th>
+<th>Fiziksel Boyut</th>
+<th>Durum durumu</th>
+<th>Notlar Notlar Notlar Notlar Not Notlar Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Not Notlar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GBIC</strong></td>
+<td>1 Gbps</td>
+<td>Büyük (eski tasarım)</td>
+<td>Mirası</td>
+<td>SFP tarafından değiştirildi, nadiren kullanılır</td>
+</tr>
+<tr>
+<td><strong>SFP</strong></td>
+<td>100 Mbps - 1 Gbps</td>
+<td>Küçük Form- faktörlü</td>
+<td>Şimdiki akım</td>
+<td>En yaygın 1G transceiver</td>
+</tr>
+<tr>
+<td><strong>SFP+</strong></td>
+<td>10 Gbps</td>
+<td>Aynısı SFP</td>
+<td>Current</td>
+<td>10G için gelişmiş SFP, 1G ile uyumlu değil</td>
+</tr>
+<tr>
+<td><strong>SFP28</strong></td>
+<td>25 Gbps</td>
+<td>Same as SFP</td>
+<td>Current</td>
+<td>25G sunucusunda kullanılır</td>
+</tr>
+<tr>
+<td><strong>QSFP</strong></td>
+<td>40 Gbps (4×10G)</td>
+<td>Quad SFP (4 kanal)</td>
+<td>Current</td>
+<td>4×10G'ye ayrılabilir</td>
+</tr>
+<tr>
+<td><strong>QSFP+</strong></td>
+<td>40 Gbps</td>
+<td>Quad SFP</td>
+<td>Current</td>
+<td>Geliştirilmiş QSFP</td>
+</tr>
+<tr>
+<td><strong>QSFP28</strong></td>
+<td>100 Gbps (4×25G)</td>
+<td>Quad SFP</td>
+<td>Current</td>
+<td>4×25G veya 2×50G'ye ayrılabilir</td>
+</tr>
+<tr>
+<td><strong>QSFP56</strong></td>
+<td>200 Gbps (4×50G)</td>
+<td>Quad SFP</td>
+<td>Current</td>
+<td>PAM4 modulation</td>
+</tr>
+<tr>
+<td><strong>QSFP-DDD</strong></td>
+<td>400 Gbps (8×50G)</td>
+<td>Çiftlik (8 kanal)</td>
+<td>Current</td>
+<td>Backward QSFP28 ile uyumlu</td>
+</tr>
+<tr>
+<td><strong>OSFP</strong></td>
+<td>400-800 Gbps</td>
+<td>Büyük form faktörü</td>
+<td>Gelişen ilerleme</td>
+<td>QSFP-DDDD</td>
+</tr>
+</tbody>
+</table>
+<h2>Hız ve Mesafe Matrix</h2>
+<h3>1 Gigabit Ethernet (1000BASE-X)</h3>
+<table>
+<thead>
+<tr>
+<th>Standart Standart Standart Standart</th>
+<th>Fiber Type</th>
+<th>Wavelong</th>
+<th>Max Distance</th>
+<th>Vaka Kullanımı</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1000BASE-SX</strong></td>
+<td>MMF (OM1-OM4)</td>
+<td>850nm</td>
+<td>220m (OM1), 550m (OM2-OM4)</td>
+<td>Bina backrot</td>
+</tr>
+<tr>
+<td><strong>1000BASE-LX</strong></td>
+<td>SMF veya MMF</td>
+<td>1310nm</td>
+<td>10 km (SMF), 550m (MMF)</td>
+<td>Kampüs arka kemiği</td>
+</tr>
+<tr>
+<td><strong>1000</strong></td>
+<td>SMF</td>
+<td>1550nm</td>
+<td>70-120 km</td>
+<td>Metro/WAN bağlantıları</td>
+</tr>
+</tbody>
+</table>
+<h3>10 Gigabit Ethernet (10GBASE-X)</h3>
+<table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Fiber Type</th>
+<th>Wavelength</th>
+<th>Max Distance</th>
+<th>Use Case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>10GBASE-SR</strong></td>
+<td>MMF</td>
+<td>850nm</td>
+<td>26m (OM1), 82m (OM2), 300m (OM3), 400m (OM4)</td>
+<td>Raf-to-rack, datacenter</td>
+</tr>
+<tr>
+<td><strong>10GBASE-LR</strong></td>
+<td>SMF</td>
+<td>1310nm</td>
+<td>10 km</td>
+<td>Building-to-build</td>
+</tr>
+<tr>
+<td><strong>10GBASE-ER</strong></td>
+<td>SMF</td>
+<td>1550nm</td>
+<td>40 km</td>
+<td>Metro bağlantıları</td>
+</tr>
+<tr>
+<td><strong>10GBASE-ZR</strong></td>
+<td>SMF</td>
+<td>1550nm</td>
+<td>80 km</td>
+<td>WAN bağlantıları</td>
+</tr>
+</tbody>
+</table>
+<h3>25/40/100 Gigabit Ethernet</h3>
+<table>
+<thead>
+<tr>
+<th>Hız Hız Hız Hız</th>
+<th>Standard</th>
+<th>Fiber Type</th>
+<th>Max Distance</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>25G</strong></td>
+<td>25GBASE-SR</td>
+<td>MMF (OM3/OM4)</td>
+<td>70m (OM3), 100m (OM4)</td>
+<td>Server NICs</td>
+</tr>
+<tr>
+<td><strong>25G</strong></td>
+<td>25GBASE-LR</td>
+<td>SMF</td>
+<td>10 km</td>
+<td>Datacenter Interconnect</td>
+</tr>
+<tr>
+<td><strong>40G</strong></td>
+<td>40GBASE-SR4</td>
+<td>MMF (4 fiber)</td>
+<td>100m (OM3), 150m (OM4)</td>
+<td>MPO/MTP konektörü</td>
+</tr>
+<tr>
+<td><strong>40G</strong></td>
+<td>40GBASE-LR4</td>
+<td>SMF</td>
+<td>10 km</td>
+<td>WDM over duplex Fiber</td>
+</tr>
+<tr>
+<td><strong>100G</strong></td>
+<td>100GBASE-SR4</td>
+<td>MMF (4 fibers)</td>
+<td>70m (OM3), 100m (OM4)</td>
+<td>Datacenter omurga</td>
+</tr>
+<tr>
+<td><strong>100G</strong></td>
+<td>100GBASE-LR4</td>
+<td>SMF</td>
+<td>10 km</td>
+<td>ZhengDM 4 dalga</td>
+</tr>
+<tr>
+<td><strong>100G</strong></td>
+<td>100GBASE-ER4</td>
+<td>SMF</td>
+<td>40 km</td>
+<td>Long haul</td>
+</tr>
+</tbody>
+</table>
+<h2>Doğrudan Bakır (DAC) Kablolar</h2>
+<p>Bir raf veya bitişik raflar arasında çok kısa mesafeler için, bakır Direkt Ata Kablolar (DAC) optik transceivers'tan daha uygun maliyetlidir.</p>
+<div class="comparison-grid">
+<div class="comparison-card">
+<h4>Pasif DAC</h4>
+<p><strong>Uzunluk:</strong></p>
+<p><strong>Güç:</strong></p>
+<p><strong>Maliyet:</strong></p>
+<p><strong>Vakayı kullanın:</strong></p>
+<p><strong>Pros:</strong></p>
+<p><strong>Ekler:</strong></p>
+</div>
+<div class="comparison-card">
+<h4>Aktif DAC</h4>
+<p><strong>Uzunluk:</strong></p>
+<p><strong>Güç:</strong></p>
+<p><strong>Maliyet:</strong></p>
+<p><strong>Vakayı kullanın:</strong></p>
+<p><strong>Pros:</strong></p>
+<p><strong>Ekler:</strong></p>
+</div>
+<div class="comparison-card">
+<h4>Aktif Optik Kablo (AOC)</h4>
+<p><strong>Uzunluk:</strong></p>
+<p><strong>Güç:</strong></p>
+<p><strong>Maliyet:</strong></p>
+<p><strong>Vakayı kullanın:</strong></p>
+<p><strong>Pros:</strong></p>
+<p><strong>Ekler:</strong></p>
+</div>
+</div>
+<div class="info-box">
+<h3>DAC vs. Fiber Kullanımı:</h3>
+<ul>
+<li><strong>< 7m:</strong></li>
+<li><strong>7-15m:</strong></li>
+<li><strong>> 15m:</strong></li>
+<li><strong>Esnekliğe ihtiyaç vardır:</strong></li>
+<li><strong>Yüksek EMI ortamı:</strong></li>
+</ul>
+</div>
+<h2>Optik Güç Bütçe Hesaplama</h2>
+<p>Optik güç bütçesi, bir fiber bağlantının güvenilir bir şekilde çalışacağını belirler. vericinin tüm kayıpların üstesinden gelmek için yeterli güce sahip olmasını ve hala alıcının hassasiyet koşullarını karşılamak zorundasınız.</p>
+<div class="calculation-box">
+<h3>Power Budget Formula Formula Formula Formula Formula Formula</h3>
+<div class="formula">Power Budget (dB) = TX Power (dBm) - RX Hassasiyet (dBm)
+
+Margin (dB) = Güç Bütçesi - Toplam Kayıp
+
+Total Lost = Fiber Kayıp + Gürültü Kayıp + Splice Kayıp + Güvenlik Margin
+ </div>
+<h3>Örnek Hesaplama: 10GBASE-LR over 5km</h3>
+<div class="formula"><strong>Verilen:</strong><strong>Hesaplama:</strong><strong>Margin = 11 dB - 6.75 dB = 4.25 dB</strong></div>
+</div>
+<div class="success-box">
+<h3>Dikkat Kuralı: Link Margin</h3>
+<ul>
+<li><strong>> 3 dB:</strong></li>
+<li><strong>1-3 dB:</strong></li>
+<li><strong>0-1 dB:</strong></li>
+<li><strong>< 0 dB:</strong></li>
+</ul>
+</div>
+<h3>Tipik Kayıp Değerleri</h3>
+<table>
+<thead>
+<tr>
+<th>Bitirme</th>
+<th>Tipik kayıplar</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SMF @ 1310nm</td>
+<td>0.35 dB/km</td>
+<td>1550nm (0.25 dB/km)</td>
+</tr>
+<tr>
+<td>SMF @ 1550nm</td>
+<td>0.25 dB/km</td>
+<td>Uzun mesafe için tercih ederim</td>
+</tr>
+<tr>
+<td>MMF @ 850nm (OM3/OM4)</td>
+<td>3.0 dB/km</td>
+<td>SMF'den daha yüksek kayıplar</td>
+</tr>
+<tr>
+<td>LC/SC© (te)</td>
+<td>0.3-0.5 dB</td>
+<td>Proper temizliği temel</td>
+</tr>
+<tr>
+<td>LC/SC© (dirty)</td>
+<td>1.0-3.0+ dB</td>
+<td>Bağlantı başarısızlığına neden olabilir</td>
+</tr>
+<tr>
+<td>MPO/MTP©</td>
+<td>0,5-0.75</td>
+<td>12 veya 24 fiber dizi</td>
+</tr>
+<tr>
+<td>Fusion Splice</td>
+<td>0.05-0.1 dB</td>
+<td>Sürekli, çok düşük kayıp</td>
+</tr>
+<tr>
+<td>Mekanik Splice</td>
+<td>0.2-0.5 dB</td>
+<td>füzyondan daha yüksek kaybı</td>
+</tr>
+<tr>
+<td>Patch Panel</td>
+<td>0.5-0.75 dB</td>
+<td>2 konektör (in + out)</td>
+</tr>
+<tr>
+<td>Bend kaybı (geçmiş bükücü)</td>
+<td>0.5-2.0+ dB</td>
+<td>En az virajlı yarıçap</td>
+</tr>
+</tbody>
+</table>
+<h2>Troubleshooting Optical Link Issues</h2>
+<h3>Common Symptom: No Link / No Light</h3>
+<div class="troubleshooting-step">
+<h4>Adım 1: Fiziksel Bağlantıyı Ver</h4>
+<ul>
+<li>Transceivers limanlarda tamamen oturuyor mu?</li>
+<li>Fiber kablolar TX/RX portlarını düzeltmeye bağlı mı?</li>
+<li>TX bir sonda → RX diğer ucunda (çoğunlukla bağlantı)</li>
+</ul>
+</div>
+<div class="troubleshooting-step">
+<h4>2. Adım: Transceiver Uyumluluk</h4>
+<div class="command-box"># Cisco
+show envanter
+Gösteri arabirimleri transceiveriver
+
+# Look for:
+# - Transceiver tespit edildi mi?
+# - "Cisco Uyumlu" veya satıcı adı
+# - Herhangi bir hata mesajı?
+ </div>
+</div>
+<div class="troubleshooting-step">
+<h4>3. Adım: Inspect Optical Power Levels (DOM/DDM)</h4>
+<p>Dijital Optik İzleme (DOM) veya Dijital Teşhis İzleme (DDM) gerçek zamanlı optik güç gösterir:</p>
+<div class="command-box"># Cisco
+Gösteri arabirimleri transceiver detay
+
+# Look for:
+# TX Power: spec içinde olmalıdır (e.g., -3 dBm 10GBASE-LR)
+# RX Power: RX duyarlılığının üstünde olmalıdır (e.g., > -14 dBm)
+
+# Örnek Çıktı:
+Gi1/0/1
+Sıcaklık: 35.5 C
+Gerilim: 3.25 V
+TX Power: -2.8 dBm ← Transmit gücü (kücre yakın olmalı)
+RX Power: -8.5 dBm ← Güç alın (görüntü > hassasiyet)
+ </div>
+<h4>Güç Seviyelerini Yorum:</h4>
+<table>
+<thead>
+<tr>
+<th>RX Power</th>
+<th>Status</th>
+<th>Eylem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal aralık içinde</td>
+<td>Good</td>
+<td>Hiçbir eylem gerekli değildi</td>
+</tr>
+<tr>
+<td>Çok düşük (near duyarlılığı)</td>
+<td>Uyarı</td>
+<td>Temiz konektörler, virajlar / kırışıklar için kontrol edin</td>
+</tr>
+<tr>
+<td>Aşağıda hassasiyet</td>
+<td>Eleştirel</td>
+<td>Link çalışmayacak - fiber yolu kontrol et</td>
+</tr>
+<tr>
+<td>Çok yüksek (> 3 dBm)</td>
+<td>⚠️ Warning</td>
+<td>Çok fazla güç, aurate alıcıyı ( fiber ile birlikte, kısa DAC ile daha yaygın) karşılayabilir.</td>
+</tr>
+<tr>
+<td>Hayır</td>
+<td>❌ Critical</td>
+<td>Hiçbir ışık aldı - kontrol kablosu, TX transceiver, fiber süreklilik</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="troubleshooting-step">
+<h4>Adım 4: Temiz Fiber</h4>
+<p><strong>Bu, fiber problemlerin #1 nedenidir!</strong></p>
+<div class="danger-box"><strong>Asla temizlik atmayın!</strong></div>
+<p><strong>Proper Temizlik Prosedürü:</strong></p>
+<ol>
+<li>Doğru fiber temizleme kitini kullanın (siz silinir, temizlik kalemi veya cassette)</li>
+<li>Temiz BOTH, fiber kablo kablonun sonları</li>
+<li>Temiz transceiver limanları (sağlık çubuğu veya sıkıştırılmış hava)</li>
+<li>NEVER touch fiber parmaklarla biter</li>
+<li>NEVER ağızla konektörlere üfledi (moisture kirliliği)</li>
+<li>Mevcut varsa fiber mikroskop ile ilgili</li>
+</ol>
+</div>
+<div class="troubleshooting-step">
+<h4>Adım 5: Bilinen İyi Bileşenleriyle Test</h4>
+<ul>
+<li>Swap transceivers bilinen çalışma yedekleri ile</li>
+<li>Farklı fiber kablo ile test (belki mümkünse)</li>
+<li>Farklı limanda transceiver deneyin</li>
+</ul>
+</div>
+<div class="troubleshooting-step">
+<h4>Adım 6: Optik Güç Ölçümü / Işık Kaynağı Kullanımı</h4>
+<p>Profesyonel sorun giderme için, uygun test ekipmanını kullanın:</p>
+<ul>
+<li><strong>Optik Güç Ölçümü:</strong></li>
+<li><strong>Işık Kaynağı:</strong></li>
+<li><strong>Görsel Hata Locator (VFL):</strong></li>
+<li><strong>OTDR:</strong></li>
+</ul>
+</div>
+<h3>Common Symptom: Intermittent Link Drops</h3>
+<div class="troubleshooting-step">
+<h4>Olası Sebepler:</h4>
+<ul>
+<li><strong>Marginal optik güç:</strong></li>
+<li><strong>Sıcaklık dalgalanmaları:</strong></li>
+<li><strong>Kirli konektörler:</strong></li>
+<li><strong>Hasarlı fiber:</strong></li>
+<li><strong>Transceiver uyumluluğu:</strong></li>
+</ul>
+<h4>Tanık Adımlar:</h4>
+<ol>
+<li>RX gücünü zamanla izleyin - dalgalanıyor mu?</li>
+<li>Sıcaklık okumaları - transceiver aşırı ısıtma mı?</li>
+<li>CRC hataları veya çerçeve hataları arayın (fiziksel tabaka sorunları)</li>
+<li>Görünen hasar, sıkı virajlar veya stres noktaları</li>
+<li>Transceiver insertion/removal mesajları için syslog</li>
+</ol>
+</div>
+<h2>Satıcı Uyumluluk: OEM vs. Uyumlu Transceivers</h2>
+<h3>Uyumluluk Dilemma</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>OEM (Cisco/Juniper/ etc.)</th>
+<th>Uyumlu (3. Parti)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Fiyatı</strong></td>
+<td>(500-2000+)</td>
+<td>(50-300)</td>
+</tr>
+<tr>
+<td><strong>Uyumluluk</strong></td>
+<td>Garantili</td>
+<td>, Genellikle çalışır, bazı risk</td>
+</tr>
+<tr>
+<td><strong>Garanti Desteği</strong></td>
+<td>Full satıcı desteği</td>
+<td>Garantiyi (vendor- independent)</td>
+</tr>
+<tr>
+<td><strong>Firmware Updates</strong></td>
+<td>Desteklendi</td>
+<td>uyumluluk kırabilir</td>
+</tr>
+<tr>
+<td><strong>Kalite Kontrolü</strong></td>
+<td>Rigorous test</td>
+<td>Varies Tarafından satıcılar</td>
+</tr>
+<tr>
+<td><strong>DOM/DDM</strong></td>
+<td>Her zaman destekledi</td>
+<td>genellikle desteklendi</td>
+</tr>
+</tbody>
+</table>
+<h3>Risk vs. Ödül Analizi Analizi</h3>
+<div class="success-box">
+<h4>Uyumlu Transceivers için düşük risk:</h4>
+<ul>
+<li>Datacenter server bağlantıları (önetici olmayan, değiştirilmesi kolay)</li>
+<li>Lab/test ortamlar</li>
+<li>Maliyet tasarruflarının önemli (100+ transceivers) olduğu büyük dağıtımlar</li>
+<li>Access katmanı anahtarları (önden daha eleştirel)</li>
+<li>saygın uyumlu satıcılar kullanırken (FS.com, 10Gtek, Fiberstore)</li>
+</ul>
+</div>
+<div class="warning-box">
+<h4>Yüksek Risk - OEM düşünün:</h4>
+<ul>
+<li>Core network altyapısı (miyönetici)</li>
+<li>WAN uzak sitelere bağlantıları (bunun değiştirilmesi için gereksiz)</li>
+<li>Satıcı desteği kritik olduğunda (TAC 3. parti optikleriyle sorunları desteklemeyecektir)</li>
+<li>Katı uyumluluk gereksinimleri ile çevreler</li>
+<li>Güç bütçesinin sıkı olduğu uzun mesafe bağlantıları</li>
+</ul>
+</div>
+<h3>Uyumlu Transceiver En İyi Uygulamaları</h3>
+<ol>
+<li><strong>saygın satıcılardan satın alın</strong></li>
+<li><strong>Test iyice test etmek</strong></li>
+<li><strong>OEM yedekleri tutun</strong></li>
+<li><strong>Check uyumluluk veritabanı</strong></li>
+<li><strong>DOM/DDM desteği</strong></li>
+<li><strong>Ne kullandığınızı Doküman</strong></li>
+</ol>
+<h2>Common Hatalar ve Them Nasıl Kaçırılır</h2>
+<div class="danger-box">
+<h3>Hata #1: 850nm kullanarak SMF ile Optik</h3>
+<p><strong>Neden başarısız oluyor:</strong></p>
+<p><strong>Çözüm:</strong></p>
+</div>
+<div class="danger-box">
+<h3>Hata #2: DAC Cable Length Ratings</h3>
+<p><strong>Neden başarısız oluyor:</strong></p>
+<p><strong>Çözüm:</strong></p>
+</div>
+<div class="danger-box">
+<h3>Hata #3: Patch Panel için Muhasebe Değil</h3>
+<p><strong>Neden başarısız oluyor:</strong></p>
+<p><strong>Çözüm:</strong></p>
+</div>
+<div class="danger-box">
+<h3>Hata #4: Bend Radius Hakkında unutun</h3>
+<p><strong>Neden başarısız oluyor:</strong></p>
+<p><strong>Çözüm:</strong></p>
+</div>
+<div class="danger-box">
+<h3>Hata #5: Kabul etmeden OM3 ve OM4'ü karıştırın</h3>
+<p><strong>Neden başarısız olabilir:</strong></p>
+<p><strong>Çözüm:</strong></p>
+</div>
+<h2>Maliyet Optimizasyon Stratejileri</h2>
+<h3>Her Teknolojisi Ne Zaman Kullanılır</h3>
+<table>
+<thead>
+<tr>
+<th>Mesafe</th>
+<th>Teknoloji Teknolojisi</th>
+<th>Tipik Maliyet</th>
+<th>En İyi Kullanım Vakası</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-7m</td>
+<td>Pasif DAC</td>
+<td>20-50</td>
+<td>Top of raf to omurga (same row)</td>
+</tr>
+<tr>
+<td>7-15m</td>
+<td>Aktif DAC</td>
+<td>100-200</td>
+<td>Across multiple Rafs</td>
+</tr>
+<tr>
+<td>15-100m</td>
+<td>MMF (SR) + AOC seçeneği</td>
+<td>150-400 $</td>
+<td>Bina içinde, datacenter satırları</td>
+</tr>
+<tr>
+<td>100-300m</td>
+<td>MMF (OM3/OM4)</td>
+<td>200-500</td>
+<td>Building backbone</td>
+</tr>
+<tr>
+<td>300m-10km</td>
+<td>SMF (LR)</td>
+<td>300-800</td>
+<td>Kampüs, metro</td>
+</tr>
+<tr>
+<td>10-40km</td>
+<td>SMF (ER)</td>
+<td>$800-2000</td>
+<td>Metro, WAN</td>
+</tr>
+<tr>
+<td>> 40km</td>
+<td>SMF (ZR/DWDM)</td>
+<td>2000-5000+</td>
+<td>Long haul, taşıyıcı</td>
+</tr>
+</tbody>
+</table>
+<h3>The Breakout Cables for Cost Savings</h3>
+<div class="info-box">
+<p><strong>Örnek: Örnek:</strong></p>
+<p><strong>Tasarruf:</strong></p>
+<p><strong>Vakayı kullanın:</strong></p>
+</div>
+<h2>Future-Proofing Thinkations</h2>
+<h3>Yeni Kurulumlar için Fiber Seçimi</h3>
+<ul>
+<li><strong>OM4 veya OM5 MMF için:</strong></li>
+<li><strong>SMF herhangi bir şey için > 300m:</strong></li>
+<li><strong>Ekstra karanlık fiber çalıştırın:</strong></li>
+<li><strong>MPO/MTP gövdelerini kullanın:</strong></li>
+</ul>
+<h2>Özet Checklist</h2>
+<div class="success-box">
+<h3>✓ Transceivers'i seçin</h3>
+<ul>
+<li>Fiber tipine Maçboyu (850nm=MMF, 1310/1550nm=SMF)</li>
+<li>Mesafe spesifikasyonu ihtiyaçlarınızı karşılıyor</li>
+<li>Kontrol form faktörü uyumluluğu (SFP, SFP+, QSFP, vb.)</li>
+<li>Güç bütçesini hesaplamak - olumlu marj sağlamak</li>
+<li>Maliyeti düşünün: DAC < MMF < SMF (SR) < SMF (LR) < SMF (ER)</li>
+</ul>
+<h3>✓ installation</h3>
+<ul>
+<li>Bağlanmadan önce tüm konektörleri temizleyin</li>
+<li>En az viraj yarıyı takip et</li>
+<li>Her lifin her iki ucu da biter</li>
+<li>Doküman transceiver modelleri ve yerleri</li>
+</ul>
+<h3>✓ Troubleshooting</h3>
+<ul>
+<li>İlk önce fiziksel bağlantı kontrol edin (always!)</li>
+<li>Değiştirilen transceiver'i değiştirin</li>
+<li>Duran güç seviyelerini kontrol edin (DOM/DDM)</li>
+<li>Temiz konektörler (en yaygın düzeltme)</li>
+<li>Bilinen iyi bileşenlerle test</li>
+</ul>
+</div>
+<h2>Sonuç Sonuç Sonuç Sonuç</h2>
+<p>Fiber optikler modern ağların arka kemiğidir, ancak fizik, özellikler ve uygun yükleme teknikleri hakkında anlayış gerektirir. Bu makaledeki yönergeleri takip ederek - güç bütçelerini hesaplayarak, uygulamanız için uygun transceivers seçerek ve sistematik olarak sorun - güvenilir, yüksek performanslı optik ağları inşa edebilirsiniz.</p>
+<p><strong>Key Takeaways:</strong></p>
+<ul>
+<li>SMF uzun mesafe için (> 300m), MMF kısa mesafe için</li>
+<li>Yeni MMF yüklemeleri için OM4 veya OM5 kullanın</li>
+<li>DAC için < 7m en ucuz seçenektir</li>
+<li>Her zaman dağıtımdan önce güç bütçesini hesaplayın</li>
+<li>Temiz konektörler fiber problemlerin %80'ini çözer</li>
+<li>DOM/DDM izleme, sorun giderme için gereklidir</li>
+<li>Uyumlu transceivers iyi çalışır, ancak iyice test edin</li>
+</ul>
+<hr style="margin-top: 40px;"/>
+<p style="text-align: center; color: #6c757d;"><em>Son Güncelleme: 2 Şubat 2026 | Yazar: Baud9600 Teknik Ekip</em></p>
+</div>

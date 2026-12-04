@@ -1,0 +1,201 @@
+.. заглавие: Инструмент за прогнозно радиочестотно моделиране
+.. охлюв: инструмент за предсказуемо-rf-моделиране
+.. дата: 2025-12-29 16:00:00 UTC
+.. тагове: работа в мрежа, калкулатор, инструмент, wifi, rf, безжична връзка
+.. категория:
+.. връзка:
+.. описание: Професионален инструмент за WiFi RF моделиране и проучване на обекти за планиране на внедряване на безжични мрежи
+.. тип: текст
+<link href="/assets/css/rf-modeling-tool.css" rel="stylesheet"/>
+ВЪНШНА МАСА: Странична лента | Площ на платното
+<table class="rf-outer-table">
+<tr>
+ЛЯВА СТРАНИЧНА ЛЕНТА (250px фиксирана ширина)
+<td class="rf-sidebar-cell">
+<div class="rf-sidebar-title">RF инструмент за моделиране</div>
+<div class="rf-sidebar-subtitle">Предсказуемо WiFi покритие</div>
+Раздел за качване
+<div class="rf-section" id="uploadSection">
+<div class="rf-section-title">Качване на етажен план</div>
+<div class="rf-upload-area" id="uploadArea">
+<div class="rf-upload-icon">📁</div>
+<div class="rf-upload-text">Кликнете, за да качите етажен план</div>
+<div class="rf-upload-hint">(PNG, JPG или PDF)</div>
+</div>
+<input accept="image/*,.pdf" id="floorPlanInput" style="display: none;" type="file"/>
+</div>
+Секция за калибриране
+<div class="rf-section" id="calibrationSection">
+<div class="rf-section-title">Калибриране на скалата</div>
+<div class="rf-form-group">
+<label class="rf-label" for="calibrationDistance">Известно разстояние</label>
+<input class="rf-input" id="calibrationDistance" min="0" placeholder="Enter distance" step="0.1" type="number"/>
+</div>
+<div class="rf-form-group">
+<label class="rf-label" for="calibrationUnit">единица</label>
+<select class="rf-select" id="calibrationUnit">
+<option value="feet">Крака</option>
+<option value="meters">Метри</option>
+</select>
+</div>
+<button class="rf-btn rf-btn-primary" disabled="" id="startCalibrationBtn">Стартиране на калибриране</button>
+<span class="rf-hint">Щракнете върху две точки на етажния план, за да зададете мащаб</span>
+</div>
+Секция за свойства на AP
+<div class="rf-section" id="apPropertiesSection" style="display: none;">
+<div class="rf-section-title">Свойства на точката за достъп</div>
+<div class="rf-form-group">
+<label class="rf-label">Име</label>
+<input class="rf-input" id="apName" placeholder="AP Name" type="text"/>
+</div>
+<div class="rf-slider-group">
+<label class="rf-slider-label">TX мощност<span class="rf-slider-value" id="txPowerValue">20</span>dBm</label>
+<input class="rf-slider" id="txPower" max="30" min="0" step="1" type="range" value="20"/>
+</div>
+<div class="rf-slider-group">
+<label class="rf-slider-label">печалба<span class="rf-slider-value" id="gainValue">4</span>dBi</label>
+<input class="rf-slider" id="gain" max="20" min="0" step="0.5" type="range" value="4"/>
+</div>
+<div class="rf-form-group">
+<label class="rf-label">Честота</label>
+<select class="rf-select" id="frequency">
+<option value="2400">2,4 GHz</option>
+<option selected="" value="5000">5 GHz</option>
+<option value="6000">6 GHz</option>
+</select>
+</div>
+<div class="rf-slider-group" id="orientationGroup" style="display: none;">
+<label class="rf-slider-label">Ориентация<span class="rf-slider-value" id="orientationValue">0</span>°
+          </label>
+<input class="rf-slider" id="orientation" max="360" min="0" step="5" type="range" value="0"/>
+</div>
+<div class="rf-slider-group" id="beamwidthGroup" style="display: none;">
+<label class="rf-slider-label">Ширина на лъча<span class="rf-slider-value" id="beamwidthValue">360</span>°
+          </label>
+<input class="rf-slider" id="beamwidth" max="360" min="30" step="5" type="range" value="360"/>
+</div>
+<button class="rf-btn rf-btn-primary" id="applyAPBtn">Прилагане на промените</button>
+<button class="rf-btn rf-btn-danger" id="deleteAPBtn">Изтриване на AP</button>
+</div>
+Секция за симулация
+<div class="rf-section" id="simulationSection">
+<div class="rf-section-title">RF симулация</div>
+<div style="margin-bottom: 10px;">
+<label style="display: block; margin-bottom: 5px;">
+<input id="showHeatmap" style="margin-right: 5px;" type="checkbox"/>Показване на топлинна карта на покритието</label>
+</div>
+<button class="rf-btn rf-btn-primary" id="regenerateHeatmapBtn" style="margin-bottom: 10px; width: 100%;">🔄 Регенериране на топлинна карта</button>
+<div class="rf-slider-group">
+<label class="rf-slider-label">Разделителна способност на мрежата<span class="rf-slider-value" id="gridResValue">20</span>px</label>
+<input class="rf-slider" id="gridResolution" max="50" min="10" step="5" type="range" value="20"/>
+</div>
+<div class="rf-slider-group">
+<label class="rf-slider-label">Минимален сигнал<span class="rf-slider-value" id="minSignalValue">-85</span>dBm</label>
+<input class="rf-slider" id="minSignal" max="-60" min="-100" step="5" type="range" value="-85"/>
+</div>
+<div style="margin-top: 10px; font-size: 11px; color: #6c757d;">
+<div><strong>Легенда:</strong></div>
+<div style="display: flex; align-items: center; margin-top: 3px;">
+<span style="display: inline-block; width: 40px; height: 12px; background: linear-gradient(to right, #ff0000, #ffff00, #00ff00); border: 1px solid #ccc;"></span>
+<span style="margin-left: 5px;">Слаб → Силен</span>
+</div>
+</div>
+</div>
+Преглед на раздела за контроли
+<div class="rf-section" id="viewControlsSection">
+<div class="rf-section-title">Преглед на контроли</div>
+<div style="display: flex; gap: 5px; margin-bottom: 10px;">
+<button class="rf-btn rf-btn-secondary" id="zoomInBtn" style="flex: 1;">➕ Увеличаване</button>
+<button class="rf-btn rf-btn-secondary" id="zoomOutBtn" style="flex: 1;">➖ Намаляване</button>
+</div>
+<button class="rf-btn rf-btn-secondary" id="resetViewBtn" style="width: 100%; margin-bottom: 10px;">🔄 Нулиране на изгледа</button>
+<div style="font-size: 11px; color: #6c757d;">
+<div><strong>мащабиране:</strong> <span id="zoomLevel">100%</span></div>
+<div style="margin-top: 5px;">
+<strong>контроли:</strong><br/>• Колело на мишката за мащабиране<br/>• Интервал + плъзгане за панорамиране<br/>• Средна мишка за панорамиране</div>
+</div>
+</div>
+</td>
+ДЯСНА ОБЛАСТ НА ПЛАТНОТО
+<td class="rf-canvas-cell">
+ВГНЕДЕНА МАСА: 3x3 мрежа за линийки и платно
+<table class="rf-ruler-table">
+<tr>
+Горен ляв ъгъл
+<td class="rf-ruler-corner"></td>
+Топ владетел
+<td class="rf-ruler-top" id="rulerTop"></td>
+Горен десен ъгъл
+<td class="rf-ruler-corner"></td>
+</tr>
+<tr>
+Ляв владетел
+<td class="rf-ruler-left" id="rulerLeft"></td>
+ПЛАТНО в центъра
+<td class="rf-canvas-container">
+<canvas height="600" id="rfCanvas" width="800"></canvas>
+</td>
+Десен владетел
+<td class="rf-ruler-right" id="rulerRight"></td>
+</tr>
+<tr>
+Долен ляв ъгъл
+<td class="rf-ruler-corner"></td>
+Долна линийка
+<td class="rf-ruler-bottom" id="rulerBottom"></td>
+Долен десен ъгъл
+<td class="rf-ruler-corner"></td>
+</tr>
+</table>
+Лента на състоянието под вложената таблица
+<div class="rf-status-bar">
+<span class="rf-status-left">
+<span id="statusText">Готово – качете етажен план, за да започнете</span>
+<span class="rf-mode-indicator inactive" id="wallModeIndicator">Стенен режим: ИЗКЛ. (Натиснете W)</span>
+</span>
+<span class="rf-status-right" id="cursorPosition">X: 0, Y: 0</span>
+</div>
+</td>
+ДЯСНА СТРАНИЧНА ЛЕНТА (250px фиксирана ширина)
+<td class="rf-right-sidebar-cell">
+<div class="rf-sidebar-title">Инструменти и материали</div>
+Хардуерен раздел
+<div class="rf-section" id="hardwareSection" style="display: none;">
+<div class="rf-section-title">Точки за достъп</div>
+<select class="rf-select" id="vendorFilter">
+<option value="all">Всички доставчици</option>
+</select>
+<div id="hardwareList" style="max-height: 400px; overflow-y: auto;">
+<div style="color: #6c757d; font-size: 12px;">Хардуерът се зарежда...</div>
+</div>
+<span class="rf-hint">Плъзнете и пуснете AP върху платно</span>
+</div>
+Секция за стенни материали
+<div class="rf-section" id="materialsSection">
+<div class="rf-section-title">Стенни материали</div>
+<div id="materialList">
+<div style="color: #6c757d; font-size: 12px;">Материалите се зареждат...</div>
+</div>
+<div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #dee2e6;">
+<label style="display: block; margin-bottom: 5px; font-size: 12px;">
+<input id="continuousDrawing" style="margin-right: 5px;" type="checkbox"/>Непрекъснато рисуване на стена</label>
+<label style="display: block; margin-bottom: 5px; font-size: 12px;">
+<input checked="" id="snapToEndpoints" style="margin-right: 5px;" type="checkbox"/>Прилепване към крайните точки на стената</label>
+<label style="display: block; margin-bottom: 5px; font-size: 12px;">
+<input id="wallSelectionMode" style="margin-right: 5px;" type="checkbox"/>Режим на избор (Щракнете за избор)</label>
+<div id="wallSelectionControls" style="margin-top: 10px;">
+<button class="rf-btn rf-btn-secondary" disabled="" id="copyWallsBtn" style="margin-bottom: 5px;">📋 Копиране на избраното (<span id="selectedWallCount">0</span>)
+            </button>
+<button class="rf-btn rf-btn-secondary" disabled="" id="pasteWallsBtn" style="margin-bottom: 5px;">📄 Залепете стени</button>
+<button class="rf-btn rf-btn-danger" disabled="" id="deleteWallsBtn" style="margin-bottom: 5px;">🗑️ Изтриване на избраното</button>
+</div>
+<div style="font-size: 10px; color: #6c757d; margin-top: 5px;">
+<strong>Стенен режим:</strong>Натиснете W<br/>
+<strong>Избор:</strong>Ctrl+Щракване за множествен избор<br/>
+<strong>Преки пътища:</strong>Ctrl+C (копиране), Ctrl+V (поставяне), Del (изтриване)</div>
+</div>
+</div>
+</td>
+</tr>
+</table>
+<script src="/assets/js/rf-modeling-tool.js"></script>

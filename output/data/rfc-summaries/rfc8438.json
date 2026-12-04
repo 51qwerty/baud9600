@@ -1,0 +1,20 @@
+{
+  "num": 8438,
+  "title": "This document adds a new capability called \"STATUS=SIZE\" to the Internet Message Access Protocol (IMAP). It allows retrieving the total storage size of a mailbox with a single STATUS command rather than retrieving and summing the sizes of all individual messages in that mailbox.",
+  "authors": [
+    "S. Bosch",
+    "Dovecot Oy"
+  ],
+  "date": "August 2018",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThe purpose of RFC 8438 is to introduce the STATUS=SIZE capability to the IMAP protocol, enabling clients to efficiently retrieve the total storage size of a mailbox in a single command. This addresses the inefficiency of current IMAP implementations, where determining mailbox size requires fetching the RFC822.SIZE of every message individually, which is resource-intensive and slow, especially for large mailboxes. The motivation is particularly strong for webmail clients and other clients that do not maintain local message state, which must frequently recompute mailbox sizes during user interactions. This enhancement improves user experience by enabling faster, more responsive quota and storage usage reporting.\n\nKey Concepts:  \nThe core innovation is the addition of a new SIZE data item to the IMAP STATUS command, which returns the total size of all messages in a mailbox. This capability is advertised via the STATUS=SIZE keyword in the server's CAPABILITY response. When combined with the LIST-STATUS capability, clients can simultaneously query the SIZE of multiple mailboxes using a single LIST command, significantly reducing round trips. The SIZE value represents the sum of the RFC822.SIZE of all messages in the mailbox, including headers and body, and is measured in octets.\n\nTechnical Details:  \nWhen the STATUS=SIZE capability is available, clients can issue a STATUS command with the SIZE data item to obtain the total mailbox size without fetching individual message sizes. The server computes the total size internally and returns it as part of the STATUS response. The response includes the SIZE attribute with the total size in octets, and the data is returned in a single server response. This mechanism is efficient and scalable, avoiding the need for clients to perform multiple FETCH requests and sum the results manually.\n\nChanges and Improvements:  \nRFC 8438 does not obsolete any prior RFCs but extends IMAP4rev1 (RFC 3501) and complements the LIST-STATUS (RFC 5161) and QUOTA (RFC 2087) capabilities. It improves upon the current practice of manual size aggregation by reducing network overhead, client processing, and latency. It provides a standardized, efficient solution for mailbox size retrieval, enhancing the usability of IMAP for clients that need to monitor or display mailbox storage usage without maintaining local message state.\n\nPractical Implications and Use Cases:  \nThis capability is especially beneficial for webmail applications, mobile clients, and quota management tools that need to display storage usage across multiple mailboxes in real time. It enables faster user interface updates and more efficient resource reporting, allowing users to identify large mailboxes quickly for cleanup. It also supports better integration with storage quota systems by providing granular size data beyond the scope of the QUOTAROOT command, making it a valuable tool for both end-user and system administration scenarios.",
+  "abstract": "Purpose and Motivation:  \nThe purpose of RFC 8438 is to introduce the STATUS=SIZE capability to the IMAP protocol, enabling clients to efficiently retrieve the total storage size of a mailbox in a single command. This addresses the inefficiency of current IMAP implementations, where determining mail...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC8438",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

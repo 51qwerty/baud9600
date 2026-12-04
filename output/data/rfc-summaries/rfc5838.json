@@ -1,0 +1,39 @@
+{
+  "num": 5838,
+  "title": "Support of Address Families in OSPFv3",
+  "authors": [
+    "A. Lindem",
+    "S. Mirtorabi",
+    "A. Roy",
+    "M. Barnes",
+    "R. Aggarwal"
+  ],
+  "date": "April 2010",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document introduces a mechanism to support multiple address families (AFs) in OSPFv3, including IPv4 unicast, IPv4 multicast, IPv6 multicast, and IPv6 unicast, by leveraging existing OSPFv3 instance functionality. The approach uses the Instance ID field in the OSPFv3 packet header to map each AF to a distinct OSPFv3 instance, avoiding the need for extensive protocol extensions and preserving backward compatibility.\n\nKey Concepts: The core idea is to associate each address family with a unique Instance ID range, enabling separate link state databases, neighbor adjacencies, and SPF computations per AF. The use of a new AF-bit in the OSPFv3 Options field allows routers to indicate support for non-IPv6 AFs, while the V6-bit is deprecated for non-IPv6 AFs. Existing LSAs are reused for prefix advertisement across AFs without modification.\n\nTechnical Details: The document assigns specific Instance ID ranges: 0–31 for IPv6 unicast, 32–63 for IPv6 multicast, 64–95 for IPv4 unicast, 96–127 for IPv4 multicast, and 128–255 for future use. OSPFv3 control packets continue to run over IPv6 using link-local addresses. The AF-bit in the Options field enables AF-specific processing, while the V6-bit is ignored in non-IPv6 AFs. Additional changes include handling next-hop calculation for IPv4 AFs, forwarding address behavior in AS-External-LSAs and NSSA-LSAs, and MTU specification in Database Description packets for non-IPv6 AFs. Virtual links are also supported with appropriate AF mapping.\n\nUpdates or Improvements: This document improves upon the original OSPFv3 specification (RFC 5340) by extending its support beyond IPv6 unicast to multiple address families, enabling OSPFv3 to serve as a unified routing protocol for both IPv4 and IPv6 networks. It simplifies implementation by reusing existing instance mechanisms and minimizes protocol complexity.\n\nPractical Implications: Network operators can now deploy a single OSPFv3 instance to manage routing for both IPv4 and IPv6 address families, reducing configuration complexity and operational overhead. This facilitates smoother IPv4/IPv6 coexistence and transition. The separation of per-AF databases enhances debugging and troubleshooting. However, it requires that IPv6 be enabled on all OSPFv3 links, even when not used for IPv6 routing, which may impact some deployment scenarios.",
+  "abstract": "Purpose and Motivation: This document introduces a mechanism to support multiple address families (AFs) in OSPFv3, including IPv4 unicast, IPv4 multicast, IPv6 multicast, and IPv6 unicast, by leveraging existing OSPFv3 instance functionality. The approach uses the Instance ID field in the OSPFv3 pac...",
+  "keywords": [
+    "OSPFv3",
+    "address family",
+    "Instance ID",
+    "IPv4",
+    "IPv6",
+    "multicast",
+    "routing protocol",
+    "link state database",
+    "SPF computation",
+    "LSA",
+    "forwarding address"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC5838",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": [
+    7949,
+    6969,
+    9454
+  ]
+}

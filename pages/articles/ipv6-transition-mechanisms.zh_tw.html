@@ -1,0 +1,127 @@
+<!--
+.. title: IPv6 Transition Mechanisms Reference
+.. slug: ipv6-transition-mechanisms
+.. date: 2026-04-07 12:00:00 UTC
+.. tags: ipv6, nat64, 464xlat, ds-lite, map-e, 6rd, transition, networking
+.. category: Articles
+.. link:
+.. description: Comparison and decision guide for IPv6 transition mechanisms — 6rd, DS-Lite, NAT64/DNS64, 464XLAT, MAP-E, MAP-T, and deprecated 6to4/Teredo — with RFC references.
+.. type: text
+-->
+
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+.callout.danger { background: #fde8e8; border-color: #f87171; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-right: 4px; }
+.tag-good { background: #d1fae5; color: #065f46; }
+.tag-deprecated { background: #fee2e2; color: #991b1b; }
+.tag-stateful { background: #dbeafe; color: #1e40af; }
+.tag-stateless { background: #fef3c7; color: #92400e; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>IPv6 过渡机制參考</h2>
+<p>第6次、DS-Lite、NAT64/DNS64、464XLAT、MAP-E、MAP-T等的相對和決定指南;</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="why">1. 有过渡机制的原因</h3>
+<p>在2011年2月,IPv4地址已耗尽到IANA地平面;而RIR自由池已用完(APNIC 2011;RIPE NCC 2012;ARIN 2015;LACNIC 2014;AFRINIC 2021)。 ISP目前依靠運行等級的NAT (CGN) 在多個客戶中共享一個IPv4地址,</p>
+<p>有自有自有自有之道  或只使用IPv6的網路. 轉變機構是通向IPv6網路的通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通相接通訊通相接通相接通相接通相接通通通通通通相相相相相相相接通相接通相接通相接通相接通相接通相接通相接通相接通相接通相接通相接通相接通相接通相接通相接通相接</p>
+<div class="callout"><strong>有最佳可選方案:</strong><a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">RFC 6555</a></div>
+<h3 id="tunnels">2. IPv6-over-IPv4隧道机制</h3>
+<h4>第6次- IPv6 快速部署)</h4>
+<p><span class="tag tag-stateless">無主</span><span class="tag tag-good">已部署</span></p>
+<p>ISP 在下位元中分配了32或更短的IPv6前缀并嵌入了每個客戶的IPv4地址以得到56或60的客戶前缀. CPE ( 第 6rd CE) 在 IPv4 (proto 41) 中封裝了 IPv6 包, 通向 ISP 第 6 BR ( Broad Relay) 。 在BR被砍了回程交通</p>
+<ul>
+<li><strong>使用大小寫 :</strong></li>
+<li><strong>按鍵限制 :</strong></li>
+</ul>
+<h4>6in4 手動通道 ()</h4>
+<p><span class="tag tag-stateless">無主</span></p>
+<p>在兩個固定端口相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相相接相接相接相相接相接相相相接相相接相接相相相相相相接相相相相接相接相相相相相接相相相相相相 仍然被用 在企業實驗室接通 和飓风電通布克服務。</p>
+<h3 id="nat64-dns64">3. NAT64 + DNS64</h3>
+<p><span class="tag tag-stateful">有狀態</span><span class="tag tag-good">广泛部署</span></p>
+<p><strong>第64次</strong><a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">RFC 6146</a></p>
+<p><strong>DNS64 相關</strong><a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">RFC 6147</a></p>
+<div class="callout warn"><strong>DNS64 在客戶端中不與 DNSSEC 驗證相通.</strong></div>
+<h3 id="464xlat">4. 464XLAT</h3>
+<p><span class="tag tag-stateful">有狀態 (PLAT)</span><span class="tag tag-stateless">(CLAT)</span><span class="tag tag-good">第 二 章</span></p>
+<p>464XLAT (DNS64/ DNSSEC 有問題可解決, 此外也處理嵌入了 IPv4 升的應用程式 。 它有兩個组成部分:</p>
+<ul>
+<li><strong>CLAT 相片</strong></li>
+<li><strong>相片</strong></li>
+</ul>
+<p>取出: 在裝置上執行的應用程式能看到相關的 IPv4 介面 。 有IPv4-升接通功能. DNSSEC能用. 這是 IPv6-只使用 LTE/5G 通訊網絡(T-Mobile US,多個歐盟經營商)的標準模型.</p>
+<p>CLAT 透過 DNS 發現 NAT64 前置字元(: 查詢 ipv4 only. arpa 或 透過 RA 選項 ( 此外,</p>
+<h3 id="ds-lite">5. DS-Lite -- -- 二相通字</h3>
+<p><span class="tag tag-stateful">有狀態 (AFTR)</span><span class="tag tag-good">在宽带中常见</span></p>
+<p>DS- Lite (有IPv6接通網路的ISP所設計, CPE得到原生的IPv6地址,但没有公用IPv4. 有IPv4通訊出自客戶的LAN被封裝入IPv6 (CPE中的 B4 元件)并被送入ISP的地址家庭轉接路由器 (AFTR).</p>
+<p>AFTR 从共享的 IPv4 相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相相關相關相關相關相關相關相關相關相關相關相相關相相關相相關相相關相相相相相相相相相相相相相相相相相相關相相相相相相關相相相關相相相關相相相相相相相相相相 在 AFTR 有追蹤到 IPv4 會話 。 由于存取回路上沒有IPv4, ISP所保存的IPv4位址; 由于存取網路是本地的IPv6, IPv6流量取走快路而不用翻譯.</p>
+<ul>
+<li><strong>使用大小寫 :</strong></li>
+<li><strong>按鍵限制 :</strong></li>
+</ul>
+<h3 id="map">6. MAP-E和MAP- 二</h3>
+<p><span class="tag tag-stateless">無主</span><span class="tag tag-good">部署增加</span></p>
+<p>CGN会話表由數學推算出出出每個客戶的IPv4位址和端口相距自他們的IPv6前缀而去除。 在邊界中继器上沒有相接狀態相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相相相相接相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相</p>
+<ul>
+<li><strong>MAP- E</strong><a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">RFC 7597</a></li>
+<li><strong>MAP -- 二</strong><a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">RFC 7599</a></li>
+</ul>
+<p>在DOCSIS 3.1和PON部署中, 有相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相相當相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相</p>
+<h3 id="deprecated">7.被消耗的机制 -- -- 不使用</h3>
+<div class="callout danger"><strong>第6道4分和特雷多被正式地去化了. 不部署或開啟它們 。</strong></div>
+<ul>
+<li><strong>6至4</strong><a href="https://www.rfc-editor.org/rfc/rfc3056" target="_blank">RFC 3056</a><a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">RFC 7526</a></li>
+<li><strong>泰雷多</strong><a href="https://www.rfc-editor.org/rfc/rfc4380" target="_blank">RFC 4380</a></li>
+</ul>
+<h3 id="comparison">8.相對表</h3>
+<table>
+<tr><th>机制</th><th>存取网络</th><th>有IPv4接通了?</th><th>有口氣?</th><th>间接费用</th><th>最好的</th></tr>
+<tr><td>二相相</td><td>IPv4 + IPv6</td><td>有 (本土)</td><td>有</td><td>無</td><td>所偏好的地方</td></tr>
+<tr><td>第6次</td><td>IPv4 :</td><td>沒有 (IPv6 有地道通向)</td><td>No</td><td>20B/平方公尺</td><td>ISP 在 IPv4 存取上部署 IPv6</td></tr>
+<tr><td>DS- Lite (DS- Lite )</td><td>IPv6 :</td><td>有 (AFTR CGN)</td><td>有 (AFTR)</td><td>40B/平方公尺</td><td>宽带; ISP 需要 IPv6 存取 + IPv4 服務</td></tr>
+<tr><td>NAT64 + DNS64</td><td>只有IPv6</td><td>Via 翻譯</td><td>有(NAT64)</td><td>None</td><td>接通 IPv6 的網路</td></tr>
+<tr><td>464XLAT (英语).</td><td>IPv6 only</td><td>有 (CLAT 在裝置上)</td><td>有(PLAT/NAT64)</td><td>None</td><td>相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相</td></tr>
+<tr><td>MAP- E</td><td>IPv6</td><td>有 (無聲)</td><td>No</td><td>40B/pkt</td><td>部署 CPE; 0 狀態 BR</td></tr>
+<tr><td>MAP -- 二</td><td>IPv6</td><td>Yes (stateless)</td><td>No</td><td>無 (翻譯)</td><td>有同樣的MAP- E相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相相接相接相接相接相接相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相</td></tr>
+<tr><td>6至4</td><td>IPv4</td><td>No</td><td>No</td><td>20B/pkt</td><td><strong>第 二 部 分</strong></td></tr>
+<tr><td>泰雷多</td><td>IPv4 (NAT后方)</td><td>No</td><td>No</td><td>8B/平方公尺</td><td><strong>Deprecated — do not use</strong></td></tr>
+</table>
+<h3 id="references">參考</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">RFC 6555</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc4213" target="_blank">RFC 4213</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5969" target="_blank">RFC 5969</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">RFC 6146</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">RFC 6147</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6333" target="_blank">RFC 6333</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6877" target="_blank">RFC 6877</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7050" target="_blank">RFC 7050</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">RFC 7526</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">RFC 7597</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">RFC 7599</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8781" target="_blank">RFC 8781</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8585" target="_blank">RFC 8585</a></li>
+</ul>
+</div>
+</div>
+</div>

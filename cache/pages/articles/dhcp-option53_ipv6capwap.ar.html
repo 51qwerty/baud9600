@@ -1,0 +1,59 @@
+<h3>التكوين التفصيلي</h3>
+<p>يرجى ملاحظة أن التكوين التالي يفترض أن الأنظمة قد تم تكوينها بالفعل وفقًا لوثائق نشر البائع.</p>
+<h4>محول Cisco IOS: خادم DHCP</h4>
+<div class="code"><pre class="code literal-block">configure<span class="w"> </span>terminal
+
+ipv6<span class="w"> </span>dhcp<span class="w"> </span>pool<span class="w"> </span><span class="o">[</span>pool<span class="w"> </span>name<span class="o">]</span>
+
+address<span class="w"> </span>prefix<span class="w"> </span><span class="o">[</span>IPv6-prefix<span class="o">]</span><span class="w"> </span>lifetime<span class="w"> </span><span class="o">[</span>TTL<span class="w"> </span><span class="k">in</span><span class="w"> </span>seconds<span class="w"> </span><span class="m">5</span><span class="w"> </span>to<span class="w"> </span><span class="m">4294967295</span><span class="w"> </span>OR<span class="w"> </span>infinite<span class="o">]</span>
+
+link-address<span class="w"> </span><span class="o">[</span>IPv6-prefix<span class="o">]</span>
+
+vendor-specific<span class="w"> </span><span class="o">[</span>Vendor<span class="w"> </span>ID<span class="o">]</span>
+
+suboption<span class="w"> </span><span class="o">[</span>number<span class="w"> </span><span class="m">1</span>-65535<span class="o">]</span><span class="w"> </span><span class="o">[</span>IPv6<span class="w"> </span>Address<span class="w"> </span>or<span class="w"> </span>ASCII<span class="w"> </span>text<span class="w"> </span>or<span class="w"> </span>HEX<span class="w"> </span>string<span class="w"> </span>*dependant<span class="w"> </span>on<span class="w"> </span>option<span class="w"> </span>used*<span class="o">]</span>
+
+<span class="w">  </span>*<span class="w"> </span>For<span class="w"> </span>option<span class="w"> </span><span class="m">52</span>
+<span class="w">  </span>*<span class="w"> </span>suboption<span class="w"> </span><span class="m">52</span><span class="w"> </span><span class="o">[</span>array<span class="w"> </span>of<span class="w"> </span>IPv6<span class="w"> </span>Controller<span class="w"> </span>Addresses<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>or<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+
+end
+</pre></div>
+
+<p>يفترض التكوين أعلاه أنه تم تكوين واجهة بالفعل للإجابة على طلبات DHCP.</p>
+<h4>خادم DHCP لنظام Windows Server 2008 - 2012</h4>
+<p>فتح مدير DHCP</p>
+<p>النقر بزر الماوس الأيمن على IPv6</p>
+<p>تحديد "تعيين الخيارات المحددة مسبقًا</p>
+<p>من "فئة الخيارات" اختر "خيارات DHCP القياسية" وانقر على "إضافة"</p>
+<p>في نافذة "نوع الخيار"</p>
+<ul>
+<li>إدخال اسم للخيار الجديد (مثل: capwap-ac-v6)</li>
+<li>تعيين نوع البيانات إلى "عنوان IPv6"</li>
+<li>إدخال الرمز "52"</li>
+<li>النقر على "موافق" و "موافق"</li>
+</ul>
+<p>لتعيين الخيار الجديد لنطاق</p>
+<ul>
+<li>توسيع نطاق IPv6</li>
+<li>النقر بزر الماوس الأيمن على "خيارات النطاق"</li>
+<li>تحديد "تكوين الخيارات"<ul>
+<li>في نافذة خيارات النطاق</li>
+<li>قائمة الخيارات المتاحة - اختر الخيار "00052 capwap-ac-v6"</li>
+<li>في حقل "عنوان IPv6 الجديد" أدخل عناوين IPv6 الخاصة بالوحدات المتحكمة الأساسية والثانوية والثالثية.</li>
+<li>النقر على إضافة</li>
+</ul>
+</li>
+</ul>
+<h4>خادم DHCP لنظام Linux ISC (مصنع BIND)</h4>
+<p>فتح "dhcpd6.conf</p>
+<p>تحديد الخيار الجديد</p>
+<div class="code"><pre class="code literal-block">option<span class="w"> </span>dhcp6.capwap-ac-v6<span class="w"> </span>code<span class="w"> </span><span class="nv">52</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span>Controller<span class="w"> </span>IPv6<span class="w"> </span>Addresses<span class="w"> </span><span class="k">in</span><span class="w"> </span>an<span class="w"> </span>array<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>and<span class="w"> </span>line<span class="w"> </span>terminated<span class="w"> </span>by<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+</pre></div>
+
+<p>تحديد نطاق IPv6</p>
+<div class="code"><pre class="code literal-block">option<span class="w"> </span>dhcp6.capwap-ac-v6<span class="w"> </span>code<span class="w"> </span><span class="nv">52</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span>Controller<span class="w"> </span>IPv6<span class="w"> </span>Addresses<span class="w"> </span><span class="k">in</span><span class="w"> </span>an<span class="w"> </span>array<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>and<span class="w"> </span>line<span class="w"> </span>terminated<span class="w"> </span>by<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+</pre></div>
+
+<p>إعادة تشغيل خدمة DHCPv6</p>
+<p>```sh
+service isc-dhcp-server6 restart</p>

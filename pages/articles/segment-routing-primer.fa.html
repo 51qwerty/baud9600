@@ -1,0 +1,123 @@
+
+
+.. عنوان: Segment Routing Primer — SR-MPLS و SRv6
+.. راب: سگمنت-روتینگ-پرایمر
+.. تاریخ: 2026-04-07 12:00:00 UTC
+.. برچسب ها: بخش مسیریابی، sr-mpls، srv6، mpls، مهندسی ترافیک، شبکه
+.. دسته بندی: مقالات
+.. لینک:
+.. توضیحات: راهنمای عملی معماری Segment Routing، پشته‌های برچسب SR-MPLS، SIDs SRv6 و Segment Routing Header، مهندسی ترافیک SR-TE، و مقایسه با RSVP-TE.
+.. نوع: متن
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Segment Routing Primer - SR-MPLS و SRv6</h2>
+<p>مسیریابی منبع بدون وضعیت هر جریان: چگونه SR جایگزین RSVP-TE می‌شود، Node-SID و Adj-SID چه می‌کنند، چگونه SRv6 دستورالعمل‌ها را در آدرس‌های IPv6 رمزگذاری می‌کند، و SR-TE کجا در مهندسی ترافیک قرار می‌گیرد.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="rsvp-problem">1. مشکل با RSVP-TE</h3>
+<p>RSVP-TE (پروتکل رزرو منابع - مهندسی ترافیک،<a href="https://www.rfc-editor.org/rfc/rfc3209" target="_blank">RFC 3209</a>) کنترل مسیر صریح را در شبکه های MPLS فعال کرد اما پیچیدگی عملیاتی قابل توجهی را معرفی کرد:</p>
+<ul>
+<li><strong>وضعیت هر جریان:</strong>هر LSP به وضعیت روی هر روتر در طول مسیر نیاز دارد (پیام های RSVP PATH و RESV). در شبکه‌ای با هزاران LSP، روترهای ترانزیت جدول‌های بزرگ حالت نرم را نگه می‌دارند که باید به طور مداوم به روز شوند.</li>
+<li><strong>سیگنالینگ هد انت:</strong>روتر ورودی (head-end) مسیر را از طریق RSVP سیگنال می دهد. هر تغییر توپولوژی نیاز به سیگنال دهی مجدد دارد و سربار همگرایی ایجاد می کند.</li>
+<li><strong>مقیاس پذیری:</strong>تعداد LSP ها با O(N²) برای مش کامل افزایش می یابد، و هر LSP ورودی های LFIB را در هر روتر ترانزیت مصرف می کند.</li>
+<li><strong>پیچیدگی مسیریابی سریع:</strong>RSVP-FRR (RFC 4090) از LSP ها با انحرافات از پیش محاسبه شده یا تونل های بای پس تسهیلات محافظت می کند - ویژگی که کار می کند اما یک لایه حالت دیگر را اضافه می کند.</li>
+</ul>
+<p>مسیریابی بخش (<a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>) حالت هر جریان را در گره های انتقال به طور کامل حذف می کند. روتر مبدأ کل مسیر ارسال را به صورت لیستی از کدگذاری می کند<em>بخش ها</em>در خود هدر بسته روترهای ترانزیت فقط بخش فعال را پردازش می کنند و نیازی به وضعیت LSP ندارند.</p>
+<h3 id="sr-architecture">2. معماری SR (RFC 8402)</h3>
+<p>A <em>بخش</em>دستورالعملی است که به روتر می‌گوید چگونه بسته را فوروارد کند - می‌تواند به معنای "رفتن به این گره"، "خروج از این مجاورت خاص" یا "اعمال این جستجوی VPN" باشد. بخش ها با شناسه های بخش (SID) شناسایی می شوند. یک لیست مرتب شده از SID ها است<em>لیست بخش</em>(یا لیست SID). بخش فعال در هر پرش پردازش می شود. وقتی پردازش کامل شد، بخش حذف می شود و قسمت بعدی فعال می شود.</p>
+<p>دو نمونه صفحه داده وجود دارد:</p>
+<ul>
+<li><strong>SR-MPLS</strong>: SID ها برچسب های MPLS هستند. لیست بخش یک پشته برچسب است. سازگار با سخت افزار MPLS موجود.</li>
+<li><strong>SRv6</strong>: SID ها آدرس های IPv6 128 بیتی هستند. لیست بخش در سربرگ مسیریابی بخش (سربرگ برنامه افزودنی SRH، IPv6) حمل می شود. IPv6 بومی؛ MPLS مورد نیاز نیست.</li>
+</ul>
+<h3 id="sr-mpls">3. SR-MPLS: Node-SID، Adj-SID و SRGB</h3>
+<p>SR-MPLS (<a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>) دو نوع SID اساسی را تعریف می کند که توسط IS-IS تبلیغ می شود (<a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>) یا OSPF (<a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>) به عنوان پسوند TLV:</p>
+<table>
+<tr><th>نوع SID</th><th>دامنه</th><th>ثبات</th><th>معنی</th></tr>
+<tr><td><strong>Node-SID</strong></td><td>جهانی (SRGB)</td><td>ماندگار</td><td>"با استفاده از کوتاهترین مسیر IGP به این گره تحویل دهید." هر روتر یک Node-SID در هر Loopback/Router-ID دارد. همه روترها در دامنه SR باید این برچسب را برنامه ریزی کنند.</td></tr>
+<tr><td><strong>مجاورت-SID</strong>(Adj-SID)</td><td>محلی (SRLB یا پویا)</td><td>زودگذر (در هر جلسه)</td><td>"این رابط خاص را به این همسایه خاص ارسال کنید." برای وادار کردن یک بسته به یک پیوند خاص بدون در نظر گرفتن کوتاه ترین مسیر استفاده می شود.</td></tr>
+<tr><td><strong>Anycast-SID</strong></td><td>جهانی</td><td>ماندگار</td><td>توسط مجموعه ای از گره ها به اشتراک گذاشته می شود (به عنوان مثال، یک گروه anycast از بازتاب دهنده های مسیر یا مراکز داده PoP). بسته ها به نزدیکترین عضو تحویل داده می شود.</td></tr>
+</table>
+<p>این<strong>SRGB</strong>(Block Global Routing Segment) محدوده برچسبی است که برای SIDهای مهم جهانی در نظر گرفته شده است. پیش‌فرض رایج 16000–23999 است (سیسکو، جونیپر)، اگرچه قابل تنظیم است. Node-SID ها به صورت کدگذاری می شوند<em>مقادیر شاخص</em>(به عنوان مثال، شاخص 100) و با افزودن ایندکس به پایه SRGB (به عنوان مثال، 16000 + 100 = برچسب 16100) به یک برچسب حل شد. همه روترها باید از SRGB یکسانی استفاده کنند تا SIDهای جهانی یکدست باشند - SGRBهای نامناسب بین فروشندگان یا پیکربندی ها باعث برچسب زدن نادرست می شوند.</p>
+<div class="callout warn">
+<strong>Adj-SIDها محلی هستند و در طول راه اندازی مجدد یا فلپ پیوند پایدار نیستند.</strong>هرگز از Adj-SID در خط مشی SR ایستا استفاده نکنید یا آن را در اسکریپت های عملیاتی حفظ نکنید. از Node-SID برای مسیرهای پایدار و از Adj-SID فقط در مسیرهای SR-TE محاسبه شده پویا استفاده کنید، جایی که کنترلر مقادیر فعلی را ردیابی می کند.</div>
+<p><strong>نمونه پشته برچسب SR-MPLS</strong>- ارسال ترافیک از R1 به R5 از طریق R3 (نقطه راه صریح)، اجتناب از مسیر مستقیم R1→R5:</p>
+<pre>Ingress R1 pushes: [Node-SID(R3)] [Node-SID(R5)]
+  R1→R2: outer label = SID(R3), inner = SID(R5)
+  R2→R3: pops SID(R3) (PHP or explicit-null)
+  R3 sees top label = SID(R5); forwards on shortest path to R5
+  R5 pops SID(R5); delivers to local application</pre>
+<h3 id="srv6">4. SRv6: SID به عنوان آدرس IPv6</h3>
+<p>SRv6 (<a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>) SID ها را به عنوان آدرس های IPv6 128 بیتی با ساختار زیر رمزگذاری می کند:</p>
+<pre>| Locator (e.g., /48) | Function (operator-defined, typically 16 bits) | Argument (remaining bits) |</pre>
+<ul>
+<li><strong>مکان یاب</strong>: پیشوند IPv6 قابل مسیریابی که به گره اختصاص داده شده است. روترهای ترانزیت به طور معمول به سمت این پیشوند حرکت می کنند. مکان یاب در IGP تبلیغ می شود.</li>
+<li><strong>تابع</strong>: عملیات خاصی را که باید در نقطه پایانی SID انجام شود را مشخص می کند. مثال‌ها: End (به جلو به SID بعدی)، End.X (همسایگی خاص به جلو)، End.DT4 (جستجوی جدول decap و IPv4 - برای VPN‌های IPv4 استفاده می‌شود)، End.DX2 (اتصال متقابل decap و L2).</li>
+<li><strong>استدلال</strong>: زمینه اضافی اختیاری برای تابع (به عنوان مثال، شناسه جریان برای آنتروپی).</li>
+</ul>
+<p>لیست بخش در<strong>SRH</strong>(سربرگ مسیریابی بخش،<a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>) - یک هدر افزونه IPv6 با Next Header = 43 (Routing Header)، نوع مسیریابی = 4. SRH شامل:</p>
+<ul>
+<li>Segment Left (SL): در لیست بخش که به SID فعال اشاره می کند، فهرست می شود</li>
+<li>برچسب: راهنمایی طبقه بندی جریان</li>
+<li>فهرست بخش[0..n]: SIDهای مرتب شده (آخرین SID مقصد است)</li>
+</ul>
+<p>در هر گره SR-aware، اگر مقصد IPv6 با SID محلی مطابقت داشته باشد، گره تابع SID را اجرا می‌کند، Segment Left را کاهش می‌دهد، و Segment List [Segment Left] را در IPv6 DA کپی می‌کند.</p>
+<h3 id="sr-te">5. مهندسی ترافیک با SR-TE</h3>
+<p>SR-TE (<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>— SR Policy Architecture) جایگزین RSVP-TE LSP ها می شود<em>سیاست های SR</em>، هر کدام توسط:</p>
+<ul>
+<li><strong>هدند</strong>: گره ورودی که خط مشی را نمونه می کند</li>
+<li><strong>رنگ</strong>: یک شناسه 32 بیتی که برای مرتبط کردن ترافیک (از طریق انجمن گسترده BGP Color) با خط مشی استفاده می شود</li>
+<li><strong>نقطه پایانی</strong>: گره مقصد</li>
+<li>یک یا چند<strong>مسیرهای نامزد</strong>، هر کدام دارای یک لیست بخش وزنی هستند</li>
+</ul>
+<p>مسیرهای نامزد توسط headend محاسبه می شوند (با استفاده از CSPF/PCE محلی) یا توسط یک SR-PCE/کنترل کننده متمرکز روی PCEP توزیع می شوند.<a href="https://www.rfc-editor.org/rfc/rfc5440" target="_blank">RFC 5440</a>) یا سیاست BGP SR (نگاه کنید به<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>§8). این صفحه سیگنالینگ RSVP را به طور کامل حذف می کند و در عین حال کنترل مسیر صریح را حفظ می کند.</p>
+<p><strong>بعدی هاپ درخواستی (ODN)</strong>یک ویژگی SR-TE است که در آن هنگام ورود یک مسیر BGP با یک جامعه رنگی خاص، هدند به طور خودکار یک خط مشی SR را معرفی می کند، بدون اینکه از قبل تدارک دیده شود - امکان هدایت خودکار ترافیک برای VPN ها و پیشوندهای CDN.</p>
+<h3 id="comparison">6. SR-MPLS در مقابل SRv6 در مقابل RSVP-TE</h3>
+<table>
+<tr><th></th><th>SR-MPLS</th><th>SRv6</th><th>RSVP-TE</th></tr>
+<tr><td>صفحه داده</td><td>پشته برچسب MPLS</td><td>هدر پسوند IPv6 + SRH</td><td>پشته برچسب MPLS</td></tr>
+<tr><td>وضعیت هر جریان در ترانزیت</td><td>هیچ کدام</td><td>هیچ کدام</td><td>بله (حالت نرم RSVP)</td></tr>
+<tr><td>پروتکل سیگنالینگ</td><td>پسوندهای IGP (IS-IS/OSPF).</td><td>پسوندهای IGP</td><td>RSVP-TE (PATH/RESV)</td></tr>
+<tr><td>سازگاری HW</td><td>هر MPLS HW</td><td>به ASIC با قابلیت SRv6 نیاز دارد</td><td>هر MPLS HW</td></tr>
+<tr><td>سربار هر بسته</td><td>4 B در هر برچسب</td><td>8 + 16n B (SRH با n SID)</td><td>0 (برچسب MPLS از قبل در پشته است)</td></tr>
+<tr><td>پشتیبانی VPN</td><td>از طریق برچسب های MPLS VPN</td><td>End.DT4/DT6/DX2 توابع SID</td><td>از طریق برچسب های MPLS VPN</td></tr>
+<tr><td>تغییر مسیر سریع</td><td>TI-LFA (مستقل از توپولوژی، بدون تنظیمات قبلی)</td><td>TI-LFA</td><td>RSVP-FRR (بای پس از پیش تهیه شده)</td></tr>
+<tr><td>بلوغ استقرار</td><td>گسترده در SP/DC</td><td>در حال رشد؛ پشتیبانی ASIC هنوز در حال بلوغ است</td><td>بالغ اما رو به زوال</td></tr>
+</table>
+<h3 id="references">مراجع</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>- معماری مسیریابی بخش</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>- مسیریابی بخش با صفحه داده MPLS</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>- برنامه های افزودنی OSPF برای مسیریابی بخش</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>- برنامه های افزودنی IS-IS برای مسیریابی بخش</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8669" target="_blank">RFC 8669</a>- پسوندهای SID پیشوند مسیریابی بخش برای BGP</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>- سربرگ مسیریابی بخش IPv6 (SRH)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>- مسیریابی بخش از طریق برنامه نویسی شبکه IPv6 (SRv6).</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9252" target="_blank">RFC 9252</a>- خدمات پوشش BGP بر اساس مسیریابی بخش از طریق IPv6 (SRv6)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>- معماری خط مشی مسیریابی بخش</li>
+<li><a href="https://datatracker.ietf.org/wg/spring/documents/" target="_blank">کارگروه IETF SPRING</a>- مسیریابی بسته منبع در NetworkingG (پیش‌نویس‌های SR فعال)</li>
+</ul>
+</div>
+</div>
+</div>

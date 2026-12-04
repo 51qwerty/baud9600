@@ -1,0 +1,28 @@
+{
+  "num": 7899,
+  "title": "This document describes procedures to damp Multicast VPN (MVPN) routing state changes and control the effect of the churn due to the multicast dynamicity in customer sites. The procedures described in this document are applicable to BGP-based multicast VPN and help avoid uncontrolled control-plane load increase in the core routing infrastructure. The new procedures proposed were inspired by BGP unicast route damping principles that have been adapted to multicast.",
+  "authors": [
+    "T. Morin",
+    "S. Litkowski",
+    "K. Patel",
+    "Cisco Systems",
+    "Z. Zhang",
+    "R. Kebler",
+    "J. Haas",
+    "N State Damping"
+  ],
+  "date": "June 2016",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC addresses the challenge of excessive control-plane load in BGP-based Multicast VPN (MVPN) deployments caused by frequent multicast state changes due to dynamic receiver behavior in customer sites. High churn from IGMP or MLD membership updates can overwhelm the core routing infrastructure, leading to performance degradation or instability. The primary goal is to introduce damping mechanisms that limit the rate of multicast state propagation, thereby preventing uncontrolled control-plane activity while preserving service delivery.\n\nKey Concepts:  \nThe core concept is the application of route damping principles—originally defined for unicast routing in RFC 2439—to multicast VPN state management. It introduces configurable thresholds for detecting excessive state churn, enabling Provider Edge (PE) routers to delay the propagation of prune messages when thresholds are exceeded. Damping is active when the rate of state changes exceeds the configured limit, allowing the PE to suppress or delay updates without dropping multicast traffic.\n\nTechnical Details:  \nWhen a PE detects a high frequency of multicast state changes, it applies a damping algorithm that assigns a penalty score to each state change. If the accumulated score exceeds a threshold, the PE delays propagating prune messages to upstream PEs. The damping state is maintained per multicast group and is gradually decayed over time. This ensures that only a bounded number of state updates are sent per unit time, effectively capping control-plane load while allowing downstream CE devices to receive traffic without delay.\n\nUpdates and Improvements:  \nThis document updates RFC 6514 by introducing damping procedures specifically for MVPN control-plane stability. It enhances the original BGP-based multicast VPN specification by adding mechanisms to manage churn from dynamic multicast memberships, reducing the risk of control-plane overload in large-scale deployments. It also extends the applicability to VPLS multicast scenarios as defined in RFC 7117.\n\nPractical Implications:  \nNetwork operators can now tune damping parameters to balance responsiveness and control-plane efficiency, especially in environments with high numbers of multicast receivers or unstable end-host behavior. This is particularly valuable in service provider networks supporting video streaming, IPTV, or enterprise multicast applications where reliability and scalability are critical.",
+  "abstract": "Purpose and Motivation:  \nThis RFC addresses the challenge of excessive control-plane load in BGP-based Multicast VPN (MVPN) deployments caused by frequent multicast state changes due to dynamic receiver behavior in customer sites. High churn from IGMP or MLD membership updates can overwhelm the cor...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC7899",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    6514
+  ],
+  "updated_by": []
+}

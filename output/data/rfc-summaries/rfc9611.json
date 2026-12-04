@@ -1,0 +1,25 @@
+{
+  "num": 9611,
+  "title": "Internet Key Exchange Protocol Version 2 (IKEv2) Support for Per‑Resource Child Security Associations (SAs)",
+  "authors": [
+    "Antony Antony",
+    "Tobias Brunner",
+    "Steffen Klassert",
+    "Paul Wouters"
+  ],
+  "date": "07 2024",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document addresses performance bottlenecks in IPsec implementations by enabling the negotiation of multiple Child Security Associations (SAs) with identical Traffic Selectors, each bound to a specific hardware resource such as a CPU or queue. This allows for parallel processing of IPsec traffic, significantly increasing throughput without requiring synchronization of cryptographic states or sequence number counters across CPUs. The motivation stems from the fact that current implementations are limited to a single resource per Child SA, leading to underutilization of multi-core systems and reduced encryption performance. Key Concepts: The key concepts include the use of multiple Child SAs with the same Traffic Selectors, each tied to a specific hardware resource (e.g., CPU), and the introduction of two new IKEv2 notification types: SA_RESOURCE_INFO and TS_MAX_QUEUE. SA_RESOURCE_INFO signals that multiple Child SAs with the same Traffic Selectors form a logical group bound to a specific resource, while TS_MAX_QUEUE indicates that the peer cannot create additional Child SAs for a given Traffic Selector combination. Technical Details: The document defines two new Notify Message payloads: SA_RESOURCE_INFO (Status Type) and TS_MAX_QUEUE (Error Type). The SA_RESOURCE_INFO payload is included in CREATE_CHILD_SA or IKE_AUTH exchanges to indicate resource binding. The TS_MAX_QUEUE error is returned when a peer refuses to create more Child SAs due to resource limits. The payloads are formatted according to IKEv2 standards, with the Notification Data field carrying resource identifiers. Updates or Improvements: This document improves upon existing IPsec behavior by enabling efficient use of multi-core systems through per-resource Child SA negotiation. It avoids the drawbacks of using PFP (Populate From Packet) which can lead to too many or too few SAs. It also introduces standardized error handling via TS_MAX_QUEUE, improving interoperability. Practical Implications: Deploying this extension allows systems to scale IPsec throughput dramatically—e.g., from 5 Gbps using one CPU to 40–60 Gbps using 25–30 CPUs. This enables high-performance encrypted networking on modern multi-core hardware. It supports better load distribution and avoids sequence number synchronization overhead, making it ideal for high-throughput environments like data centers and cloud infrastructure.",
+  "abstract": "Purpose and Motivation: This document addresses performance bottlenecks in IPsec implementations by enabling the negotiation of multiple Child Security Associations (SAs) with identical Traffic Selectors, each bound to a specific hardware resource such as a CPU or queue. This allows for parallel pro...",
+  "keywords": [
+    "ikev2",
+    "ipsec"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC9611",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

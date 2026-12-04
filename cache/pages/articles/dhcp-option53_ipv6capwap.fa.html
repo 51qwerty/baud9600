@@ -1,0 +1,59 @@
+<h3>پیکربندی دقیق</h3>
+<p>لطفاً توجه داشته باشید، پیکربندی زیر فرض می‌کند که سیستم‌ها قبلاً بر اساس مستندات استقرار فروشنده پیکربندی شده‌اند.</p>
+<h4>سوییچ سیسکو IOS: سرور DHCP</h4>
+<div class="code"><pre class="code literal-block">configure<span class="w"> </span>terminal
+
+ipv6<span class="w"> </span>dhcp<span class="w"> </span>pool<span class="w"> </span><span class="o">[</span>pool<span class="w"> </span>name<span class="o">]</span>
+
+address<span class="w"> </span>prefix<span class="w"> </span><span class="o">[</span>IPv6-prefix<span class="o">]</span><span class="w"> </span>lifetime<span class="w"> </span><span class="o">[</span>TTL<span class="w"> </span><span class="k">in</span><span class="w"> </span>seconds<span class="w"> </span><span class="m">5</span><span class="w"> </span>to<span class="w"> </span><span class="m">4294967295</span><span class="w"> </span>OR<span class="w"> </span>infinite<span class="o">]</span>
+
+link-address<span class="w"> </span><span class="o">[</span>IPv6-prefix<span class="o">]</span>
+
+vendor-specific<span class="w"> </span><span class="o">[</span>Vendor<span class="w"> </span>ID<span class="o">]</span>
+
+suboption<span class="w"> </span><span class="o">[</span>number<span class="w"> </span><span class="m">1</span>-65535<span class="o">]</span><span class="w"> </span><span class="o">[</span>IPv6<span class="w"> </span>Address<span class="w"> </span>or<span class="w"> </span>ASCII<span class="w"> </span>text<span class="w"> </span>or<span class="w"> </span>HEX<span class="w"> </span>string<span class="w"> </span>*dependant<span class="w"> </span>on<span class="w"> </span>option<span class="w"> </span>used*<span class="o">]</span>
+
+<span class="w">  </span>*<span class="w"> </span>برای<span class="w"> </span>گزینه<span class="w"> </span><span class="m">52</span>
+<span class="w">  </span>*<span class="w"> </span>suboption<span class="w"> </span><span class="m">52</span><span class="w"> </span><span class="o">[</span>array<span class="w"> </span>of<span class="w"> </span>IPv6<span class="w"> </span>Controller<span class="w"> </span>Addresses<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>or<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+
+end
+</pre></div>
+
+<p>پیکربندی فوق فرض می‌کند که یک رابط کاربری قبلاً برای پاسخ به درخواست‌های DHCP پیکربندی شده است.</p>
+<h4>ویندوز سرور 2008 - 2012: سرور DHCP</h4>
+<p>باز کردن DHCP Manager</p>
+<p>کلیک راست روی IPv6</p>
+<p>انتخاب "Set Predefined Options</p>
+<p>در "Options Class" گزینه "DHCP Standard Options" را انتخاب کرده و روی "Add" کلیک کنید</p>
+<p>در پنجره "Option Type"</p>
+<ul>
+<li>یک نام برای گزینه جدید وارد کنید (مثال: capwap-ac-v6)</li>
+<li>نوع داده را روی "IPv6 Address" تنظیم کنید</li>
+<li>کد "52" را وارد کنید</li>
+<li>روی "OK" و سپس "OK" کلیک کنید</li>
+</ul>
+<p>برای تخصیص گزینه جدید به یک محدوده (scope)</p>
+<ul>
+<li>انبساط (Expand) IPv6 Scope</li>
+<li>کلیک راست روی "Scope Options"</li>
+<li>انتخاب "Configure Options"<ul>
+<li>در پنجره Scope Options</li>
+<li>لیست Options موجود - گزینه "00052 capwap-ac-v6" را انتخاب کنید</li>
+<li>در فیلد "New IPv6 address" آدرس‌های IPv6 مربوط به کنترلرهای اصلی، ثانویه و ثالث را وارد کنید.</li>
+<li>کلیک Add</li>
+</ul>
+</li>
+</ul>
+<h4>سرور DHCP لینوکس ISC (سازندگان BIND)</h4>
+<p>باز کردن "dhcpd6.conf</p>
+<p>تعریف گزینه جدید</p>
+<div class="code"><pre class="code literal-block">option<span class="w"> </span>dhcp6.capwap-ac-v6<span class="w"> </span>code<span class="w"> </span><span class="nv">52</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span>Controller<span class="w"> </span>IPv6<span class="w"> </span>Addresses<span class="w"> </span><span class="k">in</span><span class="w"> </span>an<span class="w"> </span>array<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>and<span class="w"> </span>line<span class="w"> </span>terminated<span class="w"> </span>by<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+</pre></div>
+
+<p>مکان‌یابی IPv6 Scope</p>
+<div class="code"><pre class="code literal-block">option<span class="w"> </span>dhcp6.capwap-ac-v6<span class="w"> </span>code<span class="w"> </span><span class="nv">52</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span>Controller<span class="w"> </span>IPv6<span class="w"> </span>Addresses<span class="w"> </span><span class="k">in</span><span class="w"> </span>an<span class="w"> </span>array<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>and<span class="w"> </span>line<span class="w"> </span>terminated<span class="w"> </span>by<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+</pre></div>
+
+<p>راه‌اندازی مجدد سرویس DHCPv6</p>
+<p>```sh
+service isc-dhcp-server6 restart</p>

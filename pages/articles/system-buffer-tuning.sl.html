@@ -1,0 +1,771 @@
+<!--
+.. title: System Buffer Tuning - TCP and Network Performance Optimization
+.. slug: system-buffer-tuning
+.. date: 2026-02-02 10:00:00 UTC
+.. tags: networking, performance, tuning, tcp, buffers
+.. category: articles
+.. link:
+.. description: Understanding and optimizing system buffers to resolve TCP performance issues often misdiagnosed as network problems
+.. type: text
+-->
+
+<style>
+.buffer-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+}
+.buffer-table th, .buffer-table td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: left;
+}
+.buffer-table th {
+    background-color: #4CAF50;
+    color: white;
+}
+.buffer-table tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
+.os-section {
+    margin: 30px 0;
+    padding: 20px;
+    border-left: 4px solid #4CAF50;
+    background-color: #f9f9f9;
+}
+.warning-box {
+    background-color: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    margin: 20px 0;
+}
+.diagnostic-box {
+    background-color: #e7f3ff;
+    border-left: 4px solid #2196F3;
+    padding: 15px;
+    margin: 20px 0;
+}
+code {
+    background-color: #f4f4f4;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+}
+pre {
+    background-color: #f4f4f4;
+    padding: 15px;
+    border-radius: 5px;
+    overflow-x: auto;
+}
+</style>
+<h1>Sistemski tuning: Skriti kult za "Network Problemi"</h1>
+<h2>Povzetek</h2>
+<p>Omrežni inženirji se pogosto srečujejo s situacijami, v katerih je za omrežno infrastrukturo kriva učinkovitost TCP oken ali aplikacij. Po izvedbi obsežnih zajemov paketov, tcpdumpov in mrežne analize se pogosto odkrije pravo ozko grlo: izčrpani NIC (kartica Network Interface) ali OS-nivo odbojnikov na odjemalskih ali strežniških sistemih.</p>
+<p>Ta članek zagotavlja tako zapuščino (circa 2009) kot tudi trenutne (2025–2026) pufrske konfiguracije za Linux, Windows in macOS, skupaj z diagnostičnimi tehnikami za prepoznavanje izčrpanosti pufra, preden postane kritično vprašanje.</p>
+<div class="diagnostic-box">
+<h3>Pogosti simptomi izčrpanosti puferja</h3>
+<ul>
+<li>Dogodki TCP Zero Window v zajemih paketov</li>
+<li>Visoke stopnje retransmisije kljub nizkim zamudam omrežja</li>
+<li>Prepustnost programa znatno pod razpoložljivo pasovno širino</li>
+<li>Razgradnja zmogljivosti pod obremenitvijo, ki se izboljša, ko se obremenitev zmanjša</li>
+<li>Nedosledna zmogljivost pri podobnih konfiguracijah strojne opreme</li>
+<li>Napake vtičnice ali sporočila "Resource začasno ni na voljo"</li>
+</ul>
+</div>
+<h2>Razumevanje problema</h2>
+<h3>Mehanizem za raztezitev oken TCP</h3>
+<p>TCP uporablja mehanizem za nadzor pretoka, kjer sprejemnik oglašuje "velikost okna", kar kaže, koliko podatkov lahko sprejme. Ko se sistemski medpomnilniki napolnijo, se to okno skrči na ničlo in prisili pošiljatelja, da počaka. To se zdi kot problem omrežja, vendar je dejansko vprašanje gostiteljskih virov.</p>
+<h3>Če je pomembno</h3>
+<ul>
+<li><strong>Vtičnice (SO SNDBUF/SO RCVBUF):</strong></li>
+<li><strong>Odbijači oken TCP:</strong></li>
+<li><strong>Odbijači omrežnih naprav:</strong></li>
+<li><strong>Sistemski pomnilnik:</strong></li>
+</ul>
+<h2>Diagnostični ukazi</h2>
+<div class="diagnostic-box">
+<h3>Linux diagnostika</h3>
+<pre>
+# Check current TCP buffer settings
+sysctl net.ipv4.tcp_rmem
+sysctl net.ipv4.tcp_wmem
+sysctl net.core.rmem_max
+sysctl net.core.wmem_max
+
+# Check NIC ring buffer sizes
+ethtool -g eth0
+
+# Monitor socket buffer usage
+ss -tm
+
+# Check for TCP zero window events
+tcpdump -i any 'tcp[tcpflags] & tcp-push != 0' -vv
+
+# Check network statistics for buffer issues
+netstat -s | grep -i "buffer\|queue\|drop"
+</pre>
+<h3>Diagnostika Windows</h3>
+<pre>
+# Check TCP parameters
+netsh interface tcp show global
+
+# View network adapter buffer settings
+Get-NetAdapterAdvancedProperty -Name "Ethernet" | Where-Object {$_.DisplayName -like "*buffer*"}
+
+# Monitor TCP statistics
+netstat -s -p tcp
+
+# Check receive window auto-tuning
+netsh interface tcp show global | findstr "Receive Window"
+</pre>
+<h3>macOS diagnostika</h3>
+<pre>
+# Check current buffer settings
+sysctl kern.ipc.maxsockbuf
+sysctl net.inet.tcp.sendspace
+sysctl net.inet.tcp.recvspace
+
+# View network statistics
+netstat -s -p tcp
+
+# Monitor socket buffers
+netstat -an -p tcp
+</pre>
+</div>
+<h2>Linux Buffer Tuning</h2>
+<div class="os-section">
+<h3>Nastavitve Legacy Linux (Circa 2009)</h3>
+<table class="buffer-table">
+<tr>
+<th>Parameter</th>
+<th>Zapuščinska vrednost (2009)</th>
+<th>Opis</th>
+</tr>
+<tr>
+<td>net.core.rmem default</td>
+<td>124928 (122KB)</td>
+<td>Privzeta velikost medpomnilnika vtičnice</td>
+</tr>
+<tr>
+<td>net.core.rmem max</td>
+<td>131071 (128KB)</td>
+<td>Največja velikost medpomnilnika vtičnice</td>
+</tr>
+<tr>
+<td>net.core.wmem default</td>
+<td>124928 (122KB)</td>
+<td>Privzeta velikost medpomnilnika vtičnice</td>
+</tr>
+<tr>
+<td>net.core.wmem max</td>
+<td>131071 (128KB)</td>
+<td>Največja velikost medpomnilnika vtičnice za pošiljanje</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp rmem</td>
+<td>4096 87380 174760</td>
+<td>Prejemnik TCP: min, privzeto, max (v bajtih)</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp wmem</td>
+<td>4096 16384 131072</td>
+<td>Medpomnilnik za pošiljanje TCP: min, privzeto, max (v bajtih)</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp mem</td>
+<td>196608 262144 393216</td>
+<td>TCP pomnilniške strani: nizka, pritisk, visoka</td>
+</tr>
+<tr>
+<td>net.core.netdev max backlog</td>
+<td>1000</td>
+<td>Največji paketi v vhodni vrsti</td>
+</tr>
+<tr>
+<td>net.core.optmem max</td>
+<td>10240 (10KB)</td>
+<td>Največja velikost dodatnega blažilnika na vtičnico</td>
+</tr>
+</table>
+<h3>Trenutne Linux nastavitve (2025–2026)</h3>
+<table class="buffer-table">
+<tr>
+<th>Parameter</th>
+<th>Trenutna priporočena vrednost</th>
+<th>Description</th>
+</tr>
+<tr>
+<td>net.core.rmem_default</td>
+<td>16777216 (16MB)</td>
+<td>Default receive socket buffer size</td>
+</tr>
+<tr>
+<td>net.core.rmem_max</td>
+<td>134217728 (128MB)</td>
+<td>Maximum receive socket buffer size</td>
+</tr>
+<tr>
+<td>net.core.wmem_default</td>
+<td>16777216 (16MB)</td>
+<td>Default send socket buffer size</td>
+</tr>
+<tr>
+<td>net.core.wmem_max</td>
+<td>134217728 (128MB)</td>
+<td>Maximum send socket buffer size</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_rmem</td>
+<td>4096 87380 134217728</td>
+<td>TCP prejme pufer: min, privzeto, max (128MB max)</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_wmem</td>
+<td>4096 65536 134217728</td>
+<td>TCP seil pufr: min, privzeto, max (128MB max)</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_mem</td>
+<td>8388608 12582912 16777216</td>
+<td>TCP pomnilniške strani: nizka, pritisk, visok (64GB sistem)</td>
+</tr>
+<tr>
+<td>net.core.netdev_max_backlog</td>
+<td>250000</td>
+<td>Največji paketi v vstopni vrsti (10GbE+)</td>
+</tr>
+<tr>
+<td>net.core.optmem_max</td>
+<td>65536 (64KB)</td>
+<td>Maximum ancillary buffer size per socket</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp congestion control</td>
+<td>bbr</td>
+<td>Uporabi nadzor prezasedenosti BBR (Googlov algoritem)</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp  window scaling</td>
+<td>1</td>
+<td>Omogoči luščenje okna TCP (RFC 1323)</td>
+</tr>
+<tr>
+<td>Net.ipv4.tcp timestamps</td>
+<td>1</td>
+<td>Omogoči časovni žig TCP za boljšo oceno RTT</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp sack</td>
+<td>1</td>
+<td>Omogoči selektivno priznanje</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp no metric save</td>
+<td>1</td>
+<td>Onemogoči prednjenje meritev TCP</td>
+</tr>
+</table>
+<h3>Program za nastavitve Linuxa</h3>
+<p>Dodaj te nastavitve  ali ustvarite novo datoteko :</p>
+<pre>
+# Network Buffer Tuning for High-Performance Applications
+# Optimized for 10GbE+ networks with RTT up to 300ms
+
+# Core socket buffer settings
+net.core.rmem_default = 16777216
+net.core.rmem_max = 134217728
+net.core.wmem_default = 16777216
+net.core.wmem_max = 134217728
+
+# TCP buffer settings
+net.ipv4.tcp_rmem = 4096 87380 134217728
+net.ipv4.tcp_wmem = 4096 65536 134217728
+net.ipv4.tcp_mem = 8388608 12582912 16777216
+
+# Device buffer settings
+net.core.netdev_max_backlog = 250000
+net.core.netdev_budget = 50000
+net.core.netdev_budget_usecs = 5000
+net.core.optmem_max = 65536
+
+# TCP optimizations
+net.ipv4.tcp_congestion_control = bbr
+net.ipv4.tcp_window_scaling = 1
+net.ipv4.tcp_timestamps = 1
+net.ipv4.tcp_sack = 1
+net.ipv4.tcp_no_metrics_save = 1
+net.ipv4.tcp_moderate_rcvbuf = 1
+
+# Apply with: sysctl -p /etc/sysctl.d/99-network-tuning.conf
+</pre>
+<h3>Umerjanje obročka NIC</h3>
+<pre>
+# Check current ring buffer sizes
+ethtool -g eth0
+
+# Set maximum ring buffer sizes (adjust based on NIC capabilities)
+ethtool -G eth0 rx 4096 tx 4096
+
+# Make persistent by adding to /etc/network/interfaces or systemd service
+</pre>
+<div class="warning-box"><strong>Kritično opozorilo – poraba pomnilnika:</strong><ul><li><strong>Spomin na povezavo:</strong> Vsaka povezava lahko uporablja do rmem max + wmem max (256MB s 128MB pufri)</li><li><strong>Skupni učinek sistema:</strong> 1000 povezav × 256MB = 256GB potencialna uporaba</li><li><strong>Varna ocena:</strong> Največje sočasne povezave × 256MB ne smejo presegati 50 % sistemskega RAM</li><li><strong>Primer:</strong> Strežnik 64GB bi moral omejiti največje povezave na ~125 sočasne visokoprepustne povezave s 128MB pufri</li><li><strong>Priporočilo za strežnike z RAM < 16GB:</strong> Zmanjšajte odbojnike na 16-32MB max in prilagodite tcp mem sorazmerno</li></ul></div>
+</div>
+<h2>Name</h2>
+<div class="os-section">
+<h3>Nastavitve Legacy Windows (Circa 2009 - Windows Vista/7/Server 2008)</h3>
+<table class="buffer-table">
+<tr>
+<th>Parameter</th>
+<th>Legacy Value (2009)</th>
+<th>Lokacija</th>
+</tr>
+<tr>
+<td>TcpWindowSize</td>
+<td>65535 (64KB)</td>
+<td>Register: HKLM\ System\TransControlSet\ Storitve\ Tcpip\Parametri</td>
+</tr>
+<tr>
+<td>Tcp1323Opts</td>
+<td>0 (invalid)</td>
+<td>Skaliranje oken privzeto onemogočeno</td>
+</tr>
+<tr>
+<td>Privzeto prejeto okno</td>
+<td>8192 (8KB)</td>
+<td>Privzeto prejeto okno</td>
+</tr>
+<tr>
+<td>Privzeto oknoSendWindow</td>
+<td>8192 (8KB)</td>
+<td>Privzeto okno pošiljanja</td>
+</tr>
+<tr>
+<td>GlobalMaxTcpWindowSize</td>
+<td>65535 (64KB)</td>
+<td>Največja velikost okna TCP</td>
+</tr>
+<tr>
+<td>TcpNumConnections</td>
+<td>16777214</td>
+<td>Največje povezave TCP</td>
+</tr>
+</table>
+<h3>Trenutne nastavitve oken (Windows 10/11/Server 2019–2025)</h3>
+<p>Moderna Windows uporablja  funkcija, ki dinamično prilagaja sprejemanje odbojnikov na podlagi omrežnih pogojev.</p>
+<table class="buffer-table">
+<tr>
+<th>Lastnosti</th>
+<th>Trenutna priporočena nastavitev</th>
+<th>Description</th>
+</tr>
+<tr>
+<td>Samodejno tuning rave</td>
+<td>normalno (ali zelo eksperimentalno za 10GbE+)</td>
+<td>Nastavitev dinamičnega sprejemnega okna</td>
+</tr>
+<tr>
+<td>Prejemno-srednje raztezno (RSS)</td>
+<td>omogočeno</td>
+<td>Razdeli obdelavo omrežja prek procesorjev</td>
+</tr>
+<tr>
+<td>Chimney Offload</td>
+<td>avtomatsko (ali onemogočeno na sodobnih NIC)</td>
+<td>TCP raztovarjanje na NIC strojno opremo</td>
+</tr>
+<tr>
+<td>NetDMA</td>
+<td>onemogočeno</td>
+<td>Neposredni dostop do pomnilnika (zmanjšan)</td>
+</tr>
+<tr>
+<td>Globalni parametri TCP</td>
+<td>Glej spodnje ukaze</td>
+<td>Sistemske nastavitve TCP</td>
+</tr>
+<tr>
+<td>Ponudnik prezasedenosti</td>
+<td>CUBIC (ali zamenjava za NewReno)</td>
+<td>Algoritem za nadzor prezasedenosti TCP</td>
+</tr>
+</table>
+<h3>Ukazi za nastavitev Windows</h3>
+<pre>
+# Check current auto-tuning level
+netsh interface tcp show global
+
+# Enable auto-tuning (normal mode - default for most scenarios)
+netsh interface tcp set global autotuninglevel=normal
+
+# For high-bandwidth, high-latency networks (10GbE+, data center environments)
+netsh interface tcp set global autotuninglevel=experimental
+
+# For conservative tuning (if experimental causes issues)
+netsh interface tcp set global autotuninglevel=restricted
+
+# For very conservative tuning (not recommended for high-performance networks)
+netsh interface tcp set global autotuninglevel=highlyrestricted
+
+# Enable CUBIC congestion provider (Windows Server 2022/Windows 11+ only)
+netsh interface tcp set supplemental template=Internet congestionprovider=cubic
+
+# Note: Windows 10 and Server 2019 use Compound TCP or NewReno by default
+# CUBIC is not available on these older versions
+
+# Enable Receive-Side Scaling (RSS)
+netsh interface tcp set global rss=enabled
+
+# Set chimney offload (automatic is recommended)
+netsh interface tcp set global chimney=automatic
+
+# Disable NetDMA (recommended for modern systems)
+netsh interface tcp set global netdma=disabled
+
+# Enable Direct Cache Access (if supported)
+netsh interface tcp set global dca=enabled
+
+# Enable ECN (Explicit Congestion Notification)
+netsh interface tcp set global ecncapability=enabled
+
+# Set initial congestion window to 10 (RFC 6928)
+netsh interface tcp set global initialRto=3000
+</pre>
+<h3>Napredne nastavitve medpomnilnika NIC (prek upravljalnika naprav ali PowerShell)</h3>
+<pre>
+# View current adapter settings
+Get-NetAdapterAdvancedProperty -Name "Ethernet"
+
+# Increase receive buffers (adjust based on NIC)
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Receive Buffers" -DisplayValue 2048
+
+# Increase transmit buffers
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Transmit Buffers" -DisplayValue 2048
+
+# Enable Jumbo Frames (if network supports it)
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Jumbo Packet" -DisplayValue 9014
+
+# Enable Large Send Offload (LSO)
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload V2 (IPv4)" -DisplayValue Enabled
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload V2 (IPv6)" -DisplayValue Enabled
+</pre>
+<h3>Pomanjkljivosti v registru (napredno – uporaba previdno)</h3>
+<pre>
+# These settings are typically NOT needed on Windows 10/11 due to auto-tuning
+# Only modify if auto-tuning is disabled or problematic
+
+# Registry path: HKLM\System\CurrentControlSet\Services\Tcpip\Parameters
+
+# Maximum TCP window size (if auto-tuning disabled)
+# TcpWindowSize = 16777216 (16MB) - REG_DWORD
+
+# Enable window scaling (enabled by default on modern Windows)
+# Tcp1323Opts = 3 - REG_DWORD
+
+# Number of TCP Timed Wait Delay
+# TcpTimedWaitDelay = 30 - REG_DWORD (default 240)
+</pre>
+<div class="warning-box"><strong>Opozorilo:</strong></div>
+</div>
+<h2>macOS tuning buffer</h2>
+<div class="os-section">
+<h3>Nastavitve zapuščine (Circa 2009 - Mac OS X 10.5/10.6)</h3>
+<table class="buffer-table">
+<tr>
+<th>Parameter</th>
+<th>Legacy Value (2009)</th>
+<th>Description</th>
+</tr>
+<tr>
+<td>kern.ipc.maxsockbuf</td>
+<td>262144 (256 KB)</td>
+<td>Največja velikost medpomnilnika vtičnice</td>
+</tr>
+<tr>
+<td>Net.inet.tcp.sendspace</td>
+<td>32768 (32KB)</td>
+<td>Privzet medpomnilnik za pošiljanje TCP</td>
+</tr>
+<tr>
+<td>net.inet.tcp.rekvspace</td>
+<td>32768 (32KB)</td>
+<td>Privzeti medpomnilnik TCP</td>
+</tr>
+<tr>
+<td>net.inet.tcp.autorcvbufmax</td>
+<td>131072 (128KB)</td>
+<td>Največji samodejno uglašeni sprejemni medpomnilnik</td>
+</tr>
+<tr>
+<td>net.inet.tcp.autosndbufmax</td>
+<td>131072 (128KB)</td>
+<td>Največji samodejno uglašen medpomnilnik za pošiljanje</td>
+</tr>
+<tr>
+<td>net.inet.tcp.rfc1323</td>
+<td>0 (disabled)</td>
+<td>TCP luščenje oken</td>
+</tr>
+</table>
+<h3>Trenutne nastavitve macOS (macOS 12-15 Monterey skozi Sequoia)</h3>
+<table class="buffer-table">
+<tr>
+<th>Parameter</th>
+<th>Current Recommended Value</th>
+<th>Description</th>
+</tr>
+<tr>
+<td>kern.ipc.maxsockbuf</td>
+<td>8388608 (8MB)</td>
+<td>Maximum socket buffer size</td>
+</tr>
+<tr>
+<td>net.inet.tcp.sendspace</td>
+<td>131072 (128KB)</td>
+<td>Default TCP send buffer</td>
+</tr>
+<tr>
+<td>net.inet.tcp.recvspace</td>
+<td>131072 (128KB)</td>
+<td>Default TCP receive buffer</td>
+</tr>
+<tr>
+<td>net.inet.tcp.autorcvbufmax</td>
+<td>16777216 (16MB)</td>
+<td>Maximum auto-tuned receive buffer</td>
+</tr>
+<tr>
+<td>net.inet.tcp.autosndbufmax</td>
+<td>16777216 (16MB)</td>
+<td>Maximum auto-tuned send buffer</td>
+</tr>
+<tr>
+<td>net.inet.tcp.rfc1323</td>
+<td>1 (omogočeno)</td>
+<td>Omogoči luščenje okna TCP</td>
+</tr>
+<tr>
+<td>Net.inet.tcp.sack</td>
+<td>1 (enabled)</td>
+<td>Enable Selective Acknowledgment</td>
+</tr>
+<tr>
+<td>net.inet.tcp.msdflt</td>
+<td>1440</td>
+<td>Privzeta največja velikost odseka TCP</td>
+</tr>
+<tr>
+<td>net.inet.tcp.zakasnjen ack</td>
+<td>3</td>
+<td>Zamujeno vedenje ACK</td>
+</tr>
+</table>
+<h3>Program nastavitev macOS</h3>
+<pre>
+# Check current settings
+sysctl kern.ipc.maxsockbuf
+sysctl net.inet.tcp.sendspace
+sysctl net.inet.tcp.recvspace
+sysctl net.inet.tcp.autorcvbufmax
+sysctl net.inet.tcp.autosndbufmax
+
+# Apply settings temporarily (until reboot)
+sudo sysctl -w kern.ipc.maxsockbuf=8388608
+sudo sysctl -w net.inet.tcp.sendspace=131072
+sudo sysctl -w net.inet.tcp.recvspace=131072
+sudo sysctl -w net.inet.tcp.autorcvbufmax=16777216
+sudo sysctl -w net.inet.tcp.autosndbufmax=16777216
+sudo sysctl -w net.inet.tcp.rfc1323=1
+sudo sysctl -w net.inet.tcp.sack=1
+
+# Make settings persistent (create /etc/sysctl.conf)
+sudo tee /etc/sysctl.conf <<EOF
+kern.ipc.maxsockbuf=8388608
+net.inet.tcp.sendspace=131072
+net.inet.tcp.recvspace=131072
+net.inet.tcp.autorcvbufmax=16777216
+net.inet.tcp.autosndbufmax=16777216
+net.inet.tcp.rfc1323=1
+net.inet.tcp.sack=1
+net.inet.tcp.mssdflt=1440
+net.inet.tcp.delayed_ack=3
+EOF
+
+# Note: On recent macOS versions, /etc/sysctl.conf may not be read automatically
+# Use a LaunchDaemon to apply settings at boot
+</pre>
+<h3>Ustvarjanje programa za zaganjanje za trajne nastavitve</h3>
+<pre>
+# Create /Library/LaunchDaemons/com.local.sysctl.plist
+sudo tee /Library/LaunchDaemons/com.local.sysctl.plist <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.local.sysctl</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/sbin/sysctl</string>
+        <string>-w</string>
+        <string>kern.ipc.maxsockbuf=8388608</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+</dict>
+</plist>
+EOF
+
+sudo chmod 644 /Library/LaunchDaemons/com.local.sysctl.plist
+sudo launchctl load /Library/LaunchDaemons/com.local.sysctl.plist
+</pre>
+<div class="warning-box"><strong>Opozorilo:</strong></div>
+</div>
+<h2>Preskušanje in potrjevanje zmogljivosti</h2>
+<h3>Orodja za preizkušanje učinkovitosti odbojnika</h3>
+<div class="diagnostic-box">
+<h4>iperf3 - Testiranje zmogljivosti omrežja</h4>
+<pre>
+# Server side
+iperf3 -s
+
+# Client side - test TCP throughput
+iperf3 -c server_ip -t 60 -i 5 -w 16M
+
+# Test with multiple parallel streams
+iperf3 -c server_ip -P 10 -t 60
+
+# Test UDP performance
+iperf3 -c server_ip -u -b 1000M -t 60
+</pre>
+<h4>tcpdump - Zajemanje velikosti oken TCP</h4>
+<pre>
+# Capture and display TCP window sizes
+tcpdump -i any -n 'tcp' -vv | grep -i window
+
+# Save capture for Wireshark analysis
+tcpdump -i any -w /tmp/capture.pcap 'tcp port 443'
+</pre>
+<h4>Analiza žic</h4>
+<p>Poiščite te kazalnike vprašanj blažilnika:</p>
+<ul>
+<li>Sporočila TCP Zero Window</li>
+<li>Paketi za posodobitev TCP oken</li>
+<li>TCP Okno Polna obvestila</li>
+<li>Visoka stopnja retransmisije z nizko RTT</li>
+</ul>
+<h4>Spremljanje sistema</h4>
+<pre>
+# Linux - Monitor network buffer statistics
+watch -n 1 'cat /proc/net/sockstat'
+watch -n 1 'ss -tm | grep -i mem'
+
+# Check for drops
+netstat -s | grep -i drop
+
+# Windows - Monitor TCP statistics
+netstat -e 1
+
+# macOS - Monitor network statistics
+netstat -s -p tcp
+</pre>
+</div>
+<h2>Produkt Bandwidth-Delay (BDP) Izračun</h2>
+<p>Za določitev optimalne velikosti medpomnilnika za vaše omrežje, izračunajte Bandwidth-Delay Product:</p>
+<pre>
+BDP = Bandwidth (bits/sec) × RTT (seconds)
+
+Example for 10 Gigabit Ethernet with 50ms RTT:
+BDP = 10,000,000,000 × 0.050 = 500,000,000 bits = 62.5 MB
+
+Buffer Size = BDP × 2 (for bidirectional traffic and headroom)
+Buffer Size = 62.5 MB × 2 = 125 MB
+
+This is why modern settings recommend 128MB maximum buffers.
+</pre>
+<h2>Posebna priporočila za delovno obremenitev</h2>
+<table class="buffer-table">
+<tr>
+<th>Vrsta delovne obremenitve</th>
+<th>Priporočena velikost puferja</th>
+<th>Ključni parametri</th>
+</tr>
+<tr>
+<td>Spletni strežnik (nizka zakasnitev)</td>
+<td>4–16 MB</td>
+<td>Nižji odbojniki, več povezav, hiter odziv</td>
+</tr>
+<tr>
+<td>Strežnik zbirke podatkov</td>
+<td>16–32 MB</td>
+<td>Zmerni blažilniki, dosleden pretok</td>
+</tr>
+<tr>
+<td>Prenos datotek / Arhiviranje</td>
+<td>64-128 MB</td>
+<td>Največji blažilniki, visoka prepustnost</td>
+</tr>
+<tr>
+<td>Video tok</td>
+<td>32–64 MB</td>
+<td>Veliki blažilniki, dosledna stopnja dobave</td>
+</tr>
+<tr>
+<td>HPC / podatkovno središče</td>
+<td>128–256 MB</td>
+<td>Največji odbojniki, specializiran nadzor zastojev</td>
+</tr>
+<tr>
+<td>Brezžično/mobilno</td>
+<td>2–8 MB</td>
+<td>Konzervativni blažilniki, spremenljivo obravnavanje latence</td>
+</tr>
+</table>
+<h2>Pogoste napake in pasti</h2>
+<div class="warning-box">
+<h3>Napake, ki se jih je treba ogibati</h3>
+<ul>
+<li><strong>Ekstrakcija:</strong></li>
+<li><strong>Neupoštevanje omejitev spomina:</strong></li>
+<li><strong>Onemogoči samodejno nastavitev brez razloga:</strong></li>
+<li><strong>Nepreskušanje po spremembah:</strong></li>
+<li><strong>Pozabljanje NIC medpomnilnikov:</strong></li>
+<li><strong>Nedosledne nastavitve:</strong></li>
+<li><strong>Neupoštevanje nadzora zastojev:</strong></li>
+</ul>
+</div>
+<h2>Odpravljanje delovnega toka</h2>
+<ol>
+<li><strong>Določitev izhodiščne vrednosti:</strong></li>
+<li><strong>Zajemni paketi:</strong></li>
+<li><strong>Statistika kontrolnega sistema:</strong></li>
+<li><strong>Izračunaj BDP:</strong></li>
+<li><strong>Uveljavi dodatne spremembe:</strong></li>
+<li><strong>Preskus in potrditev:</strong></li>
+<li><strong>Monitor skozi čas:</strong></li>
+</ol>
+<h2>Reference in nadaljnje branje</h2>
+<ul>
+<li>RFC 1323 - TCP razširitve za visoke zmogljivosti (Window Scaling)</li>
+<li>RFC 2018 - Možnosti selektivne odobritve TCP</li>
+<li>RFC 6928 – povečanje začetnega okna TCP</li>
+<li>RFC 8312 - Algoritem za nadzor prezasedenosti</li>
+<li>BBR Congestion Control (Google) – https://research.google/pubs/pub45646/</li>
+<li>Dokumentacija Linux Kernel - mreženje/sysctl.txt</li>
+<li>Priročnik za umerjanje delovanja Windows TCP/IP (Microsoft)</li>
+<li>Vodnik za tuning mreže ESnet - https://fasterdata.es.net/</li>
+</ul>
+<h2>Sklep</h2>
+<p>Izčrpanje pumpa je skupni temeljni vzrok za vprašanja uspešnosti, ki se zdijo povezana z omrežjem. Z razumevanjem razvoja blažilnika, ki je od leta 2009 dosegel 128 KB, do današnjih 128 MB zmogljivosti, lahko omrežni inženirji hitro prepoznajo in rešijo ta vprašanja.</p>
+<p>Odvoz ključev:</p>
+<ul>
+<li>Sodobni sistemi potrebujejo bistveno večje odbojnike od starih konfiguracij (2009)</li>
+<li>Vedno izračunajte BDP za svoje specifične omrežne pogoje</li>
+<li>Uporabi funkcije samodejnega uravnavanja OS, ko so na voljo (Windows, sodobni Linux)</li>
+<li>Spremljanje in testiranje za potrditev sprememb</li>
+<li>Upoštevajte zahteve glede delovne obremenitve pri uravnavanju</li>
+</ul>
+<p>Zapomnite si: "Težava z omrežjem", ki jo je pokazala analiza paketov, da bi prikazali TCP ničla okna, je pravzaprav problem z viri gostiteljskega sistema. Z ustrezno pufr tuning, lahko odpravite te lažne diagnoze in doseči optimalno zmogljivost.</p>
+<hr/>
+<p><em>Zadnja posodobitev: 2. februar 2026</em></p>
+<p><em>Avtor: Baud9600 Tehnična ekipa</em></p>

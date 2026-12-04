@@ -1,0 +1,32 @@
+{
+  "num": 3502,
+  "title": "Status of this Memo",
+  "authors": [
+    "M. Crispin",
+    "D Extension"
+  ],
+  "date": "March 2003",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: The MULTIAPPEND extension to IMAP improves performance for clients uploading multiple messages by allowing them to be appended in a single command, reducing round trips and enabling atomic operations. This addresses inefficiencies in the base IMAP specification where each message required a separate APPEND command, leading to potential partial appends and higher server overhead due to repeated 'open/lock + sync/unlock/close' operations.\n\nKey Concepts: The extension introduces a new MULTIAPPEND command that supports multiple message literals in a single operation. It ensures atomicity—either all messages are appended successfully or none are. It works optimally with the LITERAL+ extension and pipelining, minimizing network latency and server processing overhead.\n\nTechnical Details: The MULTIAPPEND command takes a mailbox name and one or more message literals, each with optional flags, date/time, and a message body. The server processes all messages in one atomic transaction. If any message fails, the entire operation is rolled back. The server must not partially append messages. It also supports the [TRYCREATE] response code to guide clients in handling non-existent mailboxes.\n\nUpdates or Improvements: This extension improves performance and reliability over the base IMAP APPEND command by enabling batch uploads with atomicity, reducing the number of round trips, and avoiding partial updates. It also enhances compatibility with efficient server storage mechanisms, such as those requiring atomic file operations.\n\nPractical Implications: Clients can upload multiple messages more efficiently, especially in high-latency environments. Servers benefit from reduced overhead due to fewer file locking operations. This extension is particularly valuable for email synchronization and bulk upload scenarios, improving user experience and system scalability.",
+  "abstract": "Purpose and Motivation: The MULTIAPPEND extension to IMAP improves performance for clients uploading multiple messages by allowing them to be appended in a single command, reducing round trips and enabling atomic operations. This addresses inefficiencies in the base IMAP specification where each mes...",
+  "keywords": [
+    "IMAP",
+    "MULTIAPPEND",
+    "message appending",
+    "atomic operation",
+    "performance improvement",
+    "batch upload",
+    "LITERAL+",
+    "pipelining"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC3502",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": [
+    4469,
+    4466
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "num": 9421,
+  "title": "HTTP Message Signatures",
+  "authors": [
+    "Annabelle Backman",
+    "Justin Richer",
+    "Manu Sporny"
+  ],
+  "date": "02 2024",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document introduces a mechanism for creating, encoding, and verifying digital signatures or message authentication codes over components of an HTTP message. It addresses use cases where the full HTTP message may not be known to the signer or may be transformed by intermediaries before reaching the verifier. The mechanism enables secure, end-to-end integrity and authenticity assurances across multiple TLS connections or proxy hops, supporting scenarios such as TLS-terminating gateways and client-side inspection appliances.\n\nKey Concepts: The core concepts include HTTP message components (fields, derived components like method, path, authority, etc.), signature parameters, and the use of structured fields for encoding signatures. The specification defines the Signature-Input and Signature HTTP fields for including signatures in messages, supports multiple signatures, and introduces a way to request signatures via the Accept-Signature field. It also defines registries for signature algorithms, metadata parameters, and derived component names.\n\nTechnical Details: The mechanism uses strict serialization of HTTP structured fields and supports both symmetric (HMAC) and asymmetric (RSA, ECDSA, EdDSA) signature algorithms. The signature base is constructed from selected message components, which may be derived from HTTP fields or computed from the message structure. The Signature-Input field specifies the components covered, the signing algorithm, and metadata like creation time and key identifier. The actual signature is included in the Signature field, encoded in base64url. The Accept-Signature field allows a client to indicate desired signature formats in a response.\n\nUpdates or Improvements: This document improves upon prior work such as [SIGNING-HTTP-MESSAGES] by formalizing the specification into a standards track RFC, clarifying edge cases, expanding the set of supported algorithms, and introducing new registries for extensibility. It also addresses security and privacy considerations in depth, including risks related to signature replay, key theft, and canonicalization attacks.\n\nPractical Implications: The mechanism enables secure, verifiable HTTP communication in complex network topologies involving intermediaries, gateways, or multiple TLS hops. It is particularly useful for authentication and integrity in API security, OAuth flows, and microservices architectures. The inclusion of request-signing capabilities in responses and support for multiple signatures allows for flexible and robust security patterns. The use of standardized registries ensures long-term maintainability and interoperability.",
+  "abstract": "Purpose and Motivation: This document introduces a mechanism for creating, encoding, and verifying digital signatures or message authentication codes over components of an HTTP message. It addresses use cases where the full HTTP message may not be known to the signer or may be transformed by interme...",
+  "keywords": [
+    "pki"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC9421",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

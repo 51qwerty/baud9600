@@ -1,0 +1,21 @@
+{
+  "num": 3509,
+  "title": "Alternative Implementations of OSPF Area Border Routers",
+  "authors": [
+    "A. Zinin",
+    "A. Lindem",
+    "D. Yeung"
+  ],
+  "date": "April 2003",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation:  \nThis RFC addresses a practical limitation in standard OSPF behavior where an Area Border Router (ABR) without a backbone connection cannot forward transit traffic to other areas or external destinations, leading to traffic black holes. The motivation stems from real-world deployment scenarios such as redundant ASBR connectivity and temporary backbone partitioning, where standard OSPF rules cause traffic drops despite the presence of functional alternative paths. The document proposes alternative ABR behaviors to improve network resilience and continuity of service in these edge cases.\n\nKey Concepts:  \nThe RFC introduces two vendor-specific interpretations of what constitutes an ABR, relaxing the strict requirement that an ABR must have a backbone connection. It defines new terms such as \"Actively Attached area\" and \"Active Backbone Connection\" to determine routing behavior. The core idea is that a router with multiple attached areas but no active backbone connection should not act as a true ABR, instead functioning as an internal router within each area to preserve transit connectivity.\n\nTechnical Details:  \nUnder the proposed behavior, if a router is not actively connected to the backbone area, it does not originate Type-3 or Type-4 LSAs and does not perform inter-area routing calculations based on backbone information. Instead, it treats each attached area independently, using intra-area routes only, which allows it to forward traffic through itself even without a backbone link. This prevents traffic from being dropped when transit paths exist via non-backbone-connected ABRs.\n\nChanges or Improvements:  \nThis RFC does not obsolete or update any prior OSPF specifications but provides informational guidance on non-standard implementations used by Cisco and IBM. It clarifies that such alternative behaviors are not compliant with the base OSPF standard but can be beneficial in specific operational contexts. It highlights that these behaviors do not replace the need for virtual links when an area lacks any backbone connectivity, but improve functionality when multiple backbone-attached areas are involved.\n\nPractical Implications:  \nThe alternative ABR behaviors enable more robust transit routing in complex topologies, such as dual-homed customer networks or transient backbone partitions. Network operators can maintain service continuity without relying solely on virtual links, reducing configuration complexity and protocol overhead. However, deployment requires careful coordination due to non-standard behavior across vendors.",
+  "abstract": "Purpose and Motivation:  \nThis RFC addresses a practical limitation in standard OSPF behavior where an Area Border Router (ABR) without a backbone connection cannot forward transit traffic to other areas or external destinations, leading to traffic black holes. The motivation stems from real-world d...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC3509",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

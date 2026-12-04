@@ -1,0 +1,127 @@
+<!--
+.. title: IPv6 Transition Mechanisms Reference
+.. slug: ipv6-transition-mechanisms
+.. date: 2026-04-07 12:00:00 UTC
+.. tags: ipv6, nat64, 464xlat, ds-lite, map-e, 6rd, transition, networking
+.. category: Articles
+.. link:
+.. description: Comparison and decision guide for IPv6 transition mechanisms — 6rd, DS-Lite, NAT64/DNS64, 464XLAT, MAP-E, MAP-T, and deprecated 6to4/Teredo — with RFC references.
+.. type: text
+-->
+
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+.callout.danger { background: #fde8e8; border-color: #f87171; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-right: 4px; }
+.tag-good { background: #d1fae5; color: #065f46; }
+.tag-deprecated { background: #fee2e2; color: #991b1b; }
+.tag-stateful { background: #dbeafe; color: #1e40af; }
+.tag-stateless { background: #fef3c7; color: #92400e; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>IPv6 संक्रमण तंत्र संदर्भ</h2>
+<p>6rd, DS-Lite, NAT64 / DNS64, 464XLAT, MAP-E, MAP-T और deprecated तंत्र के लिए तुलना और निर्णय गाइड - RFC संदर्भ और तैनाती संदर्भ के साथ।</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="why">1. क्यों संक्रमण तंत्र अस्तित्व</h3>
+<p>IPv4 एड्रेस एक्स्हॉस्टेशन फरवरी 2011 में आईएएनए स्तर तक पहुंच गया; आरआईआर फ्री-पूल एक्स्हॉस्टेशन के बाद (APNIC 2011, RIPE NCC 2012, ARIN 2015, LACNIC 2014, AFRINIC 2021)। आईएसपी अब कई ग्राहकों में एक IPv4 पते को साझा करने के लिए वाहक ग्रेड NAT (CGN) पर निर्भर करता है - परिचालन जटिलता, पोर्ट-ऑलोकेशन ओवरहेड की लागत पर और अंत-टू-एंड पहुंच की हानि।</p>
+<p>दीर्घकालिक समाधान मूल है  या IPv6 केवल नेटवर्किंग। संक्रमण तंत्र पुल हैं जो IPv6 नेटवर्क को IPv4 सामग्री तक पहुंचने देते हैं, या IPv6 सेवाओं को IPv4 इन्फ्रास्ट्रक्चर पर तैनात करने की अनुमति देते हैं, जबकि माइग्रेशन आगे बढ़ता है।</p>
+<div class="callout"><strong>उपलब्ध होने पर सर्वश्रेष्ठ विकल्प:</strong><a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">आरएफसी 6555</a></div>
+<h3 id="tunnels">2. IPv6 से अधिक IPv4 सुरंग तंत्र</h3>
+<h4>6th - IPv6 रैपिड डिप्लॉयमेंट)</h4>
+<p><span class="tag tag-stateless">राज्य रहित</span><span class="tag tag-good">तैनाती</span></p>
+<p>आईएसपी एक / 32 या उससे कम IPv6 उपसर्ग को आवंटित करता है और प्रत्येक ग्राहक के IPv4 पते को निचले बिट्स में एक /56 या /60 ग्राहक उपसर्ग को निष्क्रिय करता है। सीपीई (6rd CE) आईपीवी4 (प्रोटो 41) में आईपीवी6 पैकेटों को आईएसपी के 6 वें बीआर (बॉर्डर रिले) को संबोधित किया। रिटर्न ट्रैफिक को BR में डिकैप्सुलेटेड किया जाता है।</p>
+<ul>
+<li><strong>मामले का उपयोग करें:</strong></li>
+<li><strong>कुंजी सीमा:</strong></li>
+</ul>
+<h4>6in4 मैनुअल सुरंग)</h4>
+<p><span class="tag tag-stateless">राज्य रहित</span></p>
+<p>दो निश्चित समापन बिंदुओं के बीच मैन्युअल रूप से कॉन्फ़िगर पॉइंट-टू-पॉइंट IPv6-in-IPv4 सुरंग (प्रोटोकोल नंबर 41)। फिर भी उद्यम प्रयोगशाला कनेक्टिविटी और तूफान इलेक्ट्रिक के सुरंगब्रोकर सेवा के लिए इस्तेमाल किया जाता है।</p>
+<h3 id="nat64-dns64">3. NAT64 + DNS64</h3>
+<p><span class="tag tag-stateful">राज्य</span><span class="tag tag-good">व्यापक रूप से तैनात</span></p>
+<p><strong>NAT64</strong><a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">आरएफसी 6146</a></p>
+<p><strong>DNS64</strong><a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">आरएफसी 6147</a></p>
+<div class="callout warn"><strong>DNS64 क्लाइंट पर DNSSEC सत्यापन के साथ काम नहीं करता है।</strong></div>
+<h3 id="464xlat">4. 464XLAT</h3>
+<p><span class="tag tag-stateful">स्टेटफुल (PLAT)</span><span class="tag tag-stateless">स्टेटलेस (CLAT)</span><span class="tag tag-good">मोबाइल / सेलुलर के लिए मानक</span></p>
+<p>464XLAT) DNS64/DNSSEC समस्या को हल करता है और उन ऐप्स को भी संभालता है जो IPv4 literals को एम्बेड करते हैं। इसमें दो घटक हैं:</p>
+<ul>
+<li><strong>CLAT</strong></li>
+<li><strong>प्लेट</strong></li>
+</ul>
+<p>नेट परिणाम: डिवाइस पर चल रहे एप्लिकेशन वास्तविक IPv4 इंटरफ़ेस देखते हैं। IPv4-literal कनेक्शन कार्य। DNSSEC यह IPv6-only LTE/5G मोबाइल नेटवर्क (T-Mobile US, कई EU ऑपरेटरों) के लिए मानक मॉडल है।</p>
+<p>CLAT DNS के माध्यम से NAT64 उपसर्ग की खोज करता है: क्वेरी ipv4only.arpa) या आरए विकल्पों के माध्यम से ( PREF64 विकल्प).</p>
+<h3 id="ds-lite">5. DS-Lite — Dual-Stack Lite</h3>
+<p><span class="tag tag-stateful">स्टेटफुल (AFTR)</span><span class="tag tag-good">ब्रॉडबैंड में आम</span></p>
+<p>DS-LiteISP को IPv6 एक्सेस नेटवर्क के साथ डिज़ाइन किया गया है जिसे अभी भी ग्राहकों को IPv4 सेवा की आवश्यकता है। सीपीई को एक मूल IPv6 पता मिलता है लेकिन कोई सार्वजनिक IPv4 नहीं। ग्राहक की लैन से IPv4 ट्रैफ़िक को IPv6 (CPE में B4 तत्व) में समझाया गया है और आईएसपी के पता परिवार संक्रमण रूटर (AFTR) को भेजा गया है।</p>
+<p>AFTR एक साझा IPv4 पूल से CGN (कैरियर ग्रेड NAT) को अलग करता है और करता है। IPv4 सत्र को AFTR पर ट्रैक किया जाता है। क्योंकि एक्सेस लूप पर IPv4 नहीं है, ISP IPv4 पते को बचाता है; क्योंकि एक्सेस नेटवर्क मूल IPv6 है, IPv6 ट्रैफिक बिना अनुवाद के फास्ट पथ लेता है।</p>
+<ul>
+<li><strong>मामले का उपयोग करें:</strong></li>
+<li><strong>कुंजी सीमा:</strong></li>
+</ul>
+<h3 id="map">6. एमएपी-ई और एमएपी- टी</h3>
+<p><span class="tag tag-stateless">राज्य रहित</span><span class="tag tag-good">बढ़ती तैनाती</span></p>
+<p>पता और पोर्ट (MAP) की मैपिंग एक स्टेटलेस ट्रांसलेशन/एनकैप्सुलेशन फ्रेमवर्क है जो प्रत्येक ग्राहक के IPv4 पते और पोर्ट रेंज को उनके IPv6 उपसर्ग से अलग करके CGN सत्र तालिका को समाप्त करता है। सीमा रिले में प्रति सत्र राज्य नहीं - यह एक सरल रूटर या यहां तक कि एक लाइन कार्ड समारोह भी हो सकता है।</p>
+<ul>
+<li><strong>एमएपी-ई</strong><a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">आरएफसी 7597</a></li>
+<li><strong>एमएपी- टी</strong><a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">आरएफसी 7599</a></li>
+</ul>
+<p>एमएपी डीओसीएसआईएस 3.1 और पीओएन तैनाती में तेजी से लोकप्रिय है जहां शून्य राज्य बीआर स्केलिंग के लिए आकर्षक हैं। सावधानीपूर्वक पोर्ट-रेंज योजना की आवश्यकता है: प्रत्येक सीई को अपने IPv6 / 56 उपसर्ग से प्राप्त एक प्रतिबंधित पोर्ट रेंज (उदाहरण के लिए, 65536 कुल बंदरगाहों का 1024-2047) मिलता है।</p>
+<h3 id="deprecated">7। Deprecated तंत्र - उपयोग न करें</h3>
+<div class="callout danger"><strong>6to4 और Teredo औपचारिक रूप से deprecated हैं। उन्हें तैनात या सक्षम न करें।</strong></div>
+<ul>
+<li><strong>6to4</strong><a href="https://www.rfc-editor.org/rfc/rfc3056" target="_blank">आरएफसी 3056</a><a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">आरएफसी 7526</a></li>
+<li><strong>टेरेडो</strong><a href="https://www.rfc-editor.org/rfc/rfc4380" target="_blank">आरएफसी 4380</a></li>
+</ul>
+<h3 id="comparison">8. तुलना तालिका</h3>
+<table>
+<tr><th>तंत्र</th><th>एक्सेस नेटवर्क</th><th>ग्राहक के लिए IPv4?</th><th>राज्य?</th><th>ओवरहेड</th><th>सर्वश्रेष्ठ</th></tr>
+<tr><td>दोहरी स्टैक</td><td>IPv4 + IPv6</td><td>हाँ (मूल)</td><td>नहीं</td><td>कोई नहीं</td><td>हर जगह पसंदीदा</td></tr>
+<tr><td>तीसरा</td><td>IPv4</td><td>नहीं (आईपीवी6 सुरंग के माध्यम से)</td><td>No</td><td>20B/pkt</td><td>IPv4 पहुँच पर IPv6 तैनात आईएसपी</td></tr>
+<tr><td>DS-लाइट</td><td>आईपीवी6</td><td>हाँ (AFTR CGN)</td><td>हां (AFTR)</td><td>40B/pkt</td><td>ब्रॉडबैंड; आईएसपी आईपीवी6 एक्सेस + आईपीवी4 सर्विस चाहता है</td></tr>
+<tr><td>NAT64 + DNS64</td><td>केवल IPv6</td><td>वाया अनुवाद</td><td>हां (NAT64)</td><td>None</td><td>IPv6-only नेटवर्क IPv4 इंटरनेट तक पहुंचता है</td></tr>
+<tr><td>464XLAT</td><td>IPv6 only</td><td>हां (उपकरण पर CLAT)</td><td>हाँ (PLAT/NAT64)</td><td>None</td><td>मोबाइल / सेलुलर IPv6-only; IPv4 सॉकेट की आवश्यकता वाले ऐप्स</td></tr>
+<tr><td>एमएपी-ई</td><td>IPv6</td><td>हाँ (stateless)</td><td>No</td><td>40B/pkt</td><td>स्केल सीपीई तैनाती; शून्य राज्य बीआर</td></tr>
+<tr><td>एमएपी- टी</td><td>IPv6</td><td>Yes (stateless)</td><td>No</td><td>कोई (translate)</td><td>एमएपी-ई के समान लेकिन बिना ओवरहेड को घेरे</td></tr>
+<tr><td>6to4</td><td>IPv4</td><td>No</td><td>No</td><td>20B/pkt</td><td><strong>Deprecated — उपयोग न करें</strong></td></tr>
+<tr><td>टेरेडो</td><td>IPv4</td><td>No</td><td>No</td><td>8B/pkt UDP</td><td><strong>Deprecated — do not use</strong></td></tr>
+</table>
+<h3 id="references">संदर्भ</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">आरएफसी 6555</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc4213" target="_blank">RFC 4213</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5969" target="_blank">RFC 5969</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">आरएफसी 6146</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">आरएफसी 6147</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6333" target="_blank">RFC 6333</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6877" target="_blank">RFC 6877</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7050" target="_blank">आरएफसी 7050</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">आरएफसी 7526</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">आरएफसी 7597</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">आरएफसी 7599</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8781" target="_blank">आरएफसी 8781</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8585" target="_blank">आरएफसी 8585</a></li>
+</ul>
+</div>
+</div>
+</div>

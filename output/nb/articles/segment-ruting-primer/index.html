@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Segment Routing Primer — SR-MPLS and SRv6 | Baud 9600</title>
+<meta name="description" content="Practical guide to Segment Routing architecture, SR-MPLS label stacks, SRv6 SIDs and the Segment Routing Header, SR-TE traffic engineering, and comparison with RSVP-TE.">
+<link rel="canonical" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="en" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="ar" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="de" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="es" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="fr" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="hi" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="id" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="it" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="ja" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="ko" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="nl" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="pt" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="ru" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="tr" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="zh_cn" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="az" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="bg" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="ca" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="cs" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="da" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="el" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="eo" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="et" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="eu" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="fa" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="fi" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="gl" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="he" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="hu" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="lt" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="nb" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="pl" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="sk" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="sl" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="sq" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="sv" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="th" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="uk" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="ur" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="vi" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="alternate" hreflang="zh_tw" href="https://www.baud9600.com/nb/articles/segment-ruting-primer/">
+<link rel="stylesheet" href="../../../assets/css/bootstrap.min.css">
+<link rel="stylesheet" href="../../../assets/css/baud9600-layout.css">
+</head>
+<body class="">
+
+<header class="site-topbar" role="banner"><button class="sidebar-hamburger" id="sidebarHamburger" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">
+        <span class="hamburger-icon">☰</span>
+    </button>
+
+    <button class="sidebar-collapser" id="sidebarCollapser" aria-label="Collapse sidebar" title="Collapse sidebar">
+        <span class="collapser-icon">‹</span>
+    </button>
+
+    <a class="site-title" href="../../../">Baud 9600</a>
+
+    <div class="topbar-actions">
+        <div class="lang-selector dropdown">
+            <span class="lang-current">Norsk bokmål ▾</span>
+            <ul class="lang-dropdown">
+<li><a href="../../../ar/">العربية</a></li>
+                <li><a href="../../../az/">Azərbaycan</a></li>
+                <li><a href="../../../bg/">Български</a></li>
+                <li><a href="../../../ca/">Català</a></li>
+                <li><a href="../../../cs/">Čeština</a></li>
+                <li><a href="../../../da/">Dansk</a></li>
+                <li><a href="../../../de/">Deutsch</a></li>
+                <li><a href="../../../el/">Ελληνικά</a></li>
+                <li><a href="../../../">English</a></li>
+                <li><a href="../../../eo/">Esperanto</a></li>
+                <li><a href="../../../es/">Español</a></li>
+                <li><a href="../../../et/">Eesti</a></li>
+                <li><a href="../../../eu/">Euskara</a></li>
+                <li><a href="../../../fa/">فارسی</a></li>
+                <li><a href="../../../fi/">Suomi</a></li>
+                <li><a href="../../../fr/">Français</a></li>
+                <li><a href="../../../gl/">Galego</a></li>
+                <li><a href="../../../he/">עברית</a></li>
+                <li><a href="../../../hi/">हिन्दी</a></li>
+                <li><a href="../../../hu/">Magyar</a></li>
+                <li><a href="../../../id/">Bahasa Indonesia</a></li>
+                <li><a href="../../../it/">Italiano</a></li>
+                <li><a href="../../../ja/">日本語</a></li>
+                <li><a href="../../../ko/">한국어</a></li>
+                <li><a href="../../../lt/">Lietuvių</a></li>
+                <li><a href="../../../nl/">Nederlands</a></li>
+                <li><a href="../../../pl/">Polski</a></li>
+                <li><a href="../../../pt/">Português</a></li>
+                <li><a href="../../../ru/">Русский</a></li>
+                <li><a href="../../../sk/">Slovenčina</a></li>
+                <li><a href="../../../sl/">Slovenščina</a></li>
+                <li><a href="../../../sq/">Shqip</a></li>
+                <li><a href="../../../sv/">Svenska</a></li>
+                <li><a href="../../../th/">ไทย</a></li>
+                <li><a href="../../../tr/">Türkçe</a></li>
+                <li><a href="../../../uk/">Українська</a></li>
+                <li><a href="../../../ur/">اردو</a></li>
+                <li><a href="../../../vi/">Tiếng Việt</a></li>
+                <li><a href="../../../zh/">简体中文</a></li>
+                <li><a href="../../../zh_tw/">繁體中文</a></li>
+            </ul>
+</div>
+
+    </div>
+</header><div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+
+<div class="layout-wrapper">
+
+    <nav class="site-sidebar" id="sidebar" role="navigation" aria-label="Tool categories"><div class="sidebar-search-wrap">
+            <div id="search"></div>
+        </div>
+
+        <ul class="sidebar-nav-list" role="list">
+<li class="nav-cat">
+
+                <a href="../../../ethernet-ip/" class="nav-cat-label" data-toggle="nav-sub-1" aria-expanded="false" aria-controls="nav-sub-1">
+                    <span class="nav-cat-name">Ethernet &amp; IP Tools</span>
+                    <span class="nav-cat-count" aria-label="25 tools">25</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-1" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">IP Addressing</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/network-calc/">
+                                    IPv4 Subnet Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ipv6-calc/">
+                                    IPv6 Subnet Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/subnet-planning-tool/">
+                                    Subnet Planning Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/mac-oui-lookup/">
+                                    MAC OUI Lookup
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Ethernet &amp; Fiber</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/poe-budgeter/">
+                                    PoE Budgeter
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/lacp-hash-distribution/">
+                                    LACP Hash Distribution
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/mtu-fragmentation-analyzer/">
+                                    MTU Fragmentation Analyzer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Switching &amp; VLANs</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/vlan-trunking-analyzer/">
+                                    VLAN Trunking Analyzer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/stp-convergence-simulator/">
+                                    STP/RSTP Convergence Simulator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/spanning-tree-visualizer/">
+                                    Spanning Tree Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ecmp-flow-hash-calculator/">
+                                    ECMP Flow Hash Calculator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Routing Protocols</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-planning/">
+                                    BGP Network Planner
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-whois-lookup/">
+                                    BGP WHOIS
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-decision-debugger/">
+                                    BGP Decision Debugger
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-route-viewer/">
+                                    BGP Route Viewer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ospf-lsa-analyzer/">
+                                    OSPF LSA Analyzer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ospf-spf-walkthrough/">
+                                    OSPF SPF Walkthrough
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/mpls-label-stack-visualizer/">
+                                    MPLS Label Stack Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bfd-ip-sla-calculator/">
+                                    BFD &amp; IP SLA Calculator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">QoS &amp; Packet Inspection</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/qos-dscp-calculator/">
+                                    QOS DSCP Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/packet-visualizer/">
+                                    Packet Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/tcpdump-visualizer/">
+                                    TCPDump Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/traceroute-visualizer/">
+                                    Traceroute Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/tcp-state-machine/">
+                                    TCP State Machine Diagram
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/nat-pat-visualizer/">
+                                    NAT/PAT Table Visualizer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../performance/" class="nav-cat-label" data-toggle="nav-sub-2" aria-expanded="false" aria-controls="nav-sub-2">
+                    <span class="nav-cat-name">Performance Tools</span>
+                    <span class="nav-cat-count" aria-label="10 tools">10</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-2" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Throughput &amp; Latency</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../performance/tcp-throughput-calculator/">
+                                    TCP Throughput Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/tcp-optimal-window-size-calculator/">
+                                    TCP Optimal Window Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/maximum-ethernet-tcp-throughput/">
+                                    Maximum Ethernet TCP Throughput
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/file-transfer-speed-calculator/">
+                                    File Transfer Speed
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/http2-http3-latency-modeler/">
+                                    HTTP/2 vs HTTP/3 Modeler
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">TCP Tuning</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../performance/buffer-bloat-bdp-tool/">
+                                    Buffer Bloat &amp; BDP Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/linux-tcp-sysctl-reference/">
+                                    Linux TCP Sysctl Reference
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/nic-ring-buffer-calculator/">
+                                    NIC Ring Buffer Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/tcp-congestion-control-comparison/">
+                                    TCP Congestion Control Comparison
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Load Distribution</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../performance/load-balancer-pool-distribution-analyzer/">
+                                    Load Balancer Pool Analyzer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../services-utilities/" class="nav-cat-label" data-toggle="nav-sub-3" aria-expanded="false" aria-controls="nav-sub-3">
+                    <span class="nav-cat-name">Services &amp; Utilities</span>
+                    <span class="nav-cat-count" aria-label="6 tools">6</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-3" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Network Services</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../services-utilities/dns-query-tracer-visualizer/">
+                                    DNS Query Tracer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/ntp-stratum-visualizer/">
+                                    NTP Stratum Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/dhcp-option43/">
+                                    DHCP Option 43
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Converters &amp; Utilities</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../services-utilities/decimal-to-hex-to-binary/">
+                                    Decimal to Hex to Binary
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/celsius-to-fahrenheit/">
+                                    Celsius to Fahrenheit
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/cli-output-parser/">
+                                    CLI Output Analyzer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../wireless/" class="nav-cat-label" data-toggle="nav-sub-4" aria-expanded="false" aria-controls="nav-sub-4">
+                    <span class="nav-cat-name">Wireless Tools</span>
+                    <span class="nav-cat-count" aria-label="11 tools">11</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-4" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">RF Survey &amp; Modeling</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../wireless/predictive-rf-modeling-tool/">
+                                    Predictive RF Modeling Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/wifi-survey-tool/">
+                                    Active WiFi Survey Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/mobile-wifi-survey-tool/">
+                                    Mobile WiFi Survey Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-ap-deployment-estimator/">
+                                    AP Deployment Estimator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Path Loss &amp; RF Math</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../wireless/rf-rss-path-loss-estimator/">
+                                    RF RSS Path Loss
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-freespacepathloss/">
+                                    Free Space Path Loss
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-friis-transmission-equation/">
+                                    Friis Transmission Equation
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-fresnel-zone/">
+                                    Fresnel Zone
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-milliwatt-to-dbm/">
+                                    Milliwatt to dBm
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-signaltonoiseratio/">
+                                    Signal to Noise Ratio
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Modulation</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../wireless/modulation-visualizer/">
+                                    Modulation Visualizer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../hardware/" class="nav-cat-label" data-toggle="nav-sub-5" aria-expanded="false" aria-controls="nav-sub-5">
+                    <span class="nav-cat-name">Hardware Planning</span>
+                    <span class="nav-cat-count" aria-label="5 tools">5</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-5" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Topology &amp; BOM</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../hardware/dynamic-network-mapping/">
+                                    Dynamic Network Diagrams
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../hardware/bom-assistant/">
+                                    BOM Assistant
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Power &amp; Optical</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../hardware/volt-watt-amp-converter/">
+                                    Volt to Watt to Amp
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../hardware/btu-heatload-calculator/">
+                                    BTU Heatload Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../hardware/optical-link-budget-calculator/">
+                                    Optical Link Budget Calculator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../security/" class="nav-cat-label" data-toggle="nav-sub-6" aria-expanded="false" aria-controls="nav-sub-6">
+                    <span class="nav-cat-name">Security Tools</span>
+                    <span class="nav-cat-count" aria-label="4 tools">4</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-6" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Policy &amp; Audit</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../security/firewall-policy-analyzer/">
+                                    Firewall Policy Analyzer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../security/acl-conflict-detector/">
+                                    ACL Conflict Detector
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../security/rpki-roa-validator/">
+                                    RPKI ROA Validator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../security/cisco-type7-password-decoder/">
+                                    Cisco Type 7 Password Decoder
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../sys-admin/" class="nav-cat-label" data-toggle="nav-sub-7" aria-expanded="false" aria-controls="nav-sub-7">
+                    <span class="nav-cat-name">Sys Admin</span>
+                    <span class="nav-cat-count" aria-label="4 tools">4</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-7" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Logging &amp; Scheduling</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../sys-admin/syslog-priority-calculator/">
+                                    Syslog Priority Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../sys-admin/cron-expression-builder/">
+                                    Cron Expression Builder
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Linux &amp; TLS</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../sys-admin/linux-namespace-visualizer/">
+                                    Network Namespace Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../sys-admin/ssl-certificate-decoder/">
+                                    SSL/TLS Certificate Decoder
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../articles/" class="nav-cat-label" data-toggle="nav-sub-8" aria-expanded="false" aria-controls="nav-sub-8">
+                    <span class="nav-cat-name">Articles</span>
+                    <span class="nav-cat-count" aria-label="17 tools">17</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-8" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Networking Fundamentals</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../articles/network-troubleshooting-methodology/">
+                                    Network Troubleshooting Methodology
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/network-acronyms/">
+                                    Network Acronyms
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/network-vendor-comparison/">
+                                    Network Vendor CLI Comparison
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/linux-commands/">
+                                    Linux Commands
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/system-buffer-tuning/">
+                                    System Buffer Tuning
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/whats-my-ip/">
+                                    What's My IP
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Physical Layer</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../articles/copper-cable-terminations/">
+                                    Copper Cable Terminations
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/fiber-optics-sfp-guide/">
+                                    Fiber Optic and SFP Guide
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/power-outlets-and-plugs/">
+                                    Power Outlets and Plugs
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Advanced Topics</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../articles/ebpf-xdp-networking/">
+                                    eBPF &amp; XDP Networking Primer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/evpn-vxlan-architecture/">
+                                    EVPN/VXLAN Architecture Deep Dive
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/ipv6-transition-mechanisms/">
+                                    IPv6 Transition Mechanisms
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/segment-routing-primer/">
+                                    Segment Routing Primer (SR-MPLS + SRv6)
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/rpki-bgp-route-origin-validation/">
+                                    RPKI &amp; BGP Route Origin Validation
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">IETF RFC Summaries</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../articles/ietf-summaries/">
+                                    IETF RFC Summaries (index)
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/rfc791-internet-protocol/">
+                                    RFC 791 — Internet Protocol
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/rfc1918-ip4-privateaddress/">
+                                    RFC 1918 — IPv4 Private Address
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+        </ul></nav><main class="content-area" id="main-content" role="main" data-pagefind-body><nav class="breadcrumb-bar" aria-label="Breadcrumb"><a href="../../../">Home</a>
+    <span class="breadcrumb-sep">/</span>
+        <span>Segment Routing Primer — SR-MPLS and SRv6</span>
+</nav><div class="tool-page">
+
+    <h1>Segment Routing Primer — SR-MPLS and SRv6</h1>
+
+    <details class="translation-bar"><summary>Also available in 40 other languages</summary><div class="translation-links">
+            <a href="https://www.baud9600.com/en/articles/segment-ruting-primer/"></a>
+            <a href="https://www.baud9600.com/ar/articles/segment-ruting-primer/">./ar</a>
+            <a href="https://www.baud9600.com/de/articles/segment-ruting-primer/">./de</a>
+            <a href="https://www.baud9600.com/es/articles/segment-ruting-primer/">./es</a>
+            <a href="https://www.baud9600.com/fr/articles/segment-ruting-primer/">./fr</a>
+            <a href="https://www.baud9600.com/hi/articles/segment-ruting-primer/">./hi</a>
+            <a href="https://www.baud9600.com/id/articles/segment-ruting-primer/">./id</a>
+            <a href="https://www.baud9600.com/it/articles/segment-ruting-primer/">./it</a>
+            <a href="https://www.baud9600.com/ja/articles/segment-ruting-primer/">./ja</a>
+            <a href="https://www.baud9600.com/ko/articles/segment-ruting-primer/">./ko</a>
+            <a href="https://www.baud9600.com/nl/articles/segment-ruting-primer/">./nl</a>
+            <a href="https://www.baud9600.com/pt/articles/segment-ruting-primer/">./pt</a>
+            <a href="https://www.baud9600.com/ru/articles/segment-ruting-primer/">./ru</a>
+            <a href="https://www.baud9600.com/tr/articles/segment-ruting-primer/">./tr</a>
+            <a href="https://www.baud9600.com/zh_cn/articles/segment-ruting-primer/">./zh</a>
+            <a href="https://www.baud9600.com/az/articles/segment-ruting-primer/">./az</a>
+            <a href="https://www.baud9600.com/bg/articles/segment-ruting-primer/">./bg</a>
+            <a href="https://www.baud9600.com/ca/articles/segment-ruting-primer/">./ca</a>
+            <a href="https://www.baud9600.com/cs/articles/segment-ruting-primer/">./cs</a>
+            <a href="https://www.baud9600.com/da/articles/segment-ruting-primer/">./da</a>
+            <a href="https://www.baud9600.com/el/articles/segment-ruting-primer/">./el</a>
+            <a href="https://www.baud9600.com/eo/articles/segment-ruting-primer/">./eo</a>
+            <a href="https://www.baud9600.com/et/articles/segment-ruting-primer/">./et</a>
+            <a href="https://www.baud9600.com/eu/articles/segment-ruting-primer/">./eu</a>
+            <a href="https://www.baud9600.com/fa/articles/segment-ruting-primer/">./fa</a>
+            <a href="https://www.baud9600.com/fi/articles/segment-ruting-primer/">./fi</a>
+            <a href="https://www.baud9600.com/gl/articles/segment-ruting-primer/">./gl</a>
+            <a href="https://www.baud9600.com/he/articles/segment-ruting-primer/">./he</a>
+            <a href="https://www.baud9600.com/hu/articles/segment-ruting-primer/">./hu</a>
+            <a href="https://www.baud9600.com/lt/articles/segment-ruting-primer/">./lt</a>
+            <a href="https://www.baud9600.com/pl/articles/segment-ruting-primer/">./pl</a>
+            <a href="https://www.baud9600.com/sk/articles/segment-ruting-primer/">./sk</a>
+            <a href="https://www.baud9600.com/sl/articles/segment-ruting-primer/">./sl</a>
+            <a href="https://www.baud9600.com/sq/articles/segment-ruting-primer/">./sq</a>
+            <a href="https://www.baud9600.com/sv/articles/segment-ruting-primer/">./sv</a>
+            <a href="https://www.baud9600.com/th/articles/segment-ruting-primer/">./th</a>
+            <a href="https://www.baud9600.com/uk/articles/segment-ruting-primer/">./uk</a>
+            <a href="https://www.baud9600.com/ur/articles/segment-ruting-primer/">./ur</a>
+            <a href="https://www.baud9600.com/vi/articles/segment-ruting-primer/">./vi</a>
+            <a href="https://www.baud9600.com/zh_tw/articles/segment-ruting-primer/">./zh_tw</a>
+        </div>
+    </details><div class="tool-content">
+        .. tittel: Segment Routing Primer — SR-MPLS og SRv6
+.. slug: segment-ruting-primer
+.. dato: 2026-04-07 12:00:00 UTC
+.. tags: segment-ruting, sr-mpls, srv6, mpls, trafikk-engineering, nettverk
+.. kategori: Artikler
+..lenke:
+.. beskrivelse: Praktisk veiledning til Segment Routing-arkitektur, SR-MPLS-etikettstabler, SRv6 SIDs og Segment Routing Header, SR-TE trafikkteknikk, og sammenligning med RSVP-TE.
+.. type: tekst
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Segment Routing Primer — SR-MPLS og SRv6</h2>
+<p>Kilderuting uten per-flyt-tilstand: hvordan SR erstatter RSVP-TE, hva Node-SID og Adj-SID gjør, hvordan SRv6 koder instruksjoner i IPv6-adresser, og hvor SR-TE passer i trafikkteknikk.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="rsvp-problem">1. Problemet med RSVP-TE</h3>
+<p>RSVP-TE (Resource Reservation Protocol – Trafikkteknikk,<a href="https://www.rfc-editor.org/rfc/rfc3209" target="_blank">RFC 3209</a>) aktivert eksplisitt banekontroll i MPLS-nettverk, men introduserte betydelig operasjonell kompleksitet:</p>
+<ul>
+<li>
+<strong>Per-flyt tilstand:</strong>Hver LSP krever tilstand på hver ruter langs banen (RSVP PATH og RESV-meldinger). I et nettverk med tusenvis av LSP-er opprettholder transittrutere enorme soft-state-tabeller som må oppdateres kontinuerlig.</li>
+<li>
+<strong>Head-end-signalering:</strong>Ingress (head-end) ruteren signaliserer banen gjennom RSVP. Enhver topologiendring krever re-signalering, og skaper konvergensoverhead.</li>
+<li>
+<strong>Skalerbarhet:</strong>Antall LSP-er vokser med O(N²) for full mesh, og hver LSP bruker LFIB-oppføringer på hver transittruter.</li>
+<li>
+<strong>Rask omdirigering kompleksitet:</strong>RSVP-FRR (RFC 4090) beskytter LSP-er med forhåndsberegnet omveier eller bypass-tunneler for anlegg – en funksjon som fungerer, men legger til et nytt lag av tilstand.</li>
+</ul>
+<p>Segmentruting (<a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>) eliminerer per-flyt tilstand ved transittnoder helt. Kilderuteren koder hele videresendingsbanen som en ordnet liste over<em>segmenter</em>i selve pakkeoverskriften. Transitrutere behandler bare det aktive segmentet og trenger ikke LSP-status.</p>
+<h3 id="sr-architecture">2. SR-arkitektur (RFC 8402)</h3>
+<p>A <em>segment</em>er en instruksjon som forteller en ruter hvordan den skal videresende pakken - det kan bety "gå til denne noden", "avslutt på denne spesifikke grensen" eller "bruk dette VPN-oppslaget." Segmenter identifiseres av Segment Identifiers (SID-er). En ordnet liste over SID-er er<em>segmentliste</em>(eller SID-liste). Det aktive segmentet behandles ved hvert hopp; når behandlingen er fullført, fjernes segmentet og det neste blir aktivt.</p>
+<p>Det eksisterer to dataplaninstanser:</p>
+<ul>
+<li>
+<strong>SR-MPLS</strong>: SID-er er MPLS-etiketter. Segmentlisten er en etikettstabel. Bakoverkompatibel med eksisterende MPLS-maskinvare.</li>
+<li>
+<strong>SRv6</strong>: SID-er er 128-biters IPv6-adresser. Segmentlisten føres i Segment Routing Header (SRH, IPv6 extension header). IPv6-native; ingen MPLS nødvendig.</li>
+</ul>
+<h3 id="sr-mpls">3. SR-MPLS: Node-SID, Adj-SID og SRGB</h3>
+<p>SR-MPLS (<a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>) definerer to grunnleggende SID-typer, annonsert av IS-IS (<a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>) eller OSPF (<a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>) som TLV-utvidelser:</p>
+<table>
+<tr>
+<th>SID-type</th>
+<th>Omfang</th>
+<th>Stabilitet</th>
+<th>Betydning</th>
+</tr>
+<tr>
+<td><strong>Node-SID</strong></td>
+<td>Global (SRGB)</td>
+<td>Vedvarende</td>
+<td>"Lever til denne noden ved å bruke den korteste IGP-banen." Hver ruter har én Node-SID per loopback/ruter-ID. Alle rutere i SR-domenet må programmere denne etiketten.</td>
+</tr>
+<tr>
+<td>
+<strong>Adjacency-SID</strong>(Adj-SID)</td>
+<td>Lokal (SRLB eller dynamisk)</td>
+<td>Kortvarig (per økt)</td>
+<td>"Videresend dette spesifikke grensesnittet til denne spesifikke naboen." Brukes til å tvinge en pakke inn på en bestemt lenke uavhengig av den korteste veien.</td>
+</tr>
+<tr>
+<td><strong>Anycast-SID</strong></td>
+<td>Global</td>
+<td>Vedvarende</td>
+<td>Delt av et sett med noder (f.eks. en anycast-gruppe med rutereflektorer eller datasenter PoPs). Pakker leveres til nærmeste medlem.</td>
+</tr>
+</table>
+<p>De<strong>SRGB</strong>(Segment Routing Global Block) er etikettområdet reservert for globalt signifikante SID-er. Vanlig standard er 16000–23999 (Cisco, Juniper), selv om den er konfigurerbar. Node-SID er kodet som<em>indeksverdier</em>(f.eks. indeks 100) og løst til en etikett ved å legge indeksen til SRGB-basen (f.eks. 16000 + 100 = etikett 16100). Alle rutere må bruke samme SRGB for at globale SID-er skal være konsistente – feilaktige SGRB-er mellom leverandører eller konfigurasjoner forårsaker feilmerking.</p>
+<div class="callout warn">
+<strong>Adj-SID-er er lokale og ikke stabile på tvers av omstarter eller koblingsklaffer.</strong>Bruk aldri en Adj-SID i en statisk SR-policy, eller bruk den i operasjonelle skript. Bruk Node-SID-er for stabile baner og Adj-SID-er bare innenfor dynamisk beregnede SR-TE-baner der kontrolleren sporer gjeldende verdier.</div>
+<p><strong>Eksempel på SR-MPLS-etikettstabel</strong>— sende trafikk fra R1 til R5 via R3 (eksplisitt veipunkt), og unngå den direkte R1→R5-stien:</p>
+<pre>Ingress R1 pushes: [Node-SID(R3)] [Node-SID(R5)]
+  R1→R2: outer label = SID(R3), inner = SID(R5)
+  R2→R3: pops SID(R3) (PHP or explicit-null)
+  R3 sees top label = SID(R5); forwards on shortest path to R5
+  R5 pops SID(R5); delivers to local application</pre>
+<h3 id="srv6">4. SRv6: SID-er som IPv6-adresser</h3>
+<p>SRv6 (<a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>) koder SID-er som 128-biters IPv6-adresser strukturert som:</p>
+<pre>| Locator (e.g., /48) | Function (operator-defined, typically 16 bits) | Argument (remaining bits) |</pre>
+<ul>
+<li>
+<strong>Locator</strong>: Ruterbart IPv6-prefiks tildelt noden. Transportrutere ruter mot dette prefikset normalt. Lokalisatoren er annonsert i IGP.</li>
+<li>
+<strong>Funksjon</strong>: Identifiserer den spesifikke operasjonen som skal utføres ved SID-endepunktet. Eksempler: End (frem til neste SID), End.X (send ut spesifikk adjacency), End.DT4 (decap og IPv4-tabelloppslag – brukt for IPv4 VPN-er), End.DX2 (decap og L2 cross-connect).</li>
+<li>
+<strong>Argument</strong>: Valgfri tilleggskontekst for funksjonen (f.eks. en flyt-ID for entropi).</li>
+</ul>
+<p>Segmentlisten føres i<strong>SRH</strong>(Segmentrutingsoverskrift,<a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>) — en IPv6-utvidelse-header med Next Header = 43 (Routing Header), Ruting Type = 4. SRH-en inneholder:</p>
+<ul>
+<li>Segment Left (SL): indekser inn i segmentlisten som peker til den aktive SID</li>
+<li>Tag: flytklassifisering hint</li>
+<li>Segmentliste[0..n]: de bestilte SID-ene (siste SID er destinasjonen)</li>
+</ul>
+<p>Ved hver SR-bevisst node, hvis IPv6-destinasjonen samsvarer med en lokal SID, utfører noden SID-funksjonen, reduserer Segment Left og kopierer Segment List [Segment Left] til IPv6 DA før videresending.</p>
+<h3 id="sr-te">5. Trafikkteknikk med SR-TE</h3>
+<p>SR-TE (<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>— SR Policy Architecture) erstatter RSVP-TE LSPer med<em>SR retningslinjer</em>, hver definert av:</p>
+<ul>
+<li>
+<strong>Headend</strong>: Inngangsnoden som instansierer policyen</li>
+<li>
+<strong>Farge</strong>: En 32-bits identifikator som brukes til å knytte trafikk (via BGP Color utvidet fellesskap) med policyen</li>
+<li>
+<strong>Endepunkt</strong>: Destinasjonsnoden</li>
+<li>En eller flere<strong>kandidatveier</strong>, hver med en vektet segmentliste</li>
+</ul>
+<p>Kandidatbaner beregnes av hovedenden (ved hjelp av lokal CSPF/PCE) eller distribueres av en sentralisert SR-PCE/kontroller over PCEP (<a href="https://www.rfc-editor.org/rfc/rfc5440" target="_blank">RFC 5440</a>) eller BGP SR Policy (se<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>§8). Dette eliminerer RSVP-signaleringsplanet fullstendig, samtidig som eksplisitt banekontroll bevares.</p>
+<p><strong>On-Demand Next-Hop (ODN)</strong>er en SR-TE-funksjon der headend automatisk instansierer en SR-policy når en BGP-rute ankommer med et spesifikt fargefellesskap, uten forhåndsprovisionering – som muliggjør automatisert trafikkstyring for VPN-er og CDN-prefikser.</p>
+<h3 id="comparison">6. SR-MPLS vs SRv6 vs RSVP-TE</h3>
+<table>
+<tr>
+<th></th>
+<th>SR-MPLS</th>
+<th>SRv6</th>
+<th>RSVP-TE</th>
+</tr>
+<tr>
+<td>Dataplan</td>
+<td>MPLS etikettstabel</td>
+<td>IPv6 + SRH-utvidelsesoverskrift</td>
+<td>MPLS etikettstabel</td>
+</tr>
+<tr>
+<td>Per-flyt tilstand ved transitt</td>
+<td>Ingen</td>
+<td>Ingen</td>
+<td>Ja (RSVP myk tilstand)</td>
+</tr>
+<tr>
+<td>Signaleringsprotokoll</td>
+<td>IGP (IS-IS/OSPF) utvidelser</td>
+<td>IGP-utvidelser</td>
+<td>RSVP-TE (PATH/RESV)</td>
+</tr>
+<tr>
+<td>HW-kompatibilitet</td>
+<td>Enhver MPLS HW</td>
+<td>Krever SRv6-kompatibel ASIC</td>
+<td>Enhver MPLS HW</td>
+</tr>
+<tr>
+<td>Overhead per pakke</td>
+<td>4 B per etikett</td>
+<td>8 + 16n B (SRH med n SID-er)</td>
+<td>0 (MPLS-etikett allerede i stabel)</td>
+</tr>
+<tr>
+<td>VPN-støtte</td>
+<td>Via MPLS VPN-etiketter</td>
+<td>End.DT4/DT6/DX2 SID-funksjoner</td>
+<td>Via MPLS VPN-etiketter</td>
+</tr>
+<tr>
+<td>Rask omdirigering</td>
+<td>TI-LFA (topologiuavhengig, ingen forhåndskonfigurasjon)</td>
+<td>TI-LFA</td>
+<td>RSVP-FRR (forhåndsbestemt bypass)</td>
+</tr>
+<tr>
+<td>Utplasseringsmodenhet</td>
+<td>Utbredt i SP/DC</td>
+<td>Voksende; ASIC-støtte modnes fortsatt</td>
+<td>Moden, men avtagende</td>
+</tr>
+</table>
+<h3 id="references">Referanser</h3>
+<ul>
+<li>
+<a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>— Segmentrutingsarkitektur</li>
+<li>
+<a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>— Segmenter ruting med MPLS-dataplanet</li>
+<li>
+<a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>— OSPF-utvidelser for segmentruting</li>
+<li>
+<a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>— IS-IS-utvidelser for segmentruting</li>
+<li>
+<a href="https://www.rfc-editor.org/rfc/rfc8669" target="_blank">RFC 8669</a>— Segment Routing Prefix SID Extensions for BGP</li>
+<li>
+<a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>— IPv6 Segment Routing Header (SRH)</li>
+<li>
+<a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>— Segmentruting over IPv6 (SRv6) nettverksprogrammering</li>
+<li>
+<a href="https://www.rfc-editor.org/rfc/rfc9252" target="_blank">RFC 9252</a>— BGP-overleggstjenester basert på segmentruting over IPv6 (SRv6)</li>
+<li>
+<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>— Segmentrutingspolitikkarkitektur</li>
+<li>
+<a href="https://datatracker.ietf.org/wg/spring/documents/" target="_blank">IETF SPRING arbeidsgruppe</a>— Kildepakkeruting i nettverk (aktive SR-utkast)</li>
+</ul>
+</div>
+</div>
+</div>
+    </div>
+
+
+
+</div>
+
+
+    </main><aside class="ad-column" aria-label="Advertisements"><div class="ad-unit ad-300x250">
+            <ins class="adsbygoogle" style="display:block;width:300px;height:250px" data-ad-client="ca-pub-5672027502338700" data-ad-slot="" data-ad-format="rectangle"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+        <div class="ad-unit ad-300x600-sticky">
+            <ins class="adsbygoogle" style="display:block;width:300px;height:600px" data-ad-client="ca-pub-5672027502338700" data-ad-slot="" data-ad-format="rectangle"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+    </aside>
+</div>
+
+
+<footer class="site-footer" role="contentinfo"><p>Contents © 2026 — All contents of this site are provided as is and without warranty, support. All results are best effort.</p>
+</footer><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" data-ad-client="ca-pub-5672027502338700" crossorigin="anonymous"></script><script src="../../../assets/js/sidebar.js"></script><link rel="stylesheet" href="../../../pagefind/pagefind-ui.css">
+<script src="../../../pagefind/pagefind-ui.js"></script><script>
+    window.addEventListener('DOMContentLoaded', function () {
+        if (typeof PagefindUI !== 'undefined') {
+            new PagefindUI({ element: "#search", showSubResults: true });
+        }
+    });
+</script>
+</body>
+</html>

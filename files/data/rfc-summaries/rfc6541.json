@@ -1,0 +1,30 @@
+{
+  "num": 6541,
+  "title": "DomainKeys Identified Mail (DKIM) Authorized Third-Party Signatures",
+  "authors": [
+    "M. Kucherawy"
+  ],
+  "date": "February 2012",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation: This experimental specification introduces Authorized Third-Party Signatures (ATPS) to extend DomainKeys Identified Mail (DKIM) by allowing an administrative domain (ADMD) to formally authorize third-party domains to sign messages on its behalf. The goal is to enable trust delegation without requiring key transfers or subdomain delegation, addressing a gap in DKIM’s original design where third-party signatures were not semantically equivalent to those from the author's domain.\n\nKey Concepts: ATPS enables an ADMD to publish a DNS TXT record that declares which third-party domains are authorized to sign messages for it. Verifiers can then validate these signatures by querying the ATPS DNS record, treating authorized third-party signatures as equivalent to native ADMD signatures. The mechanism uses a hash-based DNS query structure to prevent enumeration and ensure security.\n\nTechnical Details: ATPS uses a hash of the third-party domain name (e.g., 'two.example.net') encoded in base32, forming a DNS query to a specific TXT record under '_atps.example.com'. The response is a TXT record containing a list of authorized domains. Verifiers use this to determine if a DKIM signature from a third party should be treated as valid for the author's domain. The protocol reuses the TXT record format already used in DKIM and ADSP to avoid requiring new DNS RR types.\n\nUpdates or Improvements: This memo improves upon DKIM’s original delegation model by providing a standardized, discoverable mechanism for third-party signature authorization, reducing reliance on manual key sharing or complex subdomain delegation. It also introduces a standardized way to indicate third-party signature validation via [AUTHRES] result codes.\n\nPractical Implications: ATPS allows organizations to delegate email signing to trusted service providers (e.g., email gateways, marketing platforms) while maintaining the trustworthiness of the author domain. This enhances scalability and security in email authentication workflows, particularly for large-scale email systems. However, as an experimental protocol, deployment is limited and not recommended for production use without further evaluation.",
+  "abstract": "Purpose and Motivation: This experimental specification introduces Authorized Third-Party Signatures (ATPS) to extend DomainKeys Identified Mail (DKIM) by allowing an administrative domain (ADMD) to formally authorize third-party domains to sign messages on its behalf. The goal is to enable trust de...",
+  "keywords": [
+    "DKIM",
+    "ATPS",
+    "third-party signing",
+    "email authentication",
+    "DNS",
+    "TXT record",
+    "signature authorization",
+    "experimental protocol"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC6541",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    10
+  ],
+  "updated_by": []
+}

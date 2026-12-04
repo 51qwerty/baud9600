@@ -1,0 +1,946 @@
+<style>
+.article-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.8;
+    color: #333;
+}
+
+h1 {
+    color: #2c3e50;
+    border-bottom: 3px solid #e74c3c;
+    padding-bottom: 15px;
+    margin-bottom: 30px;
+}
+
+h2 {
+    color: #2c3e50;
+    margin-top: 40px;
+    margin-bottom: 20px;
+    border-left: 5px solid #e74c3c;
+    padding-left: 15px;
+}
+
+h3 {
+    color: #34495e;
+    margin-top: 30px;
+    margin-bottom: 15px;
+}
+
+.intro-box {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+}
+
+.intro-box h2 {
+    color: white;
+    border: none;
+    margin-top: 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 25px 0;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #dee2e6;
+}
+
+th {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+    font-weight: 600;
+}
+
+tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+.warning-box {
+    background: #fff3cd;
+    border-left: 5px solid #ffc107;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.info-box {
+    background: #d1ecf1;
+    border-left: 5px solid #17a2b8;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.success-box {
+    background: #d4edda;
+    border-left: 5px solid #28a745;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.danger-box {
+    background: #f8d7da;
+    border-left: 5px solid #dc3545;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.calculation-box {
+    background: #f8f9fa;
+    border: 2px solid #dee2e6;
+    padding: 25px;
+    margin: 25px 0;
+    border-radius: 12px;
+}
+
+.calculation-box h3 {
+    margin-top: 0;
+    color: #e74c3c;
+}
+
+.formula {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    margin: 15px 0;
+    border-left: 5px solid #e74c3c;
+}
+
+.comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.comparison-card {
+    background: white;
+    border: 2px solid #dee2e6;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.comparison-card h4 {
+    color: #e74c3c;
+    margin-top: 0;
+}
+
+.fiber-spec {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 6px;
+    margin: 10px 0;
+}
+
+.troubleshooting-step {
+    background: white;
+    border-left: 5px solid #e74c3c;
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 6px;
+}
+
+code {
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+}
+
+.command-box {
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    overflow-x: auto;
+    margin: 20px 0;
+}
+</style>
+<div class="article-container">
+<h1>A Fiber optics and SFP/transceiver Selection Guide</h1>
+<div class="intro-box">
+<h2>क्यों यह गाइड मैटर्स</h2>
+<p>आपको अपने नए डेटासेंटर स्विच के लिए बस "संगत" SFP + ट्रांसीवर का एक शिपमेंट प्राप्त हुआ है। आप उन्हें सम्मिलित करते हैं, और ... कुछ नहीं। कोई लिंक प्रकाश नहीं। संगतता त्रुटि। या बदतर: आंतरायिक गिरावट जो समस्या निवारण के समय की लागत को कम करती है।</p>
+<p>यह गाइड आपकी मदद करता है:</p>
+<ul>
+<li>अपने आवेदन के लिए सही ट्रांसीवर का चयन करें</li>
+<li>लिंक सुनिश्चित करने के लिए ऑप्टिकल पावर बजट की गणना करना</li>
+<li>सिंगल मोड बनाम मल्टीमोड फाइबर को समझें</li>
+<li>प्रभावी ढंग से समस्या निवारण</li>
+<li>OEM बनाम संगत ट्रांसीवर के बारे में सूचित निर्णय</li>
+</ul>
+</div>
+<h2>फाइबर ऑप्टिक बेसिक</h2>
+<h3>कैसे फाइबर ऑप्टिक्स काम</h3>
+<p>फाइबर ऑप्टिक केबल एक ग्लास या प्लास्टिक कोर के माध्यम से प्रकाश की दालों के रूप में डेटा संचारित करते हैं। प्रकाश द्वारा कोर को सीमित है  कोर और क्लैडिंग के बीच सीमा पर (जिसमें कम अपवर्तक सूचकांक होता है)।</p>
+<div class="comparison-grid">
+<div class="comparison-card">
+<h4>एकल मोड फाइबर (SMF)</h4>
+<div class="fiber-spec"><strong>कोर आकार:</strong><br/> 125 माइक्रोन<strong>तरंग दैर्ध्य:</strong><br/> एक प्रकाश पथ<strong>दूरी:</strong><br/> उच्चतर ट्रांसीवर लागत<strong>रंग:</strong></div>
+<p><strong>केस का उपयोग करें:</strong></p>
+</div>
+<div class="comparison-card">
+<h4>मल्टीमोड फाइबर (MMF)</h4>
+<div class="fiber-spec"><strong>कोर आकार:</strong><br/> 125 माइक्रोन<strong>तरंग दैर्ध्य:</strong><br/> एकाधिक प्रकाश पथ<strong>दूरी:</strong><br/> लोअर ट्रांसीवर लागत<strong>रंग:</strong></div>
+<p><strong>केस का उपयोग करें:</strong></p>
+</div>
+</div>
+<h3>मल्टीमोड फाइबर प्रकार</h3>
+<table>
+<thead>
+<tr>
+<th>प्रकार</th>
+<th>कोर / क्लैडिंग</th>
+<th>बैंडविड्थ @ 850nm</th>
+<th>10G दूरी</th>
+<th>40G / 100G दूरी</th>
+<th>जैकेट रंग</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OM1</strong></td>
+<td>62.5 / 125 माइक्रोन</td>
+<td>200 मेगाहर्ट्ज · किमी</td>
+<td>33m</td>
+<td>समर्थित नहीं</td>
+<td>नारंगी</td>
+</tr>
+<tr>
+<td><strong>OM2</strong></td>
+<td>50/125 माइक्रोन</td>
+<td>500 मेगाहर्ट्ज · किमी</td>
+<td>82m</td>
+<td>Not supported</td>
+<td>Orange</td>
+</tr>
+<tr>
+<td><strong>OM3</strong></td>
+<td>50/125 µm</td>
+<td>2000 मेगाहर्ट्ज · किमी</td>
+<td>300 मीटर</td>
+<td>100 मीटर (40 ग्राम / 100 ग्राम एसआर) 4)</td>
+<td>एक्वा</td>
+</tr>
+<tr>
+<td><strong>OM4</strong></td>
+<td>50/125 µm</td>
+<td>4700 मेगाहर्ट्ज · किमी</td>
+<td>400 मीटर</td>
+<td>150 मीटर (40 ग्राम / 100 ग्राम एसआर) 4)</td>
+<td>Aqua</td>
+</tr>
+<tr>
+<td><strong>OM5</strong></td>
+<td>50/125 µm</td>
+<td>4700 मेगाहर्ट्ज · किमी @ 850 एनएम2470 मेगाहर्ट्ज · किमी @ 950 एनएम</td>
+<td>400m</td>
+<td>150 मीटर</td>
+<td>लाइम ग्रीन</td>
+</tr>
+</tbody>
+</table>
+<div class="warning-box"><strong>महत्वपूर्ण:</strong></div>
+<h2>ट्रान्सीवर फॉर्म फैक्टर</h2>
+<table>
+<thead>
+<tr>
+<th>फॉर्म फैक्टर</th>
+<th>स्पीड रेंज</th>
+<th>भौतिक आकार</th>
+<th>स्थिति</th>
+<th>नोट</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>जीबीआईसी</strong></td>
+<td>1 जीबीपीएस</td>
+<td>बड़े (पुराने डिजाइन)</td>
+<td>विरासत</td>
+<td>एसएफपी द्वारा बदला गया, शायद ही कभी इस्तेमाल किया गया</td>
+</tr>
+<tr>
+<td><strong>SFP</strong></td>
+<td>100 एमबीपीएस - 1 जीबीपीएस</td>
+<td>लघु फॉर्म-फैक्टर प्लग करने योग्य</td>
+<td>वर्तमान</td>
+<td>सबसे आम 1G ट्रांसीवर</td>
+</tr>
+<tr>
+<td><strong>SFP+</strong></td>
+<td>10 जीबीपीएस</td>
+<td>SFP के समान</td>
+<td>Current</td>
+<td>10G के लिए बढ़ाया SFP, पिछड़े 1G के साथ संगत नहीं है</td>
+</tr>
+<tr>
+<td><strong>SFP28</strong></td>
+<td>25 जीबीपीएस</td>
+<td>Same as SFP</td>
+<td>Current</td>
+<td>25G सर्वर एनआईसी में प्रयुक्त</td>
+</tr>
+<tr>
+<td><strong>QSFP</strong></td>
+<td>40 जीबीपीएस (4 × 10G)</td>
+<td>क्वाड SFP (4 चैनल)</td>
+<td>Current</td>
+<td>4 × 10G को तोड़ सकते हैं</td>
+</tr>
+<tr>
+<td><strong>QSFP +</strong></td>
+<td>40 जीबीपीएस</td>
+<td>क्वाड SFP</td>
+<td>Current</td>
+<td>बढ़ाया QSFP</td>
+</tr>
+<tr>
+<td><strong>QSFP28</strong></td>
+<td>100 जीबीपीएस (4 × 25G)</td>
+<td>Quad SFP</td>
+<td>Current</td>
+<td>4 × 25G या 2 × 50G को तोड़ सकते हैं</td>
+</tr>
+<tr>
+<td><strong>QSFP56</strong></td>
+<td>200 जीबीपीएस (4 × 50G)</td>
+<td>Quad SFP</td>
+<td>Current</td>
+<td>PAM4 मॉड्यूलेशन</td>
+</tr>
+<tr>
+<td><strong>QSFP-DD</strong></td>
+<td>400 जीबीपीएस (8 × 50G)</td>
+<td>डबल घनत्व (8 चैनल)</td>
+<td>Current</td>
+<td>पिछड़े QSFP28 के साथ संगत</td>
+</tr>
+<tr>
+<td><strong>OSFP</strong></td>
+<td>400-800 जीबीपीएस</td>
+<td>बड़े फॉर्म फैक्टर</td>
+<td>उभरना</td>
+<td>QSFP-DD से बेहतर शीतलन</td>
+</tr>
+</tbody>
+</table>
+<h2>गति और दूरी मैट्रिक्स</h2>
+<h3>1 गीगाबिट ईथरनेट (1000BASE-X)</h3>
+<table>
+<thead>
+<tr>
+<th>मानक</th>
+<th>फाइबर प्रकार</th>
+<th>वेवलेंथ</th>
+<th>अधिकतम दूरी</th>
+<th>केस का उपयोग करें</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1000BASE-SX</strong></td>
+<td>एमएमएफ (OM1-OM4)</td>
+<td>850nm</td>
+<td>220 मीटर (OM1), 550 मीटर (OM2-OM4)</td>
+<td>बिल्डिंग बैकबोन</td>
+</tr>
+<tr>
+<td><strong>1000BASE-LX</strong></td>
+<td>SMF या MMF</td>
+<td>1310nm</td>
+<td>10 किमी (SMF), 550 मीटर (MMF)</td>
+<td>कैम्पस रीढ़</td>
+</tr>
+<tr>
+<td><strong>1000BASE-ZX</strong></td>
+<td>SMF</td>
+<td>1550nm</td>
+<td>70-120 किमी</td>
+<td>मेट्रो / वैन लिंक</td>
+</tr>
+</tbody>
+</table>
+<h3>10 गीगाबिट ईथरनेट (10GBASE-X)</h3>
+<table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Fiber Type</th>
+<th>Wavelength</th>
+<th>Max Distance</th>
+<th>Use Case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>10GBASE-SR</strong></td>
+<td>एमएमएफ</td>
+<td>850nm</td>
+<td>26m (OM1), 82m (OM2), 300m (OM3), 400m (OM4)</td>
+<td>रैक-टू-रैक</td>
+</tr>
+<tr>
+<td><strong>10GBASE-LR</strong></td>
+<td>SMF</td>
+<td>1310nm</td>
+<td>10 km</td>
+<td>भवन निर्माण</td>
+</tr>
+<tr>
+<td><strong>10GBASE-ER</strong></td>
+<td>SMF</td>
+<td>1550nm</td>
+<td>40 km</td>
+<td>मेट्रो लिंक</td>
+</tr>
+<tr>
+<td><strong>10GBASE-ZR</strong></td>
+<td>SMF</td>
+<td>1550nm</td>
+<td>80 km</td>
+<td>WAN लिंक</td>
+</tr>
+</tbody>
+</table>
+<h3>25/40/100 गीगाबिट ईथरनेट</h3>
+<table>
+<thead>
+<tr>
+<th>गति</th>
+<th>Standard</th>
+<th>Fiber Type</th>
+<th>Max Distance</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>25G</strong></td>
+<td>25GBASE-SR</td>
+<td>एमएमएफ (OM3/OM4)</td>
+<td>70 मीटर (OM3), 100 मीटर (OM4)</td>
+<td>सर्वर एनआईसी</td>
+</tr>
+<tr>
+<td><strong>25G</strong></td>
+<td>25GBASE-LR</td>
+<td>SMF</td>
+<td>10 km</td>
+<td>डाटासेंटर इंटरकनेक्ट</td>
+</tr>
+<tr>
+<td><strong>40G</strong></td>
+<td>40GBASE-SR4</td>
+<td>एमएमएफ (4 फाइबर)</td>
+<td>100 मीटर (OM3), 150 मीटर (OM4)</td>
+<td>MPO / MTP कनेक्टर की आवश्यकता है</td>
+</tr>
+<tr>
+<td><strong>40G</strong></td>
+<td>40GBASE-LR4</td>
+<td>SMF</td>
+<td>10 km</td>
+<td>डुप्लेक्स फाइबर पर WDM</td>
+</tr>
+<tr>
+<td><strong>100G</strong></td>
+<td>100GBASE-SR4</td>
+<td>MMF (4 fibers)</td>
+<td>70m (OM3), 100m (OM4)</td>
+<td>डाटासेंटर रीढ़</td>
+</tr>
+<tr>
+<td><strong>100G</strong></td>
+<td>100GBASE-LR4</td>
+<td>SMF</td>
+<td>10 km</td>
+<td>CWDM 4 तरंग दैर्ध्य</td>
+</tr>
+<tr>
+<td><strong>100G</strong></td>
+<td>100GBASE-ER4</td>
+<td>SMF</td>
+<td>40 km</td>
+<td>लंबा</td>
+</tr>
+</tbody>
+</table>
+<h2>डायरेक्ट अटैच कॉपर (DAC) केबल्स</h2>
+<p>रैक के भीतर या आसन्न रैक के बीच बहुत कम दूरी के लिए, कॉपर डायरेक्ट अटैच केबल्स (DAC) ऑप्टिकल ट्रांसीवर की तुलना में अधिक लागत प्रभावी हैं।</p>
+<div class="comparison-grid">
+<div class="comparison-card">
+<h4>निष्क्रिय डीएसी</h4>
+<p><strong>लंबाई:</strong></p>
+<p><strong>पावर:</strong></p>
+<p><strong>लागत:</strong></p>
+<p><strong>केस का उपयोग करें:</strong></p>
+<p><strong>विपक्ष:</strong></p>
+<p><strong>प्रमाणन:</strong></p>
+</div>
+<div class="comparison-card">
+<h4>सक्रिय डीएसी</h4>
+<p><strong>लंबाई:</strong></p>
+<p><strong>पावर:</strong></p>
+<p><strong>लागत:</strong></p>
+<p><strong>केस का उपयोग करें:</strong></p>
+<p><strong>विपक्ष:</strong></p>
+<p><strong>प्रमाणन:</strong></p>
+</div>
+<div class="comparison-card">
+<h4>सक्रिय ऑप्टिकल केबल (AOC)</h4>
+<p><strong>लंबाई:</strong></p>
+<p><strong>पावर:</strong></p>
+<p><strong>लागत:</strong></p>
+<p><strong>केस का उपयोग करें:</strong></p>
+<p><strong>विपक्ष:</strong></p>
+<p><strong>प्रमाणन:</strong></p>
+</div>
+</div>
+<div class="info-box">
+<h3>DAC बनाम फाइबर का उपयोग कब करें:</h3>
+<ul>
+<li><strong><7m:</strong></li>
+<li><strong>7-15m:</strong></li>
+<li><strong>> 15 मीटर:</strong></li>
+<li><strong>लचीलेपन की आवश्यकता:</strong></li>
+<li><strong>उच्च EMI वातावरण:</strong></li>
+</ul>
+</div>
+<h2>ऑप्टिकल पावर बजट गणना</h2>
+<p>ऑप्टिकल पावर बजट यह निर्धारित करता है कि एक फाइबर लिंक विश्वसनीय रूप से काम करेगा। आपको यह सुनिश्चित करना होगा कि ट्रांसमीटर के पास सभी नुकसान को दूर करने के लिए पर्याप्त शक्ति है और फिर भी रिसीवर की संवेदनशीलता आवश्यकताओं को पूरा करता है।</p>
+<div class="calculation-box">
+<h3>पावर बजट फ़ॉर्मूला</h3>
+<div class="formula">पावर बजट (dB) = TX पावर (dBm) - RX संवेदनशीलता (dBm)
+
+उपलब्ध मार्जिन (dB) = पावर बजट - कुल नुकसान
+
+जहां कुल नुकसान = फाइबर हानि + कनेक्टर हानि + स्प्लिस हानि + सुरक्षा मार्जिन
+ </div>
+<h3>उदाहरण गणना: 10GBASE-LR 5km से अधिक</h3>
+<div class="formula"><strong>देना:</strong><strong>गणना:</strong><strong>उपलब्ध मार्जिन = 11 डीबी - 6.75 डीबी = 4.25 डीबी</strong></div>
+</div>
+<div class="success-box">
+<h3>अंगूठे का नियम: लिंक मार्जिन</h3>
+<ul>
+<li><strong>> 3 डीबी:</strong></li>
+<li><strong>1-3 डीबी:</strong></li>
+<li><strong>0-1 डीबी:</strong></li>
+<li><strong>< 0 dB:</strong></li>
+</ul>
+</div>
+<h3>विशिष्ट हानि मान</h3>
+<table>
+<thead>
+<tr>
+<th>घटक</th>
+<th>विशिष्ट हानि</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SMF @ 1310nm</td>
+<td>0.35 डीबी / किमी</td>
+<td>1550nm पर कम (0.25 डीबी / किमी)</td>
+</tr>
+<tr>
+<td>SMF @ 1550nm</td>
+<td>0.25 डीबी / किमी</td>
+<td>लंबी दूरी के लिए पसंदीदा</td>
+</tr>
+<tr>
+<td>MMF @ 850nm (OM3 / OM4)</td>
+<td>3.0 डीबी / किमी</td>
+<td>SMF से अधिक नुकसान</td>
+</tr>
+<tr>
+<td>LC/SC कनेक्टर (clean)</td>
+<td>0.3-0.5 डीबी</td>
+<td>उचित सफाई आवश्यक</td>
+</tr>
+<tr>
+<td>LC/SC कनेक्टर (गंदा)</td>
+<td>1.0-3.0+ डीबी</td>
+<td>लिंक विफलता का कारण बन सकता है</td>
+</tr>
+<tr>
+<td>MPO/MTP कनेक्टर</td>
+<td>0.5-0.75 डीबी</td>
+<td>12 या 24 फाइबर सरणी</td>
+</tr>
+<tr>
+<td>फ्यूजन स्प्लिस</td>
+<td>0.05-0.1 डीबी</td>
+<td>स्थायी, बहुत कम नुकसान</td>
+</tr>
+<tr>
+<td>मैकेनिकल स्प्लिस</td>
+<td>0.2-0.5 डीबी</td>
+<td>संलयन से अधिक नुकसान</td>
+</tr>
+<tr>
+<td>पैच पैनल</td>
+<td>0.5-0.75 dB</td>
+<td>2 कनेक्टर्स (in + out)</td>
+</tr>
+<tr>
+<td>बेंड लॉस (तंग मोड़)</td>
+<td>0.5-2.0+ डीबी</td>
+<td>न्यूनतम मोड़ त्रिज्या</td>
+</tr>
+</tbody>
+</table>
+<h2>ऑप्टिकल लिंक मुद्दों का समस्या निवारण</h2>
+<h3>आम लक्षण: कोई लिंक / नो लाइट</h3>
+<div class="troubleshooting-step">
+<h4>चरण 1: भौतिक कनेक्शन को सत्यापित करें</h4>
+<ul>
+<li>क्या ट्रांसीवर पूरी तरह से बंदरगाहों में बैठे हैं?</li>
+<li>क्या फाइबर केबल सही TX/RX पोर्ट से जुड़े हैं?</li>
+<li>TX on one end → RX on other end (क्रॉसओवर कनेक्शन)</li>
+</ul>
+</div>
+<div class="troubleshooting-step">
+<h4>Step 2: Check ट्रांसीवर संगतता</h4>
+<div class="command-box"># सिस्को
+सूची प्रदर्शित करें
+इंटरफ़ेस ट्रांसीवर दिखाएं
+
+# के लिए देखो:
+# - ट्रान्सीवर का पता चला?
+# - "Cisco संगत" या विक्रेता का नाम
+# - कोई त्रुटि संदेश?
+ </div>
+</div>
+<div class="troubleshooting-step">
+<h4>चरण 3: निरीक्षण ऑप्टिकल पावर स्तर (DOM/DDM)</h4>
+<p>डिजिटल ऑप्टिकल मॉनिटरिंग (DOM) या डिजिटल डायग्नोस्टिक्स मॉनिटरिंग (DDM) वास्तविक समय ऑप्टिकल पावर दिखाता है:</p>
+<div class="command-box"># सिस्को
+इंटरफ़ेस ट्रांसीवर विवरण दिखाएं
+
+# के लिए देखो:
+# TX पावर: कल्पना के भीतर होना चाहिए (उदाहरण के लिए, -3 dBm 10GBASE-LR के लिए)
+# RX पावर: RX संवेदनशीलता से ऊपर होना चाहिए (उदाहरण के लिए, > -14 dBm)
+
+# उदाहरण आउटपुट:
+जी 1/0/1
+तापमान: 35.5 C
+वोल्ट: 3.25 वी
+TX पावर: -2.8 dBm ← ट्रांसमिट पावर (स्पेक के पास होना चाहिए)
+आरएक्स पावर: -8.5 डीबीएम ← प्राप्त शक्ति (> संवेदनशीलता होना चाहिए)
+ </div>
+<h4>विद्युत स्तर की व्याख्या:</h4>
+<table>
+<thead>
+<tr>
+<th>आरएक्स पावर</th>
+<th>Status</th>
+<th>कार्रवाई</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>सामान्य रेंज के भीतर</td>
+<td>✅ अच्छा</td>
+<td>कोई कार्रवाई की जरूरत नहीं</td>
+</tr>
+<tr>
+<td>बहुत कम (Nar संवेदनशीलता)</td>
+<td>चेतावनी</td>
+<td>स्वच्छ कनेक्टर, मोड़ / ब्रेक के लिए जांच</td>
+</tr>
+<tr>
+<td>संवेदनशीलता के नीचे</td>
+<td>Of or relating to acetary.</td>
+<td>लिंक काम नहीं करेगा - चेक फाइबर पथ</td>
+</tr>
+<tr>
+<td>बहुत अधिक (> -3 dBm)</td>
+<td>⚠️ Warning</td>
+<td>बहुत अधिक शक्ति प्राप्तकर्ता को संतुष्ट कर सकती है (फाइबर के साथ दुर्लभ, लघु डीएसी के साथ अधिक आम)</td>
+</tr>
+<tr>
+<td>नहीं RX शक्ति पढ़ने</td>
+<td>❌ Critical</td>
+<td>कोई प्रकाश प्राप्त नहीं - चेक केबल, TX ट्रांसीवर, फाइबर निरंतरता</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="troubleshooting-step">
+<h4>चरण 4: स्वच्छ फाइबर कनेक्टर्स</h4>
+<p><strong>यह फाइबर समस्याओं का #1 कारण है!</strong></p>
+<div class="danger-box"><strong>कभी सफाई नहीं छोड़ो!</strong></div>
+<p><strong>उचित सफाई प्रक्रिया:</strong></p>
+<ol>
+<li>उचित फाइबर सफाई किट (लेट-फ्री वाइप्स, सफाई पेन, या कैसेट) का उपयोग करें</li>
+<li>फाइबर केबल के स्वच्छ BOTH समाप्त होता है</li>
+<li>स्वच्छ ट्रांसीवर बंदरगाह (स्वच्छता छड़ी या संपीड़ित हवा का उपयोग करें)</li>
+<li>NEVER स्पर्श फाइबर उंगलियों के साथ समाप्त होता है</li>
+<li>NEVER मुंह के साथ कनेक्टर्स पर झटका (नमी संदूषण)</li>
+<li>यदि उपलब्ध हो तो फाइबर माइक्रोस्कोप के साथ निरीक्षण करें</li>
+</ol>
+</div>
+<div class="troubleshooting-step">
+<h4>चरण 5: ज्ञात-अच्छा घटक के साथ टेस्ट</h4>
+<ul>
+<li>ज्ञात काम करने वाले पुर्जों के साथ स्वैप ट्रांसीवर</li>
+<li>विभिन्न फाइबर केबल (यदि संभव हो तो लूपबैक) के साथ टेस्ट</li>
+<li>विभिन्न पोर्ट में ट्रांसीवर की कोशिश करें</li>
+</ul>
+</div>
+<div class="troubleshooting-step">
+<h4>चरण 6: ऑप्टिकल पावर मीटर / लाइट सोर्स का उपयोग करें</h4>
+<p>पेशेवर समस्या निवारण के लिए उचित परीक्षण उपकरण का उपयोग करें:</p>
+<ul>
+<li><strong>ऑप्टिकल पावर मीटर:</strong></li>
+<li><strong>प्रकाश स्रोत:</strong></li>
+<li><strong>विजुअल फॉल्ट लोकेटर (VFL):</strong></li>
+<li><strong>OTDR:</strong></li>
+</ul>
+</div>
+<h3>आम लक्षण: आंतरायिक लिंक ड्रॉप</h3>
+<div class="troubleshooting-step">
+<h4>संभावित कारण:</h4>
+<ul>
+<li><strong>सीमांत ऑप्टिकल शक्ति:</strong></li>
+<li><strong>तापमान में उतार-चढ़ाव:</strong></li>
+<li><strong>गंदे कनेक्टर:</strong></li>
+<li><strong>क्षतिग्रस्त फाइबर:</strong></li>
+<li><strong>ट्रान्सीवर संगतता:</strong></li>
+</ul>
+<h4>नैदानिक चरण:</h4>
+<ol>
+<li>समय के साथ आरएक्स शक्ति की निगरानी - क्या यह उतार-चढ़ाव करता है?</li>
+<li>तापमान रीडिंग की जाँच करें - ट्रांससीवर ओवरहीटिंग है?</li>
+<li>CRC त्रुटियों या फ्रेम त्रुटियों के लिए देखो (शारीरिक परत मुद्दों को इंगित करता है)</li>
+<li>दृश्य क्षति, तंग मोड़, या तनाव बिंदुओं के लिए निरीक्षण फाइबर</li>
+<li>ट्रांसीवर सम्मिलन / हटाने योग्य संदेशों के लिए syslog की जांच करें</li>
+</ol>
+</div>
+<h2>Vendor संगतता: OEM बनाम संगत ट्रांसीवर</h2>
+<h3>संगतता दुविधा</h3>
+<table>
+<thead>
+<tr>
+<th>पहलू</th>
+<th>OEM (Cisco/Juniper/etc)</th>
+<th>संगत (3rd Party)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>मूल्य</strong></td>
+<td>💰💰💰💰 ($500-2000+)</td>
+<td>💰 ($50-300)</td>
+</tr>
+<tr>
+<td><strong>संगतता</strong></td>
+<td>to गारंटी</td>
+<td>आमतौर पर काम करता है, कुछ जोखिम</td>
+</tr>
+<tr>
+<td><strong>वारंटी समर्थन</strong></td>
+<td>✅ पूर्ण विक्रेता समर्थन</td>
+<td>The वारंटी of May void (vendor-dependent)</td>
+</tr>
+<tr>
+<td><strong>फर्मवेयर अद्यतन</strong></td>
+<td>समर्थित</td>
+<td>Affective of the state of being compatibility.</td>
+</tr>
+<tr>
+<td><strong>गुणवत्ता नियंत्रण</strong></td>
+<td>✅ कठोर परीक्षण</td>
+<td>Affected by the market.</td>
+</tr>
+<tr>
+<td><strong>डी.एम.</strong></td>
+<td>हमेशा समर्थित</td>
+<td>आमतौर पर समर्थित</td>
+</tr>
+</tbody>
+</table>
+<h3>जोखिम बनाम रिवार्ड विश्लेषण</h3>
+<div class="success-box">
+<h4>संगत ट्रान्सीवर के लिए कम जोखिम:</h4>
+<ul>
+<li>डाटासेंटर सर्वर कनेक्शन (गैर-महत्वपूर्ण, बदलने में आसान)</li>
+<li>लैब/परीक्षण वातावरण</li>
+<li>बड़ी तैनाती जहां लागत बचत महत्वपूर्ण (100+ ट्रांसीवर) है।</li>
+<li>एक्सेस लेयर स्विच (मूल से कम महत्वपूर्ण)</li>
+<li>जब प्रतिष्ठित संगत विक्रेताओं का उपयोग (FS.com, 10Gtek, Fiberstore)</li>
+</ul>
+</div>
+<div class="warning-box">
+<h4>उच्च जोखिम - OEM पर विचार करें:</h4>
+<ul>
+<li>कोर नेटवर्क अवसंरचना (मिशन-क्रिटिकल)</li>
+<li>WAN दूरस्थ साइटों के लिए लिंक (प्रतिस्थापित करने के लिए अलग-अलग)</li>
+<li>जब विक्रेता समर्थन महत्वपूर्ण है (TAC तीसरे पक्ष के प्रकाशिकी के साथ मुद्दों का समर्थन नहीं करेगा)</li>
+<li>सख्त अनुपालन आवश्यकताओं के साथ वातावरण</li>
+<li>लंबी दूरी के लिंक जहां बिजली बजट तंग है</li>
+</ul>
+</div>
+<h3>संगत ट्रान्सीवर सर्वश्रेष्ठ अभ्यास</h3>
+<ol>
+<li><strong>प्रतिष्ठित विक्रेताओं से खरीदें</strong></li>
+<li><strong>पूरी तरह से टेस्ट करें</strong></li>
+<li><strong>OEM स्पेयर रखें</strong></li>
+<li><strong>संगतता डेटाबेस की जाँच करें</strong></li>
+<li><strong>DOM / DDM समर्थन सुनिश्चित करें</strong></li>
+<li><strong>क्या आप उपयोग कर रहे हैं?</strong></li>
+</ol>
+<h2>Them से बचने के लिए कैसे</h2>
+<div class="danger-box">
+<h3>Falke #1: 850nm SMF के साथ ऑप्टिक्स</h3>
+<p><strong>यह क्यों विफल रहता है:</strong></p>
+<p><strong>समाधान:</strong></p>
+</div>
+<div class="danger-box">
+<h3>The first time of the year of the year of the year of the year.</h3>
+<p><strong>यह क्यों विफल रहता है:</strong></p>
+<p><strong>समाधान:</strong></p>
+</div>
+<div class="danger-box">
+<h3>Falke #3: पैच पैनल हानि के लिए लेखांकन नहीं</h3>
+<p><strong>यह क्यों विफल रहता है:</strong></p>
+<p><strong>समाधान:</strong></p>
+</div>
+<div class="danger-box">
+<h3>Institution: Forgetting about Bend Radius</h3>
+<p><strong>यह क्यों विफल रहता है:</strong></p>
+<p><strong>समाधान:</strong></p>
+</div>
+<div class="danger-box">
+<h3>Falke #5: मिश्रण OM3 और OM4 बिना विचार के</h3>
+<p><strong>यह क्यों विफल हो सकता है:</strong></p>
+<p><strong>समाधान:</strong></p>
+</div>
+<h2>लागत अनुकूलन रणनीति</h2>
+<h3>प्रत्येक प्रौद्योगिकी का उपयोग कब करें</h3>
+<table>
+<thead>
+<tr>
+<th>दूरी</th>
+<th>प्रौद्योगिकी</th>
+<th>विशिष्ट लागत</th>
+<th>बेस्ट यूज़ केस</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-7m</td>
+<td>निष्क्रिय डीएसी</td>
+<td>$20-50</td>
+<td>रीढ़ की हड्डी के लिए रैक का शीर्ष</td>
+</tr>
+<tr>
+<td>7-15m</td>
+<td>सक्रिय डीएसी</td>
+<td>$100-200</td>
+<td>कई रैक पार</td>
+</tr>
+<tr>
+<td>15-100m</td>
+<td>MMF (SR) + AOC विकल्प</td>
+<td>$150-400</td>
+<td>इमारत के भीतर, डाटासेंटर पंक्तियां</td>
+</tr>
+<tr>
+<td>100-300m</td>
+<td>MMF (OM3/OM4)</td>
+<td>$200-500</td>
+<td>Building backbone</td>
+</tr>
+<tr>
+<td>300 मीटर-10 किमी</td>
+<td>SMF (LR)</td>
+<td>$300-800</td>
+<td>परिसर, मेट्रो</td>
+</tr>
+<tr>
+<td>10-40 किमी</td>
+<td>SMF (ER)</td>
+<td>$800-2000</td>
+<td>मेट्रो, वैन</td>
+</tr>
+<tr>
+<td>40 किमी</td>
+<td>SMF (ZR/DWDM)</td>
+<td>$2000-5000+</td>
+<td>Long haul, वाहक</td>
+</tr>
+</tbody>
+</table>
+<h3>लागत बचत के लिए ब्रेकआउट केबल्स</h3>
+<div class="info-box">
+<p><strong>उदाहरण:</strong></p>
+<p><strong>बचत:</strong></p>
+<p><strong>केस का उपयोग करें:</strong></p>
+</div>
+<h2>भविष्य के प्रसंस्करण विचार</h2>
+<h3>नई स्थापना के लिए फाइबर विकल्प</h3>
+<ul>
+<li><strong>MMF के लिए OM4 या OM5:</strong></li>
+<li><strong>कुछ के लिए SMF > 300m:</strong></li>
+<li><strong>अतिरिक्त काले फाइबर:</strong></li>
+<li><strong>MPO/MTP ट्रंक का प्रयोग करें:</strong></li>
+</ul>
+<h2>सारांश चेकलिस्ट</h2>
+<div class="success-box">
+<h3>ट्रान्सीवर</h3>
+<ul>
+<li>फाइबर प्रकार के लिए तरंगदैर्ध्य मैच (850nm=MMF, 1310/1550nm=SMF)</li>
+<li>सत्यापित दूरी विनिर्देश आपकी आवश्यकताओं को पूरा करता है</li>
+<li>चेक फॉर्म फैक्टर संगतता (SFP, SFP +, QSFP, आदि)</li>
+<li>बिजली बजट की गणना - सकारात्मक मार्जिन सुनिश्चित करना</li>
+<li>मूल्य पर विचार करें: DAC < MMF < SMF (SR) < SMF (LR) < SMF (ER)</li>
+</ul>
+<h3>स्थापना</h3>
+<ul>
+<li>कनेक्ट करने से पहले सभी कनेक्टर्स को साफ़ करें</li>
+<li>न्यूनतम मोड़ त्रिज्या</li>
+<li>लेबल हर फाइबर के दोनों सिरों</li>
+<li>दस्तावेज़ ट्रांसीवर मॉडल और स्थान</li>
+</ul>
+<h3>A Troubleshooting.</h3>
+<ul>
+<li>पहले भौतिक कनेक्शन की जाँच करें (always!)</li>
+<li>स्विच द्वारा पता लगाया गया ट्रांसीवर सत्यापित करें</li>
+<li>RX पॉवर लेवल (DOM/DDM) की जाँच करें</li>
+<li>स्वच्छ कनेक्टर (सबसे आम फिक्स)</li>
+<li>ज्ञात-अच्छा घटकों के साथ टेस्ट</li>
+</ul>
+</div>
+<h2>निष्कर्ष</h2>
+<p>फाइबर ऑप्टिक्स आधुनिक नेटवर्क की रीढ़ हैं, लेकिन उन्हें भौतिकी, विनिर्देशों और उचित स्थापना तकनीकों की समझ की आवश्यकता होती है। इस लेख में दिशानिर्देशों का पालन करके- बिजली बजट की गणना करना, अपने आवेदन के लिए उपयुक्त ट्रांसीवर का चयन करना और व्यवस्थित रूप से समस्या निवारण करना - आप विश्वसनीय, उच्च प्रदर्शन वाले ऑप्टिकल नेटवर्क का निर्माण कर सकते हैं।</p>
+<p><strong>कुंजी टेकअवे:</strong></p>
+<ul>
+<li>लंबी दूरी के लिए SMF (> 300m), लघु दूरी के लिए MMF</li>
+<li>नई MMF प्रतिष्ठानों के लिए OM4 या OM5 का उपयोग करें</li>
+<li>7m के लिए DAC सबसे सस्ता विकल्प है</li>
+<li>तैनाती से पहले हमेशा बिजली बजट की गणना करें</li>
+<li>स्वच्छ कनेक्टर फाइबर समस्याओं का 80% हल</li>
+<li>DOM/DDM निगरानी समस्या निवारण के लिए आवश्यक है</li>
+<li>संगत ट्रांसीवर अच्छी तरह से काम करते हैं, लेकिन पूरी तरह से परीक्षण करते हैं</li>
+</ul>
+<hr style="margin-top: 40px;"/>
+<p style="text-align: center; color: #6c757d;"><em>Last updated: February 2, 2026 लेखक: Baud9600 Technical Team</em></p>
+</div>

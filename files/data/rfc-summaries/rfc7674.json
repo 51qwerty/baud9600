@@ -1,0 +1,36 @@
+{
+  "num": 7674,
+  "title": "Clarification of the Flowspec Redirect Extended Community",
+  "authors": [
+    "J. Haas",
+    "P Flowspec Redirect"
+  ],
+  "date": "October 2015",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document clarifies the formatting of the BGP Flowspec Redirect Extended Community as defined in RFC 5575, addressing ambiguities in the original specification that led to inconsistent implementations. The original specification treated the Redirect Extended Community as a generic 6-byte Route Target, which caused mismatched VRF routing decisions due to lack of format specificity. To resolve this, RFC 7674 introduces three new, format-specific Redirect Extended Communities based on the underlying Route Target format (2-byte AS, 4-byte AS, and IPv4 Address), ensuring consistent and correct traffic redirection across deployments.\n\nKey Concepts: The document introduces three new BGP Flowspec Redirect Extended Communities with distinct encodings corresponding to different Route Target formats. The Type field uses the low-order nibble to indicate the format (matching RFC 4360 and RFC 5668), while the Sub-Type remains 0x08. This ensures that the receiving router correctly interprets the value based on its expected format, preventing incorrect VRF matching.\n\nTechnical Details: The new communities are defined as: 0x8008 (redirect AS-2byte: 2-octet AS + 4-octet Value), 0x8108 (redirect IPv4: 4-octet IPv4 Address + 2-octet Value), and 0x8208 (redirect AS-4byte: 4-octet AS + 2-octet Value). The IANA registries are updated to reflect these new codepoints and their format specifications. The changes are backward compatible in that older implementations will still interpret the original 0x8008 community, but new implementations must use the new, format-specific types.\n\nUpdates or Improvements: This document updates RFC 5575 by clarifying and refining the behavior of the Flowspec Redirect Extended Community. It resolves a long-standing ambiguity in the original specification, aligning it with actual deployed implementations. It also updates IANA registries per RFC 7153 to properly document the new extended community types.\n\nPractical Implications: Network operators and vendors must update their BGP Flowspec implementations to use the new, format-specific Redirect Extended Communities to ensure correct traffic redirection. This prevents misrouting due to incorrect VRF matching. The change improves interoperability and reliability in large-scale deployments, especially in multi-vendor environments where consistent interpretation of extended communities is critical.",
+  "abstract": "Purpose and Motivation: This document clarifies the formatting of the BGP Flowspec Redirect Extended Community as defined in RFC 5575, addressing ambiguities in the original specification that led to inconsistent implementations. The original specification treated the Redirect Extended Community as ...",
+  "keywords": [
+    "BGP",
+    "Flowspec",
+    "Redirect Extended Community",
+    "Route Target",
+    "VRF",
+    "Traffic Redirection",
+    "Extended Communities",
+    "IANA",
+    "RFC 5575",
+    "RFC 7674"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC7674",
+  "obsoletes": [],
+  "obsoleted_by": [
+    8955
+  ],
+  "updates": [
+    5575,
+    2015
+  ],
+  "updated_by": []
+}

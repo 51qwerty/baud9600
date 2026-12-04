@@ -1,0 +1,94 @@
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>EVPN / VXLAN Architecture Deep Dive</h2>
+<p>BGP EVPN typy tras, VTEP objev, symetrické vs asymetrické IRB, ARP suprese, a multi- homing - s Cisco NX-OS, Arista EOS, a Junos CLI příklady.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="why-vxlan">1. Proč VXLAN?</h3>
+<p>IEEE 802.1Q VLAN jsou omezeny na 4,094 ID na vysílací doménu - tvrdé omezení v multinájemních datových centrech, kde tisíce zákaznických segmentů musí koexistovat na sdílené infrastruktuře. VXLAN (virtuální eXtensible LAN, ) to řeší zapouzdřením Ethernet snímků uvnitř UDP / IP, pomocí 24bitového VNI (VXLAN Network Identifier) pro podporu až 16,7 milionu logických segmentů.</p>
+<p>VXLAN odděluje virtuální layer 2 topologii od fyzické vrstvy 3, což umožňuje standardní IP směrování (ECMP, OSPF, BGP) mezi výstupními body tunelu VXLAN (VTEP) bez protahování VLAN. Vnější hlavička UDP používá cílový port  (IANA- přiděleno; použité předčasné nasazení 8472). Celková enkapsulace je ~ 50 bajtů nad IPv4, ~ 70 bajtů nad IPv6.</p>
+<div class="callout"><strong>Stack enkapsulace (RFC 7348):</strong></div>
+<h3 id="vtep-discovery">2. Metody VTEP Discovery</h3>
+<p>VTEP musí objevovat vzájemné VTEP pro zřízení tunelů a distribuci BUM (Broadcast, Unknown unicast, Multicast) provoz. V praxi jsou zavedeny tři mechanismy:</p>
+<table>
+<tr><th>Metoda</th><th>Jak to funguje</th><th>Důkazy</th><th>Kony</th></tr>
+<tr><td><strong>Multicast</strong></td><td>Každý VNI mapy do PIM multicast skupiny v podkladu; BUM provoz je zaplaven do této skupiny</td><td>Jednoduchý; automatický objev</td><td>Vyžaduje PIM multicast v podkladu; mnoho operátorů zakázat multicast</td></tr>
+<tr><td><strong>Replikace Ingress</strong></td><td>Každý VTEP vede jednoznačný seznam vzdálených VTEPů na VNI; provoz BUM je replikován na každého protějšku</td><td>Nevyžaduje se žádný multicast</td><td>Head- end dělá replikaci O (N) na BUM paket; statické seznamy peer vyžadují manuální údržbu</td></tr>
+<tr><td><strong>BGP EVPN</strong></td><td>RT-3 IMET trasy inzerovat VTEP členství; RT-2 trasy distribuovat MAC + IP vazby; bez stávky a učení</td><td>Řízení-rovina MAC učení; ARP suprese; stupnice na tisíce VTEP; standard</td><td>BGP stack potřebný na všech VTEP nebo route- reflektory</td></tr>
+</table>
+<p>Moderní Greenfield datová centra používají BGP EVPN výhradně. Multicast a ingress- replication jsou historické přístupy, které se stále nacházejí v prostředí brownfieldu.</p>
+<h3 id="bgp-evpn">3. Typ trasy BGP EVPN</h3>
+<p>BGP EVPN () používá AFI 25 (L2VPN) / SAFI 70 (EVPN) k distribuci pěti typů tras. RT-5 byl definován odděleně v  (říjen 2021).</p>
+<table>
+<tr><th>RT</th><th>Název</th><th>Účel</th><th>Klíčová pole NLRI</th></tr>
+<tr><td><strong>1</strong></td><td>Ethernet Automatické vyhledávání</td><td>Per- ES a per- EVI mass- stahovat na link selhání; aliasing pro all- active multi- naming load- balancing</td><td>RD, ESI, Ethernet Tag ID, MPLS štítek</td></tr>
+<tr><td><strong>2</strong></td><td>MAC / IP reklama</td><td>Distribuce MAC adres (a případně vázaná IP) umožňující potlačení ARP a eliminaci stádia</td><td>RD, ESI, VLAN tag, MAC adresa, IP adresa (nepovinné), L2VNI + L3VNI štítky</td></tr>
+<tr><td><strong>3</strong></td><td>Inkluzivní multicast Ethernet Tag (IMET)</td><td>Inzerce VTEP reachability per VNI; používá se k vytváření ingress- replication seznamů a spouštěcí BUM přesměrování</td><td>RD, Ethernet Tag ID, Origining Router 's IP (adresa VTEP); atribut PMSI tunel nese VNI a typ tunelu</td></tr>
+<tr><td><strong>4</strong></td><td>Ethernet Segment Route</td><td>Jmenovaný Forwarder (DF) volby mezi PEs sdílení Ethernet Segment; zajišťuje pouze jeden PE vpřed BUM do CE segmentu</td><td>RD, ESI, Origining Router IP</td></tr>
+<tr><td><strong>5</strong></td><td>IP prefix cesta </td><td>Inzerce IP předpony do EVPN překrytí pro inter- subnet routing; vyžaduje vyhrazené L3VNI (tranzit VNI)</td><td>RD, Ethernet Tag ID, IP prefix, IP prefix, GW IP adresa, L3VNI štítek</td></tr>
+</table>
+<div class="callout warn"><strong>Chyba společné dokumentace:</strong></div>
+<h3 id="irb">4. Symetrické vs Asymetrické IRB</h3>
+<p>Integrovaný routing a přemostění (IRB) popisuje, jak VTEP traťový provoz mezi překryvnými podsítěmi. Dva modely jsou definovány v :</p>
+<p><strong>Asymetrické IRB:</strong><em>místo určení</em></p>
+<p><strong>Symetrické IRB:</strong><em>L3VNI</em></p>
+<table>
+<tr><th></th><th>Asymetrické IRB</th><th>Symetrické IRB</th></tr>
+<tr><td>L2VNI potřebné na VTEP</td><td>Všechny VNIs v látce</td><td>Pouze místně připojené podsítě</td></tr>
+<tr><td>L3VNI (tranzit VNI)</td><td>Nevyžaduje se</td><td>Požadováno - jedna na VRF</td></tr>
+<tr><td>Rychlostní chmel</td><td>Pouze Ingress VTEP</td><td>Ingress and egress VTEP</td></tr>
+<tr><td>Stupnice</td><td>Chudí (všichni VNI všude)</td><td>Dobré (pouze místní podsítě)</td></tr>
+<tr><td>RT p r Cm y s l (2841)</td><td>Nepodporované</td><td>Podporováno (používá L3VNI)</td></tr>
+</table>
+<h3 id="arp-suppression">5. Potlačení ARP</h3>
+<p>Bez EVPN, ARP žádost hostitele je vysílán do své VNI a zaplaven do každého VTEP v látce. S BGP EVPN, RT2 trasy distribuovat MAC + IP vazby na všechny VTEP, jakmile hostitelé se učí. Když hostitel ARP pro vzdálenou IP, lokální VTEP odpovídá přímo ze svého BGP- zalidněného stolu - žádný ARP paket přes VXLAN látku. To eliminuje záplavy BUM pro známé hostitele a je obzvláště impaktní v textilech s tisíci VM na VTEP.</p>
+<p>ND (Soused Discovery) represe funguje identicky pro IPv6 - RT-2 trasy nesou IPv6 adresy v IP poli NLRI, a VTEP odpovídá na NS zprávy lokálně.</p>
+<h3 id="multihoming">6. Multi- Homing a ESI</h3>
+<p>Ethernet Segment Identifier (ESI) je 10- byte identifikátor přiřazený k logickému svazku spojující CE zařízení s více PE VTEP. Existují dva režimy přesměrování:</p>
+<ul>
+<li><strong>Jednorázové aktivní</strong></li>
+<li><strong>All- Active</strong></li>
+</ul>
+<h3 id="vendor-cli">7. Vendor CLI Quick Reference</h3>
+<table>
+<tr><th>Úkol</th><th>Cisco NX... OS</th><th>Arista EOS</th><th>Juniper Junos</th></tr>
+<tr><td>Zobrazit trasy EVPN</td><td><code>show bgp l2vpn evpn</code></td><td><code>show bgp evpn</code></td><td><code>show route table bgp.evpn.0</code></td></tr>
+<tr><td>Zobrazit vrstevníky VTEP</td><td><code>show nve peers</code></td><td><code>show vxlan vtep</code></td><td><code>show evpn instance</code></td></tr>
+<tr><td>Zobrazit překryv MACs</td><td><code>show mac address-table</code></td><td><code>show vxlan address-table</code></td><td><code>show evpn mac-ip-table</code></td></tr>
+<tr><td>Zobrazit ARP supresní cache</td><td><code>show ip arp suppression-cache detail</code></td><td><code>show vxlan address-table detail</code></td><td><code>show evpn mac-ip-table extensive</code></td></tr>
+<tr><td>Zobrazit mapování VNI-to-VRF</td><td><code>show nve vni</code></td><td><code>show vxlan vni</code></td><td><code>show evpn instance extensive</code></td></tr>
+<tr><td>Zobrazit ESI multi- naming</td><td><code>show nve ethernet-segment</code></td><td><code>show bgp evpn instance</code></td><td><code>show evpn instance extensive</code></td></tr>
+</table>
+<h3 id="references">Odkazy</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8365" target="_blank">RFC 8365</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136</a></li>
+<li><a href="https://datatracker.ietf.org/wg/bess/documents/" target="_blank">Pracovní skupina IETF BESS</a></li>
+</ul>
+</div>
+</div>
+</div>

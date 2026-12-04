@@ -1,0 +1,105 @@
+<!--
+.. title: EVPN/VXLAN Architecture Deep Dive
+.. slug: evpn-vxlan-architecture
+.. date: 2026-04-07 12:00:00 UTC
+.. tags: evpn, vxlan, bgp, datacenter, overlay, networking
+.. category: Articles
+.. link:
+.. description: BGP EVPN route types RT-1 through RT-5, VTEP discovery, symmetric and asymmetric IRB, ARP suppression, and multi-homing with ESI — with vendor CLI examples.
+.. type: text
+-->
+
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>EVPN/VXLAN Mimarlık Derin Dive</h2>
+<p>BGP EVPN rota türleri, VTEP keşif, symmetric vs asymmetric IRB, ARP baskı ve multi-homing – Cisco NX-OS, Arista ve Junos CLI örnekleri ile.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="why-vxlan">1. Neden VXLAN?</h3>
+<p>IEEE 802.1Q VLANs, yayın domaini başına 4,094 ID'de kapıldı - binlerce müşteri segmentinin ortak altyapı üzerinde işbirliği yapması gereken çok katmanlı veri merkezlerinde zor bir kısıtlama. VXLAN (Virtual eXtensible LAN, ) Bunu UDP/IP'deki Ethernet çerçevelerini ele alarak, 24bit VNI (VXLAN Network Identifier) 16.7 milyon mantıksal segmente destek vermek için çözer.</p>
+<p>VXLAN, VLAN Tünel Endpoints (VTEPs) arasında standart IP routing (ECMP, OSPF, BGP) izin vermek için sanal Katman 2 topolojiyi fiziksel Katman 3 underlay'dan ayırır. Dış UDP başlığı varış limanı kullanıyor  (IANA-assigned; erken dağıtımlar 8472) kullanılır. Total encapsulation overhead is ~50 bytes over IPv4, ~70 bytes over IPv6.</p>
+<div class="callout"><strong>Encapsulation stack (RFC 7348):</strong></div>
+<h3 id="vtep-discovery">2. VTEP Discovery Yöntemleri</h3>
+<p>VTEPs, tünelleri kurmak ve BUM (Broadcast, Unknown unicast, Multicast) trafiğini dağıtmak için aramalıdır. Uygulamada üç mekanizma kullanılıyor:</p>
+<table>
+<tr><th>Yöntem Yöntemi</th><th>Nasıl çalışır</th><th>Pros Pros</th><th>Ekler Ekler Ekler</th></tr>
+<tr><td><strong>Multicast</strong></td><td>Altundaki bir PIM multicast grubuna her VNI haritaları; BUM trafiği bu gruba sulanır</td><td>Basit; otomatik akran keşfi</td><td>PIM multicast in underlay; birçok operatör multicast devre dışı bıraktı</td></tr>
+<tr><td><strong>Ingress Replication</strong></td><td>Her VTEP, VNI başına açık bir tekncast listesini koruyor; BUM trafiği her bir akran trafiğini çoğaltılıyor</td><td>Çok fazla gerekli</td><td>Head-end, BUM paketinde O(N) replikasyonu yapar; statik akran listeleri manuel bakım gerektirir</td></tr>
+<tr><td><strong>BGP EVPN</strong></td><td>RT-3 IMET rotaları VTEP üyeliğini ilan eder; RT-2 rotaları MAC+IP bağlayıcılarını dağıtır; sel-ve-öğrenme</td><td>Control-plane MAC öğrenme; ARP baskı; binlerce VTEP'ye ölçekler; standart standart</td><td>Tüm VTEP veya rota-reflectors üzerinde gerekli BGP yığını</td></tr>
+</table>
+<p>Modern yeşil alan veri merkezleri sadece BGP EVPN kullanıyor. Multicast ve ingress-replication, geleneksel yaklaşımlar hala kahverengi saha ortamlarında bulunur.</p>
+<h3 id="bgp-evpn">3. BGP EVPN Yol Türü</h3>
+<p>BGP EVPN (İngilizce)AFI 25 (L2VPN) / SAFI 70 (EVPN) beş rota türünü dağıtmak için kullanır. RT-5 ayrı olarak tanımlandı  (Ekim 2021).</p>
+<table>
+<tr><th>RT RT</th><th>Name Name Name Name Name Name Name Name Name Name Name</th><th>Amaç</th><th>Key NLRI alanları</th></tr>
+<tr><td><strong>1 1 1</strong></td><td>Ethernet Auto-Discovery</td><td>Per-ES ve per-EVI kitlesel olarak bağlantı başarısızlıklarına yol açtı; tüm aktif multi-homing yük-balancing</td><td>RD, ESI, Ethernet Tag ID, MPLS etiketi</td></tr>
+<tr><td><strong>2 2</strong></td><td>MAC/IP Reklam</td><td>Dağ MAC adresleri (ve isteğe bağlı olarak bağlı olarak IP) ARP baskısını sağlamak ve sel-ve-öğrenmelerini ortadan kaldırmak için</td><td>RD, ESI, VLAN etiketi, MAC adresi, IP adresi (optional), L2VNI + L3VNI etiketleri</td></tr>
+<tr><td><strong>3 3</strong></td><td>Inclusive Multicast Ethernet Tag (IMET)</td><td>Reklam VTEP VNI için erişilebilirliğe ulaşır; ingress-replication listeleri inşa etmek ve BUM'u ileriye yönlendirmek için kullanılır</td><td>RD, Ethernet Tag ID, Originating Router's IP (VTEP adresi); PMSI Tünel özelliği VNI ve tünel türü taşır</td></tr>
+<tr><td><strong>4 4 4</strong></td><td>Ethernet Segment Route</td><td>Forwarder (DF) PEs arasındaki seçim bir Ethernet segmentini paylaşıyor; CE segmentine sadece bir PE forwards BUM sağlar</td><td>RD, ESI, Originating Router IP</td></tr>
+<tr><td><strong>5 5</strong></td><td>IP Prefix Route </td><td>Inter-subnet routing için EVPN'e ekler; özel bir L3VNI (transit VNI) gerektirir.</td><td>RD, Ethernet Tag ID, IP prefix uzunluğu, IP prefix, GW IP adresi, L3VNI etiketi</td></tr>
+</table>
+<div class="callout warn"><strong>Common documents hatası:</strong></div>
+<h3 id="irb">4. Symmetric vs Asymmetric IRB</h3>
+<p>Entegre Routing ve Bridging (IRB), VTEPs rota trafiğinin overlay subnets arasında nasıl olduğunu açıklar. İki model tanımlanır :</p>
+<p><strong>Asymmetric IRB:</strong><em>Hedef destinasyon destinasyon</em></p>
+<p><strong>Symmetric IRB:</strong><em>L3VNI</em></p>
+<table>
+<tr><th></th><th>Asymmetric IRB</th><th>Symmetric IRB</th></tr>
+<tr><td>VTEP için L2VNI'lara ihtiyaç vardı</td><td>Tüm VNIs in the Kumaş</td><td>Sadece yerel olarak bağlı subnets</td></tr>
+<tr><td>L3VNI (transit VNI)</td><td>Gerekli değil</td><td>Gerekli - VRF başına bir</td></tr>
+<tr><td>Routing umutlar</td><td>Ingress VTEP sadece</td><td>Ingress and egress VTEPs</td></tr>
+<tr><td>Scale Scale</td><td>Zavallı (tüm VNIs her yerde)</td><td>İyi (yerel altnetler sadece)</td></tr>
+<tr><td>RT-5 ekleri</td><td>desteklenmedi</td><td>Desteklenen (L3VNI)</td></tr>
+</table>
+<h3 id="arp-suppression">5. ARP Suppression</h3>
+<p>EVPN olmadan, bir ev sahibinden bir ARP isteği VNI'ya yayınlanır ve kumaşta her VTEP'ye yayılır. BGP EVPN ile, RT-2 rotaları MAC+IP bağlantılarını tüm VTEP'lere en kısa sürede dağıtıyor. Uzak bir IP için ev sahibi ARP'ler geldiğinde, yerel VTEP doğrudan BGP-popated masasından cevap verir - hiçbir ARP paketi VXLAN kumaşını geçmiyor. Bu, BUM'u bilinen evlere kazır ve özellikle VTEP başına binlerce VM ile kumaşlarda etkilidir.</p>
+<p>ND (Neighbor Discovery) baskı IPv6 için aynı şekilde çalışır - RT-2 rotaları NLRI IP alanında IPv6 adresleri taşır ve VTEP yerel olarak NS mesajları yanıtlar.</p>
+<h3 id="multihoming">6. Multi-Homing ve ESI</h3>
+<p>Bir Ethernet Segment Identifier (ESI), CE cihazını birden PE VTEPs'e bağlayan mantıksal paketlere verilen 10byte tanımlayıcı bir tanımlayıcı tanımlayıcıdır. İki ileri mod var:</p>
+<ul>
+<li><strong>Single-Active</strong></li>
+<li><strong>All-Active</strong></li>
+</ul>
+<h3 id="vendor-cli">7. Satış veya K Hızlı Referans</h3>
+<table>
+<tr><th>Görev Görevi</th><th>Cisco NX- OS OS OS</th><th>Arista</th><th>Juniper Junos</th></tr>
+<tr><td>Show EVPN rotaları</td><td><code>show bgp l2vpn evpn</code></td><td><code>show bgp evpn</code></td><td><code>show route table bgp.evpn.0</code></td></tr>
+<tr><td>Show VTEP akranları</td><td><code>show nve peers</code></td><td><code>show vxlan vtep</code></td><td><code>show evpn instance</code></td></tr>
+<tr><td>Show overlay MACs</td><td><code>show mac address-table</code></td><td><code>show vxlan address-table</code></td><td><code>show evpn mac-ip-table</code></td></tr>
+<tr><td>Show ARP baskı önbellek</td><td><code>show ip arp suppression-cache detail</code></td><td><code>show vxlan address-table detail</code></td><td><code>show evpn mac-ip-table extensive</code></td></tr>
+<tr><td>VNI-to-VRF haritasını göster</td><td><code>show nve vni</code></td><td><code>show vxlan vni</code></td><td><code>show evpn instance extensive</code></td></tr>
+<tr><td>Show ESI multi-homing</td><td><code>show nve ethernet-segment</code></td><td><code>show bgp evpn instance</code></td><td><code>show evpn instance extensive</code></td></tr>
+</table>
+<h3 id="references">Referanslar Referanslar</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 73484848</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">7432</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8365" target="_blank">8365</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">9135</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">9136</a></li>
+<li><a href="https://datatracker.ietf.org/wg/bess/documents/" target="_blank">IETF BESS Working Group</a></li>
+</ul>
+</div>
+</div>
+</div>

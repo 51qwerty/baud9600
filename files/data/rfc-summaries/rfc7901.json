@@ -1,0 +1,36 @@
+{
+  "num": 7901,
+  "title": "This document defines an EDNS0 extension that can be used by a security-aware validating resolver configured to use a forwarding resolver to send a single query, requesting a complete validation path along with the regular query answer. The reduction in queries potentially lowers the latency and reduces the need to send multiple queries at once. This extension mandates the use of source-IP- verified transport such as TCP or UDP with EDNS-COOKIE, so it cannot be abused in amplification attacks.",
+  "authors": [
+    "P. Wouters",
+    "Red Hat"
+  ],
+  "date": "June 2016",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation:  \nThis RFC introduces an EDNS0 extension to reduce the latency and resource overhead associated with DNSSEC validation in forwarding resolvers. Traditional DNSSEC validation requires multiple round trips between a client and recursive resolvers, increasing latency and system load—especially on high-latency or constrained networks. The motivation is to enable a validating forwarding resolver to request a complete DNS validation chain in a single query, minimizing round trips and improving performance while maintaining security.\n\nKey Concepts:  \nThe core concept is the CHAIN EDNS0 option, which allows a forwarding resolver to request both the DNS answer and the full DNSSEC validation path in one query. It enables efficient communication between a validating forwarding resolver and a recursive resolver by allowing the forwarding resolver to indicate which parts of the DNS hierarchy it already has cached. The extension is designed to prevent abuse through mandatory use of source-IP-verified transport like TCP or UDP with EDNS-COOKIE, mitigating amplification attack risks.\n\nTechnical Details:  \nThe CHAIN extension is carried in the EDNS0 option field of a DNS query. When included, the forwarding resolver signals that it needs a complete chain of DNSSEC-validated responses from the root down to the queried name. The upstream recursive resolver processes the request, constructs the full validation chain, and returns it along with the answer. This reduces the number of required round trips from multiple to just one or two, depending on transport and caching. The extension is only valid when used between forwarding and recursive resolvers and must be ignored by authoritative servers.\n\nUpdates or Improvements:  \nThis RFC does not obsolete or update any prior RFCs but introduces a new experimental extension to EDNS0 that enhances DNSSEC validation efficiency. It improves upon existing practices by reducing the number of queries and round trips needed for DNSSEC validation, particularly beneficial in high-latency or resource-constrained environments. It also adds security by requiring authenticated transport, addressing potential abuse vectors in DNS amplification attacks.\n\nPractical Implications:  \nThis extension is particularly useful for mobile devices, IoT systems, and applications requiring fast, secure DNS resolution. It enables faster DNSSEC validation with lower bandwidth and CPU usage, improving user experience and scalability. Forwarding resolvers can leverage long-lived TCP connections or persistent UDP sessions with EDNS-COOKIE to further reduce latency, making DNSSEC more viable in real-world deployments.",
+  "abstract": "Purpose and Motivation:  \nThis RFC introduces an EDNS0 extension to reduce the latency and resource overhead associated with DNSSEC validation in forwarding resolvers. Traditional DNSSEC validation requires multiple round trips between a client and recursive resolvers, increasing latency and system ...",
+  "keywords": [
+    "DNS",
+    "DNSSEC",
+    "EDNS0",
+    "CHAIN",
+    "query",
+    "validation",
+    "forwarding resolver",
+    "recursive resolver",
+    "TCP",
+    "UDP",
+    "EDNS-COOKIE",
+    "amplification attack",
+    "latency",
+    "DNS over TLS",
+    "DNS cookies"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC7901",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

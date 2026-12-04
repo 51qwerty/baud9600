@@ -1,0 +1,23 @@
+{
+  "num": 6955,
+  "title": "value from a Diffie-Hellman key pair and one method for producing an integrity check value from an Elliptic Curve key pair. This behavior is needed for such operations as creating the signature of a Public- Key Cryptography Standards (PKCS) #10 Certification Request. These algorithms are designed to provide a Proof-of-Possession of the private key and not to be a general purpose signing algorithm.",
+  "authors": [
+    "J. Schaad",
+    "Soaring Hawk Consulting",
+    "H. Prafullchandra"
+  ],
+  "date": "May 2013",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC addresses the need for Proof-of-Possession (POP) validation for encryption-only key types such as Diffie-Hellman (DH) and Elliptic Curve Diffie-Hellman (ECDH), which lack native signing capabilities. Since PKCS #10 does not support POP for such keys, this document defines three algorithms to enable verification that the requester possesses the private key corresponding to a public key in a certification request. The motivation stems from the requirement in certificate issuance that the CA verify the requester's possession of the private key, especially for key agreement systems used in secure communications.\n\nKey Concepts:  \nThe document introduces three POP algorithms: two based on key agreement (one for DH and one for ECDH) and one using a modified signature approach for DH. These algorithms generate an integrity check value derived from a shared secret, enabling a verifier to confirm possession of the private key. The key insight is that the shared secret, computed using the requester's private key and a verifier's public key, serves as the basis for the integrity check, ensuring the requester can perform the key agreement operation.\n\nTechnical Details:  \nFor DH and ECDH, the integrity check value is computed using the shared secret derived from the key agreement process between the requester and the verifier, combined with a fixed string and the verifier's public key. The result is a hash-based value that can be validated by the verifier using their private key. The third algorithm for DH uses a modified signature method where the signature is derived from the private key and a known message, allowing verification by any party without requiring a shared secret.\n\nUpdates and Improvements:  \nRFC 6955 obsoletes RFC 2875, which previously defined similar POP mechanisms for DH and ECDH. It improves upon the earlier document by clarifying the algorithm specifications, removing ambiguities, and aligning the methods with current cryptographic practices. The updated approach ensures better interoperability and security, particularly in PKCS #10 certification requests where POP for non-signing keys is essential.",
+  "abstract": "Purpose and Motivation:  \nThis RFC addresses the need for Proof-of-Possession (POP) validation for encryption-only key types such as Diffie-Hellman (DH) and Elliptic Curve Diffie-Hellman (ECDH), which lack native signing capabilities. Since PKCS #10 does not support POP for such keys, this document ...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC6955",
+  "obsoletes": [
+    2875
+  ],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

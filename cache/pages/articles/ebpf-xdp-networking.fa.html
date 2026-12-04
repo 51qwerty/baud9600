@@ -1,0 +1,150 @@
+// BPF map: src IP → drop flag (1 = drop)
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 1024);
+    __type(key, __u32);    // source IPv4 address
+    __type(value, __u32);  // 1 = block
+} blocklist SEC(".maps");
+
+SEC("xdp")
+int xdp_drop_udp(struct xdp_md *ctx) {
+    void *data     = (void *)(long)ctx-&gt;data;
+    void *data_end = (void *)(long)ctx-&gt;data_end;
+
+    // Parse Ethernet header
+    struct ethhdr *eth = data;
+    if ((void *)(eth + 1) &gt; data_end) return XDP_PASS;
+    if (eth-&gt;h_proto != __constant_htons(ETH_P_IP)) return XDP_PASS;
+
+    // Parse IPv4 header
+    struct iphdr *ip = (void *)(eth + 1);
+    if ((void *)(ip + 1) &gt; data_end) return XDP_PASS;
+    if (ip-&gt;protocol != IPPROTO_UDP) return XDP_PASS;
+
+    // Check blocklist map
+    __u32 src = ip-&gt;saddr;
+    __u32 *val = bpf_map_lookup_elem(&amp;blocklist, &amp;src);
+    if (val &amp;&amp; *val == 1) return XDP_DROP;
+
+    return XDP_PASS;
+}
+
+char _license[] SEC("license") = "GPL";</code></pre>
+<div class="callout">
+<strong>بررسی مرزها الزامی است.</strong>تأییدکننده eBPF برنامه هایی را که به حافظه فراتر دسترسی دارند رد می کند<code>data_end</code>. هر عملیات حسابی اشاره گر باید توسط یک بررسی کرانه ها دنبال شود وگرنه برنامه بارگذاری نمی شود.</div>
+<p>بارگیری و با<code>ip</code>:</p>
+<pre><code># Compile
+clang -O2 -target bpf -c xdp_drop_udp.c -o xdp_drop_udp.o
+
+# Attach to interface (native XDP)
+ip link set eth0 xdp obj xdp_drop_udp.o sec xdp
+
+# Add an IP to the blocklist via bpftool
+bpftool map update name blocklist key 0x01 0x02 0x03 0x04 value 0x01 0x00 0x00 0x00
+
+# Remove XDP program
+ip link set eth0 xdp off</code></pre>
+<h3 id="af-xdp">4. AF_XDP: Kernel-Bypass</h3>
+<p><code>AF_XDP</code>یک خانواده سوکت است که با XDP ترکیب شده است<code>XDP_REDIRECT</code>حکم، بسته ها را مستقیماً به یک منطقه حافظه فضای کاربر (UMEM) بدون دخالت هسته در هر بسته تحویل می دهد. این پاسخ اکوسیستم eBPF به مدل بای پس هسته DPDK است.</p>
+<p>اجزای کلیدی:</p>
+<ul>
+<li><strong>UMEM</strong>: یک منطقه حافظه ثبت شده در فضای کاربر که به فریم تقسیم می شود. از طریق حافظه مشترک بین هسته و فضای کاربر به اشتراک گذاشته می شود.</li>
+<li><strong>حلقه ها</strong>: چهار حلقه بدون قفل در هر سوکت: پر (فضای کاربری → هسته با فریم های آزاد)، تکمیل (هسته → فضای کاربر با فریم های انجام شده TX)، حلقه RX (هسته → فضای کاربر با فریم های دریافتی)، حلقه TX (فضای کاربری → هسته با فریم هایی برای ارسال).</li>
+<li><strong>حالت صفر کپی</strong>: اگر درایور از آن پشتیبانی کند، فریم‌ها بدون هیچ کپی منتقل می‌شوند - فقط یک نشانگر.</li>
+</ul>
+<p>AF_XDP برای پردازش بسته های سفارشی با نرخ خط و بدون پیچیدگی عملیاتی DPDK ایده آل است (بدون نیاز به صفحات بزرگ، بدون نیاز به پین ​​کردن CPU برای استفاده اساسی).</p>
+<h3 id="tc-bpf">5. tc BPF: Traffic Shaping &amp; Filtering</h3>
+<p><code>tc</code>(کنترل ترافیک) برنامه های BPF در ضمیمه<code>clsact</code>qdisc و می تواند در هنگام ورود یا خروج اجرا شود. بر خلاف XDP، آنها کامل را می بینند<code>sk_buff</code>و می تواند به ابرداده های سوکت، VLAN ها و هدرهای تونل دسترسی داشته باشد.</p>
+<pre><code>// tc_mark.c — Mark packets with DSCP EF (46) for VoIP traffic on port 5060
+#include &lt;linux/bpf.h&gt;
+#include &lt;linux/if_ether.h&gt;
+#include &lt;linux/ip.h&gt;
+#include &lt;linux/udp.h&gt;
+#include &lt;bpf/bpf_helpers.h&gt;
+
+SEC("classifier")
+int tc_mark_voip(struct __sk_buff *skb) {
+    void *data     = (void *)(long)skb-&gt;data;
+    void *data_end = (void *)(long)skb-&gt;data_end;
+
+    struct ethhdr *eth = data;
+    if ((void *)(eth + 1) &gt; data_end) return TC_ACT_OK;
+    if (eth-&gt;h_proto != __constant_htons(ETH_P_IP)) return TC_ACT_OK;
+
+    struct iphdr *ip = (void *)(eth + 1);
+    if ((void *)(ip + 1) &gt; data_end) return TC_ACT_OK;
+    if (ip-&gt;protocol != IPPROTO_UDP) return TC_ACT_OK;
+
+    struct udphdr *udp = (void *)(ip + 1);
+    if ((void *)(udp + 1) &gt; data_end) return TC_ACT_OK;
+
+    // Mark SIP traffic (port 5060) with DSCP EF (46 = 0xB8 in TOS byte)
+    if (udp-&gt;dest == __constant_htons(5060) || udp-&gt;source == __constant_htons(5060)) {
+        // DSCP EF = 46, shifted left 2 bits in TOS field = 184 (0xB8)
+        bpf_skb_store_bytes(skb, offsetof(struct iphdr, tos) + sizeof(struct ethhdr),
+                            &amp;((__u8){184}), 1, BPF_F_RECOMPUTE_CSUM);
+    }
+    return TC_ACT_OK;
+}
+
+char _license[] SEC("license") = "GPL";</code></pre>
+<pre><code># Attach tc BPF program
+tc qdisc add dev eth0 clsact
+tc filter add dev eth0 egress bpf da obj tc_mark.o sec classifier</code></pre>
+<h3 id="rate-limiting">6. محدود کردن نرخ با نقشه های eBPF</h3>
+<p>نقشه های eBPF پردازش حالت را امکان پذیر می کند. الگوی زیر با استفاده از یک سطل توکن ذخیره شده در a، محدودیت نرخ IP به ازای منبع را پیاده سازی می کند<code>BPF_MAP_TYPE_LRU_HASH</code>:</p>
+<pre><code>// Conceptual token bucket per source IP — checks tokens, drops if exceeded
+struct ratelimit_entry {
+    __u64 tokens;        // current token count
+    __u64 last_update;   // nanoseconds timestamp
+};
+
+struct {
+    __uint(type, BPF_MAP_TYPE_LRU_HASH);
+    __uint(max_entries, 65536);
+    __type(key, __u32);                     // source IP
+    __type(value, struct ratelimit_entry);
+} rate_map SEC(".maps");
+
+// In XDP program:
+// 1. bpf_ktime_get_ns() — get current time
+// 2. Lookup entry for src IP
+// 3. Refill tokens: tokens += (elapsed_ns / 1e9) * rate_pps
+// 4. If tokens &gt;= 1: decrement and XDP_PASS
+// 5. Else: XDP_DROP</code></pre>
+<h3 id="introspection">7. bpftool &amp; bpftrace Introspection</h3>
+<p>دو ابزار ضروری برای کار با برنامه های eBPF زنده:</p>
+<pre><code># bpftool — inspect loaded programs and maps
+bpftool prog list                         # list all loaded eBPF programs
+bpftool prog show id 42                   # details for program ID 42
+bpftool prog dump xlated id 42            # disassemble to eBPF bytecode
+bpftool prog dump jited id 42            # dump JIT-compiled native code
+bpftool map list                          # list all BPF maps
+bpftool map dump name blocklist           # dump all entries in map "blocklist"
+bpftool map update name blocklist \
+    key 192 168 1 100 value 1 0 0 0       # add entry (network byte order)</code></pre>
+<pre><code># bpftrace — DTrace-style one-liners for kernel tracing
+# Count XDP drops per second
+bpftrace -e 'tracepoint:xdp:xdp_exception { @drops[args-&gt;action] = count(); } interval:s:1 { print(@drops); clear(@drops); }'
+
+# Trace tcp_retransmit_skb — show retransmit events with comm name
+bpftrace -e 'kprobe:tcp_retransmit_skb { printf("%s retransmit\n", comm); }'
+
+# Histogram of packet sizes on eth0
+bpftrace -e 'tracepoint:net:netif_receive_skb /args-&gt;name == "eth0"/ { @size = hist(args-&gt;len); }'</code></pre>
+<h3 id="vs-dpdk">8. مقایسه: eBPF/XDP در مقابل DPDK در مقابل RDMA</h3>
+<table>
+<tr><th>ویژگی</th><th>eBPF/XDP</th><th>DPDK</th><th>RDMA</th></tr>
+<tr><td>درگیری هسته</td><td>حداقل (XDP در درایور)</td><td>هیچ (با عبور کامل)</td><td>هیچ (RDMA NIC)</td></tr>
+<tr><td>مدل حافظه</td><td>استاندارد + AF_XDP UMEM</td><td>صفحات عظیم مورد نیاز است</td><td>مناطق حافظه ثبت شده</td></tr>
+<tr><td>حداکثر توان عملیاتی</td><td>~ 100 گیگابیت بر ثانیه XDP بومی</td><td>&gt; 100 گیگابیت بر ثانیه</td><td>200+ گیگابیت در ثانیه (InfiniBand)</td></tr>
+<tr><td>استفاده از CPU</td><td>کم (رویداد محور)</td><td>بالا (هسته های نظرسنجی شلوغ)</td><td>نزدیک به صفر (تخلیه شده)</td></tr>
+<tr><td>پیچیدگی عملیات</td><td>ابزارهای استاندارد پایین</td><td>هسته های اختصاصی بالا، صفحات بزرگ</td><td>مدیریت پارچه بالا</td></tr>
+<tr><td>مورد استفاده</td><td>کاهش DDoS، LB، قابلیت مشاهده</td><td>روترهای مجازی، NFV، نسل بسته</td><td>ذخیره سازی (NVMe-oF)، HPC MPI</td></tr>
+<tr><td>زبان</td><td>C / Rust محدود</td><td>ج / زنگ</td><td>افعال API (C)</td></tr>
+</table>
+<div class="callout">
+<strong>قاعده کلی:</strong>با eBPF/XDP شروع کنید – با ابزارهای هسته موجود ادغام می شود، به سخت افزار خاص یا صفحات بزرگ نیاز ندارد و اکثر موارد استفاده از شبکه با کارایی بالا را با سرعت کمتر از 100 گیگابیت بر ثانیه مدیریت می کند. تنها زمانی به DPDK بروید که به هسته‌های اختصاصی CPU نیاز دارید و نمی‌توانید سربار زمان‌بندی هسته را تحمل کنید.</div>
+</div>
+</div>
+</div>

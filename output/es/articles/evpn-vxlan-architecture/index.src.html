@@ -1,0 +1,105 @@
+<!--
+.. title: EVPN/VXLAN Architecture Deep Dive
+.. slug: evpn-vxlan-architecture
+.. date: 2026-04-07 12:00:00 UTC
+.. tags: evpn, vxlan, bgp, datacenter, overlay, networking
+.. category: Articles
+.. link:
+.. description: BGP EVPN route types RT-1 through RT-5, VTEP discovery, symmetric and asymmetric IRB, ARP suppression, and multi-homing with ESI — with vendor CLI examples.
+.. type: text
+-->
+
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>EVPN/VXLAN Architecture Deep Dive</h2>
+<p>Tipos de ruta BGP EVPN, descubrimiento VTEP, IRB simétrico vs asimétrico, supresión ARP y multihoming, con ejemplos Cisco NX-OS, Arista EOS y Junos CLI.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="why-vxlan">1. ¿Por qué VXLAN?</h3>
+<p>Los VLANs IEEE 802.1Q están equipados con 4.094 IDs por dominio de emisión, una limitación dura en centros de datos multi-tenientes donde miles de segmentos de clientes deben coexistir en infraestructura compartida. VXLAN (Virtual eXtensible LAN, ) resuelve esto encapsulando marcos Ethernet dentro de UDP/IP, utilizando un VNI de 24 bits (Identificador de red VXLAN) para soportar hasta 16.7 millones de segmentos lógicos.</p>
+<p>VXLAN decodifica la topología virtual de la capa 2 del subtítulo de la capa física 3, permitiendo el enrutamiento IP estándar (ECMP, OSPF, BGP) entre los puntos finales del túnel VXLAN (VTEPs) sin estirar VLANs. El encabezado UDP externo utiliza el puerto de destino  (Asignado por la AIANA; los despliegues tempranos utilizaron 8472). Encapsulación total es ~50 bytes sobre IPv4, ~70 bytes sobre IPv6.</p>
+<div class="callout"><strong>Apilación de encapsulación (RFC 7348):</strong></div>
+<h3 id="vtep-discovery">2. VTEP Discovery Methods</h3>
+<p>VTEPs debe descubrir VTEPs pares para configurar túneles y distribuir el tráfico BUM (Broadcast, Unknown unicast, Multicast). En la práctica se despliegan tres mecanismos:</p>
+<table>
+<tr><th>Método</th><th>Cómo funciona</th><th>Pros</th><th>Cons</th></tr>
+<tr><td><strong>Multicast</strong></td><td>Cada VNI mapea a un grupo multicast PIM en la capa inferior; el tráfico BUM se inunda a ese grupo</td><td>Simple; descubrimiento automático de pares</td><td>Requiere PIM multicast en sublay; muchos operadores deshabilitan multicast</td></tr>
+<tr><td><strong>Replicación de Ingresos</strong></td><td>Cada VTEP mantiene una lista explícita de VTEPs remotos por VNI; el tráfico BUM se replica a cada par</td><td>No se requiere multicast</td><td>Head-end hace O(N) réplica por paquete BUM; listas de pares estáticas requieren mantenimiento manual</td></tr>
+<tr><td><strong>BGP EVPN</strong></td><td>Rutas RT-3 IMET anuncian la membresía VTEP; las rutas RT-2 distribuyen las ligaduras MAC+IP; no inundaciones y pendientes</td><td>Control-plane MAC learning; ARP suppression; scales to thousands of VTEPs; standard</td><td>Montaje BGP requerido en todos los VTEPs o reflectores de rutas</td></tr>
+</table>
+<p>Los centros de datos modernos utilizan BGP EVPN exclusivamente. Multicast e ingress-replication son enfoques heredados todavía encontrados en entornos de campo marrón.</p>
+<h3 id="bgp-evpn">3. Tipos de ruta EVPN BGP</h3>
+<p>BGP EVPN (BGP)) utiliza AFI 25 (L2VPN) / SAFI 70 (EVPN) para distribuir cinco tipos de ruta. RT-5 se definió por separado  (Octubre 2021).</p>
+<table>
+<tr><th>RT</th><th>Nombre</th><th>Propósito</th><th>Principales campos NLRI</th></tr>
+<tr><td><strong>1</strong></td><td>Autodescubrimiento Ethernet</td><td>Per-ES y per-EVI se retiran en el fallo del enlace; alias para el balance de carga multihoming activo</td><td>RD, ESI, ID de etiqueta Ethernet, etiqueta MPLS</td></tr>
+<tr><td><strong>2</strong></td><td>MAC/IP Advertisement</td><td>Distribuir direcciones MAC (y opcionalmente la IP encuadernada) para permitir la supresión de ARP y eliminar la inundación y el agarre</td><td>RD, ESI, etiqueta VLAN, dirección MAC, dirección IP (opcional), etiquetas L2VNI + L3VNI</td></tr>
+<tr><td><strong>3</strong></td><td>Tag Multicast inclusive Ethernet (IMET)</td><td>Anunciar la posibilidad de alcanzar VTEP por VNI; se utiliza para crear listas de replicación de entrada y activar BUM forwarding</td><td>RD, ID de etiqueta Ethernet, IP originaria del router (dirección VTEP); el atributo del túnel PMSI lleva VNI y tipo túnel</td></tr>
+<tr><td><strong>4</strong></td><td>Ruta del segmento Ethernet</td><td>Designated Forwarder (DF) election among PEs sharing an Ethernet Segment; ensures only one PE forwards BUM into the CE segment</td><td>RD, ESI, Router de origen IP</td></tr>
+<tr><td><strong>5</strong></td><td>Ruta de Prefijo IP </td><td>Anunciar prefijos IP en la superposición EVPN para la enrutación intersubnet; requiere un L3VNI dedicado (VNI de tránsito)</td><td>ID de etiqueta Ethernet, longitud de prefijo IP, prefijo IP, dirección IP GW, etiqueta L3VNI</td></tr>
+</table>
+<div class="callout warn"><strong>Error de documentación común:</strong></div>
+<h3 id="irb">4. IRB simétrico vs asimétrico</h3>
+<p>Integrated Routing and Bridging (IRB) describe cómo el tráfico de rutas VTEPs entre subnetes superpuestos. Dos modelos se definen en :</p>
+<p><strong>IRB asimétrica:</strong><em>destino</em></p>
+<p><strong>IRB simétrica:</strong><em>L3VNI</em></p>
+<table>
+<tr><th></th><th>IRB asimétrica</th><th>IRB simétrica</th></tr>
+<tr><td>L2VNIs necesarios por VTEP</td><td>Todos los VNIs en la tela</td><td>Sólo subnetes agregados localmente</td></tr>
+<tr><td>L3VNI (transit VNI)</td><td>No se requiere</td><td>Necesario: uno por VRF</td></tr>
+<tr><td>Hops de rutina</td><td>Ingress VTEP sólo</td><td>Ingresos y egresos VTEPs</td></tr>
+<tr><td>Escala</td><td>Pobres (todos los VNIs por todas partes)</td><td>Bien (sólo subredes locales)</td></tr>
+<tr><td>Prefijos RT-5</td><td>No apoyado</td><td>Apoyo (utiliza L3VNI)</td></tr>
+</table>
+<h3 id="arp-suppression">5. Represión de los recursos institucionales</h3>
+<p>Sin EVPN, una solicitud ARP de un host se transmite en su VNI e inunda a cada VTEP en el tejido. Con BGP EVPN, las rutas RT-2 distribuyen las ligaduras MAC+IP a todos los VTEP tan pronto como se aprenden los anfitriones. Cuando un host ARPs para una IP remota, el VTEP local responde directamente de su mesa poblada BGP — ningún paquete ARP cruza el tejido VXLAN. Esto elimina las inundaciones de BUM para los huéspedes conocidos y es especialmente impactante en telas con miles de VM por VTEP.</p>
+<p>La supresión de ND (Neighbor Discovery) funciona de forma idéntica para las rutas IPv6 — RT-2 llevan direcciones IPv6 en el campo IP del NLRI, y el VTEP responde mensajes NS localmente.</p>
+<h3 id="multihoming">6. Multi-Homing y ESI</h3>
+<p>Un identificador de segmento Ethernet (ESI) es un identificador de 10 bytes asignado al paquete lógico que conecta un dispositivo CE a múltiples PE VTEPs. Existen dos modos de reenvío:</p>
+<ul>
+<li><strong>Únicamente activa</strong></li>
+<li><strong>All-Active</strong></li>
+</ul>
+<h3 id="vendor-cli">7. Vendor CLI Quick Reference</h3>
+<table>
+<tr><th>Tareas</th><th>Cisco NX- OS</th><th>Arista EOS</th><th>Juniper Junos</th></tr>
+<tr><td>Mostrar rutas EVPN</td><td><code>show bgp l2vpn evpn</code></td><td><code>show bgp evpn</code></td><td><code>show route table bgp.evpn.0</code></td></tr>
+<tr><td>Mostrar pares VTEP</td><td><code>show nve peers</code></td><td><code>show vxlan vtep</code></td><td><code>show evpn instance</code></td></tr>
+<tr><td>Show overlay MACs</td><td><code>show mac address-table</code></td><td><code>show vxlan address-table</code></td><td><code>show evpn mac-ip-table</code></td></tr>
+<tr><td>Mostrar caché de supresión ARP</td><td><code>show ip arp suppression-cache detail</code></td><td><code>show vxlan address-table detail</code></td><td><code>show evpn mac-ip-table extensive</code></td></tr>
+<tr><td>Mostrar la asignación de VNI a VRF</td><td><code>show nve vni</code></td><td><code>show vxlan vni</code></td><td><code>show evpn instance extensive</code></td></tr>
+<tr><td>Mostrar ESI multi-homing</td><td><code>show nve ethernet-segment</code></td><td><code>show bgp evpn instance</code></td><td><code>show evpn instance extensive</code></td></tr>
+</table>
+<h3 id="references">Referencias</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8365" target="_blank">RFC 8365</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136</a></li>
+<li><a href="https://datatracker.ietf.org/wg/bess/documents/" target="_blank">Grupo de Trabajo sobre el Grupo de Expertos</a></li>
+</ul>
+</div>
+</div>
+</div>

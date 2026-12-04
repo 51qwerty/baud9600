@@ -1,0 +1,27 @@
+{
+  "num": 6773,
+  "title": "This document specifies an alternative encapsulation of the Datagram Congestion Control Protocol (DCCP), referred to as DCCP-UDP. This encapsulation allows DCCP to be carried through the current generation of Network Address Translation (NAT) middleboxes without Session Description Protocol (SDP) information for DCCP defined in RFC 5762.",
+  "authors": [
+    "T. Phelan",
+    "G. Fairhurst",
+    "C. Perkins",
+    "P Encapsulation for",
+    "T Traversal",
+    "P.  This"
+  ],
+  "date": "November 2012",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC was created to enable Datagram Congestion Control Protocol (DCCP) traffic to traverse existing Network Address Translation (NAT) and Network Address and Port Translation (NAPT) devices that do not support the DCCP-specific NAT behavior defined in RFC 5597. Many deployed NATs are compliant with RFC 4787, which supports UDP but not DCCP directly. To bridge this gap, DCCP-UDP was introduced as an encapsulation method that wraps DCCP packets within UDP headers, allowing DCCP to operate through these common NATs without requiring changes to the middleboxes.\n\nKey Concepts:  \nThe primary concept is DCCP-UDP encapsulation, where DCCP packets are carried inside UDP datagrams, enabling compatibility with NATs that support UDP translation. This approach allows DCCP to function in environments where native DCCP support is absent. The specification also introduces an SDP parameter to signal the use of DCCP-UDP, updating RFC 5762 to include this option for session negotiation.\n\nTechnical Details:  \nDCCP-UDP encapsulates the entire DCCP header and payload within a UDP datagram, using a fixed UDP source and destination port. The outer UDP header is used by NAT devices to perform address and port translation, while the inner DCCP header remains intact for end-to-end transport behavior. This enables DCCP to maintain congestion control and connection setup semantics, though partial checksums are limited due to the encapsulation overhead.\n\nUpdates to Existing Standards:  \nThis RFC updates RFC 4340 by defining an alternative encapsulation mode (DCCP-UDP) while preserving the core DCCP functionality. It also revises RFC 5762 by adding a new SDP media attribute to indicate the use of DCCP-UDP, ensuring interoperability during session setup. These changes enable DCCP deployment in legacy NAT environments and support gradual adoption in systems that lack native DCCP support.\n\nPractical Implications:  \nDCCP-UDP allows applications to use DCCP over networks with restrictive NATs, enabling real-time and congestion-controlled applications in constrained environments. It serves as a transition mechanism for implementing DCCP in user-space or within applications that cannot modify the underlying transport stack. However, network monitoring and routing based on DCCP header fields may be hindered when multiple DCCP flows share the same UDP 4-tuple, requiring careful design of network infrastructure.",
+  "abstract": "Purpose and Motivation:  \nThis RFC was created to enable Datagram Congestion Control Protocol (DCCP) traffic to traverse existing Network Address Translation (NAT) and Network Address and Port Translation (NAPT) devices that do not support the DCCP-specific NAT behavior defined in RFC 5597. Many dep...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC6773",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    4340,
+    5762
+  ],
+  "updated_by": []
+}

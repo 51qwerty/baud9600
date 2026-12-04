@@ -1,0 +1,116 @@
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+.callout.danger { background: #fde8e8; border-color: #f87171; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-right: 4px; }
+.tag-good { background: #d1fae5; color: #065f46; }
+.tag-deprecated { background: #fee2e2; color: #991b1b; }
+.tag-stateful { background: #dbeafe; color: #1e40af; }
+.tag-stateless { background: #fef3c7; color: #92400e; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>IPv6</h2>
+<p>Comparison and decision guide for 6rd, DS-Lite, NAT64/DNS64, 464XLAT, MAP-E, MAP-T, and deprecated mechanisms - with RFC references and deployment context.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="why">1. Why Transition Mechanisms Exist</h3>
+<p>IPv4 address exhaustion reached IANA level in February 2011; RIR free-pool exhaustion followed (APNIC 2011, RIPE NCC 2012, ARIN 2015, LACNIC 2014, AFRINIC 2021). وتعتمد مقدمي خدمات الإنترنت الآن على ضريبة القيمة المضافة للناقلات (CGN) لتقاسم عنوان واحد IPv4 عبر العديد من العملاء - على حساب التعقيد التشغيلي، والنفقات العامة للمواقع المحمولة، وفقدان القدرة على الوصول إلى نهاية المطاف.</p>
+<p>والحل الطويل الأجل هو الشعوب الأصلية  أو شبكة IPv6-فقط. والآليات الانتقالية هي الجسور التي تسمح لشبكات IPv6 بالوصول إلى محتوى IPv4، أو تسمح بنشر خدمات IPv6 على الهياكل الأساسية IPv4، في حين تمضي الهجرة.</p>
+<div class="callout"><strong>الخيار الأفضل عند توافره:</strong><a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">RFC 6555</a></div>
+<h3 id="tunnels">2. IPv6-over-IPv4 Tunnel Mechanisms</h3>
+<h4>النشر السريع)</h4>
+<p><span class="tag tag-stateless">عديمو الجنسية</span><span class="tag tag-good">الموزعون</span></p>
+<p>يُخصّصُ ISP a /32 أَو أقصر IPv6 prefix ويُضمّنُ عنوانَ كُلّ زبونِ IPv4 في القطعِ الأدنىِ لإسْتِنْدَ a /56 أَو /60 الزبونِ prefix. (سي بي اي) يلخص عبوات IPv6 في IPv4 (proto 41) حركة العودة معطلة في غرفة العمليات</p>
+<ul>
+<li><strong>قضية الاستخدام:</strong></li>
+<li><strong>التحديد الرئيسي:</strong></li>
+</ul>
+<h4>النفقة الدليلية السادسة)</h4>
+<p><span class="tag tag-stateless">عديمو الجنسية</span></p>
+<p>A manually configured point-to-point IPv6-in-IPv4نفق (protocol number 41) between two fixed endpoints. ما زال مستعملاً للتواصل مع مختبرات المشاريع وخدمة (إعصار) للكهرباء</p>
+<h3 id="nat64-dns64">3. NAT64 + DNS64</h3>
+<p><span class="tag tag-stateful">الدولة</span><span class="tag tag-good">الانتشار الواسع النطاق</span></p>
+<p><strong>NAT64</strong><a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">RFC 6146</a></p>
+<p><strong>DNS64</strong><a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">RFC 6147</a></p>
+<div class="callout warn"><strong>DNS64 does not work with DNSSEC validation at the client.</strong></div>
+<h3 id="464xlat">4- 464XLAT</h3>
+<p><span class="tag tag-stateful">الدولة (PLAT)</span><span class="tag tag-stateless">عديمي الجنسية</span><span class="tag tag-good">معايير الهواتف النقالة/الهواتف الخلوية</span></p>
+<p>464XLAT)يحل مشكلة DNS64/DNSSEC ويعالج أيضا التطبيقات التي تحتوي على لتر من IPv4. ولها عنصران:</p>
+<ul>
+<li><strong>CLAT</strong></li>
+<li><strong>PLAT</strong></li>
+</ul>
+<p>النتيجة الصافية: تطبيقات تشغيل على الجهاز ترى واجهة حقيقية IPv4. IPv4-literal connections work. إدارة الأمن الوطني تعمل This is the standard model for IPv6-only LTE/5G mobile networks (T-Mobile US, many EU operators).</p>
+<p>The CLAT discovereds the NAT64 prefix via DNS (DNS): querying ipv4only.arpa or via RA options ( خيار PEF64.</p>
+<h3 id="ds-lite">5. DS-Lite - Dual-Stack Lite</h3>
+<p><span class="tag tag-stateful">الدولة (الفريق)</span><span class="tag tag-good">مشتركة في النطاق العريض</span></p>
+<p>DS-Lite() مصممة لشركات ISPs مع شبكة اتصال IPv6 التي لا تزال بحاجة إلى خدمة IPv4 للعملاء. "سي بي سي" يحصل على عنوان "آي بي سي" الأصلي لكن لا يوجد "آي بي 4" عام IPv4 حركة المرور من الشبكة المحلية للزبائن محجوبة في IPv6 (B4 عنصر في CPE) وأرسلت إلى عنوان ISP</p>
+<p>The AFTR decapsulates and performs CGN (carrier-grade NAT) from a shared IPv4 pool. وتُعقَب جلسات IPv4 في تقرير استعراض الأداء. ونظراً لعدم وجود برنامج IPv4 على حلقة الوصول، فإن نظام خدمات الإنترنت ينقذ عناوين IPv4؛ ولأن شبكة الدخول هي من السكان الأصليين IPv6، فإن حركة المرور IPv6 تسير على الطريق السريع دون ترجمة.</p>
+<ul>
+<li><strong>قضية الاستخدام:</strong></li>
+<li><strong>التحديد الرئيسي:</strong></li>
+</ul>
+<h3 id="map">6. MAP-E and MAP- T</h3>
+<p><span class="tag tag-stateless">عديمو الجنسية</span><span class="tag tag-good">تزايد الانتشار</span></p>
+<p>تحديد العنوان والبورت هو إطار عديم الجنسية للترجمة/الكفاءات الذي يلغي جدول دورة الـ "سي جي إن" عن طريق الرياضيات ولا توجد دولة لكل دورة في منطقة الحدود - يمكن أن تكون جهاز توجيه بسيط أو حتى وظيفة بطاقة خطية.</p>
+<ul>
+<li><strong>MAP-E</strong><a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">RFC 7597</a></li>
+<li><strong>MAP- T</strong><a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">RFC 7599</a></li>
+</ul>
+<p>ويتزايد شعبية برنامج العمل المتعدد الأطراف في نظام DOCSIS 3.1 وفي نشرات PON حيث تكون عمليات إعادة البناء الصفرية جذابة للتوسع. يتطلب تخطيطاً دقيقاً للموانئ: يحصل كل وحدة من اللجان على نطاق ميناء محدود (مثل 1024-2047 من أصل 65536 ميناء) مستمد من مرافئها IPv6/56 المسبقة.</p>
+<h3 id="deprecated">٧ - الآليات المستهلكة - لا تستخدم</h3>
+<div class="callout danger"><strong>6to4 and Teredo are formally deprecated. لا تنشر أو تمكنها</strong></div>
+<ul>
+<li><strong>6to4</strong><a href="https://www.rfc-editor.org/rfc/rfc3056" target="_blank">RFC 3056</a><a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">RFC 7526</a></li>
+<li><strong>Teredo</strong><a href="https://www.rfc-editor.org/rfc/rfc4380" target="_blank">RFC 4380</a></li>
+</ul>
+<h3 id="comparison">8 - جدول المقارنة</h3>
+<table>
+<tr><th>الآلية</th><th>شبكة الوصول</th><th>IPv4 للزبون؟</th><th>محترم؟</th><th>النفقات العامة</th><th>الأفضل</th></tr>
+<tr><td>دوال ستاك</td><td>IPv4 + IPv6</td><td>نعم</td><td>لا</td><td>لا</td><td>تفضل في كل مكان</td></tr>
+<tr><td>السادسة</td><td>IPv4</td><td>رقم (IPv6 عبر النفق)</td><td>No</td><td>20B/pkt</td><td>ISP deploying IPv6 over IPv4 access</td></tr>
+<tr><td>DS-Lite</td><td>IPv6</td><td>نعم</td><td>نعم (AFTR)</td><td>40B/pkt</td><td>النطاق العريض، ويريد ISP الوصول إلى IPv6 + IPv4</td></tr>
+<tr><td>NAT64 + DNS64</td><td>IPv6 فقط</td><td>ترجمة</td><td>نعم (NAT64)</td><td>None</td><td>IPv6-only network reaching IPv4 Internet</td></tr>
+<tr><td>464XLAT</td><td>IPv6 only</td><td>نعم</td><td>نعم (PLAT/NAT64)</td><td>None</td><td>IPv6-only Mobile/cellular; apps needing IPv4 socket</td></tr>
+<tr><td>MAP-E</td><td>IPv6</td><td>نعم</td><td>No</td><td>40B/pkt</td><td>Scale CPE deployments; zero-state BR</td></tr>
+<tr><td>MAP- T</td><td>IPv6</td><td>Yes (stateless)</td><td>No</td><td>لا شيء (الترجمة)</td><td>مثل MAP-E ولكن بدون غطاء</td></tr>
+<tr><td>6to4</td><td>IPv4</td><td>No</td><td>No</td><td>20B/pkt</td><td><strong>الاستهلاك - لا تستخدم</strong></td></tr>
+<tr><td>Teredo</td><td>IPv4 (behind NAT)</td><td>No</td><td>No</td><td>8B/pkt UDP</td><td><strong>Deprecated — do not use</strong></td></tr>
+</table>
+<h3 id="references">المراجع</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">RFC 6555</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc4213" target="_blank">RFC 4213</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5969" target="_blank">RFC 5969</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">RFC 6146</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">RFC 6147</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6333" target="_blank">RFC 6333</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6877" target="_blank">RFC 6877</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7050" target="_blank">RFC 7050</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">RFC 7526</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">RFC 7597</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">RFC 7599</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8781" target="_blank">RFC 8781</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8585" target="_blank">RFC 8585</a></li>
+</ul>
+</div>
+</div>
+</div>

@@ -1,0 +1,32 @@
+{
+  "num": 7930,
+  "title": "Larger Packets for RADIUS over TCP",
+  "authors": [
+    "S. Hartman"
+  ],
+  "date": "August 2016",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation: This document addresses the limitation of the 4096-octet maximum RADIUS packet size when using RADIUS over TCP, particularly in scenarios involving large authorization payloads such as SAML messages. The motivation stems from the experimental RADIUS-over-TLS work (RFC 6614), which has enabled new use cases requiring larger packets. This specification extends RADIUS-over-TCP (RFC 6613) to support packets up to 65535 octets, improving transport efficiency by leveraging TCP's built-in fragmentation instead of RADIUS-level fragmentation.\n\nKey Concepts: The key concepts include increasing the maximum RADIUS packet size from 4096 to 65535 octets, introducing a new RADIUS code for protocol error handling, and defining a mechanism for servers to respond with a 'Too Big' message when a packet exceeds the client's capability. The design emphasizes backward compatibility and operational feasibility, with clients optionally signaling their maximum receive size via the Response-Length attribute.\n\nTechnical Details: The specification modifies RADIUS packet processing to allow reception and transmission of packets up to 65535 octets. It introduces a new RADIUS code (64) for the 'Too Big' response. Servers must be capable of handling large packets, and clients must not close TCP connections due to large packets. Proxies are expected to support large packets without closing connections. The protocol includes mechanisms for error reporting and discovery of client capabilities.\n\nUpdates or Improvements: This document updates RFC 6613 by extending the RADIUS-over-TCP specification to support larger packets. It improves upon RADIUS fragmentation (RFC 7499) by reducing the need for application-layer fragmentation, thus avoiding the limitations of lock-step processing and lack of PMTU discovery.\n\nPractical Implications: The change enables more efficient transport of large RADIUS payloads, particularly in security and identity management contexts. It supports broader adoption of RADIUS in environments requiring large authorization data, such as SAML-based authentication. The specification is experimental, allowing real-world evaluation before potential standardization.",
+  "abstract": "Purpose and Motivation: This document addresses the limitation of the 4096-octet maximum RADIUS packet size when using RADIUS over TCP, particularly in scenarios involving large authorization payloads such as SAML messages. The motivation stems from the experimental RADIUS-over-TLS work (RFC 6614), ...",
+  "keywords": [
+    "RADIUS",
+    "TCP",
+    "large packets",
+    "packet size",
+    "experimental",
+    "security",
+    "SAML",
+    "fragmentation",
+    "TLS"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC7930",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    6613,
+    2016
+  ],
+  "updated_by": []
+}

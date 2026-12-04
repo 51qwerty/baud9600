@@ -1,0 +1,59 @@
+<h3>詳細設定</h3>
+<p>請注意，以下配置假設系統已根據廠商部署文件進行了配置。</p>
+<h4>Cisco IOS 交換器：DHCP 伺服器</h4>
+<div class="code"><pre class="code literal-block">configure<span class="w"> </span>terminal
+
+ipv6<span class="w"> </span>dhcp<span class="w"> </span>pool<span class="w"> </span><span class="o">[</span>pool<span class="w"> </span>name<span class="o">]</span>
+
+address<span class="w"> </span>prefix<span class="w"> </span><span class="o">[</span>IPv6-prefix<span class="o">]</span><span class="w"> </span>lifetime<span class="w"> </span><span class="o">[</span>TTL<span class="w"> </span><span class="k">in</span><span class="w"> </span>seconds<span class="w"> </span><span class="m">5</span><span class="w"> </span>to<span class="w"> </span><span class="m">4294967295</span><span class="w"> </span>OR<span class="w"> </span>infinite<span class="o">]</span>
+
+link-address<span class="w"> </span><span class="o">[</span>IPv6-prefix<span class="o">]</span>
+
+vendor-specific<span class="w"> </span><span class="o">[</span>Vendor<span class="w"> </span>ID<span class="o">]</span>
+
+suboption<span class="w"> </span><span class="o">[</span>number<span class="w"> </span><span class="m">1</span>-65535<span class="o">]</span><span class="w"> </span><span class="o">[</span>IPv6<span class="w"> </span>Address<span class="w"> </span>or<span class="w"> </span>ASCII<span class="w"> </span>text<span class="w"> </span>or<span class="w"> </span>HEX<span class="w"> </span>string<span class="w"> </span>*dependant<span class="w"> </span>on<span class="w"> </span>option<span class="w"> </span>used*<span class="o">]</span>
+
+<span class="w">  </span>*<span class="w"> </span>For<span class="w"> </span>option<span class="w"> </span><span class="m">52</span>
+<span class="w">  </span>*<span class="w"> </span>suboption<span class="w"> </span><span class="m">52</span><span class="w"> </span><span class="o">[</span>array<span class="w"> </span>of<span class="w"> </span>IPv6<span class="w"> </span>Controller<span class="w"> </span>Addresses<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>or<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+
+end
+</pre></div>
+
+<p>上述配置假設介面已配置為響應 DHCP 請求。</p>
+<h4>Windows Server 2008 - 2012：DHCP 伺服器</h4>
+<p>開啟 DHCP 管理員</p>
+<p>在 IPv6 上按右鍵點擊</p>
+<p>選擇「設定預定義選項</p>
+<p>在「選項類別」中選擇「DHCP 標準選項」然後點擊「新增」</p>
+<p>在「選項類型」視窗中</p>
+<ul>
+<li>輸入新選項的名稱（例如：capwap-ac-v6）</li>
+<li>將資料類型設定為「IPv6 位址」</li>
+<li>輸入代碼「52」</li>
+<li>點擊「確定」和「確定」</li>
+</ul>
+<p>將新選項指派給範圍</p>
+<ul>
+<li>展開 IPv6 範圍</li>
+<li>在「範圍選項」上按右鍵點擊</li>
+<li>選擇「設定選項」<ul>
+<li>在範圍選項視窗中</li>
+<li>可用選項清單 - 選擇選項「00052 capwap-ac-v6」</li>
+<li>在「新 IPv6 位址」欄位中輸入主要、次要、第三個控制器的 MGMT IPv6 位址。</li>
+<li>點擊新增</li>
+</ul>
+</li>
+</ul>
+<h4>Linux ISC (BIND 製造商) DHCP 伺服器</h4>
+<p>開啟「dhcpd6.conf</p>
+<p>定義新選項</p>
+<div class="code"><pre class="code literal-block">option<span class="w"> </span>dhcp6.capwap-ac-v6<span class="w"> </span>code<span class="w"> </span><span class="nv">52</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span>Controller<span class="w"> </span>IPv6<span class="w"> </span>Addresses<span class="w"> </span><span class="k">in</span><span class="w"> </span>an<span class="w"> </span>array<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>and<span class="w"> </span>line<span class="w"> </span>terminated<span class="w"> </span>by<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+</pre></div>
+
+<p>定位 IPv6 範圍</p>
+<div class="code"><pre class="code literal-block">option<span class="w"> </span>dhcp6.capwap-ac-v6<span class="w"> </span>code<span class="w"> </span><span class="nv">52</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span>Controller<span class="w"> </span>IPv6<span class="w"> </span>Addresses<span class="w"> </span><span class="k">in</span><span class="w"> </span>an<span class="w"> </span>array<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>and<span class="w"> </span>line<span class="w"> </span>terminated<span class="w"> </span>by<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+</pre></div>
+
+<p>重新啟動 DHCPv6 服務</p>
+<p>```sh
+service isc-dhcp-server6 restart</p>

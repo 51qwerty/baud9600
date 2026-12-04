@@ -1,0 +1,25 @@
+{
+  "num": 9335,
+  "title": "Completely Encrypting RTP Header Extensions and Contributing Sources",
+  "authors": [
+    "Justin Uberti",
+    "Cullen Jennings",
+    "Sergio Garcia Murillo"
+  ],
+  "date": "01 2023",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document addresses the lack of comprehensive encryption for RTP header extensions and contributing sources (CSRCs) in the Secure Real-time Transport Protocol (SRTP), as defined in RFC 3711. While SRTP encrypts the media payload, metadata such as header extension values, identifiers, lengths, and CSRCs remain unencrypted, potentially exposing sensitive information like speaker identity, application fingerprints, and real-time audio levels. Previous attempts, such as RFC 6904, failed to achieve widespread deployment due to complexity, signaling overhead, and technical limitations. The motivation is to provide a simple, secure, and deployable solution that fully encrypts both header extension metadata and CSRCs.\n\nKey Concepts: The document introduces 'Cryptex' as a new mechanism that encrypts the entire header extension block (including identifiers, lengths, and values) and CSRC fields. It uses a unified encryption approach that avoids per-extension negotiation, simplifies signaling via SDP, and ensures backward compatibility. The design leverages existing SRTP and header extension frameworks to maintain simplicity and ease of implementation.\n\nTechnical Details: Cryptex operates by encrypting the header extension and CSRC fields as a single unit before transmission. The encrypted data is inserted into the RTP packet following the standard header. The encryption process uses either AES-CTR or AES-GCM, with key derivation based on the SRTP master key. The mechanism includes a new SRTP payload format with a flag indicating encrypted extensions. Decryption is performed by the receiver using the same keying material. SDP signaling is updated to include a new attribute for enabling Cryptex, allowing simple negotiation between endpoints.\n\nUpdates or Improvements: This document updates RFC 3711 by introducing a new mechanism for encrypting header extensions and CSRCs, addressing the shortcomings of RFC 6904. It simplifies signaling, eliminates the need for multiple extension variants, reduces wire overhead, and improves security by protecting identifiers and lengths, not just values. The solution is designed to be deployable without requiring changes to existing SRTP infrastructure.\n\nPractical Implications: The adoption of Cryptex enables more secure real-time communication applications, especially in privacy-sensitive environments such as video conferencing, telehealth, and secure communications. It reduces the risk of fingerprinting and eavesdropping on speaker identity. Due to its simplicity and compatibility, it is expected to see broader deployment than previous solutions, improving the overall security posture of SRTP-based systems.",
+  "abstract": "Purpose and Motivation: This document addresses the lack of comprehensive encryption for RTP header extensions and contributing sources (CSRCs) in the Secure Real-time Transport Protocol (SRTP), as defined in RFC 3711. While SRTP encrypts the media payload, metadata such as header extension values, ...",
+  "keywords": [
+    "srtp"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC9335",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    3711
+  ],
+  "updated_by": []
+}

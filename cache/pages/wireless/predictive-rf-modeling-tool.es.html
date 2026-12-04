@@ -1,0 +1,201 @@
+.. título: Herramienta de modelado predictivo de RF
+.. slug: herramienta-de-modelado-rf-predictiva
+.. fecha: 2025-12-29 16:00:00 UTC
+.. etiquetas: redes, calculadora, herramienta, wifi, rf, inalámbrico
+.. categoría:
+.. enlace:
+.. descripción: Herramienta profesional de estudio de sitios y modelado de WiFi RF para planificar implementaciones de redes inalámbricas
+.. tipo: texto
+<link href="/assets/css/rf-modeling-tool.css" rel="stylesheet"/>
+MESA EXTERIOR: Barra lateral | Área de lienzo
+<table class="rf-outer-table">
+<tr>
+BARRA LATERAL IZQUIERDA (ancho fijo de 250 px)
+<td class="rf-sidebar-cell">
+<div class="rf-sidebar-title">Herramienta de modelado RF</div>
+<div class="rf-sidebar-subtitle">Cobertura WiFi predictiva</div>
+Subir sección
+<div class="rf-section" id="uploadSection">
+<div class="rf-section-title">Subir plano de planta</div>
+<div class="rf-upload-area" id="uploadArea">
+<div class="rf-upload-icon">📁</div>
+<div class="rf-upload-text">Haga clic para cargar el plano de planta</div>
+<div class="rf-upload-hint">(PNG, JPG o PDF)</div>
+</div>
+<input accept="image/*,.pdf" id="floorPlanInput" style="display: none;" type="file"/>
+</div>
+Sección de calibración
+<div class="rf-section" id="calibrationSection">
+<div class="rf-section-title">Calibración de escala</div>
+<div class="rf-form-group">
+<label class="rf-label" for="calibrationDistance">Distancia conocida</label>
+<input class="rf-input" id="calibrationDistance" min="0" placeholder="Enter distance" step="0.1" type="number"/>
+</div>
+<div class="rf-form-group">
+<label class="rf-label" for="calibrationUnit">Unidad</label>
+<select class="rf-select" id="calibrationUnit">
+<option value="feet">Pies</option>
+<option value="meters">Metros</option>
+</select>
+</div>
+<button class="rf-btn rf-btn-primary" disabled="" id="startCalibrationBtn">Iniciar calibración</button>
+<span class="rf-hint">Haga clic en dos puntos en el plano de planta para establecer la escala.</span>
+</div>
+Sección de propiedades AP
+<div class="rf-section" id="apPropertiesSection" style="display: none;">
+<div class="rf-section-title">Propiedades del punto de acceso</div>
+<div class="rf-form-group">
+<label class="rf-label">Nombre</label>
+<input class="rf-input" id="apName" placeholder="AP Name" type="text"/>
+</div>
+<div class="rf-slider-group">
+<label class="rf-slider-label">Potencia de transmisión<span class="rf-slider-value" id="txPowerValue">20</span>dBm</label>
+<input class="rf-slider" id="txPower" max="30" min="0" step="1" type="range" value="20"/>
+</div>
+<div class="rf-slider-group">
+<label class="rf-slider-label">Ganar<span class="rf-slider-value" id="gainValue">4</span>dBi</label>
+<input class="rf-slider" id="gain" max="20" min="0" step="0.5" type="range" value="4"/>
+</div>
+<div class="rf-form-group">
+<label class="rf-label">Frecuencia</label>
+<select class="rf-select" id="frequency">
+<option value="2400">2,4 GHz</option>
+<option selected="" value="5000">5GHz</option>
+<option value="6000">6GHz</option>
+</select>
+</div>
+<div class="rf-slider-group" id="orientationGroup" style="display: none;">
+<label class="rf-slider-label">Orientación<span class="rf-slider-value" id="orientationValue">0</span>°
+          </label>
+<input class="rf-slider" id="orientation" max="360" min="0" step="5" type="range" value="0"/>
+</div>
+<div class="rf-slider-group" id="beamwidthGroup" style="display: none;">
+<label class="rf-slider-label">Ancho de haz<span class="rf-slider-value" id="beamwidthValue">360</span>°
+          </label>
+<input class="rf-slider" id="beamwidth" max="360" min="30" step="5" type="range" value="360"/>
+</div>
+<button class="rf-btn rf-btn-primary" id="applyAPBtn">Aplicar cambios</button>
+<button class="rf-btn rf-btn-danger" id="deleteAPBtn">Eliminar AP</button>
+</div>
+Sección de simulación
+<div class="rf-section" id="simulationSection">
+<div class="rf-section-title">Simulación de radiofrecuencia</div>
+<div style="margin-bottom: 10px;">
+<label style="display: block; margin-bottom: 5px;">
+<input id="showHeatmap" style="margin-right: 5px;" type="checkbox"/>Mostrar mapa de calor de cobertura</label>
+</div>
+<button class="rf-btn rf-btn-primary" id="regenerateHeatmapBtn" style="margin-bottom: 10px; width: 100%;">🔄 Regenerar mapa de calor</button>
+<div class="rf-slider-group">
+<label class="rf-slider-label">Resolución de cuadrícula<span class="rf-slider-value" id="gridResValue">20</span>píxeles</label>
+<input class="rf-slider" id="gridResolution" max="50" min="10" step="5" type="range" value="20"/>
+</div>
+<div class="rf-slider-group">
+<label class="rf-slider-label">Señal mínima<span class="rf-slider-value" id="minSignalValue">-85</span>dBm</label>
+<input class="rf-slider" id="minSignal" max="-60" min="-100" step="5" type="range" value="-85"/>
+</div>
+<div style="margin-top: 10px; font-size: 11px; color: #6c757d;">
+<div><strong>Leyenda:</strong></div>
+<div style="display: flex; align-items: center; margin-top: 3px;">
+<span style="display: inline-block; width: 40px; height: 12px; background: linear-gradient(to right, #ff0000, #ffff00, #00ff00); border: 1px solid #ccc;"></span>
+<span style="margin-left: 5px;">Débil → Fuerte</span>
+</div>
+</div>
+</div>
+Ver sección de controles
+<div class="rf-section" id="viewControlsSection">
+<div class="rf-section-title">Ver controles</div>
+<div style="display: flex; gap: 5px; margin-bottom: 10px;">
+<button class="rf-btn rf-btn-secondary" id="zoomInBtn" style="flex: 1;">➕ Acercar</button>
+<button class="rf-btn rf-btn-secondary" id="zoomOutBtn" style="flex: 1;">➖ Alejar</button>
+</div>
+<button class="rf-btn rf-btn-secondary" id="resetViewBtn" style="width: 100%; margin-bottom: 10px;">🔄 Restablecer vista</button>
+<div style="font-size: 11px; color: #6c757d;">
+<div><strong>Zoom:</strong> <span id="zoomLevel">100%</span></div>
+<div style="margin-top: 5px;">
+<strong>Controles:</strong><br/>• Rueda del ratón para hacer zoom<br/>• Espacio + arrastrar para desplazar<br/>• Medio ratón para desplazarse</div>
+</div>
+</div>
+</td>
+ÁREA DEL LIENZO DERECHO
+<td class="rf-canvas-cell">
+MESA ANIDADA: Cuadrícula 3x3 para reglas y lienzo
+<table class="rf-ruler-table">
+<tr>
+Esquina superior izquierda
+<td class="rf-ruler-corner"></td>
+gobernante superior
+<td class="rf-ruler-top" id="rulerTop"></td>
+Esquina superior derecha
+<td class="rf-ruler-corner"></td>
+</tr>
+<tr>
+gobernante izquierdo
+<td class="rf-ruler-left" id="rulerLeft"></td>
+LONA en el centro
+<td class="rf-canvas-container">
+<canvas height="600" id="rfCanvas" width="800"></canvas>
+</td>
+gobernante derecho
+<td class="rf-ruler-right" id="rulerRight"></td>
+</tr>
+<tr>
+Esquina inferior izquierda
+<td class="rf-ruler-corner"></td>
+regla inferior
+<td class="rf-ruler-bottom" id="rulerBottom"></td>
+Esquina inferior derecha
+<td class="rf-ruler-corner"></td>
+</tr>
+</table>
+Barra de estado debajo de la tabla anidada
+<div class="rf-status-bar">
+<span class="rf-status-left">
+<span id="statusText">Listo: cargue un plano de planta para comenzar</span>
+<span class="rf-mode-indicator inactive" id="wallModeIndicator">Modo de pared: APAGADO (presione W)</span>
+</span>
+<span class="rf-status-right" id="cursorPosition">X: 0, Y: 0</span>
+</div>
+</td>
+BARRA LATERAL DERECHA (ancho fijo de 250 px)
+<td class="rf-right-sidebar-cell">
+<div class="rf-sidebar-title">Herramientas y materiales</div>
+Sección de Hardware
+<div class="rf-section" id="hardwareSection" style="display: none;">
+<div class="rf-section-title">Puntos de acceso</div>
+<select class="rf-select" id="vendorFilter">
+<option value="all">Todos los proveedores</option>
+</select>
+<div id="hardwareList" style="max-height: 400px; overflow-y: auto;">
+<div style="color: #6c757d; font-size: 12px;">Cargando hardware...</div>
+</div>
+<span class="rf-hint">Arrastra y suelta AP en el lienzo</span>
+</div>
+Sección de materiales de pared
+<div class="rf-section" id="materialsSection">
+<div class="rf-section-title">Materiales de pared</div>
+<div id="materialList">
+<div style="color: #6c757d; font-size: 12px;">Cargando materiales...</div>
+</div>
+<div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #dee2e6;">
+<label style="display: block; margin-bottom: 5px; font-size: 12px;">
+<input id="continuousDrawing" style="margin-right: 5px;" type="checkbox"/>Dibujo de pared continua</label>
+<label style="display: block; margin-bottom: 5px; font-size: 12px;">
+<input checked="" id="snapToEndpoints" style="margin-right: 5px;" type="checkbox"/>Ajustar a puntos finales de pared</label>
+<label style="display: block; margin-bottom: 5px; font-size: 12px;">
+<input id="wallSelectionMode" style="margin-right: 5px;" type="checkbox"/>Modo de selección (haga clic para seleccionar)</label>
+<div id="wallSelectionControls" style="margin-top: 10px;">
+<button class="rf-btn rf-btn-secondary" disabled="" id="copyWallsBtn" style="margin-bottom: 5px;">📋 Copiar seleccionado (<span id="selectedWallCount">0</span>)
+            </button>
+<button class="rf-btn rf-btn-secondary" disabled="" id="pasteWallsBtn" style="margin-bottom: 5px;">📄 Pegar paredes</button>
+<button class="rf-btn rf-btn-danger" disabled="" id="deleteWallsBtn" style="margin-bottom: 5px;">🗑️ Eliminar seleccionado</button>
+</div>
+<div style="font-size: 10px; color: #6c757d; margin-top: 5px;">
+<strong>Modo de pared:</strong>Presione W<br/>
+<strong>Selección:</strong>Ctrl+Clic para selección múltiple<br/>
+<strong>Atajos:</strong>Ctrl+C (copiar), Ctrl+V (pegar), Supr (eliminar)</div>
+</div>
+</div>
+</td>
+</tr>
+</table>
+<script src="/assets/js/rf-modeling-tool.js"></script>

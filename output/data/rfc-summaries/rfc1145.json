@@ -1,0 +1,23 @@
+{
+  "num": 1145,
+  "title": "TCP Alternate Checksum Options",
+  "authors": [
+    "J. Zweig",
+    "C. Partridge"
+  ],
+  "date": "February 1990",
+  "status": "UNKNOWN",
+  "category": "Unknown",
+  "summary": "Purpose and Motivation:  \nThis RFC was created to address the need for enhanced error detection in TCP by enabling the use of alternative checksum algorithms beyond the standard 16-bit checksum. The motivation stems from the desire to improve reliability in networks where the default checksum may not adequately detect certain types of errors, particularly in high-speed or lossy environments. By allowing negotiation of alternate checksums during connection setup, the RFC supports more robust data integrity verification.\n\nKey Concepts:  \nThe RFC introduces two new TCP options: the TCP Alternate Checksum Request Option and the TCP Alternate Checksum Data Option. The Request Option allows a TCP endpoint to signal support for an alternate checksum algorithm during the SYN handshake. If the checksum exceeds 16 bits, the Data Option carries the additional checksum data, either replacing or supplementing the standard checksum field. The alternate checksum is computed over the same data as the original TCP checksum.\n\nTechnical Details:  \nThe TCP Alternate Checksum Request Option is included in a SYN segment with a kind value of 14 and a length of 3 octets, containing a single octet indicating the checksum algorithm. If the checksum is longer than 16 bits, it is either moved entirely into the Data Option, with the header checksum field set to zero, or split between the header and the option. The receiving endpoint must validate the checksum using the negotiated algorithm.\n\nUpdates or Obsoletes:  \nThis RFC does not obsolete or update any prior RFCs. It introduces a new mechanism for checksum negotiation and handling longer checksums within TCP, extending the protocol's capabilities without modifying existing checksum behavior. It remains a standalone proposal for experimental or specialized use cases.\n\nPractical Implications and Use Cases:  \nThis mechanism is particularly useful in high-speed networks, satellite links, or environments with high bit error rates where stronger error detection is required. It enables implementers to deploy advanced checksum algorithms like CRC or hash-based methods while maintaining compatibility with standard TCP. However, widespread adoption requires both endpoints to support the same alternate algorithm, limiting use to controlled or cooperative network environments.",
+  "abstract": "Purpose and Motivation:  \nThis RFC was created to address the need for enhanced error detection in TCP by enabling the use of alternative checksum algorithms beyond the standard 16-bit checksum. The motivation stems from the desire to improve reliability in networks where the default checksum may no...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC1145",
+  "obsoletes": [],
+  "obsoleted_by": [
+    6247,
+    1146
+  ],
+  "updates": [],
+  "updated_by": []
+}

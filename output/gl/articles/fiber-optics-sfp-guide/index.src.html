@@ -1,0 +1,957 @@
+<!--
+.. title: Fiber Optics and SFP/Transceiver Selection Guide
+.. slug: fiber-optics-sfp-guide
+.. date: 2026-02-02 19:00:00 UTC
+.. tags: networking, fiber, optics, sfp, transceivers, physical layer
+.. category: articles
+.. link:
+.. description: Comprehensive guide to selecting fiber optic transceivers, calculating optical budgets, and troubleshooting optical links
+.. type: text
+-->
+
+<style>
+.article-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.8;
+    color: #333;
+}
+
+h1 {
+    color: #2c3e50;
+    border-bottom: 3px solid #e74c3c;
+    padding-bottom: 15px;
+    margin-bottom: 30px;
+}
+
+h2 {
+    color: #2c3e50;
+    margin-top: 40px;
+    margin-bottom: 20px;
+    border-left: 5px solid #e74c3c;
+    padding-left: 15px;
+}
+
+h3 {
+    color: #34495e;
+    margin-top: 30px;
+    margin-bottom: 15px;
+}
+
+.intro-box {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+}
+
+.intro-box h2 {
+    color: white;
+    border: none;
+    margin-top: 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 25px 0;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #dee2e6;
+}
+
+th {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+    font-weight: 600;
+}
+
+tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+.warning-box {
+    background: #fff3cd;
+    border-left: 5px solid #ffc107;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.info-box {
+    background: #d1ecf1;
+    border-left: 5px solid #17a2b8;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.success-box {
+    background: #d4edda;
+    border-left: 5px solid #28a745;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.danger-box {
+    background: #f8d7da;
+    border-left: 5px solid #dc3545;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.calculation-box {
+    background: #f8f9fa;
+    border: 2px solid #dee2e6;
+    padding: 25px;
+    margin: 25px 0;
+    border-radius: 12px;
+}
+
+.calculation-box h3 {
+    margin-top: 0;
+    color: #e74c3c;
+}
+
+.formula {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    margin: 15px 0;
+    border-left: 5px solid #e74c3c;
+}
+
+.comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.comparison-card {
+    background: white;
+    border: 2px solid #dee2e6;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.comparison-card h4 {
+    color: #e74c3c;
+    margin-top: 0;
+}
+
+.fiber-spec {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 6px;
+    margin: 10px 0;
+}
+
+.troubleshooting-step {
+    background: white;
+    border-left: 5px solid #e74c3c;
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 6px;
+}
+
+code {
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+}
+
+.command-box {
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    overflow-x: auto;
+    margin: 20px 0;
+}
+</style>
+<div class="article-container">
+<h1>Fibra óptica e SFP / Guía de selección de transistores</h1>
+<div class="intro-box">
+<h2>Por que esta guía importa</h2>
+<p>Acabas de recibir un envío de transceptores SFP+ "compatibles" para os teus novos interruptores de centro de datos. Instálaos e... nada. Sen enlace de luz. Erro de compatibilidade. Ou peor: caídas intermitentes que custan horas de resolución de problemas.</p>
+<p>Esta guía te ayuda:</p>
+<ul>
+<li>Selecciona o correcto transceptor para a túa aplicación</li>
+<li>Calcular orzamentos de enerxía óptica para garantir que os enlaces funcionen.</li>
+<li>Comprenda unha única forma vs. fibra multimodal</li>
+<li>Problemas de conexión óptica de Troubleshoot</li>
+<li>Toma de decisións sobre OEM vs. compatible transceptores</li>
+</ul>
+</div>
+<h2>Fibra óptica básica</h2>
+<h3>Como funciona a fibra óptica</h3>
+<p>Os cables de fibra óptica transmiten os datos como pulsos de luz a través dun núcleo de vidro ou plástico. A luz está confinada no núcleo por  Na fronteira entre o núcleo e o revestimento (que ten un índice de refracción inferior).</p>
+<div class="comparison-grid">
+<div class="comparison-card">
+<h4>Fibra monopraza (SMF)</h4>
+<div class="fiber-spec"><strong>Tamaño principal:</strong><br/> 125 mm<strong>Wavelength:</strong><br/> Un camiño lixeiro<strong>Distancia:</strong><br/> Custo de transceptor superior<strong>Color:</strong></div>
+<p><strong>Use o caso:</strong></p>
+</div>
+<div class="comparison-card">
+<h4>Fibra multimodal (MMF)</h4>
+<div class="fiber-spec"><strong>Tamaño principal:</strong><br/> 125 mm<strong>Wavelength:</strong><br/> Múltiples camiños de luz<strong>Distancia:</strong><br/> Baixo custo de transceptor<strong>Color:</strong></div>
+<p><strong>Use o caso:</strong></p>
+</div>
+</div>
+<h3>Tipos de fibra multimodal</h3>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Core/Cladding</th>
+<th>Bandwidth @ 850nm</th>
+<th>Distancia 10G</th>
+<th>40G/100G Distancia</th>
+<th>Jacket Color</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OM1</strong></td>
+<td>12,5/125 μm</td>
+<td>200 MHz km</td>
+<td>33m</td>
+<td>Non apoiados</td>
+<td>Orange</td>
+</tr>
+<tr>
+<td><strong>OM2</strong></td>
+<td>50/125 μm</td>
+<td>500 MHz</td>
+<td>82m</td>
+<td>Not supported</td>
+<td>Orange</td>
+</tr>
+<tr>
+<td><strong>OM3</strong></td>
+<td>50/125 µm</td>
+<td>2000 MHz</td>
+<td>300m</td>
+<td>100G/100G SR 4)</td>
+<td>Aqua</td>
+</tr>
+<tr>
+<td><strong>OM4</strong></td>
+<td>50/125 µm</td>
+<td>4700 MHz</td>
+<td>400 metros</td>
+<td>150m (40G/100G SR) 4)</td>
+<td>Aqua</td>
+</tr>
+<tr>
+<td><strong>OM5</strong></td>
+<td>50/125 µm</td>
+<td>4700 MHz @ 850nm2470 MHz ~ 950nm</td>
+<td>400m</td>
+<td>150m</td>
+<td>Lime Green</td>
+</tr>
+</tbody>
+</table>
+<div class="warning-box"><strong>Important Importante:</strong></div>
+<h2>Factores de forma transceptora</h2>
+<table>
+<thead>
+<tr>
+<th>Forma factor</th>
+<th>Velocidade Range</th>
+<th>Tamaño físico</th>
+<th>Estado</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GBIC</strong></td>
+<td>1 Gbps</td>
+<td>Deseño (máis antigo)</td>
+<td>Legado</td>
+<td>Substituído por SFP, raramente usado</td>
+</tr>
+<tr>
+<td><strong>SFP</strong></td>
+<td>100 Mbps - 1 Gbps</td>
+<td>Pequeno factor Pluggable</td>
+<td>actual</td>
+<td>Transceptor 1G</td>
+</tr>
+<tr>
+<td><strong>SFP+</strong></td>
+<td>10 Gbps</td>
+<td>Como a SFP</td>
+<td>Current</td>
+<td>SFP mellorada para 10G, non compatible con 1G</td>
+</tr>
+<tr>
+<td><strong>SFP28</strong></td>
+<td>25 Gbps</td>
+<td>Same as SFP</td>
+<td>Current</td>
+<td>NIC de servidor 25G</td>
+</tr>
+<tr>
+<td><strong>QSFP</strong></td>
+<td>40 Gbps (4×10G)</td>
+<td>Quad SFP (4 canles)</td>
+<td>Current</td>
+<td>Baixar 4×10G</td>
+</tr>
+<tr>
+<td><strong>QSFP+</strong></td>
+<td>40 Gbps</td>
+<td>Quad SFP</td>
+<td>Current</td>
+<td>QSFP mellorado</td>
+</tr>
+<tr>
+<td><strong>QSFP28</strong></td>
+<td>100 Gbps (4×25G)</td>
+<td>Quad SFP</td>
+<td>Current</td>
+<td>Pode romper 4×25G ou 2×50G</td>
+</tr>
+<tr>
+<td><strong>QSFP56</strong></td>
+<td>200 Gbps (4×50G)</td>
+<td>Quad SFP</td>
+<td>Current</td>
+<td>PAM4 Modulación</td>
+</tr>
+<tr>
+<td><strong>QSFP-DD</strong></td>
+<td>400 Gbps (8×50G)</td>
+<td>Doble densidade (8 canles)</td>
+<td>Current</td>
+<td>Compatible con QSFP28</td>
+</tr>
+<tr>
+<td><strong>OSFP</strong></td>
+<td>400-800 Gbps</td>
+<td>Factor de forma máis grande</td>
+<td>Emerxente</td>
+<td>Mellor refrixeración que QSFP-DD</td>
+</tr>
+</tbody>
+</table>
+<h2>Velocidade e distancia Matrix</h2>
+<h3>1 Gigabit Ethernet (1000BASE-X)</h3>
+<table>
+<thead>
+<tr>
+<th>estándar</th>
+<th>Tipo de fibra</th>
+<th>Wavelength</th>
+<th>Max Distancia</th>
+<th>Use o caso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1000BASE-SX</strong></td>
+<td>MMF (OM1-OM4)</td>
+<td>850 nm</td>
+<td>220 m (OM1), 550 m (OM2-OM4)</td>
+<td>Edificio backbone</td>
+</tr>
+<tr>
+<td><strong>1000BASE-LX</strong></td>
+<td>SMF ou MMF</td>
+<td>1310nm</td>
+<td>10 km (SMF), 550 m (MMF)</td>
+<td>Campus backbone</td>
+</tr>
+<tr>
+<td><strong>1000BASE-ZX</strong></td>
+<td>SMF</td>
+<td>1550 nm</td>
+<td>70-120 km</td>
+<td>Metro/WAN links</td>
+</tr>
+</tbody>
+</table>
+<h3>Ethernet (10GBASE-X)</h3>
+<table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Fiber Type</th>
+<th>Wavelength</th>
+<th>Max Distance</th>
+<th>Use Case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>10GBASE-SR</strong></td>
+<td>MMF</td>
+<td>850nm</td>
+<td>26m (OM1), 82m (OM2), 300m (OM3), 400m (OM4)</td>
+<td>Rack-to-rack, centro de datos</td>
+</tr>
+<tr>
+<td><strong>10GBASE-LR</strong></td>
+<td>SMF</td>
+<td>1310nm</td>
+<td>10 km</td>
+<td>Building-to-building</td>
+</tr>
+<tr>
+<td><strong>10 GBASE-ER</strong></td>
+<td>SMF</td>
+<td>1550nm</td>
+<td>40 km</td>
+<td>Metro links</td>
+</tr>
+<tr>
+<td><strong>10GBASE-ZR</strong></td>
+<td>SMF</td>
+<td>1550nm</td>
+<td>80 km</td>
+<td>WAN links</td>
+</tr>
+</tbody>
+</table>
+<h3>25/40/100 Gigabit Ethernet</h3>
+<table>
+<thead>
+<tr>
+<th>velocidade</th>
+<th>Standard</th>
+<th>Fiber Type</th>
+<th>Max Distance</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>25G</strong></td>
+<td>25GBASE-SR</td>
+<td>MMF (OM3/OM4)</td>
+<td>70m (OM3), 100m (OM4)</td>
+<td>Servidor NIC</td>
+</tr>
+<tr>
+<td><strong>25G</strong></td>
+<td>25 GBASE-LR</td>
+<td>SMF</td>
+<td>10 km</td>
+<td>Interconexión de datos</td>
+</tr>
+<tr>
+<td><strong>40G</strong></td>
+<td>40GBASE-SR4</td>
+<td>MMF (4 fibras)</td>
+<td>100m (OM3), 150m (OM4)</td>
+<td>Conexión MPO/MTP</td>
+</tr>
+<tr>
+<td><strong>40G</strong></td>
+<td>40GBASE-LR4</td>
+<td>SMF</td>
+<td>10 km</td>
+<td>WDM sobre fibra duplex</td>
+</tr>
+<tr>
+<td><strong>100G</strong></td>
+<td>100GBASE-SR4</td>
+<td>MMF (4 fibers)</td>
+<td>70m (OM3), 100m (OM4)</td>
+<td>Datacenter espiña</td>
+</tr>
+<tr>
+<td><strong>100G</strong></td>
+<td>100GBASE-LR4</td>
+<td>SMF</td>
+<td>10 km</td>
+<td>CWDM 4 lonxitudes de onda</td>
+</tr>
+<tr>
+<td><strong>100G</strong></td>
+<td>100GBASE-ER4</td>
+<td>SMF</td>
+<td>40 km</td>
+<td>Longa distancia</td>
+</tr>
+</tbody>
+</table>
+<h2>Cables de cobre (DAC)</h2>
+<p>Para distancias moi curtas dentro dun rack ou entre racks adxacentes, os cables de unión directa de cobre (DAC) son máis rendibles que os transceptores ópticos.</p>
+<div class="comparison-grid">
+<div class="comparison-card">
+<h4>DAC pasiva</h4>
+<p><strong>Duración:</strong></p>
+<p><strong>Poder:</strong></p>
+<p><strong>Custo:</strong></p>
+<p><strong>Use o caso:</strong></p>
+<p><strong>Pros:</strong></p>
+<p><strong>Cons:</strong></p>
+</div>
+<div class="comparison-card">
+<h4>Active DAC</h4>
+<p><strong>Duración:</strong></p>
+<p><strong>Poder:</strong></p>
+<p><strong>Custo:</strong></p>
+<p><strong>Use o caso:</strong></p>
+<p><strong>Pros:</strong></p>
+<p><strong>Cons:</strong></p>
+</div>
+<div class="comparison-card">
+<h4>Cable óptico activo (AOC)</h4>
+<p><strong>Duración:</strong></p>
+<p><strong>Poder:</strong></p>
+<p><strong>Custo:</strong></p>
+<p><strong>Use o caso:</strong></p>
+<p><strong>Pros:</strong></p>
+<p><strong>Cons:</strong></p>
+</div>
+</div>
+<div class="info-box">
+<h3>Para usar DAC vs. fibra</h3>
+<ul>
+<li><strong>7m:</strong></li>
+<li><strong>7-15m:</strong></li>
+<li><strong>> 15m:</strong></li>
+<li><strong>Flexibilidade:</strong></li>
+<li><strong>Medio ambiente EMI:</strong></li>
+</ul>
+</div>
+<h2>Cálculo do orzamento de enerxía óptica</h2>
+<p>O orzamento de enerxía óptica determina se unha ligazón de fibra funciona de forma fiable. Debe asegurarse de que o transmisor teña suficiente potencia para superar todas as perdas e aínda cumprir os requisitos de sensibilidade do receptor.</p>
+<div class="calculation-box">
+<h3>Power Budget Formula</h3>
+<div class="formula">Power Budget (dB) = TX Power (dBm) - RX Ssensibilidade (dBm)
+
+marxe dispoñible (dB) = orzamento de enerxía - perda total
+
+onde perda total = perda de fibra + perda de conectividade + marxe de seguridade
+ </div>
+<h3>Exemplo: 10GBASE-LR máis de 5 km.</h3>
+<div class="formula"><strong>Dado:</strong><strong>Cálculo:</strong><strong>Dispoñible marxe = 11 dB - 6,75 dB = 4.25 dB</strong></div>
+</div>
+<div class="success-box">
+<h3>Categoría:Link Margin</h3>
+<ul>
+<li><strong>> 3 dB:</strong></li>
+<li><strong>1-3 dB:</strong></li>
+<li><strong>0-1 dB:</strong></li>
+<li><strong>0 dB:</strong></li>
+</ul>
+</div>
+<h3>Valores típicos de perda</h3>
+<table>
+<thead>
+<tr>
+<th>Compoñentes</th>
+<th>Perda típica</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SMF @ 1310nm</td>
+<td>0,35 dB/km</td>
+<td>Baixa a 1550nm (0,25 dB/km)</td>
+</tr>
+<tr>
+<td>SMF @ 1550nm</td>
+<td>0,25 dB/km</td>
+<td>Prefiro a distancia</td>
+</tr>
+<tr>
+<td>MMF @ 850nm (OM3/OM4)</td>
+<td>3.0 dB/km</td>
+<td>Maior perda que o SMF</td>
+</tr>
+<tr>
+<td>LC/SC Connector (limpo)</td>
+<td>0,3-0,5 dB</td>
+<td>Limpeza adecuada esencial</td>
+</tr>
+<tr>
+<td>Conexión LC/SC (dirty)</td>
+<td>1.0-3.0+ dB</td>
+<td>Pode causar un fallo de enlace</td>
+</tr>
+<tr>
+<td>Conexión MPO/MTP</td>
+<td>0,5-0,75 dB</td>
+<td>12 ou 24 fibras</td>
+</tr>
+<tr>
+<td>Fusión Splice</td>
+<td>0,05-0,1 dB</td>
+<td>Perdas moi baixas e permanentes</td>
+</tr>
+<tr>
+<td>Splice mecánico</td>
+<td>0.2-0,5 dB</td>
+<td>Mellor resultado que a fusión</td>
+</tr>
+<tr>
+<td>panel panel panel</td>
+<td>0.5-0.75 dB</td>
+<td>2 conectores (in + out)</td>
+</tr>
+<tr>
+<td>Perda (dobra de altura)</td>
+<td>0.5-2.0 + dB</td>
+<td>Exceso de raio mínimo de curva</td>
+</tr>
+</tbody>
+</table>
+<h2>Problemas de conexión óptica</h2>
+<h3>Sin conexión / Sen luz</h3>
+<div class="troubleshooting-step">
+<h4>Paso 1: comproba a conexión física</h4>
+<ul>
+<li>Están os transceptores situados nos portos?</li>
+<li>¿Están conectados os cables de fibra a portos TX/RX?</li>
+<li>TX nun extremo → RX noutro extremo</li>
+</ul>
+</div>
+<div class="troubleshooting-step">
+<h4>Paso 2: Comproba a compatibilidade de Transceiver</h4>
+<div class="command-box"># Cisco
+Mostrar inventario
+Interfaces Transceiver
+
+# Buscar:
+Transceptor detectado.
+"Cisco Compatible" ou nome do vendedor
+Algunha mensaxe de erro?
+ </div>
+</div>
+<div class="troubleshooting-step">
+<h4>Paso 3: Inspeccione os niveis de enerxía óptica (DOM/DDM)</h4>
+<p>Monitorización óptica dixital (DOM) ou monitorización de diagnóstico dixital (DDM) mostra enerxía óptica en tempo real.</p>
+<div class="command-box"># Cisco
+Mostrar detalles de interfaces
+
+# Buscar:
+# TX Power: Debe estar dentro de espectro (por exemplo, -3 dBm para 10GBASE-LR)
+RX Power: Debe estar por riba da sensibilidade RX (por exemplo, > -14 dBm)
+
+Exemplo de saída:
+Gi1/0/1
+Temperatura: 35,5 C
+Tensión: 3.25 V
+Potencia TX: -2.8 dBm ← Potencia de transmisión (debería estar preto de espectro)
+RX Power: -8.5 dBm ← Recepción de enerxía (debe ser > sensibilidade)
+ </div>
+<h4>Interpretar os niveis de potencia:</h4>
+<table>
+<thead>
+<tr>
+<th>RX Power</th>
+<th>Status</th>
+<th>Acción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dentro do rango normal</td>
+<td>Good Boa</td>
+<td>Ningunha acción necesaria</td>
+</tr>
+<tr>
+<td>Moi baixa (sen sensibilidade)</td>
+<td>Aviso</td>
+<td>Conectores limpos, comprobar para curvas / rupturas</td>
+</tr>
+<tr>
+<td>Abaixo a sensibilidade</td>
+<td>Critical Crítica</td>
+<td>O enlace non funciona - comproba o camiño da fibra</td>
+</tr>
+<tr>
+<td>Moi alto (> 3 dBm)</td>
+<td>⚠️ Warning</td>
+<td>Demasiada potencia pode saturar o receptor (rarara con fibra, máis común con DAC curto)</td>
+</tr>
+<tr>
+<td>No RX Power Read</td>
+<td>❌ Critical</td>
+<td>Sen luz recibida - cable de verificación, transceptor TX, continuidade de fibra</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="troubleshooting-step">
+<h4>Paso 4: Conectores de fibra limpa</h4>
+<p><strong>Esta é a causa #1 de problemas de fibra.</strong></p>
+<div class="danger-box"><strong>Nunca saias de limpeza.</strong></div>
+<p><strong>Procedemento de limpeza adecuado:</strong></p>
+<ol>
+<li>Use kit de limpeza de fibra adecuada (enxuxes libres de líquido, pluma de limpeza ou casete)</li>
+<li>Os dous extremos do cable de fibra</li>
+<li>Portos de transceptores limpos (usar un adhesivo de limpeza ou aire comprimido)</li>
+<li>Nunca toque fibra termina cos dedos</li>
+<li>Nunca golpea os conectores coa boca (contaminación suave)</li>
+<li>Comprobar con microscopio de fibra se está dispoñible</li>
+</ol>
+</div>
+<div class="troubleshooting-step">
+<h4>Paso 5: Proba con compoñentes coñecidos</h4>
+<ul>
+<li>Transceptores de intercambio con repostos coñecidos</li>
+<li>Proba con diferentes cables de fibra (se é posible)</li>
+<li>Traducir en diferentes portos</li>
+</ul>
+</div>
+<div class="troubleshooting-step">
+<h4>Paso 6: Use a enerxía óptica / fonte de luz</h4>
+<p>Para a resolución de problemas profesionais, use equipos de proba adecuados:</p>
+<ul>
+<li><strong>Metro de enerxía óptica:</strong></li>
+<li><strong>Fonte de luz:</strong></li>
+<li><strong>Locator de falla visual (VFL):</strong></li>
+<li><strong>OTDR:</strong></li>
+</ul>
+</div>
+<h3>Symptom común: caídas de enlace intermitentes</h3>
+<div class="troubleshooting-step">
+<h4>Posibles causas:</h4>
+<ul>
+<li><strong>Potencia óptica marxinal:</strong></li>
+<li><strong>fluctuacións de temperatura:</strong></li>
+<li><strong>Conexións sucias:</strong></li>
+<li><strong>Fibras danadas:</strong></li>
+<li><strong>Compatibilidade con Transceiver:</strong></li>
+</ul>
+<h4>Pasos diagnósticos:</h4>
+<ol>
+<li>Control de enerxía RX co tempo: fluctúa?</li>
+<li>Comprobar lecturas de temperatura - é transceptor sobrequecemento?</li>
+<li>Buscar erros CRC ou erros de marco (indica problemas de capa física)</li>
+<li>Inspeccione a fibra de danos visibles, curvas apertadas ou puntos de estrés.</li>
+<li>Ver silog para mensaxes de inserción/removal</li>
+</ol>
+</div>
+<h2>Compatibilidade: OEM vs. Compatible Transceivers</h2>
+<h3>Dilema de compatibilidade</h3>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>OEM (Cisco/Juniper)</th>
+<th>Compatible (3o partido)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prezo</strong></td>
+<td>) ($ 500-2000+)</td>
+<td>) ($50-300)</td>
+</tr>
+<tr>
+<td><strong>Compatibilidade</strong></td>
+<td>Guarantee Garantido</td>
+<td>Normalmente funciona, algúns riscos</td>
+</tr>
+<tr>
+<td><strong>Soporte de garantía</strong></td>
+<td>Soporte completo do vendedor</td>
+<td>Pode anular a garantía (dependendo de Vendor)</td>
+</tr>
+<tr>
+<td><strong>Actualizacións firmware</strong></td>
+<td>Support Apoio</td>
+<td>Pode romper a compatibilidade</td>
+</tr>
+<tr>
+<td><strong>Control de calidade</strong></td>
+<td>Exames rigorosos</td>
+<td>Variantes do vendedor</td>
+</tr>
+<tr>
+<td><strong>DOM/DDM</strong></td>
+<td>Sempre apoiado</td>
+<td>Normalmente apoiado</td>
+</tr>
+</tbody>
+</table>
+<h3>Risco vs. Análise de recompensas</h3>
+<div class="success-box">
+<h4>Baixo risco para tradutores compatibles:</h4>
+<ul>
+<li>Conexións de servidor de datacenter (non crítica, fácil de substituír)</li>
+<li>Laboratorio / Medio ambiente</li>
+<li>Grandes implantacións onde o aforro de custos é significativo (100 + transceptores)</li>
+<li>Cambios de capa de acceso (menos críticos que o núcleo)</li>
+<li>Ao usar provedores compatibles con reputación (FS.com, 10Gtek, Fiberstore)</li>
+</ul>
+</div>
+<div class="warning-box">
+<h4>Maior risco - Considere OEM:</h4>
+<ul>
+<li>Infraestrutura de rede (crítico de emisión)</li>
+<li>Ligazóns a sitios remotos (dificultante para substituír)</li>
+<li>Cando o apoio do provedor é crítico (TTAC non apoiará problemas coa óptica do terceiro partido)</li>
+<li>Ambientes con estritos requisitos</li>
+<li>Liñas de longa distancia onde o orzamento de enerxía é axustado</li>
+</ul>
+</div>
+<h3>Mellores prácticas Transceiver</h3>
+<ol>
+<li><strong>Compra de vendedores respetables</strong></li>
+<li><strong>Test completo</strong></li>
+<li><strong>Manteña os repostos OEM</strong></li>
+<li><strong>Comprobar bases de datos de compatibilidade</strong></li>
+<li><strong>Soporte DOM / DDM</strong></li>
+<li><strong>Documento que estás usando</strong></li>
+</ol>
+<h2>Erros comúns e como evitalos</h2>
+<div class="danger-box">
+<h3>Erro #1: Usando 850 nm Optics con SMF</h3>
+<p><strong>Por que falla:</strong></p>
+<p><strong>Solución:</strong></p>
+</div>
+<div class="danger-box">
+<h3>Erro #2: Valoración de lonxitude do cable DAC</h3>
+<p><strong>Por que falla:</strong></p>
+<p><strong>Solución:</strong></p>
+</div>
+<div class="danger-box">
+<h3>Erro #3: Non contabilizar a perda de panel</h3>
+<p><strong>Por que falla:</strong></p>
+<p><strong>Solución:</strong></p>
+</div>
+<div class="danger-box">
+<h3>Erro #4: Esquecerse de Bend Radius</h3>
+<p><strong>Por que falla:</strong></p>
+<p><strong>Solución:</strong></p>
+</div>
+<div class="danger-box">
+<h3>Erro #5: Mesturar OM3 e OM4 sen consideración</h3>
+<p><strong>Por que pode fallar:</strong></p>
+<p><strong>Solución:</strong></p>
+</div>
+<h2>Estratexias de optimización de custos</h2>
+<h3>Para utilizar cada tecnoloxía</h3>
+<table>
+<thead>
+<tr>
+<th>Distancia</th>
+<th>Tecnoloxía</th>
+<th>Custo típico</th>
+<th>O mellor caso de uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-7m</td>
+<td>DAC pasiva</td>
+<td>20-50</td>
+<td>Top de rack para columna (same row)</td>
+</tr>
+<tr>
+<td>7-15m</td>
+<td>Active DAC</td>
+<td>$100-200</td>
+<td>A través de múltiples racks</td>
+</tr>
+<tr>
+<td>15-100m</td>
+<td>MMF (SR) + AOC</td>
+<td>$150-400</td>
+<td>Dentro do edificio, filas de datacenter</td>
+</tr>
+<tr>
+<td>100-300m</td>
+<td>MMF (OM3/OM4)</td>
+<td>200-500</td>
+<td>Building backbone</td>
+</tr>
+<tr>
+<td>300m-10km</td>
+<td>SMF (LR)</td>
+<td>300-800</td>
+<td>Campus, metro</td>
+</tr>
+<tr>
+<td>10-40 km</td>
+<td>SMF (ER)</td>
+<td>$800-2000</td>
+<td>Metro, WAN</td>
+</tr>
+<tr>
+<td>> 40 km</td>
+<td>SMF (ZR/DWDM)</td>
+<td>2.000-5000+</td>
+<td>Longo percorrido, transportista</td>
+</tr>
+</tbody>
+</table>
+<h3>Cables para aforrar custos</h3>
+<div class="info-box">
+<p><strong>Exemplo:</strong></p>
+<p><strong>Aforros:</strong></p>
+<p><strong>Use o caso:</strong></p>
+</div>
+<h2>Consideracións futuras</h2>
+<h3>Opcións de fibra para novas instalacións</h3>
+<ul>
+<li><strong>OM4 ou OM5 para MMF</strong></li>
+<li><strong>Para calquera cousa > 300 m:</strong></li>
+<li><strong>Extraer fibra escura:</strong></li>
+<li><strong>Usando MPO/MTP:</strong></li>
+</ul>
+<h2>Resumo Checklist</h2>
+<div class="success-box">
+<h3>Seleccionando tradutores</h3>
+<ul>
+<li>lonxitude de onda do xogo para o tipo de fibra (850nm=MMF, 1310/1550nm=SMF)</li>
+<li>A especificación de distancia cumpre as túas necesidades</li>
+<li>Comprobe compatibilidade de factores de formulario (SFP, SFP+, QSFP, etc.)</li>
+<li>Calcular orzamento de enerxía - garantir marxe positivo</li>
+<li>Custo: DAC < MMF < SMF (SR) < SMF (LR) < SMF (ER)</li>
+</ul>
+<h3>✓ Instalación</h3>
+<ul>
+<li>Limpar todos os conectores antes de conectar</li>
+<li>Superar o raio mínimo de curva</li>
+<li>Etiqueta os dous extremos de cada fibra</li>
+<li>Modelos de transceptores e localizacións</li>
+</ul>
+<h3>✓ Problemas</h3>
+<ul>
+<li>Comprobe a conexión física (sempre!)</li>
+<li>Comprobar o transceptor detectado por interruptor</li>
+<li>Controlar os niveis de enerxía RX (DOM/DDM)</li>
+<li>Conectores limpos (restauramento máis común)</li>
+<li>Proba con compoñentes coñecidos</li>
+</ul>
+</div>
+<h2>Conclusión</h2>
+<p>A fibra óptica é a columna vertebral das redes modernas, pero requiren unha comprensión da física, especificacións e técnicas de instalación adecuadas. Seguindo as directrices neste artigo, calculando orzamentos de enerxía, seleccionando os transceptores axeitados para a súa aplicación, e resolución de problemas sistemáticamente, pode construír redes ópticas de alto rendemento fiables.</p>
+<p><strong>Key Takeaways:</strong></p>
+<ul>
+<li>SMF a longa distancia (> 300 m), MMF a curta distancia.</li>
+<li>Use OM4 ou OM5 para novas instalacións</li>
+<li>7m é a opción máis barata</li>
+<li>Calcule sempre o orzamento de enerxía antes do lanzamento</li>
+<li>Os conectores limpos resolven o 80% dos problemas de fibra</li>
+<li>DOM / DDM monitorización é esencial para solucionar problemas</li>
+<li>Os transceptores compatibles funcionan ben, pero proban con profundidade.</li>
+</ul>
+<hr style="margin-top: 40px;"/>
+<p style="text-align: center; color: #6c757d;"><em>Última actualización: 2 de febreiro de 2026 | Autor: Baud9600 Equipo Técnico</em></p>
+</div>

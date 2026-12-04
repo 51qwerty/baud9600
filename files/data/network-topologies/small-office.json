@@ -1,0 +1,14 @@
+{
+  "id": "small-office",
+  "name": "Small Office",
+  "difficulty": "beginner",
+  "deviceCount": 3,
+  "description": "Basic ISP edge, firewall, and access switch topology",
+  "trainingNote": "This topology demonstrates the most basic security boundary pattern. The ISP edge router terminates the BGP session with the upstream provider, the firewall provides perimeter security, and the access switch connects end-user devices. Every production network, regardless of size, should have these three layers.",
+  "rolesPresent": ["edge", "firewall", "access"],
+  "devices": [
+    "ISP-Edge01# show lldp neighbors\nDevice ID           Local Intf     Hold-time  Capability      Port ID\nFW-Office01         Gi0/0/1        120        R               Gi0/0\n\nISP-Edge01# show ip bgp summary\nNeighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd\n198.51.100.1    4        64500   12345   12340      100    0    0 1w2d           250",
+    "FW-Office01# show lldp neighbors\nDevice ID           Local Intf     Hold-time  Capability      Port ID\nISP-Edge01          Gi0/0          120        R               Gi0/0/1\nOfficeSW01          Gi0/1          120        B               Gi1/0/1",
+    "OfficeSW01# show lldp neighbors\nDevice ID           Local Intf     Hold-time  Capability      Port ID\nFW-Office01         Gi1/0/1        120        R               Gi0/1\n\nOfficeSW01# show mac address-table | include DYNAMIC\n  10    001a.2b3c.4d01    DYNAMIC     Gi1/0/2\n  10    001a.2b3c.4d02    DYNAMIC     Gi1/0/3\n  10    001a.2b3c.4d03    DYNAMIC     Gi1/0/4\n  10    001a.2b3c.4d04    DYNAMIC     Gi1/0/5\n  10    001a.2b3c.4d05    DYNAMIC     Gi1/0/6\n  10    001a.2b3c.4d06    DYNAMIC     Gi1/0/7\n  10    001a.2b3c.4d07    DYNAMIC     Gi1/0/8\n  10    001a.2b3c.4d08    DYNAMIC     Gi1/0/9\n  10    001a.2b3c.4d09    DYNAMIC     Gi1/0/10\n  10    001a.2b3c.4d10    DYNAMIC     Gi1/0/11\n  10    001a.2b3c.4d11    DYNAMIC     Gi1/0/12\n  10    001a.2b3c.4d12    DYNAMIC     Gi1/0/13\n  10    001a.2b3c.4d13    DYNAMIC     Gi1/0/14\n  10    001a.2b3c.4d14    DYNAMIC     Gi1/0/15\n  10    001a.2b3c.4d15    DYNAMIC     Gi1/0/16"
+  ]
+}

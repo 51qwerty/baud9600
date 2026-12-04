@@ -1,0 +1,21 @@
+{
+  "num": 6758,
+  "title": "Transfer Protocol) Message Transfer Priority values through MTAs (Message Transfer Agents) that don't support the MT-PRIORITY SMTP extension.",
+  "authors": [
+    "A. Melnikov",
+    "Isode Ltd",
+    "K. Carlberg"
+  ],
+  "date": "October 2012",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation:  \nThis RFC was created to address the challenge of preserving message transfer priority when sending emails through SMTP infrastructure that does not support the MT-PRIORITY extension defined in RFC 6710. The primary motivation is to ensure that message priority information can still be effectively conveyed and acted upon by downstream MTAs, even when intermediate agents lack support for the extension. This is particularly relevant in mixed environments where some components are upgraded while others remain legacy, enabling consistent prioritization across heterogeneous systems.\n\nKey Concepts:  \nThe core concept is the introduction of a new MIME header field, X-MS-Exchange-Organization-Priority, to tunnel message transfer priority through MTAs that do not support the MT-PRIORITY SMTP extension. This header serves as a standardized application-layer mechanism for expressing priority, designed to be recognized and processed by MTAs that do support the extension, while being safely ignored by those that do not. The approach leverages existing message format standards, specifically RFC 5322, to embed priority information without modifying the underlying SMTP protocol.\n\nTechnical Details:  \nThe mechanism works by adding the X-MS-Exchange-Organization-Priority header to the email message body, with a value indicating the priority level (e.g., Low, Normal, High, Urgent). When the message reaches an MTA that supports MT-PRIORITY, the MTA extracts this header and maps its value to the corresponding MT-PRIORITY SMTP extension value. Intermediate MTAs that do not support the extension simply pass the message along, preserving the header without interpretation. This allows priority to be maintained end-to-end in systems where the extension is not universally supported.\n\nUpdates or Obsoletes:  \nThis RFC does not obsolete or update any prior RFCs. Instead, it complements RFC 6710 by providing a fallback mechanism for environments where the MT-PRIORITY SMTP extension cannot be deployed across all components. It does not replace the extension but ensures that priority information can still be meaningfully conveyed in transitional or mixed-implementation scenarios.\n\nPractical Implications:  \nThis approach enables organizations to implement priority-based email handling in stages, without requiring immediate upgrades to all mail transfer agents. It supports use cases such as critical notifications, system alerts, or high-priority business communications that must be delivered promptly even over slow or congested links. By using a standardized header, it reduces ambiguity and ensures interoperability across diverse mail systems.",
+  "abstract": "Purpose and Motivation:  \nThis RFC was created to address the challenge of preserving message transfer priority when sending emails through SMTP infrastructure that does not support the MT-PRIORITY extension defined in RFC 6710. The primary motivation is to ensure that message priority information c...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC6758",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

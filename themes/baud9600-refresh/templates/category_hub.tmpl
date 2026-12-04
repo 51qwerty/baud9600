@@ -1,0 +1,90 @@
+{#
+================================================================================
+  category_hub.html — Baud 9600 Category Hub Page Template
+  Extends: base.html
+  Used by: each category landing page (e.g. /ethernet-ip/, /wireless/, etc.)
+
+  PAGE METADATA (set in the .rst or .html source file for the hub page)
+  ─────────────────────────────────────────────────────────────────────────────
+  .. title: Ethernet & IP Tools
+  .. slug: ethernet-ip
+  .. template: category_hub.html
+  .. description: Calculators and references for IP addressing, subnetting, Ethernet, and switching
+
+  AVAILABLE VARIABLES (passed via GLOBAL_CONTEXT or page metadata)
+  ─────────────────────────────────────────────────────────────────────────────
+  {{ title }}          page title = category name
+  {{ description }}    page meta description
+  {{ permalink }}      current URL (used for active sidebar state in base.html)
+  {{ cat_data }}       the matching entry from sidebar_nav (url, label, count, subs)
+
+  FINDING cat_data
+  ─────────────────────────────────────────────────────────────────────────────
+  In conf.py GLOBAL_CONTEXT, sidebar_nav is the full list.
+  We match by permalink in the template. Alternatively, add cat_slug to the
+  page metadata and look it up:
+
+    cat_data = sidebar_nav | selectattr("url", "equalto", permalink) | first
+
+  Or define it explicitly per hub page via a shortcode / page variable.
+================================================================================
+#}
+{% extends 'base.tmpl' %}
+
+
+{# ── Breadcrumb ───────────────────────────────────────────────────────────── #}
+{% block breadcrumb %}
+<nav class="breadcrumb-bar" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span class="breadcrumb-sep">/</span>
+    <span>{{ title }}</span>
+</nav>
+{% endblock %}
+
+
+{# ── Main content ──────────────────────────────────────────────────────────── #}
+{% block content %}
+
+{# The plugin (category_hubs) provides `category_data` in context. #}
+{% set cat = category_data %}
+
+<div class="hub-page">
+
+    <h1 class="hub-title">{{ title }}</h1>
+    <p class="hub-subtitle">
+        {% if cat %}{{ cat.count }} {{ hub_strings.tools_and_calculators }}{% endif %}
+        {% if description %} &mdash; {{ description }}{% endif %}
+    </p>
+
+    {% if cat %}
+        {% for sub in cat.subs %}
+        <div class="hub-subgroup">
+            <h2 class="hub-subgroup-title">{{ sub.name }}</h2>
+            <div class="hub-tool-grid">
+                {% for tool in sub.tools %}
+                <a href="{{ cat.url }}{{ tool.slug }}/" class="hub-tool-card">
+                    <span class="hub-tool-card-name">{{ tool.label }}</span>
+                    {% if tool.desc %}
+                    <span class="hub-tool-card-desc">{{ tool.desc }}</span>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="hub-related">
+        <div class="hub-related-label">{{ hub_strings.other_categories }}</div>
+        <div class="hub-related-links">
+            {% for other in sidebar_nav %}
+            {% if not permalink.startswith(other.url) and not permalink.endswith(other.url) %}
+            <a href="{{ other.url }}">{{ other.label }}</a>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

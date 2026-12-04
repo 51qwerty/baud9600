@@ -1,0 +1,23 @@
+{
+  "num": 9495,
+  "title": "Certification Authority Authorization (CAA) Processing for Email Addresses",
+  "authors": [
+    "Corey Bonnell"
+  ],
+  "date": "10 2023",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document introduces a new CAA Property Tag, 'issuemail', to enable domains to restrict which Certification Authorities (CAs) are authorized to issue certificates that certify email addresses. The motivation stems from the need to extend the existing CAA framework—defined in RFC 8659—to cover email certificate issuance, which was previously unaddressed. The 'issuemail' tag allows domain owners to specify trusted CAs for issuing certificates with the id-kp-emailProtection key purpose and subjectAltName entries containing the domain name.\n\nKey Concepts: The 'issuemail' Property Tag operates similarly to the 'issue' tag in RFC 8659 but applies specifically to email certificates. A certificate is considered to 'certify' an email address if it includes the id-kp-emailProtection key purpose and at least one rfc822Name or id-on-SmtpUTF8Mailbox subjectAltName entry containing the domain. The tag's syntax follows ABNF, supporting optional parameters and domain name matching.\n\nTechnical Details: The 'issuemail' tag's syntax is defined using ABNF, with components including issuer-domain-name, optional parameters, and WSP (whitespace). CAs must check the Relevant RRSet for the domain part of the email address, converting internationalized domain names (IDNs) to A-Labels. If no 'issuemail' records exist, no restrictions apply. If a CA’s domain name does not match any 'issuemail' issuer-domain-name, the CA must not issue the certificate. Malformed records are treated as having an empty issuer-domain-name.\n\nUpdates or Improvements: This document extends RFC 8659 by adding a new Property Tag for email certificate authorization, enhancing the CAA framework's coverage beyond domain name certificates. It introduces a standardized mechanism for email certificate control, improving security and policy enforcement in email trust ecosystems.\n\nPractical Implications: Domain owners can now enforce stricter control over who issues email-protecting certificates, reducing the risk of unauthorized or malicious issuance. CAs must implement 'issuemail' processing logic, including RRSet discovery, domain name matching, and malformed record handling. This improves trust in email security (e.g., S/MIME) and supports better alignment with organizational security policies.",
+  "abstract": "Purpose and Motivation: This document introduces a new CAA Property Tag, 'issuemail', to enable domains to restrict which Certification Authorities (CAs) are authorized to issue certificates that certify email addresses. The motivation stems from the need to extend the existing CAA framework—defined...",
+  "keywords": [
+    "caa",
+    "certification authority authorization",
+    "email address"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC9495",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

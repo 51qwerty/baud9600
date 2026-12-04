@@ -1,0 +1,33 @@
+{
+  "num": 6858,
+  "title": "Simplified POP and IMAP Downgrading for Internationalized Email",
+  "authors": [
+    "A. Gulbrandsen"
+  ],
+  "date": "March 2013",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document specifies a simple method for IMAP and POP servers to deliver internationalized email messages to conventional clients that do not support UTF-8 or internationalized email. The goal is to preserve as much meaningful information as possible (such as sender name, subject, body, and attachments) while safely downgrading non-displayable elements like internationalized email addresses and MIME parameters. The approach prioritizes ease of implementation and usability over fidelity.\n\nKey Concepts: The server generates a 'surrogate message' from the original internationalized message, replacing or removing non-conventional elements. Internationalized email addresses are replaced with invalid addresses whose display names indicate the downgrade. MIME parameters and headers that cannot be rendered properly are silently removed. The surrogate message is presented to the client without implying special handling.\n\nTechnical Details: The specification modifies RFC 3501 (IMAP) by relaxing the requirement for exact message size reporting. IMAP servers may return the size of the original internationalized message when serving the surrogate. Servers also report downgraded messages via the DOWNGRADED response code with a list of affected UIDs. The document defines how to handle email addresses, MIME parameters, subject fields, and other headers during downgrading, using mechanisms like RFC 2047 for encoding.\n\nUpdates or Improvements: This document improves the user experience for clients lacking UTF-8 support by enabling partial access to internationalized messages. It offers a lightweight alternative to full UTF-8 support, allowing servers to deliver usable content instead of failing entirely. It also provides a standardized way for servers to signal that downgrading has occurred.\n\nPractical Implications: Server implementers can use this method to support internationalized email without requiring full UTF-8 integration. Clients can display partial message content even when dealing with non-ASCII data. However, users may lose the ability to reply to messages or perform address-based operations. The specification encourages clients to adopt full UTF-8 support via RFC 6855 (IMAP) and RFC 6856 (POP3) instead.",
+  "abstract": "Purpose and Motivation: This document specifies a simple method for IMAP and POP servers to deliver internationalized email messages to conventional clients that do not support UTF-8 or internationalized email. The goal is to preserve as much meaningful information as possible (such as sender name, ...",
+  "keywords": [
+    "IMAP",
+    "POP",
+    "internationalized email",
+    "UTF-8",
+    "downgrading",
+    "surrogate message",
+    "email address",
+    "MIME parameters",
+    "RFC 3501",
+    "RFC 6855",
+    "RFC 6856"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC6858",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    3501
+  ],
+  "updated_by": []
+}

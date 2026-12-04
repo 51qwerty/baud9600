@@ -1,0 +1,383 @@
+<style>
+    .calc-container {
+        max-width: 1000px;
+        margin: 20px auto;
+        padding: 20px;
+    }
+
+    .calc-header {
+        margin-bottom: 30px;
+        padding: 25px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        color: white;
+    }
+
+    .calc-header h2 {
+        margin-top: 0;
+        color: white;
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    .calc-header p {
+        margin: 10px 0;
+        opacity: 0.95;
+        font-size: 15px;
+    }
+
+    .form-section {
+        margin-top: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 8px;
+        color: white;
+        font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 14px;
+        font-size: 16px;
+        border: 2px solid rgba(255,255,255,0.3);
+        border-radius: 6px;
+        font-family: 'Courier New', monospace;
+        background: rgba(255,255,255,0.95);
+        transition: all 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #4CAF50;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+    }
+
+    .help-text {
+        margin-top: 5px;
+        font-size: 13px;
+        color: rgba(255,255,255,0.85);
+    }
+
+    .btn-calculate {
+        padding: 14px 35px;
+        font-size: 16px;
+        background: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        margin-top: 10px;
+    }
+
+    .btn-calculate:hover {
+        background: #45a049;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    .btn-calculate:active {
+        background: #3d8b40;
+        transform: translateY(0);
+    }
+
+    .result-section {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        margin-top: 30px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        display: none;
+    }
+
+    .result-section.show {
+        display: block;
+    }
+
+    .result-section:hover {
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .section-header {
+        background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+        color: white;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .section-header h3 {
+        margin: 0;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .section-header .icon {
+        font-size: 20px;
+    }
+
+    .section-content {
+        padding: 20px;
+        background: #fafafa;
+    }
+
+    .data-row {
+        display: flex;
+        margin: 12px 0;
+        padding: 10px;
+        background: white;
+        border-radius: 4px;
+        border-left: 3px solid #4CAF50;
+    }
+
+    .data-label {
+        font-weight: bold;
+        color: #555;
+        min-width: 120px;
+        flex-shrink: 0;
+    }
+
+    .data-value {
+        color: #333;
+        font-family: 'Courier New', monospace;
+        word-break: break-word;
+        flex: 1;
+    }
+
+    .data-value.highlight {
+        color: #4CAF50;
+        font-weight: bold;
+        font-size: 18px;
+    }
+
+    .info-section {
+        margin-top: 30px;
+        padding: 20px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        font-size: 14px;
+        color: #666;
+        border-top: 3px solid #4CAF50;
+    }
+
+    .info-section h3 {
+        color: #333;
+        margin-top: 0;
+        font-size: 18px;
+    }
+
+    .info-section p {
+        line-height: 1.6;
+        margin: 10px 0;
+    }
+
+    .info-section a {
+        color: #2196F3;
+        text-decoration: none;
+    }
+
+    .info-section a:hover {
+        text-decoration: underline;
+    }
+
+    .vendor-info {
+        margin-top: 15px;
+        padding: 15px;
+        background: #f5f5f5;
+        border-radius: 4px;
+        border-left: 3px solid #2196F3;
+    }
+
+    .vendor-info strong {
+        color: #333;
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .data-row {
+            flex-direction: column;
+        }
+
+        .data-label {
+            margin-bottom: 5px;
+            min-width: auto;
+        }
+    }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>DHCP Opción 43 Calculadora</h2>
+<p>Converte enderezos IP do controlador inalámbrico ao formato DHCP Opción 43 para puntos de acceso Cisco, Aruba e Juniper.</p>
+<div class="form-section"><div class="form-group"><label for="ipaddresses">Enderezo IP sen fíos (s)</label><input id="ipaddresses" placeholder="e.g., 192.168.0.1;10.0.0.1" type="text" value="192.168.0.1;10.0.0.1"/><div class="help-text">Se máis dun controlador se separa con semicolono (</div></div><button class="btn-calculate" onclick="option43()" type="button">Opción 43</button></div>
+</div>
+<div class="result-section" id="resultsSection">
+<div class="section-header">
+<h3><span class="icon"></span></h3>
+</div>
+<div class="section-content">
+<div class="data-row">
+<div class="data-label">Tipo:</div>
+<div class="data-value" id="option43Type"></div>
+</div>
+<div class="data-row">
+<div class="data-label">Duración:</div>
+<div class="data-value" id="option43Length"></div>
+</div>
+<div class="data-row">
+<div class="data-label">Valor:</div>
+<div class="data-value" id="option43Value"></div>
+</div>
+<div class="data-row">
+<div class="data-label">Opción 43:</div>
+<div class="data-value highlight" id="option43Result"></div>
+</div>
+</div>
+</div>
+<div class="info-section">
+<h3>DHCP Opción 43</h3>
+<p>DHCP Opción 43 úsase para crear novos Puntos de Acceso Lixeiro (LWAP). Cando as botas LWAP envían a súa solicitude DHCP ao servidor DHCP. O servidor, cando se configura coa Opción 43, responderá coa resposta DHCP estándar ademais da cadea DHCP Option 43 configurada, que conta á LWAP as direccións IP do controlador(s). Referencia IETF  Para detalles adicionais.</p>
+<p>Esta ferramenta converte os enderezos IP do controlador(s) inalámbrico ao formato necesario para os puntos de acceso asociados. Cisco, Aruba e Juniper son só algúns provedores que utilizan a opción DHCP 43 para os seus puntos de acceso para aprender os enderezos IP do controlador sen fíos.</p>
+<div class="vendor-info"><strong>Cisco 1000 Serie:</strong></div>
+<div class="vendor-info"><strong>Cisco (non 1000 Series) e Aruba</strong></div>
+<div class="vendor-info"><strong>Juniper Trapeze:</strong></div>
+</div>
+</div>
+<script>
+function option43() {
+    // Set variables from input
+    var ipAddresses = document.getElementById("ipaddresses").value;
+    var option43type = document.getElementById("type").value;
+
+    if (option43type == "juniper") {
+        var string = "ip:";
+        console.log(string);
+
+        var allControllers = ipAddresses.split(";");
+        console.log(allControllers);
+
+        var addressjoin = allControllers.join(",");
+        console.log(addressjoin);
+
+        string += addressjoin;
+        console.log(string);
+
+        var convert = "";
+        var stringlength = string.length;
+        var stringlengthfinal = stringlength - 1;
+        console.log(stringlengthfinal);
+
+        for (i = 0;i <= stringlengthfinal; i++) {
+            convert += string.charCodeAt(i);
+            console.log(i);
+            console.log(convert);
+        }
+        var option43length = "Not Applicable";
+        var option43value = "Not Applicable";
+
+        var option43Result = convert;
+        // Publish Results
+        document.getElementById("option43Type").textContent = option43type;
+        document.getElementById("option43Length").textContent = option43length;
+        document.getElementById("option43Value").textContent = option43value;
+        document.getElementById("option43Result").textContent = option43Result;
+    } else if (option43type == "0x66") {
+        // Break IP Addresses apart if there are more than 1
+        var allControllers = ipAddresses.split(";");
+        // Join Controllers with comma
+        var allControllersjoin = allControllers.join(',');
+
+        var option43type = "0x66";
+        var option43length = allControllersjoin.length;
+        var option43value = allControllersjoin;
+
+        var option43Result = option43type + option43length + option43value;
+        // Publish Results
+        document.getElementById("option43Type").textContent = option43type;
+        document.getElementById("option43Length").textContent = option43length;
+        document.getElementById("option43Value").textContent = option43value;
+        document.getElementById("option43Result").textContent = option43Result;
+    } else {
+        // Break IP Addresses apart if there are more than 1
+        var allControllers = ipAddresses.split(";");
+        // Calculate Option 43 Length
+        var controllercount = allControllers.length * 4;
+        if (controllercount <16) {
+            var hexString = "0"+parseInt(controllercount,10).toString(16);
+        } else {
+            var hexString = parseInt(controllercount,10).toString(16);
+        }
+        // Calculate Option 43 Value
+        if (allControllers.length == 1) {
+            var splitIP = ipAddresses.split(".");
+            var ipaddresshex = "";
+            for (i = 0; i < splitIP.length; i++) {
+                if (splitIP[i] < 15) {
+                    ipaddresshex += "0"+parseInt(splitIP[i],10).toString(16);
+                } else {
+                    ipaddresshex += parseInt(splitIP[i],10).toString(16);
+                }
+            }
+        } else {
+            var ipaddresshex = "";
+            var splitIP = 0;
+            for (a = 0;a < allControllers.length; a++) {
+                var splitIP = allControllers[a].split(".");
+                for (i = 0; i < splitIP.length; i++) {
+                    if (splitIP[i] < 15) {
+                        ipaddresshex += "0"+parseInt(splitIP[i],10).toString(16);
+                    } else {
+                        ipaddresshex += parseInt(splitIP[i],10).toString(16);
+                    }
+                }
+            }
+        }
+        // Finalize output
+
+        var option43length = hexString;
+        var option43value = ipaddresshex;
+
+        var option43Result = option43type + hexString + option43value;
+        // Publish Results
+        document.getElementById("option43Type").textContent = option43type;
+        document.getElementById("option43Length").textContent = option43length;
+        document.getElementById("option43Value").textContent = option43value;
+        document.getElementById("option43Result").textContent = option43Result;
+    }
+
+    // Show results section
+    document.getElementById("resultsSection").classList.add("show");
+
+    // Scroll to results
+    document.getElementById("resultsSection").scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Add enter key support
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('ipaddresses').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            option43();
+        }
+    });
+});
+</script>

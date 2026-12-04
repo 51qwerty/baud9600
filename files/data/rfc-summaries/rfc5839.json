@@ -1,0 +1,31 @@
+{
+  "num": 5839,
+  "title": "periodic polling of resource state. These procedures provide no tools to avoid replaying event notifications that have already been events that allows the subscriber to condition the subscription request to whether the state has changed since the previous notification was received. When such a condition is true, either the body of a resulting event notification or the entire notification message is suppressed.",
+  "authors": [
+    "A. Niemi",
+    "D. Willis",
+    "Softarmor Systems"
+  ],
+  "date": "May 2010",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This memo addresses the inefficiency in the SIP events framework where subscribers receive redundant notifications even when the event state has not changed. It introduces an extension using entity-tags (ETags) to enable conditional event notifications, allowing subscribers to request notifications only when the state has changed since the last received notification. This reduces unnecessary network traffic and improves scalability.\n\nKey Concepts: Entity-tags (ETags) are used to represent the state of an event resource. The extension introduces the Suppress-If-Match header and the 204 (No Notification) response code to conditionally suppress notification bodies or entire NOTIFY messages when the state has not changed. Subscribers can detect support for this extension and manage subscriptions accordingly.\n\nTechnical Details: The extension modifies the SUBSCRIBE and NOTIFY procedures. Subscribers include a Suppress-If-Match header with an ETag from the last received notification. If the notifier's current ETag matches, it responds with a 204 (No Notification) status code, optionally suppressing the body or the entire message. Notifiers generate ETags based on resource state and use state differentials to determine changes. The mechanism supports both body-level and full-message suppression.\n\nUpdates or Improvements: This memo improves upon the base SIP events framework (RFC 3265) by adding conditional notification capabilities, reducing redundant traffic. It enhances existing event packages like presence and message waiting indications by enabling state-aware subscriptions without requiring changes to the core event package definitions.\n\nPractical Implications: The extension significantly reduces bandwidth usage in high-frequency notification scenarios, such as presence updates or monitoring of dynamic resources. It enables more efficient deployment of SIP-based event systems in large-scale environments, improving performance and scalability while maintaining backward compatibility with existing SIP implementations.",
+  "abstract": "Purpose and Motivation: This memo addresses the inefficiency in the SIP events framework where subscribers receive redundant notifications even when the event state has not changed. It introduces an extension using entity-tags (ETags) to enable conditional event notifications, allowing subscribers t...",
+  "keywords": [
+    "SIP",
+    "event notification",
+    "conditional notification",
+    "entity-tag",
+    "ETag",
+    "Suppress-If-Match",
+    "204 No Notification",
+    "subscription",
+    "state management"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC5839",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

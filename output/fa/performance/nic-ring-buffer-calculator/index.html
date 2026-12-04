@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIC Ring Buffer &amp; IRQ Affinity Calculator | Baud 9600</title>
+<meta name="description" content="Calculate recommended ethtool ring buffer sizes, RSS queue count, and CPU affinity pinning strategy based on interface speed, CPU count, and traffic profile.">
+<link rel="canonical" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="en" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="ar" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="de" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="es" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="fr" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="hi" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="id" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="it" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="ja" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="ko" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="nl" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="pt" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="ru" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="tr" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="zh_cn" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="az" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="bg" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="ca" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="cs" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="da" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="el" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="eo" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="et" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="eu" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="fa" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="fi" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="gl" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="he" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="hu" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="lt" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="nb" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="pl" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="sk" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="sl" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="sq" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="sv" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="th" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="uk" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="ur" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="vi" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="alternate" hreflang="zh_tw" href="https://www.baud9600.com/fa/performance/nic-ring-buffer-calculator/">
+<link rel="stylesheet" href="../../../assets/css/bootstrap.min.css">
+<link rel="stylesheet" href="../../../assets/css/baud9600-layout.css">
+</head>
+<body class="">
+
+<header class="site-topbar" role="banner"><button class="sidebar-hamburger" id="sidebarHamburger" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">
+        <span class="hamburger-icon">☰</span>
+    </button>
+
+    <button class="sidebar-collapser" id="sidebarCollapser" aria-label="Collapse sidebar" title="Collapse sidebar">
+        <span class="collapser-icon">‹</span>
+    </button>
+
+    <a class="site-title" href="../../../">Baud 9600</a>
+
+    <div class="topbar-actions">
+        <div class="lang-selector dropdown">
+            <span class="lang-current">فارسی ▾</span>
+            <ul class="lang-dropdown">
+<li><a href="../../../ar/">العربية</a></li>
+                <li><a href="../../../az/">Azərbaycan</a></li>
+                <li><a href="../../../bg/">Български</a></li>
+                <li><a href="../../../ca/">Català</a></li>
+                <li><a href="../../../cs/">Čeština</a></li>
+                <li><a href="../../../da/">Dansk</a></li>
+                <li><a href="../../../de/">Deutsch</a></li>
+                <li><a href="../../../el/">Ελληνικά</a></li>
+                <li><a href="../../../">English</a></li>
+                <li><a href="../../../eo/">Esperanto</a></li>
+                <li><a href="../../../es/">Español</a></li>
+                <li><a href="../../../et/">Eesti</a></li>
+                <li><a href="../../../eu/">Euskara</a></li>
+                <li><a href="../../../fi/">Suomi</a></li>
+                <li><a href="../../../fr/">Français</a></li>
+                <li><a href="../../../gl/">Galego</a></li>
+                <li><a href="../../../he/">עברית</a></li>
+                <li><a href="../../../hi/">हिन्दी</a></li>
+                <li><a href="../../../hu/">Magyar</a></li>
+                <li><a href="../../../id/">Bahasa Indonesia</a></li>
+                <li><a href="../../../it/">Italiano</a></li>
+                <li><a href="../../../ja/">日本語</a></li>
+                <li><a href="../../../ko/">한국어</a></li>
+                <li><a href="../../../lt/">Lietuvių</a></li>
+                <li><a href="../../../nb/">Norsk bokmål</a></li>
+                <li><a href="../../../nl/">Nederlands</a></li>
+                <li><a href="../../../pl/">Polski</a></li>
+                <li><a href="../../../pt/">Português</a></li>
+                <li><a href="../../../ru/">Русский</a></li>
+                <li><a href="../../../sk/">Slovenčina</a></li>
+                <li><a href="../../../sl/">Slovenščina</a></li>
+                <li><a href="../../../sq/">Shqip</a></li>
+                <li><a href="../../../sv/">Svenska</a></li>
+                <li><a href="../../../th/">ไทย</a></li>
+                <li><a href="../../../tr/">Türkçe</a></li>
+                <li><a href="../../../uk/">Українська</a></li>
+                <li><a href="../../../ur/">اردو</a></li>
+                <li><a href="../../../vi/">Tiếng Việt</a></li>
+                <li><a href="../../../zh/">简体中文</a></li>
+                <li><a href="../../../zh_tw/">繁體中文</a></li>
+            </ul>
+</div>
+
+    </div>
+</header><div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+
+<div class="layout-wrapper">
+
+    <nav class="site-sidebar" id="sidebar" role="navigation" aria-label="Tool categories"><div class="sidebar-search-wrap">
+            <div id="search"></div>
+        </div>
+
+        <ul class="sidebar-nav-list" role="list">
+<li class="nav-cat">
+
+                <a href="../../../ethernet-ip/" class="nav-cat-label" data-toggle="nav-sub-1" aria-expanded="false" aria-controls="nav-sub-1">
+                    <span class="nav-cat-name">Ethernet &amp; IP Tools</span>
+                    <span class="nav-cat-count" aria-label="25 tools">25</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-1" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">IP Addressing</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/network-calc/">
+                                    IPv4 Subnet Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ipv6-calc/">
+                                    IPv6 Subnet Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/subnet-planning-tool/">
+                                    Subnet Planning Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/mac-oui-lookup/">
+                                    MAC OUI Lookup
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Ethernet &amp; Fiber</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/poe-budgeter/">
+                                    PoE Budgeter
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/lacp-hash-distribution/">
+                                    LACP Hash Distribution
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/mtu-fragmentation-analyzer/">
+                                    MTU Fragmentation Analyzer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Switching &amp; VLANs</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/vlan-trunking-analyzer/">
+                                    VLAN Trunking Analyzer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/stp-convergence-simulator/">
+                                    STP/RSTP Convergence Simulator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/spanning-tree-visualizer/">
+                                    Spanning Tree Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ecmp-flow-hash-calculator/">
+                                    ECMP Flow Hash Calculator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Routing Protocols</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-planning/">
+                                    BGP Network Planner
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-whois-lookup/">
+                                    BGP WHOIS
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-decision-debugger/">
+                                    BGP Decision Debugger
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-route-viewer/">
+                                    BGP Route Viewer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ospf-lsa-analyzer/">
+                                    OSPF LSA Analyzer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ospf-spf-walkthrough/">
+                                    OSPF SPF Walkthrough
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/mpls-label-stack-visualizer/">
+                                    MPLS Label Stack Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bfd-ip-sla-calculator/">
+                                    BFD &amp; IP SLA Calculator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">QoS &amp; Packet Inspection</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/qos-dscp-calculator/">
+                                    QOS DSCP Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/packet-visualizer/">
+                                    Packet Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/tcpdump-visualizer/">
+                                    TCPDump Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/traceroute-visualizer/">
+                                    Traceroute Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/tcp-state-machine/">
+                                    TCP State Machine Diagram
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/nat-pat-visualizer/">
+                                    NAT/PAT Table Visualizer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../performance/" class="nav-cat-label" data-toggle="nav-sub-2" aria-expanded="false" aria-controls="nav-sub-2">
+                    <span class="nav-cat-name">Performance Tools</span>
+                    <span class="nav-cat-count" aria-label="10 tools">10</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-2" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Throughput &amp; Latency</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../performance/tcp-throughput-calculator/">
+                                    TCP Throughput Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/tcp-optimal-window-size-calculator/">
+                                    TCP Optimal Window Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/maximum-ethernet-tcp-throughput/">
+                                    Maximum Ethernet TCP Throughput
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/file-transfer-speed-calculator/">
+                                    File Transfer Speed
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/http2-http3-latency-modeler/">
+                                    HTTP/2 vs HTTP/3 Modeler
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">TCP Tuning</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../performance/buffer-bloat-bdp-tool/">
+                                    Buffer Bloat &amp; BDP Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/linux-tcp-sysctl-reference/">
+                                    Linux TCP Sysctl Reference
+                                </a>
+                            </li>
+                            <li class="nav-tool active">
+                                <a href="../../../performance/nic-ring-buffer-calculator/" aria-current="page">
+                                    NIC Ring Buffer Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/tcp-congestion-control-comparison/">
+                                    TCP Congestion Control Comparison
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Load Distribution</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../performance/load-balancer-pool-distribution-analyzer/">
+                                    Load Balancer Pool Analyzer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../services-utilities/" class="nav-cat-label" data-toggle="nav-sub-3" aria-expanded="false" aria-controls="nav-sub-3">
+                    <span class="nav-cat-name">Services &amp; Utilities</span>
+                    <span class="nav-cat-count" aria-label="6 tools">6</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-3" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Network Services</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../services-utilities/dns-query-tracer-visualizer/">
+                                    DNS Query Tracer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/ntp-stratum-visualizer/">
+                                    NTP Stratum Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/dhcp-option43/">
+                                    DHCP Option 43
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Converters &amp; Utilities</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../services-utilities/decimal-to-hex-to-binary/">
+                                    Decimal to Hex to Binary
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/celsius-to-fahrenheit/">
+                                    Celsius to Fahrenheit
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/cli-output-parser/">
+                                    CLI Output Analyzer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../wireless/" class="nav-cat-label" data-toggle="nav-sub-4" aria-expanded="false" aria-controls="nav-sub-4">
+                    <span class="nav-cat-name">Wireless Tools</span>
+                    <span class="nav-cat-count" aria-label="11 tools">11</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-4" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">RF Survey &amp; Modeling</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../wireless/predictive-rf-modeling-tool/">
+                                    Predictive RF Modeling Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/wifi-survey-tool/">
+                                    Active WiFi Survey Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/mobile-wifi-survey-tool/">
+                                    Mobile WiFi Survey Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-ap-deployment-estimator/">
+                                    AP Deployment Estimator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Path Loss &amp; RF Math</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../wireless/rf-rss-path-loss-estimator/">
+                                    RF RSS Path Loss
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-freespacepathloss/">
+                                    Free Space Path Loss
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-friis-transmission-equation/">
+                                    Friis Transmission Equation
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-fresnel-zone/">
+                                    Fresnel Zone
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-milliwatt-to-dbm/">
+                                    Milliwatt to dBm
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-signaltonoiseratio/">
+                                    Signal to Noise Ratio
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Modulation</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../wireless/modulation-visualizer/">
+                                    Modulation Visualizer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../hardware/" class="nav-cat-label" data-toggle="nav-sub-5" aria-expanded="false" aria-controls="nav-sub-5">
+                    <span class="nav-cat-name">Hardware Planning</span>
+                    <span class="nav-cat-count" aria-label="5 tools">5</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-5" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Topology &amp; BOM</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../hardware/dynamic-network-mapping/">
+                                    Dynamic Network Diagrams
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../hardware/bom-assistant/">
+                                    BOM Assistant
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Power &amp; Optical</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../hardware/volt-watt-amp-converter/">
+                                    Volt to Watt to Amp
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../hardware/btu-heatload-calculator/">
+                                    BTU Heatload Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../hardware/optical-link-budget-calculator/">
+                                    Optical Link Budget Calculator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../security/" class="nav-cat-label" data-toggle="nav-sub-6" aria-expanded="false" aria-controls="nav-sub-6">
+                    <span class="nav-cat-name">Security Tools</span>
+                    <span class="nav-cat-count" aria-label="4 tools">4</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-6" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Policy &amp; Audit</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../security/firewall-policy-analyzer/">
+                                    Firewall Policy Analyzer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../security/acl-conflict-detector/">
+                                    ACL Conflict Detector
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../security/rpki-roa-validator/">
+                                    RPKI ROA Validator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../security/cisco-type7-password-decoder/">
+                                    Cisco Type 7 Password Decoder
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../sys-admin/" class="nav-cat-label" data-toggle="nav-sub-7" aria-expanded="false" aria-controls="nav-sub-7">
+                    <span class="nav-cat-name">Sys Admin</span>
+                    <span class="nav-cat-count" aria-label="4 tools">4</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-7" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Logging &amp; Scheduling</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../sys-admin/syslog-priority-calculator/">
+                                    Syslog Priority Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../sys-admin/cron-expression-builder/">
+                                    Cron Expression Builder
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Linux &amp; TLS</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../sys-admin/linux-namespace-visualizer/">
+                                    Network Namespace Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../sys-admin/ssl-certificate-decoder/">
+                                    SSL/TLS Certificate Decoder
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../articles/" class="nav-cat-label" data-toggle="nav-sub-8" aria-expanded="false" aria-controls="nav-sub-8">
+                    <span class="nav-cat-name">Articles</span>
+                    <span class="nav-cat-count" aria-label="17 tools">17</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-8" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Networking Fundamentals</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../articles/network-troubleshooting-methodology/">
+                                    Network Troubleshooting Methodology
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/network-acronyms/">
+                                    Network Acronyms
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/network-vendor-comparison/">
+                                    Network Vendor CLI Comparison
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/linux-commands/">
+                                    Linux Commands
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/system-buffer-tuning/">
+                                    System Buffer Tuning
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/whats-my-ip/">
+                                    What's My IP
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Physical Layer</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../articles/copper-cable-terminations/">
+                                    Copper Cable Terminations
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/fiber-optics-sfp-guide/">
+                                    Fiber Optic and SFP Guide
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/power-outlets-and-plugs/">
+                                    Power Outlets and Plugs
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Advanced Topics</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../articles/ebpf-xdp-networking/">
+                                    eBPF &amp; XDP Networking Primer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/evpn-vxlan-architecture/">
+                                    EVPN/VXLAN Architecture Deep Dive
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/ipv6-transition-mechanisms/">
+                                    IPv6 Transition Mechanisms
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/segment-routing-primer/">
+                                    Segment Routing Primer (SR-MPLS + SRv6)
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/rpki-bgp-route-origin-validation/">
+                                    RPKI &amp; BGP Route Origin Validation
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">IETF RFC Summaries</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../articles/ietf-summaries/">
+                                    IETF RFC Summaries (index)
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/rfc791-internet-protocol/">
+                                    RFC 791 — Internet Protocol
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/rfc1918-ip4-privateaddress/">
+                                    RFC 1918 — IPv4 Private Address
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+        </ul></nav><main class="content-area" id="main-content" role="main" data-pagefind-body><nav class="breadcrumb-bar" aria-label="Breadcrumb"><a href="../../../">Home</a>
+    <span class="breadcrumb-sep">/</span>
+                <a href="../../../performance/">Performance Tools</a>
+                <span class="breadcrumb-sep">/</span>
+                <span>NIC Ring Buffer &amp; IRQ Affinity Calculator</span>
+</nav><div class="tool-page">
+
+    <h1>NIC Ring Buffer &amp; IRQ Affinity Calculator</h1>
+
+    <details class="translation-bar"><summary>Also available in 40 other languages</summary><div class="translation-links">
+            <a href="https://www.baud9600.com/en/performance/nic-ring-buffer-calculator/"></a>
+            <a href="https://www.baud9600.com/ar/performance/nic-ring-buffer-calculator/">./ar</a>
+            <a href="https://www.baud9600.com/de/performance/nic-ring-buffer-calculator/">./de</a>
+            <a href="https://www.baud9600.com/es/performance/nic-ring-buffer-calculator/">./es</a>
+            <a href="https://www.baud9600.com/fr/performance/nic-ring-buffer-calculator/">./fr</a>
+            <a href="https://www.baud9600.com/hi/performance/nic-ring-buffer-calculator/">./hi</a>
+            <a href="https://www.baud9600.com/id/performance/nic-ring-buffer-calculator/">./id</a>
+            <a href="https://www.baud9600.com/it/performance/nic-ring-buffer-calculator/">./it</a>
+            <a href="https://www.baud9600.com/ja/performance/nic-ring-buffer-calculator/">./ja</a>
+            <a href="https://www.baud9600.com/ko/performance/nic-ring-buffer-calculator/">./ko</a>
+            <a href="https://www.baud9600.com/nl/performance/nic-ring-buffer-calculator/">./nl</a>
+            <a href="https://www.baud9600.com/pt/performance/nic-ring-buffer-calculator/">./pt</a>
+            <a href="https://www.baud9600.com/ru/performance/nic-ring-buffer-calculator/">./ru</a>
+            <a href="https://www.baud9600.com/tr/performance/nic-ring-buffer-calculator/">./tr</a>
+            <a href="https://www.baud9600.com/zh_cn/performance/nic-ring-buffer-calculator/">./zh</a>
+            <a href="https://www.baud9600.com/az/performance/nic-ring-buffer-calculator/">./az</a>
+            <a href="https://www.baud9600.com/bg/performance/nic-ring-buffer-calculator/">./bg</a>
+            <a href="https://www.baud9600.com/ca/performance/nic-ring-buffer-calculator/">./ca</a>
+            <a href="https://www.baud9600.com/cs/performance/nic-ring-buffer-calculator/">./cs</a>
+            <a href="https://www.baud9600.com/da/performance/nic-ring-buffer-calculator/">./da</a>
+            <a href="https://www.baud9600.com/el/performance/nic-ring-buffer-calculator/">./el</a>
+            <a href="https://www.baud9600.com/eo/performance/nic-ring-buffer-calculator/">./eo</a>
+            <a href="https://www.baud9600.com/et/performance/nic-ring-buffer-calculator/">./et</a>
+            <a href="https://www.baud9600.com/eu/performance/nic-ring-buffer-calculator/">./eu</a>
+            <a href="https://www.baud9600.com/fi/performance/nic-ring-buffer-calculator/">./fi</a>
+            <a href="https://www.baud9600.com/gl/performance/nic-ring-buffer-calculator/">./gl</a>
+            <a href="https://www.baud9600.com/he/performance/nic-ring-buffer-calculator/">./he</a>
+            <a href="https://www.baud9600.com/hu/performance/nic-ring-buffer-calculator/">./hu</a>
+            <a href="https://www.baud9600.com/lt/performance/nic-ring-buffer-calculator/">./lt</a>
+            <a href="https://www.baud9600.com/nb/performance/nic-ring-buffer-calculator/">./nb</a>
+            <a href="https://www.baud9600.com/pl/performance/nic-ring-buffer-calculator/">./pl</a>
+            <a href="https://www.baud9600.com/sk/performance/nic-ring-buffer-calculator/">./sk</a>
+            <a href="https://www.baud9600.com/sl/performance/nic-ring-buffer-calculator/">./sl</a>
+            <a href="https://www.baud9600.com/sq/performance/nic-ring-buffer-calculator/">./sq</a>
+            <a href="https://www.baud9600.com/sv/performance/nic-ring-buffer-calculator/">./sv</a>
+            <a href="https://www.baud9600.com/th/performance/nic-ring-buffer-calculator/">./th</a>
+            <a href="https://www.baud9600.com/uk/performance/nic-ring-buffer-calculator/">./uk</a>
+            <a href="https://www.baud9600.com/ur/performance/nic-ring-buffer-calculator/">./ur</a>
+            <a href="https://www.baud9600.com/vi/performance/nic-ring-buffer-calculator/">./vi</a>
+            <a href="https://www.baud9600.com/zh_tw/performance/nic-ring-buffer-calculator/">./zh_tw</a>
+        </div>
+    </details><div class="tool-content">
+        <style>
+.calc-container { max-width: 900px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-top: 20px; }
+.input-group { display: flex; flex-direction: column; }
+.input-group label { margin-bottom: 8px; font-weight: 600; color: rgba(255,255,255,0.95); font-size: 14px; }
+.input-group input, .input-group select { padding: 14px; font-size: 14px; border: 2px solid rgba(255,255,255,0.3); border-radius: 6px; background: rgba(255,255,255,0.95); transition: all 0.3s ease; box-sizing: border-box; }
+.input-group input:focus, .input-group select:focus { outline: none; border-color: #4CAF50; background: white; box-shadow: 0 0 0 3px rgba(76,175,80,0.1); }
+.button-container { margin-top: 20px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.calc-button { padding: 14px 35px; font-size: 16px; background: #4CAF50; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: all 0.3s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+.calc-button:hover { background: #45a049; transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0,0,0,0.3); }
+.calc-button:active { background: #3d8b40; transform: translateY(0); }
+.help-text { margin-top: 15px; font-size: 14px; color: rgba(255,255,255,0.9); background: rgba(0,0,0,0.1); padding: 10px 15px; border-radius: 4px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); transition: all 0.3s ease; }
+.result-section:hover { box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+.section-header { background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); color: white; padding: 15px 20px; font-size: 18px; font-weight: bold; }
+.section-content { padding: 20px; background: #fafafa; }
+.result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+.data-row { display: flex; flex-direction: column; padding: 15px; background: white; border-radius: 6px; border-left: 4px solid #4CAF50; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.data-label { font-weight: bold; color: #555; font-size: 13px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.data-value { color: #4CAF50; font-family: 'Courier New', monospace; font-size: 20px; font-weight: bold; }
+.data-value.small { font-size: 14px; }
+.info-box { margin-top: 15px; padding: 15px; background: #e3f2fd; color: #1565c0; border-radius: 8px; border-left: 4px solid #2196F3; font-size: 14px; line-height: 1.6; }
+table { width: 100%; border-collapse: collapse; }
+th { background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); color: white; padding: 10px; text-align: left; }
+td { padding: 8px 10px; border-bottom: 1px solid #eee; font-size: 13px; }
+tr:hover td { background: #f8fff8; }
+@media (max-width: 768px) { .input-grid, .result-grid { grid-template-columns: 1fr; } .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+/* Page-specific */
+.cmd-block { background: #1e1e2e; color: #cdd6f4; padding: 10px 14px; border-radius: 6px; font-family: 'Courier New', monospace; font-size: 12px; overflow-x: auto; white-space: pre; margin: 8px 0; }
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+.metric-card { display: flex; flex-direction: column; padding: 15px; background: white; border-radius: 6px; border-left: 4px solid #4CAF50; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.metric-label { font-weight: bold; color: #555; font-size: 13px; margin-bottom: 6px; text-transform: uppercase; }
+.metric-value { color: #4CAF50; font-family: 'Courier New', monospace; font-size: 18px; font-weight: bold; }
+.result-highlight { color: #4CAF50; font-weight: bold; font-size: 1.2em; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>NIC Ring Buffer &amp; IRQ Affinity</h2>
+<p>Calculate  اندازه های بافر حلقه، شمارش صف RSS و ضریب تعادل CPU / کم تعادل استراتژی اوج.</p>
+<div class="input-grid">
+<div class="input-group"><label>سرعت رابط</label></div>
+<div class="input-group"><label>CPU های موجود</label></div>
+<div class="input-group"><label>ترافیک پروفایل</label></div>
+<div class="input-group"><label>هدف قرار دادن زغال سنگ (μs)</label></div>
+<div class="input-group"><label>نام رابط</label></div>
+</div>
+<div class="button-container"><button class="calc-button" onclick="calcNic()">Calculate</button></div>
+</div>
+<div id="nicResult" style="display:none"></div>
+<div class="result-section">
+<div class="section-header">Ring Buffer vs Drop Rate Trade</div>
+<div class="section-content">
+<table>
+<tr>
+<th>اندازه حلقه</th>
+<th>تاثیر Latency Impact</th>
+<th>کاهش ریسک</th>
+<th>استفاده از Case</th>
+</tr>
+<tr>
+<td>256</td>
+<td>بسیار پایین</td>
+<td>بالا (نرخها)</td>
+<td>زمان واقعی، اولویت تأخیر پایین</td>
+</tr>
+<tr>
+<td>512</td>
+<td>پایین</td>
+<td>متوسط متوسط</td>
+<td>RPC حساس</td>
+</tr>
+<tr>
+<td>1024</td>
+<td>Medium</td>
+<td>Low</td>
+<td>هدف عمومی</td>
+</tr>
+<tr>
+<td>2048</td>
+<td>متوسط بالا</td>
+<td>Very low</td>
+<td>انتقال فله، 10 گیگابیت +</td>
+</tr>
+<tr>
+<td>4096</td>
+<td>بالا ( تاخیر اضافه شده)</td>
+<td>حداقل</td>
+<td>100 گیگابیت در ثانیه، PPS پایدار</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<script>
+function calcNic() {
+    const speedGbps = parseInt(document.getElementById('linkSpeed').value);
+    const cpus = parseInt(document.getElementById('cpuCount').value);
+    const profile = document.getElementById('trafficProfile').value;
+    const coalesceUs = parseInt(document.getElementById('coalesceUs').value);
+    const iface = document.getElementById('ifName').value.trim() || 'eth0';
+    const div = document.getElementById('nicResult');
+    div.style.display = 'block';
+
+    if (isNaN(cpus) || cpus < 1 || isNaN(coalesceUs) || coalesceUs < 1) {
+        div.innerHTML = '<div class="result-section"><div class="section-header">Results</div><div class="section-content"><strong style="color:red">Invalid input.</strong></div></div>';
+        return;
+    }
+
+    // Ring buffer sizing: ceil(link_speed_bps * coalesce_delay_s / (8 * frame_size))
+    // Frame size heuristic by profile
+    const frameSizes = { bulk: 9000, rpc: 1500, pps: 64 };
+    const frameSize = frameSizes[profile];
+    const speedBps = speedGbps * 1e9;
+    const coalesceS = coalesceUs / 1e6;
+    const rawRing = Math.ceil((speedBps * coalesceS) / (8 * frameSize));
+    // Round up to nearest power of 2 (common NIC constraint)
+    let ringSize = 1;
+    while (ringSize < rawRing) ringSize *= 2;
+    ringSize = Math.min(ringSize, 4096); // max typical ring size
+
+    // RSS queues: min(cpus, speed-based cap, 64)
+    const speedQueues = speedGbps <= 1 ? 4 : speedGbps <= 10 ? 8 : speedGbps <= 25 ? 16 : 32;
+    const rssQueues = Math.min(cpus, speedQueues, 64);
+
+    // CPU affinity: prefer first N CPUs, skip CPU 0 if NUMA/irqbalance concern
+    const affinityCpus = rssQueues <= 4 ? `1-${rssQueues}` : `0-${rssQueues - 1}`;
+
+    div.innerHTML = `<div class="result-section">
+        <div class="section-header">Recommended Settings</div>
+        <div class="section-content">
+            <div class="metric-grid">
+                <div class="metric-card"><div class="metric-value">${ringSize}</div><div class="metric-label">Ring buffer size (RX &amp; TX)</div></div>
+                <div class="metric-card"><div class="metric-value">${rssQueues}</div><div class="metric-label">RSS queues</div></div>
+                <div class="metric-card"><div class="metric-value">${coalesceUs} μs</div><div class="metric-label">Interrupt coalescing</div></div>
+                <div class="metric-card"><div class="metric-value">${speedGbps} Gbps</div><div class="metric-label">Link speed</div></div>
+            </div>
+            <div class="info-box">
+                <strong>Calculation:</strong> ceil(${speedGbps}Gbps &times; ${coalesceUs}μs / (8 &times; ${frameSize}B)) = ${rawRing} &rarr; rounded up to ${ringSize} (power of 2)
+            </div>
+            <div class="cmd-block"># Set ring buffer (${iface})
+ethtool -G ${iface} rx ${ringSize} tx ${ringSize}
+
+# Set RSS queue count
+ethtool -L ${iface} combined ${rssQueues}
+
+# Set interrupt coalescing
+ethtool -C ${iface} rx-usecs ${coalesceUs} tx-usecs ${coalesceUs}
+
+# Pin IRQs to CPUs ${affinityCpus} (run after ethtool -L)
+# Find IRQ numbers: grep ${iface} /proc/interrupts | awk '{print $1}' | tr -d ':'
+# Then: echo ${affinityCpus} > /proc/irq/&lt;N&gt;/smp_affinity_list
+
+# Or use irqbalance with policy hint:
+IRQBALANCE_ARGS="--policyscript=/etc/irqbalance/policy.sh" systemctl restart irqbalance</div>
+            <button class="calc-button" style="margin-top:10px;padding:10px 24px;font-size:14px" onclick="copyBlock()">Copy Commands</button>
+        </div>
+    </div>`;
+
+    window._lastCmds = `# Set ring buffer (${iface})\nethtool -G ${iface} rx ${ringSize} tx ${ringSize}\n\n# Set RSS queue count\nethtool -L ${iface} combined ${rssQueues}\n\n# Set interrupt coalescing\nethtool -C ${iface} rx-usecs ${coalesceUs} tx-usecs ${coalesceUs}`;
+}
+
+function copyBlock() {
+    if (!window._lastCmds) return;
+    navigator.clipboard.writeText(window._lastCmds).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = window._lastCmds; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    });
+}
+</script>
+</div>
+
+
+    <div class="related-tools">
+        <h3 class="related-tools-title">Related tools</h3>
+        <div class="related-tools-links">
+            <a href="../../../performance/tcp-throughput-calculator/" class="related-tool-link">TCP Throughput Calc</a>
+            <a href="../../../performance/tcp-optimal-window-size-calculator/" class="related-tool-link">TCP Optimal Window Calc</a>
+            <a href="../../../performance/maximum-ethernet-tcp-throughput/" class="related-tool-link">Maximum Ethernet TCP Throughput</a>
+            <a href="../../../performance/file-transfer-speed-calculator/" class="related-tool-link">File Transfer Speed</a>
+            <a href="../../../performance/http2-http3-latency-modeler/" class="related-tool-link">HTTP/2 vs HTTP/3 Modeler</a>
+            <a href="../../../performance/buffer-bloat-bdp-tool/" class="related-tool-link">Buffer Bloat &amp; BDP Tool</a>
+        </div>
+    </div>
+
+</div>
+
+
+    </main><aside class="ad-column" aria-label="Advertisements"><div class="ad-unit ad-300x250">
+            <ins class="adsbygoogle" style="display:block;width:300px;height:250px" data-ad-client="ca-pub-5672027502338700" data-ad-slot="" data-ad-format="rectangle"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+        <div class="ad-unit ad-300x600-sticky">
+            <ins class="adsbygoogle" style="display:block;width:300px;height:600px" data-ad-client="ca-pub-5672027502338700" data-ad-slot="" data-ad-format="rectangle"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+    </aside>
+</div>
+
+
+<footer class="site-footer" role="contentinfo"><p>Contents © 2026 — All contents of this site are provided as is and without warranty, support. All results are best effort.</p>
+</footer><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" data-ad-client="ca-pub-5672027502338700" crossorigin="anonymous"></script><script src="../../../assets/js/sidebar.js"></script><link rel="stylesheet" href="../../../pagefind/pagefind-ui.css">
+<script src="../../../pagefind/pagefind-ui.js"></script><script>
+    window.addEventListener('DOMContentLoaded', function () {
+        if (typeof PagefindUI !== 'undefined') {
+            new PagefindUI({ element: "#search", showSubResults: true });
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+.callout.danger { background: #fde8e8; border-color: #f87171; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-right: 4px; }
+.tag-good { background: #d1fae5; color: #065f46; }
+.tag-deprecated { background: #fee2e2; color: #991b1b; }
+.tag-stateful { background: #dbeafe; color: #1e40af; }
+.tag-stateless { background: #fef3c7; color: #92400e; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Referensi Mekanisme Transition IPv6</h2>
+<p>Perbandingan dan panduan keputusan untuk 6rd, DS-Lite, NAT64 / DNS64, 464XLAT, MAP-E, MAP-T, dan mekanisme tak berlaku lagi - dengan referensi RFC dan konteks penyebaran.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="why">1.</h3>
+<p>Alamat IPv4 kelelahan mencapai tingkat IANA pada Februari 2011; RIR kelelahan kolam renang diikuti (APNIC 2011, RIPE NCC 2012, ARIN 2015, LACNIC 2014, AFINIC 2021). Asps sekarang bergantung pada carrier- grade NAT (CGN) untuk berbagi satu alamat IPv4 tunggal di banyak pelanggan - dengan biaya kerumitan operasional, port- alokasi overhead, dan kerugian dari end-to-end reachibility.</p>
+<p>Solusi jangka panjang adalah asli  atau IPv6- hanya jaringan. Mekanisme pemindahan adalah jembatan yang memungkinkan jaringan IPv6 mencapai konten IPv4, atau membiarkan layanan IPv6 dijalankan melalui infrastruktur IPv4, sementara hasil migrasi.</p>
+<div class="callout"><strong>Pilihan terbaik ketika tersedia:</strong><a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">RFC 6555</a></div>
+<h3 id="tunnels">2.</h3>
+<h4>6rd - IPv6 Penyebaran Cepat ()</h4>
+<p><span class="tag tag-stateless">Tanpa status</span><span class="tag tag-good">Dikerahkan</span></p>
+<p>ISP mengalokasikan prefiks IPv6 yang lebih pendek atau memembed setiap alamat IPv4 pada bit bawah untuk memperoleh a / 56 atau / 60 awalan pelanggan. CPE (6rd CE) memasang paket IPv6 di IPv4 (proto 41) yang ditujukan kepada ISP 6rd BR (Rilis Perbatasan). Kembali lalu lintas adalah decapsulated di BR.</p>
+<ul>
+<li><strong>Gunakan kasus:</strong></li>
+<li><strong>Batas kunci:</strong></li>
+</ul>
+<h4>Terowongan Manual 6in4 ()</h4>
+<p><span class="tag tag-stateless">Tanpa status</span></p>
+<p>Sebuah titik yang dikonfigurasi secara manual ke -point IPv6-in-IPv4 terowongan (protokol nomor 41) antara dua titik akhir tetap. Masih digunakan untuk konektivitas lab perusahaan dan layanan TunnelBroker Badai Electric.</p>
+<h3 id="nat64-dns64">3.</h3>
+<p><span class="tag tag-stateful">Status</span><span class="tag tag-good">Widely dikerahkan</span></p>
+<p><strong>NAT64</strong><a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">RFC 6146</a></p>
+<p><strong>DNS64</strong><a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">RFC 6147</a></p>
+<div class="callout warn"><strong>DNS64 tidak bekerja dengan validasi DNSSEC di klien.</strong></div>
+<h3 id="464xlat">4. 464XLAT</h3>
+<p><span class="tag tag-stateful">Stateful (PLAT)</span><span class="tag tag-stateless">Stateless (CLAT)</span><span class="tag tag-good">Standar untuk ponsel / seluler</span></p>
+<p>464XLAT () memecahkan masalah DNS64 / DNSSEC dan juga menangani aplikasi yang memuat huruf IPv4. Ia memiliki dua komponen:</p>
+<ul>
+<li><strong>CLAT</strong></li>
+<li><strong>PLAT</strong></li>
+</ul>
+<p>Hasil bersih: aplikasi yang berjalan di perangkat melihat antarmuka IPv4 yang sebenarnya. IPv4-literal koneksi bekerja. DNSSEC bekerja. Ini adalah model standar untuk IPv6- hanya LTE / 5G mobile network (T-Mobile US, banyak operator Uni Eropa).</p>
+<p>CLAT menemukan awalan NAT64 melalui DNS (: kueri ipv4only.arpa) atau melalui pilihan RA ( Pilihan PREF64).</p>
+<h3 id="ds-lite">5.</h3>
+<p><span class="tag tag-stateful">Status (AFTR)</span><span class="tag tag-good">Common dalam broadband</span></p>
+<p>DS- Lite () dirancang untuk disks dengan jaringan akses IPv6 yang masih perlu melayani IPv4 kepada pelanggan. CPE mendapatkan alamat IPv6 asli tapi tidak ada IPv4 publik. Lalu lintas IPv4 dari LAN milik pelanggan dikapsul dalam IPv6 (B4 elemen dalam CPE) dan dikirim ke Router Transposisi Keluarga Alamat ISP (AFTR).</p>
+<p>AFTR menurunkan dan melakukan CGN (carrier-grade NAT) dari kolam IPv4 bersama. sesi IPv4 dilacak di AFTR. Karena tidak ada IPv4 pada loop akses, asss menyimpan alamat IPv4; karena jaringan akses adalah IPv6 asli, lalu lintas IPv6 mengambil jalur cepat tanpa terjemahannya.</p>
+<ul>
+<li><strong>Gunakan kasus:</strong></li>
+<li><strong>Batas kunci:</strong></li>
+</ul>
+<h3 id="map">6 MAP-E dan MAP- T</h3>
+<p><span class="tag tag-stateless">Tanpa status</span><span class="tag tag-good">Perkembangan tumbuh</span></p>
+<p>Pemetaan Alamat dan Port (MAP) adalah kerangka terjemahan / enkapsul tanpa status yang menghilangkan tabel sesi CGN dengan secara matematis menggantikan setiap alamat IPv4 dan jangkauan port dari awalan IPv6 mereka. Tidak ada keadaan per- sesi di Relay Perbatasan - dapat menjadi router sederhana atau bahkan fungsi kartu baris.</p>
+<ul>
+<li><strong>MAP-E</strong><a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">RFC 7597</a></li>
+<li><strong>MAP- T</strong><a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">RFC 7599</a></li>
+</ul>
+<p>MAP semakin populer di DOCSIS 3.1 dan PON pengiriman dimana zero- state BRs sangat menarik untuk penskalaan. Memerlukan perencanaan jarak port- hati: masing-masing CE mendapat jangkauan port terbatas (misalnya, 1024- 2047 dari 6536 total port) berasal dari awalan IPv6 / 56 nya.</p>
+<h3 id="deprecated">7. Mekanisme Tak Dihentikan - Jangan Gunakan</h3>
+<div class="callout danger"><strong>6to4 dan Teredo secara resmi tidak berlaku lagi. Jangan menyebarkan atau memungkinkan mereka.</strong></div>
+<ul>
+<li><strong>6to4</strong><a href="https://www.rfc-editor.org/rfc/rfc3056" target="_blank">RFC 3056</a><a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">RFC 7526</a></li>
+<li><strong>Teredo</strong><a href="https://www.rfc-editor.org/rfc/rfc4380" target="_blank">RFC 4380</a></li>
+</ul>
+<h3 id="comparison">Meja Perbandingan</h3>
+<table>
+<tr><th>Mekanisme</th><th>Jaringan Akses</th><th>IPv4 untuk pelanggan?</th><th>Pernyataan?</th><th>Overhead</th><th>Terbaik untuk</th></tr>
+<tr><td>Dual- Stack</td><td>IPv4 + IPv6</td><td>Ya (asli)</td><td>Tidak</td><td>Nihil</td><td>Disukai di mana-mana</td></tr>
+<tr><td>6rd</td><td>IPv4</td><td>Tidak (IPv6 melalui terowongan)</td><td>No</td><td>20B / pkt</td><td>ISP menyebarkan IPv6 atas akses IPv4</td></tr>
+<tr><td>DS- Lite</td><td>IPv6</td><td>Ya (AFTR CGN)</td><td>Ya (AFTR)</td><td>40B / pkt</td><td>Broadband; ISP ingin akses IPv6 + IPv4 layanan</td></tr>
+<tr><td>NAT64 + DNS64</td><td>Hanya IPv6</td><td>Terjemahan Via</td><td>Ya (NAT64)</td><td>None</td><td>Hanya jaringan IPv6 yang mencapai Internet IPv4</td></tr>
+<tr><td>464XLAT</td><td>IPv6 only</td><td>Ya (CLAT di perangkat)</td><td>Ya (PLAT / NAT64)</td><td>None</td><td>Mobile / seluler IPv6 saja; aplikasi membutuhkan soket IPv4</td></tr>
+<tr><td>MAP-E</td><td>IPv6</td><td>Ya (tanpa status)</td><td>No</td><td>40B/pkt</td><td>Skala pengiriman CPE; zero- state BR</td></tr>
+<tr><td>MAP- T</td><td>IPv6</td><td>Yes (stateless)</td><td>No</td><td>Tidak ada (diterjemahkan)</td><td>Sama seperti MAP-E tapi tanpa encap overhead</td></tr>
+<tr><td>6to4</td><td>IPv4</td><td>No</td><td>No</td><td>20B/pkt</td><td><strong>Tak dipakai - jangan dipakai</strong></td></tr>
+<tr><td>Teredo</td><td>IPv4 (dibelakang NAT)</td><td>No</td><td>No</td><td>8B / pkt UDP</td><td><strong>Deprecated — do not use</strong></td></tr>
+</table>
+<h3 id="references">Referensi</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">RFC 6555</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc4213" target="_blank">RFC 4213</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5969" target="_blank">RFC 5969</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">RFC 6146</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">RFC 6147</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6333" target="_blank">RFC 6333</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6877" target="_blank">RFC 6877</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7050" target="_blank">RFC 7050</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">RFC 7526</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">RFC 7597</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">RFC 7599</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8781" target="_blank">RFC 8781</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8585" target="_blank">RFC 8585</a></li>
+</ul>
+</div>
+</div>
+</div>

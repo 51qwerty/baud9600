@@ -1,0 +1,26 @@
+{
+  "num": 8405,
+  "title": "Having one standard algorithm improves interoperability by reducing the probability and/or duration of transient forwarding loops during the IGP convergence when the IGP reacts to multiple temporally close IGP events.",
+  "authors": [
+    "B. Decraene",
+    "S. Litkowski",
+    "Orange Business Service",
+    "H. Gredler",
+    "A. Lindem",
+    "Cisco Systems",
+    "P. Francois",
+    "C. Bowers"
+  ],
+  "date": "June 2018",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC was created to address interoperability issues in multi-vendor link-state IGP environments caused by inconsistent SPF computation back-off behaviors. When multiple network events occur in quick succession, different router implementations apply varying back-off delays before triggering SPF calculations, leading to timing discrepancies across the network. These discrepancies increase the likelihood and duration of transient forwarding loops, commonly known as micro-loops, during IGP convergence. The standardization of a single SPF back-off algorithm ensures synchronized reaction across all routers, improving convergence stability and reducing control plane churn.\n\nKey Concepts:  \nThe primary concept introduced is a standardized SPF back-off delay mechanism based on a randomized exponential back-off algorithm. It defines a uniform delay period after each IGP event, which increases with the frequency of recent events to prevent excessive SPF computations. The algorithm uses a base delay and applies a random jitter to avoid synchronization of back-off periods across routers, thereby minimizing the risk of simultaneous SPF triggers and ensuring consistent convergence behavior.\n\nTechnical Details:  \nThe algorithm calculates a back-off delay for each SPF computation based on the number of recent IGP events within a defined time window. If events occur too frequently, the delay increases exponentially to suppress rapid consecutive SPF runs. The delay is determined using a base value and a random offset, ensuring that routers do not align their SPF triggers despite using the same algorithm. This mechanism is applied independently on each router, yet produces consistent timing behavior across a multi-vendor network.\n\nUpdates and Improvements:  \nRFC 8405 updates and obsoletes the previously non-standardized SPF back-off practices found in various IGP implementations. It replaces vendor-specific approaches with a single, interoperable algorithm applicable to OSPF, IS-IS, and other link-state IGPs. This ensures uniformity in SPF trigger timing, directly reducing micro-loop formation during fast-changing network conditions and improving overall network stability during convergence.\n\nPractical Implications and Use Cases:  \nThis standard is critical in large-scale, multi-vendor networks where rapid failure recovery is essential but excessive SPF computation can destabilize the control plane. It is particularly valuable in data center, service provider, and cloud environments experiencing high-frequency topology changes. By minimizing micro-loops and reducing FIB update churn, it enhances network resilience, speeds up stable convergence, and reduces the impact on dependent protocols like LDP, RSVP-TE, and BGP.",
+  "abstract": "Purpose and Motivation:  \nThis RFC was created to address interoperability issues in multi-vendor link-state IGP environments caused by inconsistent SPF computation back-off behaviors. When multiple network events occur in quick succession, different router implementations apply varying back-off del...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC8405",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

@@ -1,0 +1,21 @@
+{
+  "num": 5805,
+  "title": "Lightweight Directory Access Protocol (LDAP) update operations, such as Add, Delete, and Modify operations, have atomic, consistency, isolation, durability (ACID) properties. Each of these update operations act upon an entry. It is often desirable to update two or more entries in a single unit of interaction, a transaction. Transactions are necessary to support a number of applications including resource provisioning. This document extends LDAP to support transactions.",
+  "authors": [
+    "K. Zeilenga",
+    "Isode Limited",
+    "Independent Submission"
+  ],
+  "date": "March 2010",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation:  \nThis RFC introduces transaction support to the Lightweight Directory Access Protocol (LDAP) to enable clients to group multiple update operations—such as Add, Delete, and Modify—into a single atomic unit of work. The primary motivation is to ensure data consistency across multiple entries during complex operations like resource provisioning, where partial updates could lead to inconsistent or invalid states. By providing transactional semantics, the extension addresses limitations in the base LDAP model, which treats each update as an independent operation.\n\nKey Concepts:  \nThe extension introduces four core components: the Start Transaction extended operation to initiate a transaction and obtain a transaction identifier, the Transaction Specification control to associate update operations with a transaction, the End Transaction extended operation to commit or abort the transaction, and the Aborted Transaction Notice unsolicited notification to inform clients when a server can no longer process an outstanding transaction. These components collectively enable ACID-compliant transaction handling in LDAP.\n\nTechnical Details:  \nClients begin a transaction by issuing a Start Transaction request, receiving a transaction ID in response. Subsequent update operations include the Transaction Specification control with the transaction ID to link them to the transaction. Once all desired operations are prepared, the client sends an End Transaction request with a commit or abort directive. The server processes all operations atomically, ensuring either all succeed or none do. If the server can no longer support the transaction, it sends an Aborted Transaction Notice to inform the client.\n\nUpdates or Improvements:  \nThis document does not obsolete or update any existing RFCs but extends LDAP as defined in RFC 4510 and RFC 4511 by adding transactional capabilities. It enhances the protocol's ability to support complex, multi-entry updates without requiring application-level coordination, improving reliability and consistency for enterprise directory applications.\n\nPractical Implications and Use Cases:  \nThis extension is particularly valuable in systems requiring coordinated updates across multiple directory entries, such as user provisioning, group membership management, and service account setup. It enables robust, reliable operations where partial changes are unacceptable, reducing the risk of data inconsistency and simplifying application logic by offloading transaction management to the LDAP server.",
+  "abstract": "Purpose and Motivation:  \nThis RFC introduces transaction support to the Lightweight Directory Access Protocol (LDAP) to enable clients to group multiple update operations—such as Add, Delete, and Modify—into a single atomic unit of work. The primary motivation is to ensure data consistency across m...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC5805",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

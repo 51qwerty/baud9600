@@ -1,0 +1,30 @@
+{
+  "num": 9573,
+  "title": "MVPN/EVPN Tunnel Aggregation with Common Labels",
+  "authors": [
+    "Zhaohui Zhang",
+    "Eric Rosen",
+    "Wen Lin",
+    "Zhenbin Li",
+    "IJsbrand Wijnands"
+  ],
+  "date": "05 2024",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document addresses the inefficiency in label management within Multicast VPN (MVPN) and EVPN environments where Point-to-Multipoint (P2MP) or Multipoint-to-Multipoint (MP2MP) tunnels carry traffic from multiple VPNs or Broadcast Domains (BDs). Without coordination, ingress routers independently assign upstream-assigned MPLS labels, leading to a potentially large number of labels that egress routers must track—up to the product of ingress routers and VPNs/BDs. The document proposes using provisioned, common labels across all ingress routers to significantly reduce label proliferation. This approach enables consistent label-to-VPN/BD mapping across the network, improving scalability and operational simplicity. The solution applies to both P2MP tunnels and BIER transport, which are treated as equivalent in this context.\n\nKey Concepts: The core idea is replacing dynamic, per-ingress label allocation with a centralized, provisioned label assignment. This requires a new context-specific label space ID extended community to signal label context across routers. The document introduces procedures to ensure that all ingress routers use the same label for a given VPN or BD, eliminating the need for egress routers to maintain per-ingress label mappings. It also extends the model to MP2MP tunnels and segmented tunnel scenarios.\n\nTechnical Details: The document specifies the use of a new extended community attribute called the 'Context-Specific Label Space ID' to identify the label space used for a given VPN or BD. This allows egress routers to correctly interpret upstream-assigned labels without maintaining per-ingress label contexts. Procedures are defined for label allocation, advertisement, and processing during tunnel setup and packet forwarding. The mechanisms are backward compatible and designed to integrate with existing MVPN and EVPN frameworks.\n\nUpdates or Improvements: This document improves the scalability and manageability of MVPN and EVPN deployments by reducing the number of labels that egress routers must track. It eliminates the need for per-ingress label context maintenance, simplifies provisioning, and supports future extensions such as segmented tunnels. It also ensures consistency in label usage across multiple ingress routers, reducing the risk of label conflicts and configuration errors.\n\nPractical Implications: Network operators can deploy this mechanism to reduce control plane overhead and memory usage on egress PE routers, especially in large-scale deployments. It enables more efficient use of MPLS label space, reduces configuration complexity, and supports larger numbers of VPNs and BDs without proportional growth in label tracking. The changes are applicable to both current P2MP-based deployments and newer BIER-based transport solutions.",
+  "abstract": "Purpose and Motivation: This document addresses the inefficiency in label management within Multicast VPN (MVPN) and EVPN environments where Point-to-Multipoint (P2MP) or Multipoint-to-Multipoint (MP2MP) tunnels carry traffic from multiple VPNs or Broadcast Domains (BDs). Without coordination, ingre...",
+  "keywords": [
+    "dcb",
+    "tunnel aggregation"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC9573",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    6514,
+    7432,
+    7582
+  ],
+  "updated_by": []
+}

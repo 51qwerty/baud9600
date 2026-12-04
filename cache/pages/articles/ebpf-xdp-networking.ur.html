@@ -1,0 +1,150 @@
+// BPF map: src IP → drop flag (1 = drop)
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 1024);
+    __type(key, __u32);    // source IPv4 address
+    __type(value, __u32);  // 1 = block
+} blocklist SEC(".maps");
+
+SEC("xdp")
+int xdp_drop_udp(struct xdp_md *ctx) {
+    void *data     = (void *)(long)ctx-&gt;data;
+    void *data_end = (void *)(long)ctx-&gt;data_end;
+
+    // Parse Ethernet header
+    struct ethhdr *eth = data;
+    if ((void *)(eth + 1) &gt; data_end) return XDP_PASS;
+    if (eth-&gt;h_proto != __constant_htons(ETH_P_IP)) return XDP_PASS;
+
+    // Parse IPv4 header
+    struct iphdr *ip = (void *)(eth + 1);
+    if ((void *)(ip + 1) &gt; data_end) return XDP_PASS;
+    if (ip-&gt;protocol != IPPROTO_UDP) return XDP_PASS;
+
+    // Check blocklist map
+    __u32 src = ip-&gt;saddr;
+    __u32 *val = bpf_map_lookup_elem(&amp;blocklist, &amp;src);
+    if (val &amp;&amp; *val == 1) return XDP_DROP;
+
+    return XDP_PASS;
+}
+
+char _license[] SEC("license") = "GPL";</code></pre>
+<div class="callout">
+<strong>حدود کی جانچ پڑتال لازمی ہے۔</strong>eBPF تصدیق کنندہ ایسے پروگراموں کو مسترد کرتا ہے جو میموری سے آگے تک رسائی حاصل کرتے ہیں۔<code>data_end</code>. ہر پوائنٹر ریاضی کے آپریشن کے بعد باؤنڈ چیک ہونا چاہیے ورنہ پروگرام لوڈ نہیں ہوگا۔</div>
+<p>لوڈ کریں اور اس کے ساتھ منسلک کریں۔<code>ip</code>:</p>
+<pre><code># Compile
+clang -O2 -target bpf -c xdp_drop_udp.c -o xdp_drop_udp.o
+
+# Attach to interface (native XDP)
+ip link set eth0 xdp obj xdp_drop_udp.o sec xdp
+
+# Add an IP to the blocklist via bpftool
+bpftool map update name blocklist key 0x01 0x02 0x03 0x04 value 0x01 0x00 0x00 0x00
+
+# Remove XDP program
+ip link set eth0 xdp off</code></pre>
+<h3 id="af-xdp">4. AF_XDP: کرنل بائی پاس</h3>
+<p><code>AF_XDP</code>ایک ساکٹ فیملی ہے جو XDP کے ساتھ مل کر ہے۔<code>XDP_REDIRECT</code>فیصلہ، پیکٹوں کو براہ راست یوزر اسپیس میموری ریجن (UMEM) میں دانا کی شمولیت فی پیکٹ کے بغیر فراہم کرتا ہے۔ یہ DPDK کے کرنل بائی پاس ماڈل کا eBPF ماحولیاتی نظام کا جواب ہے۔</p>
+<p>اہم اجزاء:</p>
+<ul>
+<li><strong>یو ایم ای ایم</strong>: فریموں میں تقسیم شدہ یوزر اسپیس میں رجسٹرڈ میموری کا علاقہ۔ مشترکہ میموری کے ذریعے کرنل اور یوزر اسپیس کے درمیان اشتراک کیا گیا۔</li>
+<li><strong>انگوٹھیاں</strong>: چار لاک فری رِنگز فی ساکٹ: فل (یوزر اسپیس → مفت فریموں کے ساتھ کرنل)، تکمیل (کرنل → یوزر اسپیس TX-ڈون فریمز کے ساتھ)، RX رنگ (کرنل → یوزر اسپیس موصول ہونے والے فریموں کے ساتھ)، TX رنگ (یوزر اسپیس → بھیجنے کے لیے فریموں کے ساتھ کرنل)۔</li>
+<li><strong>زیرو کاپی موڈ</strong>: اگر ڈرائیور اس کی حمایت کرتا ہے، تو فریم بغیر کسی کاپی کے منتقل کیے جاتے ہیں - صرف ایک پوائنٹر ہینڈ آف۔</li>
+</ul>
+<p>AF_XDP DPDK کی آپریشنل پیچیدگی کے بغیر لائن ریٹ پر کسٹم پیکٹ پروسیسنگ کے لیے مثالی ہے (بنیادی استعمال کے لیے کوئی بہت بڑا پیجز، کوئی CPU پننگ کی ضرورت نہیں ہے)۔</p>
+<h3 id="tc-bpf">5. tc BPF: ٹریفک کی تشکیل اور فلٹرنگ</h3>
+<p><code>tc</code>(ٹریفک کنٹرول) بی پی ایف پروگرام اس پر منسلک ہوتے ہیں۔<code>clsact</code>qdisc اور داخل یا خارج ہونے پر چل سکتا ہے۔ XDP کے برعکس، وہ مکمل دیکھتے ہیں۔<code>sk_buff</code>اور ساکٹ میٹا ڈیٹا، VLANs اور ٹنل ہیڈرز تک رسائی حاصل کر سکتے ہیں۔</p>
+<pre><code>// tc_mark.c — Mark packets with DSCP EF (46) for VoIP traffic on port 5060
+#include &lt;linux/bpf.h&gt;
+#include &lt;linux/if_ether.h&gt;
+#include &lt;linux/ip.h&gt;
+#include &lt;linux/udp.h&gt;
+#include &lt;bpf/bpf_helpers.h&gt;
+
+SEC("classifier")
+int tc_mark_voip(struct __sk_buff *skb) {
+    void *data     = (void *)(long)skb-&gt;data;
+    void *data_end = (void *)(long)skb-&gt;data_end;
+
+    struct ethhdr *eth = data;
+    if ((void *)(eth + 1) &gt; data_end) return TC_ACT_OK;
+    if (eth-&gt;h_proto != __constant_htons(ETH_P_IP)) return TC_ACT_OK;
+
+    struct iphdr *ip = (void *)(eth + 1);
+    if ((void *)(ip + 1) &gt; data_end) return TC_ACT_OK;
+    if (ip-&gt;protocol != IPPROTO_UDP) return TC_ACT_OK;
+
+    struct udphdr *udp = (void *)(ip + 1);
+    if ((void *)(udp + 1) &gt; data_end) return TC_ACT_OK;
+
+    // Mark SIP traffic (port 5060) with DSCP EF (46 = 0xB8 in TOS byte)
+    if (udp-&gt;dest == __constant_htons(5060) || udp-&gt;source == __constant_htons(5060)) {
+        // DSCP EF = 46, shifted left 2 bits in TOS field = 184 (0xB8)
+        bpf_skb_store_bytes(skb, offsetof(struct iphdr, tos) + sizeof(struct ethhdr),
+                            &amp;((__u8){184}), 1, BPF_F_RECOMPUTE_CSUM);
+    }
+    return TC_ACT_OK;
+}
+
+char _license[] SEC("license") = "GPL";</code></pre>
+<pre><code># Attach tc BPF program
+tc qdisc add dev eth0 clsact
+tc filter add dev eth0 egress bpf da obj tc_mark.o sec classifier</code></pre>
+<h3 id="rate-limiting">6. eBPF Maps کے ساتھ شرح کی حد بندی</h3>
+<p>eBPF نقشے ریاستی پروسیسنگ کو فعال کرتے ہیں۔ مندرجہ ذیل پیٹرن فی سورس-آئی پی کی شرح کو لاگو کرتا ہے a میں ذخیرہ شدہ ٹوکن بالٹی کا استعمال کرتے ہوئے<code>BPF_MAP_TYPE_LRU_HASH</code>:</p>
+<pre><code>// Conceptual token bucket per source IP — checks tokens, drops if exceeded
+struct ratelimit_entry {
+    __u64 tokens;        // current token count
+    __u64 last_update;   // nanoseconds timestamp
+};
+
+struct {
+    __uint(type, BPF_MAP_TYPE_LRU_HASH);
+    __uint(max_entries, 65536);
+    __type(key, __u32);                     // source IP
+    __type(value, struct ratelimit_entry);
+} rate_map SEC(".maps");
+
+// In XDP program:
+// 1. bpf_ktime_get_ns() — get current time
+// 2. Lookup entry for src IP
+// 3. Refill tokens: tokens += (elapsed_ns / 1e9) * rate_pps
+// 4. If tokens &gt;= 1: decrement and XDP_PASS
+// 5. Else: XDP_DROP</code></pre>
+<h3 id="introspection">7. bpftool &amp; bpftrace Introspection</h3>
+<p>لائیو eBPF پروگراموں کے ساتھ کام کرنے کے لیے دو ضروری ٹولز:</p>
+<pre><code># bpftool — inspect loaded programs and maps
+bpftool prog list                         # list all loaded eBPF programs
+bpftool prog show id 42                   # details for program ID 42
+bpftool prog dump xlated id 42            # disassemble to eBPF bytecode
+bpftool prog dump jited id 42            # dump JIT-compiled native code
+bpftool map list                          # list all BPF maps
+bpftool map dump name blocklist           # dump all entries in map "blocklist"
+bpftool map update name blocklist \
+    key 192 168 1 100 value 1 0 0 0       # add entry (network byte order)</code></pre>
+<pre><code># bpftrace — DTrace-style one-liners for kernel tracing
+# Count XDP drops per second
+bpftrace -e 'tracepoint:xdp:xdp_exception { @drops[args-&gt;action] = count(); } interval:s:1 { print(@drops); clear(@drops); }'
+
+# Trace tcp_retransmit_skb — show retransmit events with comm name
+bpftrace -e 'kprobe:tcp_retransmit_skb { printf("%s retransmit\n", comm); }'
+
+# Histogram of packet sizes on eth0
+bpftrace -e 'tracepoint:net:netif_receive_skb /args-&gt;name == "eth0"/ { @size = hist(args-&gt;len); }'</code></pre>
+<h3 id="vs-dpdk">8. موازنہ: eBPF/XDP بمقابلہ DPDK بمقابلہ RDMA</h3>
+<table>
+<tr><th>فیچر</th><th>eBPF/XDP</th><th>ڈی پی ڈی کے</th><th>آر ڈی ایم اے</th></tr>
+<tr><td>دانا کی شمولیت</td><td>کم سے کم (ڈرائیور میں XDP)</td><td>کوئی نہیں (مکمل بائی پاس)</td><td>کوئی نہیں (RDMA NIC)</td></tr>
+<tr><td>میموری ماڈل</td><td>معیاری + AF_XDP UMEM</td><td>بڑے صفحات درکار ہیں۔</td><td>رجسٹرڈ میموری والے علاقے</td></tr>
+<tr><td>زیادہ سے زیادہ تھرو پٹ</td><td>~100 Gbps مقامی XDP</td><td>&gt;100 جی بی پی ایس</td><td>200+ Gbps (InfiniBand)</td></tr>
+<tr><td>سی پی یو کا استعمال</td><td>کم (واقعہ پر مبنی)</td><td>ہائی (مصروف پول کور)</td><td>صفر کے قریب (آف لوڈ شدہ)</td></tr>
+<tr><td>آپریشن کی پیچیدگی</td><td>کم — معیاری ٹولز</td><td>اعلی - سرشار کور، بڑے صفحات</td><td>اعلی - تانے بانے کا انتظام</td></tr>
+<tr><td>کیس استعمال کریں۔</td><td>DDoS تخفیف، LB، مشاہدہ</td><td>ورچوئل راؤٹرز، این ایف وی، پیکٹ جنرل</td><td>اسٹوریج (NVMe-oF)، HPC MPI</td></tr>
+<tr><td>زبان</td><td>محدود سی / زنگ</td><td>سی/زنگ</td><td>فعل API (C)</td></tr>
+</table>
+<div class="callout">
+<strong>انگوٹھے کا اصول:</strong>eBPF/XDP کے ساتھ شروع کریں - یہ موجودہ کرنل ٹولز کے ساتھ مربوط ہے، کسی خاص ہارڈ ویئر یا بڑے صفحات کی ضرورت نہیں ہے، اور 100 Gbps سے کم اعلی کارکردگی والے نیٹ ورکنگ استعمال کے معاملات کو ہینڈل کرتا ہے۔ DPDK میں تبھی جائیں جب آپ کو سرشار CPU کور کی ضرورت ہو اور آپ کسی بھی کرنل شیڈولنگ اوور ہیڈ کو برداشت نہیں کر سکتے۔</div>
+</div>
+</div>
+</div>

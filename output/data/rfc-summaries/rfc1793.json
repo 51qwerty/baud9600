@@ -1,0 +1,21 @@
+{
+  "num": 1793,
+  "title": "Extending OSPF to Support Demand Circuits",
+  "authors": [
+    "J. Moy"
+  ],
+  "date": "April 1995",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC was created to address the inefficiency of traditional OSPF operation over demand circuits—network links where costs are incurred based on connection duration and data volume, such as ISDN, X.25 SVCs, and dial-up lines. Without modification, OSPF's periodic Hello packets and link-state updates force these circuits to remain continuously connected, leading to unnecessary charges. The goal is to enable OSPF to operate efficiently on such links by suppressing unnecessary traffic when no application data is being transmitted, thereby allowing the underlying data-link connection to be closed during idle periods.\n\nKey Concepts:  \nThe primary concepts introduced are the demand circuit model and the suppression of OSPF Hello and link-state refresh traffic on such links. A demand circuit is identified by a new interface parameter, and OSPF behavior is adjusted to avoid sending periodic Hellos and link-state updates unless there is active application traffic or a need to maintain adjacency. Only point-to-point interfaces fully benefit from this suppression; broadcast and NBMA networks still require periodic Hellos, limiting their ability to close connections.\n\nTechnical Details:  \nOSPF interfaces configured as demand circuits no longer send periodic Hello packets. Instead, Hellos are sent only when necessary—such as during adjacency establishment, route changes, or when application traffic is present. Link-state updates are also suppressed until triggered by topology changes or explicit requests. The protocol maintains adjacency state using a timeout mechanism, and the data-link connection is closed when idle, reopening only when traffic is detected or a timer expires.\n\nUpdates or Obsoletes:  \nThis RFC does not obsolete any prior RFCs but extends and enhances the base OSPF specification defined in RFC 1247 and its subsequent updates. It is fully backward-compatible with RFC 1583 (OSPF version 2) and with extensions such as NSSA (RFC 1587), MOSPF (RFC 1585), and Point-to-Multipoint interfaces (RFC 1790). It introduces a new operational model for OSPF on low-cost or bandwidth-constrained links without altering core OSPF functionality.\n\nPractical Implications and Use Cases:  \nThis enhancement is particularly valuable for cost-sensitive environments like ISDN or dial-up connections where minimizing connect time reduces operational expenses. It enables hybrid networks with both demand and non-demand circuits, allowing flexible design without topological constraints. While point-to-point links achieve maximum savings, the mechanism also supports bandwidth-limited links like slow leased lines, improving efficiency in constrained or intermittent connectivity scenarios.",
+  "abstract": "Purpose and Motivation:  \nThis RFC was created to address the inefficiency of traditional OSPF operation over demand circuits—network links where costs are incurred based on connection duration and data volume, such as ISDN, X.25 SVCs, and dial-up lines. Without modification, OSPF's periodic Hello p...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC1793",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": [
+    3883
+  ]
+}

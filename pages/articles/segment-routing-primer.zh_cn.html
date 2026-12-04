@@ -1,0 +1,123 @@
+
+
+.. 标题：分段路由入门 — SR-MPLS 和 SRv6
+.. slug：段路由引物
+.. 日期: 2026-04-07 12:00:00 世界标准时间
+.. 标签：分段路由、sr-mpls、srv6、mpls、流量工程、网络
+..类别：文章
+..链接：
+.. 描述：分段路由架构、SR-MPLS 标签堆栈、SRv6 SID 和分段路由标头、SR-TE 流量工程以及与 RSVP-TE 比较的实用指南。
+..类型：文本
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>分段路由入门 — SR-MPLS 和 SRv6</h2>
+<p>没有每流状态的源路由：SR 如何替换 RSVP-TE、Node-SID 和 Adj-SID 的作用、SRv6 如何对 IPv6 地址中的指令进行编码，以及 SR-TE 在流量工程中的适用范围。</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="rsvp-problem">1. RSVP-TE 的问题</h3>
+<p>RSVP-TE（资源预留协议——流量工程，<a href="https://www.rfc-editor.org/rfc/rfc3209" target="_blank">RFC 3209</a>）在 MPLS 网络中启用显式路径控制，但引入了显着的操作复杂性：</p>
+<ul>
+<li><strong>每个流状态：</strong>每个 LSP 都需要路径上每个路由器的状态（RSVP PATH 和 RESV 消息）。在具有数千个 LSP 的网络中，中转路由器维护着必须不断刷新的巨大软状态表。</li>
+<li><strong>头端信令：</strong>入口（头端）路由器通过 RSVP 发出路径信号。任何拓扑变化都需要重新发信号，从而产生收敛开销。</li>
+<li><strong>可扩展性：</strong>对于全网状，LSP 的数量随着 O(N²) 的增长而增长，并且每个 LSP 消耗每个传输路由器上的 LFIB 条目。</li>
+<li><strong>快速重新路由复杂性：</strong>RSVP-FRR (RFC 4090) 通过预先计算的绕道或设施旁路隧道来保护 LSP——该功能可以工作，但增加了另一层状态。</li>
+</ul>
+<p>分段路由（<a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>）完全消除了传输节点的每个流状态。源路由器将整个转发路径编码为有序列表<em>段</em>在数据包标头本身中。中转路由器只处理活动段，不需要LSP状态。</p>
+<h3 id="sr-architecture">2.SR架构（RFC 8402）</h3>
+<p>A <em>部分</em>是一条告诉路由器如何转发数据包的指令 - 它可能意味着“转到此节点”、“退出此特定邻接”或“应用此 VPN 查找”。段由段标识符 (SID) 标识。 SID 的有序列表是<em>段列表</em>（或 SID 列表）。活动段在每一跳进行处理；处理完成后，该段将被删除，下一个段将变为活动状态。</p>
+<p>存在两个数据平面实例：</p>
+<ul>
+<li><strong>SR-MPLS</strong>：SID 是 MPLS 标签。段列表是一个标签栈。向后兼容现有 MPLS 硬件。</li>
+<li><strong>SRv6</strong>：SID 是 128 位 IPv6 地址。分段列表携带在分段路由头（SRH，IPv6扩展头）中。 IPv6 原生；无需 MPLS。</li>
+</ul>
+<h3 id="sr-mpls">3. SR-MPLS：Node-SID、Adj-SID 和 SRGB</h3>
+<p>SR-MPLS（<a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>）定义了两种基本的 SID 类型，由 IS-IS 通告（<a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>）或 OSPF（<a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>) 作为 TLV 扩展：</p>
+<table>
+<tr><th>SID类型</th><th>范围</th><th>稳定</th><th>意义</th></tr>
+<tr><td><strong>节点SID</strong></td><td>全球 (SRGB)</td><td>执着的</td><td>“使用最短的 IGP 路径传送到该节点。”每个路由器的每个环回/路由器 ID 都有一个 Node-SID。 SR 域中的所有路由器都必须对该标签进行编程。</td></tr>
+<tr><td><strong>邻接SID</strong>（调整-SID）</td><td>本地（SRLB 或动态）</td><td>短暂的（每个会话）</td><td>“将此特定接口转发给此特定邻居。”用于强制数据包到达特定链路，无论最短路径如何。</td></tr>
+<tr><td><strong>任播SID</strong></td><td>全球的</td><td>执着的</td><td>由一组节点共享（例如，路由反射器或数据中心 PoP 的任播组）。数据包被递送到最近的成员。</td></tr>
+</table>
+<p>这<strong>彩色RGB</strong>（Segment Routing Global Block）是为全局有效的SID保留的标签范围。常见的默认值是 16000–23999（Cisco、Juniper），但它是可配置的。 Node-SID 编码为<em>指数值</em>（例如，索引 100）并通过将索引添加到 SRGB 基数来解析为标签（例如，16000 + 100 = 标签 16100）。所有路由器必须使用相同的 SRGB 才能使全局 SID 保持一致 - 供应商或配置之间的 SGRB 不匹配会导致标签错误。</p>
+<div class="callout warn">
+<strong>Adj-SID 是本地的，并且在重新启动或链路波动后不稳定。</strong>切勿在静态 SR 策略中使用 Adj-SID 或将其保留在操作脚本中。将 Node-SID 用于稳定路径，仅在控制器跟踪当前值的动态计算的 SR-TE 路径中使用 Adj-SID。</div>
+<p><strong>SR-MPLS标签栈示例</strong>— 通过 R3（显式路径点）从 R1 向 R5 发送流量，避免直接 R1→R5 路径：</p>
+<pre>Ingress R1 pushes: [Node-SID(R3)] [Node-SID(R5)]
+  R1→R2: outer label = SID(R3), inner = SID(R5)
+  R2→R3: pops SID(R3) (PHP or explicit-null)
+  R3 sees top label = SID(R5); forwards on shortest path to R5
+  R5 pops SID(R5); delivers to local application</pre>
+<h3 id="srv6">4. SRv6：SID 作为 IPv6 地址</h3>
+<p>SRv6（<a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>）将 SID 编码为 128 位 IPv6 地址，结构如下：</p>
+<pre>| Locator (e.g., /48) | Function (operator-defined, typically 16 bits) | Argument (remaining bits) |</pre>
+<ul>
+<li><strong>定位器</strong>：分配给节点的可路由 IPv6 前缀。中转路由器通常会路由到此前缀。定位器在 IGP 中通告。</li>
+<li><strong>功能</strong>：标识要在 SID 端点执行的特定操作。示例：End（转发到下一个 SID）、End.X（转发出特定邻接）、End.DT4（decap 和 IPv4 表查找 — 用于 IPv4 VPN）、End.DX2（decap 和 L2 交叉连接）。</li>
+<li><strong>争论</strong>：函数的可选附加上下文（例如，熵的流 ID）。</li>
+</ul>
+<p>段列表携带在<strong>性激素释放激素</strong>（分段路由头，<a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>) — IPv6 扩展标头，下一个标头 = 43（路由标头），路由类型 = 4。SRH 包含：</p>
+<ul>
+<li>左段 (SL)：指向活动 SID 的段列表索引</li>
+<li>标签：流分类提示</li>
+<li>Segment List[0..n]：有序的 SID（最后一个 SID 是目的地）</li>
+</ul>
+<p>在每个SR感知节点，如果IPv6目的地与本地SID匹配，则该节点执行SID的函数，递减Segment Left，并在转发之前将Segment List[Segment Left]复制到IPv6 DA中。</p>
+<h3 id="sr-te">5. SR-TE 流量工程</h3>
+<p>SR-TE（<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>— SR 策略架构）将 RSVP-TE LSP 替换为<em>社会责任政策</em>，每个定义为：</p>
+<ul>
+<li><strong>头端</strong>：实例化策略的入口节点</li>
+<li><strong>颜色</strong>：用于将流量（通过 BGP Color 扩展社区）与策略关联的 32 位标识符</li>
+<li><strong>端点</strong>: 目的节点</li>
+<li>一个或多个<strong>候选路径</strong>，每个都有一个加权段列表</li>
+</ul>
+<p>候选路径由头端计算（使用本地 CSPF/PCE）或由集中式 SR-PCE/PCEP 控制器分发（<a href="https://www.rfc-editor.org/rfc/rfc5440" target="_blank">RFC 5440</a>）或 BGP SR 策略（请参阅<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>§8）。这完全消除了 RSVP 信令平面，同时保留了显式路径控制。</p>
+<p><strong>按需下一跳 (ODN)</strong>是一项 SR-TE 功能，当带有特定颜色社区的 BGP 路由到达时，头端会自动实例化 SR 策略，无需预先配置 — 为 VPN 和 CDN 前缀启用自动流量引导。</p>
+<h3 id="comparison">6. SR-MPLS 与 SRv6 与 RSVP-TE</h3>
+<table>
+<tr><th></th><th>SR-MPLS</th><th>SRv6</th><th>RSVP-TE</th></tr>
+<tr><td>数据平面</td><td>MPLS标签栈</td><td>IPv6 + SRH 扩展标头</td><td>MPLS标签栈</td></tr>
+<tr><td>传输时的每个流状态</td><td>没有任何</td><td>没有任何</td><td>是（RSVP 软状态）</td></tr>
+<tr><td>信令协议</td><td>IGP (IS-IS/OSPF) 扩展</td><td>IGP 扩展</td><td>RSVP-TE（路径/RESV）</td></tr>
+<tr><td>硬件兼容性</td><td>任何 MPLS 硬件</td><td>需要支持 SRv6 的 ASIC</td><td>任何 MPLS 硬件</td></tr>
+<tr><td>每个数据包的开销</td><td>每个标签 4 B</td><td>8 + 16n B（具有 n 个 SID 的 SRH）</td><td>0（MPLS标签已在堆栈中）</td></tr>
+<tr><td>VPN支持</td><td>通过 MPLS VPN 标签</td><td>结束.DT4/DT6/DX2 SID功能</td><td>通过 MPLS VPN 标签</td></tr>
+<tr><td>快速改道</td><td>TI-LFA（拓扑无关，无需预配置）</td><td>TI-LFA</td><td>RSVP-FRR（预配置旁路）</td></tr>
+<tr><td>部署成熟度</td><td>广泛应用于 SP/DC</td><td>生长; ASIC 支持仍在成熟</td><td>成熟但衰落</td></tr>
+</table>
+<h3 id="references">参考</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>— 分段路由架构</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>— 使用 MPLS 数据平面进行分段路由</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>— OSPF 分段路由扩展</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>— 用于分段路由的 IS-IS 扩展</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8669" target="_blank">RFC 8669</a>— BGP 的分段路由前缀 SID 扩展</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>— IPv6 分段路由标头 (SRH)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>— IPv6 分段路由 (SRv6) 网络编程</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9252" target="_blank">RFC 9252</a>— 基于 IPv6 分段路由 (SRv6) 的 BGP 覆盖服务</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>— 分段路由策略架构</li>
+<li><a href="https://datatracker.ietf.org/wg/spring/documents/" target="_blank">IETF 春季工作组</a>- NetworkingG 中的源数据包路由（有效的 SR 草案）</li>
+</ul>
+</div>
+</div>
+</div>

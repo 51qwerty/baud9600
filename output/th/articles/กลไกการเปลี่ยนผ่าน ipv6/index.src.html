@@ -1,0 +1,130 @@
+
+
+.. title: การอ้างอิงกลไกการเปลี่ยนผ่าน IPv6
+.. slug: กลไกการเปลี่ยนผ่าน ipv6
+.. วันที่: 07-04-2026 12:00:00 UTC
+.. แท็ก: ipv6, nat64, 464xlat, ds-lite, map-e, 6rd, การเปลี่ยนแปลง, ระบบเครือข่าย
+.. หมวดหมู่: บทความ
+.. ลิงค์:
+.. คำอธิบาย: คู่มือการเปรียบเทียบและการตัดสินใจสำหรับกลไกการเปลี่ยนผ่าน IPv6 — อันดับ 6, DS-Lite, NAT64/DNS64, 464XLAT, MAP-E, MAP-T และ 6to4/Teredo ที่เลิกใช้แล้ว — พร้อมการอ้างอิง RFC
+.. ประเภท: ข้อความ
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+.callout.danger { background: #fde8e8; border-color: #f87171; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-right: 4px; }
+.tag-good { background: #d1fae5; color: #065f46; }
+.tag-deprecated { background: #fee2e2; color: #991b1b; }
+.tag-stateful { background: #dbeafe; color: #1e40af; }
+.tag-stateless { background: #fef3c7; color: #92400e; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>การอ้างอิงกลไกการเปลี่ยน IPv6</h2>
+<p>คู่มือการเปรียบเทียบและการตัดสินใจสำหรับกลไกที่ 6, DS-Lite, NAT64/DNS64, 464XLAT, MAP-E, MAP-T และกลไกที่เลิกใช้แล้ว — พร้อมการอ้างอิง RFC และบริบทการปรับใช้</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="why">1. เหตุใดจึงมีกลไกการเปลี่ยนผ่าน</h3>
+<p>ที่อยู่ IPv4 หมดลงถึงระดับ IANA ในเดือนกุมภาพันธ์ 2554 ตามมาด้วยความเหนื่อยล้าจากแหล่งน้ำอิสระของ RIR (APNIC 2011, RIPE NCC 2012, ARIN 2015, LACNIC 2014, AFRINIC 2021) ขณะนี้ ISP อาศัย NAT (CGN) ระดับผู้ให้บริการเพื่อแบ่งปันที่อยู่ IPv4 เดียวให้กับลูกค้าจำนวนมาก โดยแลกกับความซับซ้อนในการดำเนินงาน ค่าใช้จ่ายในการจัดสรรพอร์ต และการสูญเสียความสามารถในการเข้าถึงจากต้นทางถึงปลายทาง</p>
+<p>วิธีแก้ปัญหาระยะยาวเป็นไปตามธรรมชาติ<strong>สแต็คคู่</strong>หรือเครือข่าย IPv6 เท่านั้น กลไกการเปลี่ยนผ่านคือบริดจ์ที่ช่วยให้เครือข่าย IPv6 เข้าถึงเนื้อหา IPv4 หรือให้บริการ IPv6 ถูกปรับใช้บนโครงสร้างพื้นฐาน IPv4 ในขณะที่ดำเนินการย้ายข้อมูล</p>
+<div class="callout">
+<strong>ตัวเลือกที่ดีที่สุดเมื่อมี:</strong>Native dual-stack — โฮสต์มีทั้ง IPv4 ที่สามารถกำหนดเส้นทางได้ทั่วโลกและที่อยู่ IPv6 ที่กำหนดเส้นทางได้ทั่วโลก และแอปพลิเคชันจะใช้แล้วแต่จำนวนใดจะพร้อมใช้งาน (<a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">อาร์เอฟซี 6555</a>ดวงตาแห่งความสุข) ไม่มีการห่อหุ้ม ไม่มี NAT ไม่มีฮาร์ดแวร์พิเศษ หาก ISP ของคุณเสนอสิ่งนี้ ให้เลือกมากกว่ากลไกการเปลี่ยนแปลงทั้งหมด</div>
+<h3 id="tunnels">2. กลไกอุโมงค์ IPv6-over-IPv4</h3>
+<h4>อันดับที่ 6 — การปรับใช้ IPv6 อย่างรวดเร็ว (<a href="https://www.rfc-editor.org/rfc/rfc5969" target="_blank">อาร์เอฟซี 5969</a>)</h4>
+<p><span class="tag tag-stateless">ไร้สัญชาติ</span> <span class="tag tag-good">ปรับใช้แล้ว</span></p>
+<p>ISP จัดสรรคำนำหน้า /32 หรือสั้นกว่า IPv6 และฝังที่อยู่ IPv4 ของลูกค้าแต่ละรายไว้ในบิตที่ต่ำกว่าเพื่อรับคำนำหน้าลูกค้า /56 หรือ /60 CPE (CE ที่ 6) สรุปแพ็กเก็ต IPv6 ใน IPv4 (โปรโต 41) ที่ส่งถึง BR ที่ 6 ของ ISP (Border Relay) การจราจรขากลับจะแยกส่วนอยู่ที่ BR</p>
+<ul>
+<li><strong>กรณีการใช้งาน:</strong>ISP พร้อมเครือข่ายการเข้าถึง IPv4 ปรับใช้การเชื่อมต่อ IPv6 อย่างรวดเร็ว Free (ฝรั่งเศส) ปรับใช้สิ่งนี้เป็นจำนวนมากในปี 2550 ก่อนที่ RFC จะเผยแพร่</li>
+<li><strong>ข้อจำกัดที่สำคัญ:</strong>ยังคงใช้ IPv4 ในชั้นการเข้าถึง แนะนำโอเวอร์เฮด ~ 20 ไบต์ต่อแพ็กเก็ต</li>
+</ul>
+<h4>อุโมงค์แบบแมนนวล 6in4 (<a href="https://www.rfc-editor.org/rfc/rfc4213" target="_blank">อาร์เอฟซี 4213</a>)</h4>
+<p><span class="tag tag-stateless">ไร้สัญชาติ</span></p>
+<p>อุโมงค์ IPv6-in-IPv4 แบบจุดต่อจุดที่กำหนดค่าด้วยตนเอง (หมายเลขโปรโตคอล 41) ระหว่างจุดปลายคงที่สองจุด ยังคงใช้สำหรับการเชื่อมต่อห้องปฏิบัติการขององค์กรและบริการ TunnelBroker ของ Hurricane Electric</p>
+<h3 id="nat64-dns64">3. NAT64 + DNS64</h3>
+<p><span class="tag tag-stateful">มีสถานะ</span> <span class="tag tag-good">ปรับใช้กันอย่างแพร่หลาย</span></p>
+<p><strong>นท64</strong> (<a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">อาร์เอฟซี 6146</a>) คือเกตเวย์ที่แปลระหว่าง IPv6 และ IPv4 ไคลเอนต์ที่ใช้ IPv6 เท่านั้นจะส่งแพ็กเก็ตไปยังที่อยู่ IPv6 ที่สังเคราะห์ขึ้น (ในส่วนนำหน้า NAT64 โดยทั่วไปคือ 64:ff9b::/96) ที่ฝังที่อยู่ IPv4 ปลายทาง เกตเวย์ NAT64 แปลส่วนหัวและดูแลรักษาตารางเซสชันแบบมีสถานะ</p>
+<p><strong>DNS64</strong> (<a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">อาร์เอฟซี 6147</a>) ทำงานร่วมกับ NAT64: เมื่อไคลเอ็นต์ที่ใช้ IPv6 เท่านั้นสอบถาม DNS สำหรับชื่อที่มีเฉพาะระเบียน A (IPv4) DNS64 จะสังเคราะห์ระเบียน AAAA โดยการฝังที่อยู่ IPv4 ไว้ในคำนำหน้า NAT64 ไคลเอนต์เชื่อมต่อกับที่อยู่สังเคราะห์ซึ่งจะถูกแปลโดย NAT64</p>
+<div class="callout warn">
+<strong>DNS64 ไม่ทำงานกับการตรวจสอบ DNSSEC ที่ไคลเอนต์</strong>บันทึก AAAA สังเคราะห์ไม่สามารถมีลายเซ็น DNSSEC ที่ถูกต้อง แอปพลิเคชันที่ทำการแก้ไข DNS ของตนเอง (เช่น Android ที่มี DNS ส่วนตัว ไคลเอนต์ VPN ส่วนใหญ่) จะข้าม DNS64 และจะไม่สามารถเข้าถึงเซิร์ฟเวอร์ IPv4 เท่านั้นจากเครือข่าย IPv6 เท่านั้นที่ไม่มี 464XLAT</div>
+<h3 id="464xlat">4. 464XLAT</h3>
+<p><span class="tag tag-stateful">สถานะ (PLAT)</span> <span class="tag tag-stateless">ไร้สัญชาติ (CLAT)</span> <span class="tag tag-good">มาตรฐานสำหรับมือถือ/มือถือ</span></p>
+<p>464XLAT (<a href="https://www.rfc-editor.org/rfc/rfc6877" target="_blank">อาร์เอฟซี 6877</a>) แก้ปัญหา DNS64/DNSSEC และยังจัดการแอปที่ฝังตัวอักษร IPv4 อีกด้วย มันมีสององค์ประกอบ:</p>
+<ul>
+<li><strong>กลาท</strong>(นักแปลฝั่งลูกค้า): ทำงานบนอุปกรณ์ (โทรศัพท์ เราเตอร์) สังเคราะห์พื้นที่ที่อยู่ IPv4 ส่วนตัว สกัดกั้นการรับส่งข้อมูล IPv4 จากระบบปฏิบัติการ และแปลเป็น IPv6 โดยใช้คำนำหน้า NAT64 เป็นปลายทาง การแปลไม่มีสถานะ (การแมป RFC 6145/RFC 7915 IVI)</li>
+<li><strong>พลัท</strong>(นักแปลฝั่งผู้ให้บริการ): เกตเวย์ NAT64 ของ ISP รับแพ็กเก็ต IPv6 ที่แปลแล้วจาก CLAT และแปลกลับเป็น IPv4 เพื่อเข้าถึงอินเทอร์เน็ต IPv4 จริง</li>
+</ul>
+<p>ผลลัพธ์สุทธิ: แอปที่ทำงานบนอุปกรณ์เห็นอินเทอร์เฟซ IPv4 จริง การเชื่อมต่อตามตัวอักษร IPv4 ใช้งานได้ DNSSEC ทำงาน นี่คือรุ่นมาตรฐานสำหรับเครือข่ายมือถือ LTE/5G ที่ใช้ IPv6 เท่านั้น (T-Mobile US, ผู้ให้บริการในสหภาพยุโรปหลายราย)</p>
+<p>CLAT ค้นพบคำนำหน้า NAT64 ผ่าน DNS (<a href="https://www.rfc-editor.org/rfc/rfc7050" target="_blank">อาร์เอฟซี 7050</a>: การสอบถาม ipv4only.arpa) หรือผ่านตัวเลือก RA (<a href="https://www.rfc-editor.org/rfc/rfc8781" target="_blank">อาร์เอฟซี 8781</a>ตัวเลือก PREF64)</p>
+<h3 id="ds-lite">5. DS-Lite — Dual-Stack Lite</h3>
+<p><span class="tag tag-stateful">รัฐ (AFTR)</span> <span class="tag tag-good">ทั่วไปในบรอดแบนด์</span></p>
+<p>ดีเอส-ไลท์ (<a href="https://www.rfc-editor.org/rfc/rfc6333" target="_blank">อาร์เอฟซี 6333</a>) ได้รับการออกแบบมาสำหรับ ISP ที่มีเครือข่ายการเข้าถึง IPv6 ซึ่งยังคงต้องให้บริการ IPv4 แก่ลูกค้า CPE ได้รับที่อยู่ IPv6 ดั้งเดิม แต่ไม่มี IPv4 สาธารณะ การรับส่งข้อมูล IPv4 จาก LAN ของลูกค้าถูกห่อหุ้มไว้ใน IPv6 (องค์ประกอบ B4 ใน CPE) และส่งไปยัง Address Family Transition Router (AFTR) ของ ISP</p>
+<p>AFTR แยกส่วนและดำเนินการ CGN (NAT ระดับผู้ให้บริการ) จากพูล IPv4 ที่ใช้ร่วมกัน เซสชัน IPv4 ได้รับการติดตามที่ AFTR เนื่องจากไม่มี IPv4 ใน access loop ISP จึงบันทึกที่อยู่ IPv4 เนื่องจากเครือข่ายการเข้าถึงเป็น IPv6 ดั้งเดิม การรับส่งข้อมูล IPv6 จึงเป็นเส้นทางที่รวดเร็วโดยไม่ต้องแปล</p>
+<ul>
+<li><strong>กรณีการใช้งาน:</strong>ผู้ให้บริการเคเบิล/DSL ของยุโรป (KPN, Swisscom และอื่นๆ)</li>
+<li><strong>ข้อจำกัดที่สำคัญ:</strong>ประสิทธิภาพของ IPv4 ขึ้นอยู่กับความจุ AFTR การจัดสรรพอร์ตต่อสมาชิกจำกัดการเชื่อมต่อพร้อมกันสูงสุด</li>
+</ul>
+<h3 id="map">6. MAP-E และ MAP-T</h3>
+<p><span class="tag tag-stateless">ไร้สัญชาติ</span> <span class="tag tag-good">การใช้งานที่เพิ่มขึ้น</span></p>
+<p>การแมปที่อยู่และพอร์ต (MAP) เป็นเฟรมเวิร์กการแปล/การห่อหุ้มแบบไร้สถานะที่กำจัดตารางเซสชัน CGN โดยการดึงที่อยู่ IPv4 ของลูกค้าแต่ละรายและช่วงพอร์ตทางคณิตศาสตร์จากคำนำหน้า IPv6 ไม่มีสถานะต่อเซสชันที่ Border Relay — อาจเป็นเราเตอร์แบบธรรมดาหรือแม้แต่ฟังก์ชันไลน์การ์ดก็ได้</p>
+<ul>
+<li><strong>แผนที่-E</strong> (<a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">อาร์เอฟซี 7597</a>): สรุป IPv4 ใน IPv6 CPE (MAP-E CE) ห่อหุ้มแพ็กเก็ต IPv4 ใน IPv6; BR สลายตัว ไร้สัญชาติ</li>
+<li><strong>แมป-ที</strong> (<a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">อาร์เอฟซี 7599</a>): แปล IPv4 เป็น IPv6 (และย้อนกลับ) โดยใช้กฎการแมปที่อยู่+พอร์ต ไม่มีค่าใช้จ่ายในการห่อหุ้ม — มีการแปลส่วนหัวแล้ว</li>
+</ul>
+<p>MAP ได้รับความนิยมเพิ่มมากขึ้นในการปรับใช้ DOCSIS 3.1 และ PON โดยที่ BR สถานะเป็นศูนย์นั้นน่าดึงดูดสำหรับการปรับขนาด ต้องมีการวางแผนช่วงพอร์ตอย่างระมัดระวัง: CE แต่ละตัวได้รับช่วงพอร์ตที่จำกัด (เช่น 1024–2047 จากทั้งหมด 65536 พอร์ต) ซึ่งได้มาจากคำนำหน้า IPv6 /56</p>
+<h3 id="deprecated">7. กลไกที่เลิกใช้แล้ว — ห้ามใช้</h3>
+<div class="callout danger">
+<strong>6to4 และ Teredo เลิกใช้อย่างเป็นทางการแล้ว อย่าปรับใช้หรือเปิดใช้งาน</strong>
+</div>
+<ul>
+<li><strong>6to4</strong> (<a href="https://www.rfc-editor.org/rfc/rfc3056" target="_blank">อาร์เอฟซี 3056</a>เลิกใช้แล้วโดย<a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">อาร์เอฟซี 7526</a>): ใช้คำนำหน้ารีเลย์ anycast 192.88.99.0/24 ไม่น่าเชื่อถือเนื่องจากการดำเนินการถ่ายทอดคาสต์ที่ไม่สอดคล้องกัน ใช้งานไม่ได้หลัง NAT และถูกละทิ้งโดยผู้จำหน่ายระบบปฏิบัติการรายใหญ่</li>
+<li><strong>เทเรโด</strong> (<a href="https://www.rfc-editor.org/rfc/rfc4380" target="_blank">อาร์เอฟซี 4380</a>): ช่องทาง IPv6 ที่ใช้ UDP สำหรับการแวะผ่าน NAT ปิดใช้งานตามค่าเริ่มต้นใน Windows ตั้งแต่ Vista SP1 และ Server 2008 ไม่แนะนำอีกต่อไป ข้อกังวลด้านความปลอดภัย (การรับส่งข้อมูลแบบทันเนลจะข้ามไฟร์วอลล์ IPv6 ที่ไม่ได้ตรวจสอบ Teredo)</li>
+</ul>
+<h3 id="comparison">8. ตารางเปรียบเทียบ</h3>
+<table>
+<tr><th>กลไก</th><th>การเข้าถึงเครือข่าย</th><th>IPv4 สำหรับลูกค้า?</th><th>รัฐ?</th><th>ค่าโสหุ้ย</th><th>ดีที่สุดสำหรับ</th></tr>
+<tr><td>Dual-Stack</td><td>IPv4 + IPv6</td><td>ใช่ (เจ้าของภาษา)</td><td>เลขที่</td><td>ไม่มี</td><td>ที่ต้องการทุกที่</td></tr>
+<tr><td>6</td><td>IPv4</td><td>ไม่ (IPv6 ผ่านทันเนล)</td><td>เลขที่</td><td>20B/แพ็ก</td><td>ISP ปรับใช้ IPv6 ผ่านการเข้าถึง IPv4</td></tr>
+<tr><td>ดีเอส-ไลท์</td><td>IPv6</td><td>ใช่ (AFTR CGN)</td><td>ใช่ (หลัง)</td><td>40B/แพ็ก</td><td>บรอดแบนด์; ISP ต้องการการเข้าถึง IPv6 + บริการ IPv4</td></tr>
+<tr><td>NAT64 + DNS64</td><td>IPv6 เท่านั้น</td><td>ผ่านการแปล</td><td>ใช่ (NAT64)</td><td>ไม่มี</td><td>เครือข่าย IPv6 เท่านั้นที่เข้าถึงอินเทอร์เน็ต IPv4</td></tr>
+<tr><td>464XLAT</td><td>IPv6 เท่านั้น</td><td>ใช่ (CLAT บนอุปกรณ์)</td><td>ใช่ (PLAT/NAT64)</td><td>ไม่มี</td><td>มือถือ/มือถือ IPv6 เท่านั้น; แอพที่ต้องการซ็อกเก็ต IPv4</td></tr>
+<tr><td>แผนที่-E</td><td>IPv6</td><td>ใช่ (ไร้สัญชาติ)</td><td>เลขที่</td><td>40B/แพ็ก</td><td>ปรับขนาดการใช้งาน CPE; BR สถานะเป็นศูนย์</td></tr>
+<tr><td>แมป-ที</td><td>IPv6</td><td>ใช่ (ไร้สัญชาติ)</td><td>เลขที่</td><td>ไม่มี (แปล)</td><td>เช่นเดียวกับ MAP-E แต่ไม่มีค่าใช้จ่ายแบบห่อหุ้ม</td></tr>
+<tr><td>6to4</td><td>IPv4</td><td>เลขที่</td><td>เลขที่</td><td>20B/แพ็ก</td><td><strong>เลิกใช้แล้ว - ห้ามใช้</strong></td></tr>
+<tr><td>เทเรโด</td><td>IPv4 (หลัง NAT)</td><td>เลขที่</td><td>เลขที่</td><td>8B/pkt UDP</td><td><strong>เลิกใช้แล้ว - ห้ามใช้</strong></td></tr>
+</table>
+<h3 id="references">อ้างอิง</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">อาร์เอฟซี 6555</a>— Happy Eyeballs: ความสำเร็จกับโฮสต์ Dual-Stack</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc4213" target="_blank">อาร์เอฟซี 4213</a>— กลไกการเปลี่ยนแปลงขั้นพื้นฐานสำหรับโฮสต์และเราเตอร์ IPv6 (6in4)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5969" target="_blank">อาร์เอฟซี 5969</a>— การปรับใช้ IPv6 อย่างรวดเร็วบนโครงสร้างพื้นฐาน IPv4 (อันดับที่ 6)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">อาร์เอฟซี 6146</a>— Stateful NAT64: ที่อยู่เครือข่ายและการแปลโปรโตคอลจากไคลเอนต์ IPv6 ไปยังเซิร์ฟเวอร์ IPv4</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">อาร์เอฟซี 6147</a>— DNS64: ส่วนขยาย DNS สำหรับการแปลที่อยู่เครือข่ายจากไคลเอนต์ IPv6 ไปยังเซิร์ฟเวอร์ IPv4</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6333" target="_blank">อาร์เอฟซี 6333</a>— การปรับใช้บรอดแบนด์ Dual-Stack Lite หลังจาก IPv4 หมดลง</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6877" target="_blank">อาร์เอฟซี 6877</a>— 464XLAT: การผสมผสานระหว่างการแปลแบบมีสถานะและไร้สัญชาติ</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7050" target="_blank">อาร์เอฟซี 7050</a>— การค้นพบคำนำหน้า IPv6 ใช้สำหรับการสังเคราะห์ที่อยู่ IPv6 (การค้นพบคำนำหน้า NAT64 ผ่าน ipv4only.arpa)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">อาร์เอฟซี 7526</a>— การเลิกใช้คำนำหน้า Anycast สำหรับเราเตอร์รีเลย์ 6to4</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">อาร์เอฟซี 7597</a>— การทำแผนที่ที่อยู่และพอร์ตด้วยการห่อหุ้ม (MAP-E)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">อาร์เอฟซี 7599</a>— การทำแผนที่ที่อยู่และพอร์ตโดยใช้การแปล (MAP-T)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8781" target="_blank">อาร์เอฟซี 8781</a>— ค้นพบ PREF64 ในโฆษณาเราเตอร์</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8585" target="_blank">อาร์เอฟซี 8585</a>— ข้อกำหนดสำหรับเราเตอร์ IPv6 Customer Edge เพื่อรองรับ IPv4-as-a-Service</li>
+</ul>
+</div>
+</div>
+</div>

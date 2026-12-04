@@ -1,0 +1,21 @@
+{
+  "num": 8061,
+  "title": "This document describes a mechanism for encrypting traffic encapsulated using the Locator/ID Separation Protocol (LISP). The design describes how key exchange is achieved using existing LISP control-plane mechanisms as well as how to secure the LISP data plane from third-party surveillance attacks.",
+  "authors": [
+    "D. Farinacci",
+    "B. Weis",
+    "Cisco Systems"
+  ],
+  "date": "February 2017",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation:  \nThis RFC introduces a mechanism to provide confidentiality for data plane traffic in the Locator/ID Separation Protocol (LISP) by encrypting encapsulated packets between ITRs and ETRs. It was created to address the lack of privacy in LISP-encapsulated traffic, where payloads remain unencrypted and vulnerable to third-party surveillance. The goal is to enable secure, scalable, and efficient encryption without requiring external infrastructure like a PKI or centralized key management.\n\nKey Concepts:  \nThe core concept is bidirectional key exchange using existing LISP control-plane messages—Map-Request and Map-Reply—to establish shared secrets between ITRs and ETRs. It employs symmetric keying with key identifiers in the LISP header to enable fast, unidirectional encryption and rekeying. The design supports multiple cipher suites for future algorithm updates and includes authenticated encryption with integrity protection to prevent tampering.\n\nTechnical Details:  \nWhen an ITR initiates a Map-Request to discover an ETR’s RLOC, the ETR responds with a Map-Reply containing cryptographic material that allows the ITR to compute three distinct shared secrets. The ITR selects one key based on a key-id included in the LISP header before encrypting the payload. The ETR uses the same key-id to identify and decrypt the received packet. Return traffic follows the same process with potentially different keys, supporting asymmetric paths and dynamic rekeying when needed.\n\nUpdates/Improvements:  \nThis RFC does not obsolete any prior documents but extends the LISP architecture by adding confidentiality to the data plane. It enhances RFC 6830 by introducing a lightweight, secure key exchange mechanism that leverages existing control-plane flows, avoiding the need for additional infrastructure and reducing latency overhead.\n\nPractical Implications and Use Cases:  \nThis mechanism is ideal for enterprise and service provider deployments where LISP is used to enable multi-homing, mobility, or traffic engineering, and where data privacy is critical. It enables secure inter-site communication without requiring external key management systems, making it suitable for environments with strict security policies or compliance requirements.",
+  "abstract": "Purpose and Motivation:  \nThis RFC introduces a mechanism to provide confidentiality for data plane traffic in the Locator/ID Separation Protocol (LISP) by encrypting encapsulated packets between ITRs and ETRs. It was created to address the lack of privacy in LISP-encapsulated traffic, where payload...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC8061",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

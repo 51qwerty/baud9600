@@ -1,0 +1,34 @@
+{
+  "num": 9040,
+  "title": "TCP Control Block Interdependence",
+  "authors": [
+    "Joe Touch",
+    "Michael Welzl",
+    "Safiqul Islam"
+  ],
+  "date": "07 2021",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation: This memo provides updated guidance to TCP implementers on sharing TCP Control Block (TCB) state among concurrent or consecutive connections, aiming to improve connection convergence to steady-state operation without affecting interoperability. It replaces and updates RFC 2140's discussion on TCB state sharing, focusing specifically on TCB initialization and its impact on transient performance, particularly for short-lived and simultaneous connections typical in web applications.\n\nKey Concepts: The document introduces two mechanisms for TCB interdependence—Temporal Sharing and Ensemble Sharing—both of which enable the reuse of path and congestion control information across connections to the same host-pair. It emphasizes that shared state includes parameters like cwnd, RTT, PMTU, MMS, and rwnd, but excludes receiver window (rwnd) and ISN. The approach assumes consistent path properties across connections sharing the same host-pair.\n\nTechnical Details: TCB interdependence is implemented via a cache of path and congestion information, updated during connection establishment and termination. Temporal Sharing reuses information from recently closed connections, while Ensemble Sharing uses information from concurrent connections. The document discusses limitations, including issues with path diversity, state dependence, and sharing based on IP address alone. It also covers implications for protocol layering and applicability to other transport protocols like SCTP, DCCP, and Multipath TCP.\n\nUpdates or Improvements: This document supersedes RFC 2140, offering a more comprehensive and updated treatment of TCB state sharing. It clarifies the scope of sharing, addresses known issues with prior approaches, and includes new insights on implementation and performance. It also introduces an algorithm for automating the initial window (IW) over long timescales, based on historical feedback.\n\nPractical Implications: Implementers can use TCB interdependence to improve transient performance, especially in high-concurrency environments. However, care must be taken to avoid incorrect assumptions about path consistency. The guidance helps balance performance gains with correctness, ensuring that shared state does not degrade behavior. The recommendations apply broadly across transport protocols with congestion state.",
+  "abstract": "Purpose and Motivation: This memo provides updated guidance to TCP implementers on sharing TCP Control Block (TCB) state among concurrent or consecutive connections, aiming to improve connection convergence to steady-state operation without affecting interoperability. It replaces and updates RFC 214...",
+  "keywords": [
+    "TCP",
+    "TCP Control Block",
+    "TCB interdependence",
+    "state sharing",
+    "congestion control",
+    "initial window",
+    "transient performance",
+    "path MTU",
+    "round-trip time",
+    "convergence"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC9040",
+  "obsoletes": [
+    2140
+  ],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

@@ -1,0 +1,21 @@
+{
+  "num": 4373,
+  "title": "Lightweight Directory Access Protocol (LDAP) Bulk Update/Replication Protocol (LBURP)",
+  "authors": [
+    "R. Harrison",
+    "J. Sermersheim",
+    "Y. Dong"
+  ],
+  "date": "January 2006",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation:  \nThe LBURP protocol was developed to address the inefficiency of performing large-scale directory updates using standard LDAP operations. Traditional LDAP requires sequential, synchronous processing of individual update operations, which leads to high latency and network overhead when handling bulk updates. LBURP enables clients to submit multiple update operations in a single, efficiently framed sequence, allowing asynchronous transmission while preserving order and enabling server-side optimizations for large-scale data changes.\n\nKey Concepts:  \nLBURP introduces two LDAP extended operations—Begin Bulk Update and End Bulk Update—that frame a sequence of standard LDAP update operations such as Add, Modify, and Delete. These operations are grouped within a single message exchange, signaling to the server that the enclosed updates are logically related and must be processed in a specific order. The server can then optimize its internal processing by batching operations, reducing transaction overhead and improving throughput.\n\nTechnical Details:  \nThe client initiates a bulk update by sending a Begin Bulk Update extended request, followed by one or more LDAP update operations. These operations are transmitted asynchronously, but the server maintains their order during processing. The client concludes the sequence with an End Bulk Update request, which signals completion. The server processes all operations in the sequence atomically or in strict order, ensuring consistency and integrity of the directory state.\n\nUpdates or Obsoletes:  \nRFC 4373 does not obsolete any previous RFCs. It is an informational document that supplements the core LDAP specification (RFC 2251) by introducing a new protocol extension for bulk operations. It does not modify or replace existing LDAP functionality but provides a framework for efficient bulk updates without requiring changes to standard LDAP operations.\n\nPractical Implications and Use Cases:  \nLBURP is particularly useful in directory synchronization, data migration, and large-scale provisioning scenarios where thousands of entries need to be modified or inserted. It reduces round-trip overhead, improves client throughput, and allows servers to manage bulk updates more efficiently. This makes it ideal for enterprise directory systems that must handle frequent, large-scale changes with minimal performance impact.",
+  "abstract": "Purpose and Motivation:  \nThe LBURP protocol was developed to address the inefficiency of performing large-scale directory updates using standard LDAP operations. Traditional LDAP requires sequential, synchronous processing of individual update operations, which leads to high latency and network ove...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC4373",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

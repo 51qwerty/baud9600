@@ -1,0 +1,25 @@
+{
+  "num": 9840,
+  "title": "rLEDBAT: Receiver-Driven Low Extra Delay Background Transport for TCP",
+  "authors": [
+    "Marcelo Bagnulo",
+    "Alberto García-Martínez",
+    "Gabriel Montenegro",
+    "Praveen Balasubramanian"
+  ],
+  "date": "09 2025",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation: This document introduces rLEDBAT, a receiver-driven congestion control mechanism for TCP that enables the execution of a less-than-best-effort (LBE) delay-based congestion control algorithm—such as LEDBAT or LEDBAT++—at the receiver end. The motivation is to support new deployment models and use cases, particularly in content delivery networks (CDNs) and file distribution scenarios, where the receiver can dynamically adjust the receive window to manage congestion without relying solely on the sender. This approach allows for more efficient and responsive background traffic control, especially in environments with competing traffic.\n\nKey Concepts: rLEDBAT operates by having the receiver monitor round-trip time (RTT) and one-way delay to estimate queuing delay. It uses this information to adjust the receive window (RCV.WND) to maintain low extra delay while ensuring fairness and avoiding window shrinking. The algorithm incorporates mechanisms for detecting retransmissions, measuring delays, and adjusting the window based on queuing delay relative to a baseline. It is designed to work with standard TCP flow control and can coexist with other congestion control algorithms.\n\nTechnical Details: The core of rLEDBAT lies in two procedures: one executed when a packet is received (Figure 2), which calculates the receive window (RLWND) based on queuing delay (qd) compared to a target (T), and another when a packet is sent (Figure 3), which ensures the window does not shrink unexpectedly. The algorithm uses filtered RTT and base RTT values derived from historical measurements to estimate queuing delay. It applies multiplicative decrease on retransmission detection and additive increase when queuing delay is below target. The final receive window is clamped to the flow control window (fcwnd).\n\nUpdates or Improvements: rLEDBAT improves upon traditional sender-based congestion control by shifting control to the receiver, enabling more responsive and accurate delay-based adaptation. It addresses limitations of earlier LBE algorithms like LEDBAT by incorporating receiver-side feedback, reducing the risk of window shrinking, and enabling better fairness through periodic slowdowns and RTT-based queuing delay estimation. It also supports TCP-specific enhancements found in LEDBAT++.\n\nPractical Implications: rLEDBAT enables new deployment models in CDNs, software updates, and background data transfers, where efficient use of network capacity with minimal delay impact is crucial. It allows receivers to adapt congestion control behavior dynamically, improving overall network efficiency and fairness. However, as an experimental protocol, it is not intended for production deployment and requires further evaluation and testing in real-world environments.",
+  "abstract": "Purpose and Motivation: This document introduces rLEDBAT, a receiver-driven congestion control mechanism for TCP that enables the execution of a less-than-best-effort (LBE) delay-based congestion control algorithm—such as LEDBAT or LEDBAT++—at the receiver end. The motivation is to support new deplo...",
+  "keywords": [
+    "congestion control",
+    "scavenger/less-than-best-effort traffic"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC9840",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

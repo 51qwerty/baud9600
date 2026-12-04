@@ -1,0 +1,686 @@
+# Check NIC ring buffer sizes
+ethtool -g eth0
+
+# Monitor socket buffer usage
+ss -tm
+
+# Check for TCP zero window events
+tcpdump -i any 'tcp[tcpflags] &amp; tcp-push != 0' -vv
+
+# Check network statistics for buffer issues
+netstat -s | grep -i "buffer\|queue\|drop"
+</pre>
+<h3>Diagnostika systému Windows</h3>
+<pre>
+# Check TCP parameters
+netsh interface tcp show global
+
+# View network adapter buffer settings
+Get-NetAdapterAdvancedProperty -Name "Ethernet" | Where-Object {$_.DisplayName -like "*buffer*"}
+
+# Monitor TCP statistics
+netstat -s -p tcp
+
+# Check receive window auto-tuning
+netsh interface tcp show global | findstr "Receive Window"
+</pre>
+<h3>Diagnostika macOS</h3>
+<pre>
+# Check current buffer settings
+sysctl kern.ipc.maxsockbuf
+sysctl net.inet.tcp.sendspace
+sysctl net.inet.tcp.recvspace
+
+# View network statistics
+netstat -s -p tcp
+
+# Monitor socket buffers
+netstat -an -p tcp
+</pre>
+</div>
+<h2>Ladenie vyrovnávacej pamäte Linuxu</h2>
+<div class="os-section">
+<h3>Staršie nastavenia systému Linux (približne 2009)</h3>
+<table class="buffer-table">
+<tr>
+<th>Parameter</th>
+<th>Staršia hodnota (2009)</th>
+<th>Popis</th>
+</tr>
+<tr>
+<td>net.core.rmem_default</td>
+<td>124928 (122 kB)</td>
+<td>Predvolená veľkosť vyrovnávacej pamäte prijímacieho soketu</td>
+</tr>
+<tr>
+<td>net.core.rmem_max</td>
+<td>131071 (128 kB)</td>
+<td>Maximálna veľkosť vyrovnávacej pamäte prijímacieho soketu</td>
+</tr>
+<tr>
+<td>net.core.wmem_default</td>
+<td>124928 (122 kB)</td>
+<td>Predvolená veľkosť vyrovnávacej pamäte odosielacieho soketu</td>
+</tr>
+<tr>
+<td>net.core.wmem_max</td>
+<td>131071 (128 kB)</td>
+<td>Maximálna veľkosť vyrovnávacej pamäte odosielacieho soketu</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_rmem</td>
+<td>4096 87380 174760</td>
+<td>TCP prijímacia vyrovnávacia pamäť: min, predvolená, max (v bajtoch)</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_wmem</td>
+<td>4096 16384 131072</td>
+<td>TCP odosielacia vyrovnávacia pamäť: min, predvolená, max (v bajtoch)</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_mem</td>
+<td>196608 262144 393216</td>
+<td>Pamäťové stránky TCP: nízky, tlak, vysoký</td>
+</tr>
+<tr>
+<td>net.core.netdev_max_backlog</td>
+<td>1000</td>
+<td>Maximálny počet paketov vo vstupnej fronte</td>
+</tr>
+<tr>
+<td>net.core.optmem_max</td>
+<td>10240 (10 kB)</td>
+<td>Maximálna veľkosť pomocnej vyrovnávacej pamäte na zásuvku</td>
+</tr>
+</table>
+<h3>Aktuálne nastavenia systému Linux (2025 – 2026)</h3>
+<table class="buffer-table">
+<tr>
+<th>Parameter</th>
+<th>Aktuálna odporúčaná hodnota</th>
+<th>Popis</th>
+</tr>
+<tr>
+<td>net.core.rmem_default</td>
+<td>16777216 (16 MB)</td>
+<td>Predvolená veľkosť vyrovnávacej pamäte prijímacieho soketu</td>
+</tr>
+<tr>
+<td>net.core.rmem_max</td>
+<td>134217728 (128 MB)</td>
+<td>Maximálna veľkosť vyrovnávacej pamäte prijímacieho soketu</td>
+</tr>
+<tr>
+<td>net.core.wmem_default</td>
+<td>16777216 (16 MB)</td>
+<td>Predvolená veľkosť vyrovnávacej pamäte odosielacieho soketu</td>
+</tr>
+<tr>
+<td>net.core.wmem_max</td>
+<td>134217728 (128 MB)</td>
+<td>Maximálna veľkosť vyrovnávacej pamäte odosielacieho soketu</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_rmem</td>
+<td>4096 87380 134217728</td>
+<td>TCP prijímacia vyrovnávacia pamäť: min, predvolená, max (128 MB max)</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_wmem</td>
+<td>4096 65536 134217728</td>
+<td>TCP odosielacia vyrovnávacia pamäť: min, predvolená, max (128 MB max)</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_mem</td>
+<td>8388608 12582912 16777216</td>
+<td>Pamäťové stránky TCP: nízky, tlak, vysoký (64 GB systém)</td>
+</tr>
+<tr>
+<td>net.core.netdev_max_backlog</td>
+<td>250000</td>
+<td>Maximálny počet paketov vo vstupnej fronte (10GbE+)</td>
+</tr>
+<tr>
+<td>net.core.optmem_max</td>
+<td>65536 (64 kB)</td>
+<td>Maximálna veľkosť pomocnej vyrovnávacej pamäte na zásuvku</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_congestion_control</td>
+<td>bbr</td>
+<td>Použiť kontrolu preťaženia BBR (algoritmus Google)</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_window_scaling</td>
+<td>1</td>
+<td>Povoliť zmenu mierky okna TCP (RFC 1323)</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_timestamps</td>
+<td>1</td>
+<td>Povoľte časové pečiatky TCP pre lepší odhad RTT</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_sack</td>
+<td>1</td>
+<td>Povoliť selektívne potvrdenie</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_no_metrics_save</td>
+<td>1</td>
+<td>Zakázať ukladanie metrík TCP do vyrovnávacej pamäte</td>
+</tr>
+</table>
+<h3>Konfiguračná aplikácia pre Linux</h3>
+<p>Pridajte tieto nastavenia do<code>/etc/sysctl.conf</code>alebo vytvorte nový súbor<code>/etc/sysctl.d/99-network-tuning.conf</code>:</p>
+<pre>
+# Network Buffer Tuning for High-Performance Applications
+# Optimized for 10GbE+ networks with RTT up to 300ms
+
+# Core socket buffer settings
+net.core.rmem_default = 16777216
+net.core.rmem_max = 134217728
+net.core.wmem_default = 16777216
+net.core.wmem_max = 134217728
+
+# TCP buffer settings
+net.ipv4.tcp_rmem = 4096 87380 134217728
+net.ipv4.tcp_wmem = 4096 65536 134217728
+net.ipv4.tcp_mem = 8388608 12582912 16777216
+
+# Device buffer settings
+net.core.netdev_max_backlog = 250000
+net.core.netdev_budget = 50000
+net.core.netdev_budget_usecs = 5000
+net.core.optmem_max = 65536
+
+# TCP optimizations
+net.ipv4.tcp_congestion_control = bbr
+net.ipv4.tcp_window_scaling = 1
+net.ipv4.tcp_timestamps = 1
+net.ipv4.tcp_sack = 1
+net.ipv4.tcp_no_metrics_save = 1
+net.ipv4.tcp_moderate_rcvbuf = 1
+
+# Apply with: sysctl -p /etc/sysctl.d/99-network-tuning.conf
+</pre>
+<h3>NIC Ring Buffer Tuning</h3>
+<pre>
+# Check current ring buffer sizes
+ethtool -g eth0
+
+# Set maximum ring buffer sizes (adjust based on NIC capabilities)
+ethtool -G eth0 rx 4096 tx 4096
+
+# Make persistent by adding to /etc/network/interfaces or systemd service
+</pre>
+<div class="warning-box">
+<strong>Kritické varovanie – spotreba pamäte:</strong>Hodnoty tcp_mem sú na stránkach pamäte (zvyčajne 4 kB). Veľké veľkosti vyrovnávacej pamäte môžu spôsobiť silný tlak na pamäť:<ul>
+<li><strong>Pamäť na pripojenie:</strong>Každé pripojenie môže použiť až rmem_max + wmem_max (256 MB so 128 MB vyrovnávacej pamäte)</li>
+<li><strong>Celkový vplyv na systém:</strong>1 000 pripojení × 256 MB = potenciálne využitie 256 GB</li>
+<li><strong>Bezpečný odhad:</strong>Maximálny počet súbežných pripojení × 256 MB by nemal presiahnuť 50 % systémovej pamäte RAM</li>
+<li><strong>Príklad:</strong>Server s kapacitou 64 GB by mal obmedziť maximálny počet pripojení na ~ 125 súbežných pripojení s vysokou priepustnosťou so 128 MB vyrovnávacej pamäte</li>
+<li><strong>Odporúčanie pre servery s &lt;16 GB RAM:</strong>Znížte vyrovnávacie pamäte na maximálne 16-32 MB a upravte tcp_mem proporcionálne</li>
+</ul>
+</div>
+</div>
+<h2>Ladenie vyrovnávacej pamäte systému Windows</h2>
+<div class="os-section">
+<h3>Staršie nastavenia systému Windows (približne 2009 – Windows Vista/7/Server 2008)</h3>
+<table class="buffer-table">
+<tr>
+<th>Parameter</th>
+<th>Staršia hodnota (2009)</th>
+<th>Poloha</th>
+</tr>
+<tr>
+<td>TcpWindowSize</td>
+<td>65535 (64 kB)</td>
+<td>Register: HKLM\System\CurrentControlSet\Services\Tcpip\Parameters</td>
+</tr>
+<tr>
+<td>Tcp1323Opts</td>
+<td>0 (zakázané)</td>
+<td>Zmena mierky okna je predvolene vypnutá</td>
+</tr>
+<tr>
+<td>DefaultReceiveWindow</td>
+<td>8192 (8 kB)</td>
+<td>Predvolené prijímacie okno</td>
+</tr>
+<tr>
+<td>DefaultSendWindow</td>
+<td>8192 (8 kB)</td>
+<td>Predvolené okno odoslania</td>
+</tr>
+<tr>
+<td>GlobalMaxTcpWindowSize</td>
+<td>65535 (64 kB)</td>
+<td>Maximálna veľkosť okna TCP</td>
+</tr>
+<tr>
+<td>TcpNumConnections</td>
+<td>16777214</td>
+<td>Maximálny počet TCP spojení</td>
+</tr>
+</table>
+<h3>Aktuálne nastavenia systému Windows (Windows 10/11/Server 2019-2025)</h3>
+<p>Moderný Windows používa<strong>Automatické ladenie prijímacieho okna</strong>funkcia, ktorá dynamicky upravuje prijímacie vyrovnávacie pamäte na základe podmienok siete.</p>
+<table class="buffer-table">
+<tr>
+<th>Funkcia</th>
+<th>Aktuálne odporúčané nastavenie</th>
+<th>Popis</th>
+</tr>
+<tr>
+<td>Úroveň automatického ladenia</td>
+<td>normálne (alebo vysoko experimentálne pre 10GbE+)</td>
+<td>Dynamické nastavenie prijímacieho okna</td>
+</tr>
+<tr>
+<td>Škálovanie na strane príjmu (RSS)</td>
+<td>povolené</td>
+<td>Distribuujte sieťové spracovanie medzi CPU</td>
+</tr>
+<tr>
+<td>Vyloženie komína</td>
+<td>automatické (alebo vypnuté na moderných NIC)</td>
+<td>Znižovanie zaťaženia TCP na hardvér NIC</td>
+</tr>
+<tr>
+<td>NetDMA</td>
+<td>zdravotne postihnutých</td>
+<td>Priamy prístup do pamäte (zastarané)</td>
+</tr>
+<tr>
+<td>Globálne parametre TCP</td>
+<td>Pozrite si príkazy nižšie</td>
+<td>Nastavenia TCP v celom systéme</td>
+</tr>
+<tr>
+<td>Poskytovateľ preťaženia</td>
+<td>CUBIC (alebo záloha NewReno)</td>
+<td>Algoritmus riadenia preťaženia TCP</td>
+</tr>
+</table>
+<h3>Konfiguračné príkazy systému Windows</h3>
+<pre>
+# Check current auto-tuning level
+netsh interface tcp show global
+
+# Enable auto-tuning (normal mode - default for most scenarios)
+netsh interface tcp set global autotuninglevel=normal
+
+# For high-bandwidth, high-latency networks (10GbE+, data center environments)
+netsh interface tcp set global autotuninglevel=experimental
+
+# For conservative tuning (if experimental causes issues)
+netsh interface tcp set global autotuninglevel=restricted
+
+# For very conservative tuning (not recommended for high-performance networks)
+netsh interface tcp set global autotuninglevel=highlyrestricted
+
+# Enable CUBIC congestion provider (Windows Server 2022/Windows 11+ only)
+netsh interface tcp set supplemental template=Internet congestionprovider=cubic
+
+# Note: Windows 10 and Server 2019 use Compound TCP or NewReno by default
+# CUBIC is not available on these older versions
+
+# Enable Receive-Side Scaling (RSS)
+netsh interface tcp set global rss=enabled
+
+# Set chimney offload (automatic is recommended)
+netsh interface tcp set global chimney=automatic
+
+# Disable NetDMA (recommended for modern systems)
+netsh interface tcp set global netdma=disabled
+
+# Enable Direct Cache Access (if supported)
+netsh interface tcp set global dca=enabled
+
+# Enable ECN (Explicit Congestion Notification)
+netsh interface tcp set global ecncapability=enabled
+
+# Set initial congestion window to 10 (RFC 6928)
+netsh interface tcp set global initialRto=3000
+</pre>
+<h3>Rozšírené nastavenia vyrovnávacej pamäte NIC (cez Správcu zariadení alebo PowerShell)</h3>
+<pre>
+# View current adapter settings
+Get-NetAdapterAdvancedProperty -Name "Ethernet"
+
+# Increase receive buffers (adjust based on NIC)
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Receive Buffers" -DisplayValue 2048
+
+# Increase transmit buffers
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Transmit Buffers" -DisplayValue 2048
+
+# Enable Jumbo Frames (if network supports it)
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Jumbo Packet" -DisplayValue 9014
+
+# Enable Large Send Offload (LSO)
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload V2 (IPv4)" -DisplayValue Enabled
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload V2 (IPv6)" -DisplayValue Enabled
+</pre>
+<h3>Vylepšenia registra (pokročilé – používajte opatrne)</h3>
+<pre>
+# These settings are typically NOT needed on Windows 10/11 due to auto-tuning
+# Only modify if auto-tuning is disabled or problematic
+
+# Registry path: HKLM\System\CurrentControlSet\Services\Tcpip\Parameters
+
+# Maximum TCP window size (if auto-tuning disabled)
+# TcpWindowSize = 16777216 (16MB) - REG_DWORD
+
+# Enable window scaling (enabled by default on modern Windows)
+# Tcp1323Opts = 3 - REG_DWORD
+
+# Number of TCP Timed Wait Delay
+# TcpTimedWaitDelay = 30 - REG_DWORD (default 240)
+</pre>
+<div class="warning-box">
+<strong>POZOR:</strong>V modernom systéme Windows (10/11/Server 2019+) sa vyhnite manuálnym úpravám registra, pokiaľ problémy nespôsobuje automatické ladenie. Algoritmy automatického ladenia sú vo všeobecnosti lepšie ako statické nastavenia.</div>
+</div>
+<h2>Ladenie vyrovnávacej pamäte macOS</h2>
+<div class="os-section">
+<h3>Nastavenia starého systému macOS (približne 2009 – Mac OS X 10.5/10.6)</h3>
+<table class="buffer-table">
+<tr>
+<th>Parameter</th>
+<th>Staršia hodnota (2009)</th>
+<th>Popis</th>
+</tr>
+<tr>
+<td>kern.ipc.maxsockbuf</td>
+<td>262144 (256 kB)</td>
+<td>Maximálna veľkosť vyrovnávacej pamäte soketu</td>
+</tr>
+<tr>
+<td>net.inet.tcp.sendspace</td>
+<td>32768 (32 kB)</td>
+<td>Predvolená vyrovnávacia pamäť na odosielanie TCP</td>
+</tr>
+<tr>
+<td>net.inet.tcp.recvspace</td>
+<td>32768 (32 kB)</td>
+<td>Predvolená prijímacia vyrovnávacia pamäť TCP</td>
+</tr>
+<tr>
+<td>net.inet.tcp.autorcvbufmax</td>
+<td>131072 (128 kB)</td>
+<td>Maximálna automaticky ladená prijímacia vyrovnávacia pamäť</td>
+</tr>
+<tr>
+<td>net.inet.tcp.autosndbufmax</td>
+<td>131072 (128 kB)</td>
+<td>Maximálna automaticky ladená vyrovnávacia pamäť odosielania</td>
+</tr>
+<tr>
+<td>net.inet.tcp.rfc1323</td>
+<td>0 (zakázané)</td>
+<td>Škálovanie okna TCP</td>
+</tr>
+</table>
+<h3>Aktuálne nastavenia macOS (macOS 12-15 Monterey cez Sequoia)</h3>
+<table class="buffer-table">
+<tr>
+<th>Parameter</th>
+<th>Aktuálna odporúčaná hodnota</th>
+<th>Popis</th>
+</tr>
+<tr>
+<td>kern.ipc.maxsockbuf</td>
+<td>8388608 (8 MB)</td>
+<td>Maximálna veľkosť vyrovnávacej pamäte soketu</td>
+</tr>
+<tr>
+<td>net.inet.tcp.sendspace</td>
+<td>131072 (128 kB)</td>
+<td>Predvolená vyrovnávacia pamäť na odosielanie TCP</td>
+</tr>
+<tr>
+<td>net.inet.tcp.recvspace</td>
+<td>131072 (128 kB)</td>
+<td>Predvolená prijímacia vyrovnávacia pamäť TCP</td>
+</tr>
+<tr>
+<td>net.inet.tcp.autorcvbufmax</td>
+<td>16777216 (16 MB)</td>
+<td>Maximálna automaticky ladená prijímacia vyrovnávacia pamäť</td>
+</tr>
+<tr>
+<td>net.inet.tcp.autosndbufmax</td>
+<td>16777216 (16 MB)</td>
+<td>Maximálna automaticky ladená vyrovnávacia pamäť odosielania</td>
+</tr>
+<tr>
+<td>net.inet.tcp.rfc1323</td>
+<td>1 (povolené)</td>
+<td>Povoliť zmenu mierky okna TCP</td>
+</tr>
+<tr>
+<td>net.inet.tcp.sack</td>
+<td>1 (povolené)</td>
+<td>Povoliť selektívne potvrdenie</td>
+</tr>
+<tr>
+<td>net.inet.tcp.mssdflt</td>
+<td>1440</td>
+<td>Predvolená maximálna veľkosť segmentu TCP</td>
+</tr>
+<tr>
+<td>net.inet.tcp.delayed_ack</td>
+<td>3</td>
+<td>Oneskorené správanie ACK</td>
+</tr>
+</table>
+<h3>Konfiguračná aplikácia pre macOS</h3>
+<pre>
+# Check current settings
+sysctl kern.ipc.maxsockbuf
+sysctl net.inet.tcp.sendspace
+sysctl net.inet.tcp.recvspace
+sysctl net.inet.tcp.autorcvbufmax
+sysctl net.inet.tcp.autosndbufmax
+
+# Apply settings temporarily (until reboot)
+sudo sysctl -w kern.ipc.maxsockbuf=8388608
+sudo sysctl -w net.inet.tcp.sendspace=131072
+sudo sysctl -w net.inet.tcp.recvspace=131072
+sudo sysctl -w net.inet.tcp.autorcvbufmax=16777216
+sudo sysctl -w net.inet.tcp.autosndbufmax=16777216
+sudo sysctl -w net.inet.tcp.rfc1323=1
+sudo sysctl -w net.inet.tcp.sack=1
+
+# Make settings persistent (create /etc/sysctl.conf)
+sudo tee /etc/sysctl.conf &lt;&lt;EOF
+kern.ipc.maxsockbuf=8388608
+net.inet.tcp.sendspace=131072
+net.inet.tcp.recvspace=131072
+net.inet.tcp.autorcvbufmax=16777216
+net.inet.tcp.autosndbufmax=16777216
+net.inet.tcp.rfc1323=1
+net.inet.tcp.sack=1
+net.inet.tcp.mssdflt=1440
+net.inet.tcp.delayed_ack=3
+EOF
+
+# Note: On recent macOS versions, /etc/sysctl.conf may not be read automatically
+# Use a LaunchDaemon to apply settings at boot
+</pre>
+<h3>Vytvorenie LaunchDaemona pre trvalé nastavenia</h3>
+<pre>
+# Create /Library/LaunchDaemons/com.local.sysctl.plist
+sudo tee /Library/LaunchDaemons/com.local.sysctl.plist &lt;&lt;EOF
+&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"&gt;
+&lt;plist version="1.0"&gt;
+&lt;dict&gt;
+    &lt;key&gt;Label&lt;/key&gt;
+    &lt;string&gt;com.local.sysctl&lt;/string&gt;
+    &lt;key&gt;ProgramArguments&lt;/key&gt;
+    &lt;array&gt;
+        &lt;string&gt;/usr/sbin/sysctl&lt;/string&gt;
+        &lt;string&gt;-w&lt;/string&gt;
+        &lt;string&gt;kern.ipc.maxsockbuf=8388608&lt;/string&gt;
+    &lt;/array&gt;
+    &lt;key&gt;RunAtLoad&lt;/key&gt;
+    &lt;true/&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;
+EOF
+
+sudo chmod 644 /Library/LaunchDaemons/com.local.sysctl.plist
+sudo launchctl load /Library/LaunchDaemons/com.local.sysctl.plist
+</pre>
+<div class="warning-box">
+<strong>POZOR:</strong>macOS Ventura (13) a novšie verzie majú obmedzenia System Integrity Protection (SIP). Niektoré parametre jadra nemusia byť upraviteľné ani pomocou sudo. Otestujte nastavenia vo svojom špecifickom prostredí.</div>
+</div>
+<h2>Testovanie výkonu a validácia</h2>
+<h3>Nástroje na testovanie výkonu vyrovnávacej pamäte</h3>
+<div class="diagnostic-box">
+<h4>iperf3 - Testovanie výkonu siete</h4>
+<pre>
+# Server side
+iperf3 -s
+
+# Client side - test TCP throughput
+iperf3 -c server_ip -t 60 -i 5 -w 16M
+
+# Test with multiple parallel streams
+iperf3 -c server_ip -P 10 -t 60
+
+# Test UDP performance
+iperf3 -c server_ip -u -b 1000M -t 60
+</pre>
+<h4>tcpdump - Zachytenie veľkosti okien TCP</h4>
+<pre>
+# Capture and display TCP window sizes
+tcpdump -i any -n 'tcp' -vv | grep -i window
+
+# Save capture for Wireshark analysis
+tcpdump -i any -w /tmp/capture.pcap 'tcp port 443'
+</pre>
+<h4>Analýza Wireshark</h4>
+<p>Hľadajte tieto indikátory problémov s vyrovnávacou pamäťou:</p>
+<ul>
+<li>Správy TCP Zero Window</li>
+<li>Aktualizačné pakety TCP okna</li>
+<li>TCP okno Úplné upozornenia</li>
+<li>Vysoké retransmisné rýchlosti s nízkym RTT</li>
+</ul>
+<h4>Monitorovanie systému</h4>
+<pre>
+# Linux - Monitor network buffer statistics
+watch -n 1 'cat /proc/net/sockstat'
+watch -n 1 'ss -tm | grep -i mem'
+
+# Check for drops
+netstat -s | grep -i drop
+
+# Windows - Monitor TCP statistics
+netstat -e 1
+
+# macOS - Monitor network statistics
+netstat -s -p tcp
+</pre>
+</div>
+<h2>Výpočet produktu oneskorenia šírky pásma (BDP).</h2>
+<p>Ak chcete určiť optimálne veľkosti vyrovnávacej pamäte pre vašu sieť, vypočítajte produkt oneskorenia šírky pásma:</p>
+<pre>
+BDP = Bandwidth (bits/sec) × RTT (seconds)
+
+Example for 10 Gigabit Ethernet with 50ms RTT:
+BDP = 10,000,000,000 × 0.050 = 500,000,000 bits = 62.5 MB
+
+Buffer Size = BDP × 2 (for bidirectional traffic and headroom)
+Buffer Size = 62.5 MB × 2 = 125 MB
+
+This is why modern settings recommend 128MB maximum buffers.
+</pre>
+<h2>Odporúčania špecifické pre pracovnú záťaž</h2>
+<table class="buffer-table">
+<tr>
+<th>Typ pracovného zaťaženia</th>
+<th>Odporúčaná veľkosť vyrovnávacej pamäte</th>
+<th>Kľúčové parametre</th>
+</tr>
+<tr>
+<td>Webový server (nízka latencia)</td>
+<td>4-16 MB</td>
+<td>Nižšie vyrovnávacie pamäte, viac pripojení, rýchla odozva</td>
+</tr>
+<tr>
+<td>Databázový server</td>
+<td>16-32 MB</td>
+<td>Mierne vyrovnávacie pamäte, konzistentná priepustnosť</td>
+</tr>
+<tr>
+<td>Prenos súborov / Zálohovanie</td>
+<td>64 – 128 MB</td>
+<td>Maximálne vyrovnávacie pamäte, vysoká priorita priepustnosti</td>
+</tr>
+<tr>
+<td>Streamovanie videa</td>
+<td>32-64 MB</td>
+<td>Veľké nárazníky, konzistentná rýchlosť dodávky</td>
+</tr>
+<tr>
+<td>HPC / dátové centrum</td>
+<td>128 – 256 MB</td>
+<td>Maximálne vyrovnávacie pamäte, špecializovaná kontrola preťaženia</td>
+</tr>
+<tr>
+<td>Bezdrôtové / mobilné</td>
+<td>2-8 MB</td>
+<td>Konzervatívne vyrovnávacie pamäte, manipulácia s variabilnou latenciou</td>
+</tr>
+</table>
+<h2>Časté chyby a úskalia</h2>
+<div class="warning-box">
+<h3>Chybám, ktorým sa treba vyhnúť</h3>
+<ul>
+<li><strong>Nadmerné ukladanie do vyrovnávacej pamäte:</strong>Príliš veľké vyrovnávacie pamäte môžu spôsobiť nafúknutie vyrovnávacej pamäte, čo zvyšuje latenciu</li>
+<li><strong>Ignorovanie pamäťových obmedzení:</strong>Veľké vyrovnávacie pamäte sa násobia počtom spojení; server s 10 000 pripojeniami a 128 MB vyrovnávacej pamäte potrebuje 1,25 TB RAM</li>
+<li><strong>Bezdôvodné vypnutie automatického ladenia:</strong>Moderné automatické ladenie OS je zvyčajne lepšie ako statické nastavenia</li>
+<li><strong>Netestuje sa po zmenách:</strong>Vždy overte vylepšenia výkonu so skutočným pracovným zaťažením</li>
+<li><strong>Zabudnutie vyrovnávacej pamäte NIC:</strong>Vyčerpanie kruhovej vyrovnávacej pamäte môže nastať nezávisle od vyrovnávacej pamäte soketu</li>
+<li><strong>Nekonzistentné nastavenia:</strong>Klient a server by mali mať kompatibilné konfigurácie vyrovnávacej pamäte</li>
+<li><strong>Ignorovanie kontroly preťaženia:</strong>BBR a CUBIC sú výrazne lepšie ako staršie algoritmy</li>
+</ul>
+</div>
+<h2>Riešenie problémov Workflow</h2>
+<ol>
+<li><strong>Stanovte základnú líniu:</strong>Zmerajte aktuálny výkon pomocou iperf3 alebo podobných nástrojov</li>
+<li><strong>Zachytiť pakety:</strong>Na identifikáciu správania TCP okna použite tcpdump/Wireshark</li>
+<li><strong>Skontrolujte štatistiku systému:</strong>Hľadajte kvapky, vyčerpanie vyrovnávacej pamäte, opakované prenosy</li>
+<li><strong>Vypočítajte BDP:</strong>Určte teoreticky optimálnu veľkosť vyrovnávacej pamäte</li>
+<li><strong>Použiť prírastkové zmeny:</strong>Nemeňte všetko naraz</li>
+<li><strong>Otestujte a overte:</strong>Zmerajte skutočné zlepšenie výkonu</li>
+<li><strong>Monitorovať v priebehu času:</strong>Zabezpečte, aby nastavenia zostali optimálne pri premenlivom zaťažení</li>
+</ol>
+<h2>Referencie a ďalšie čítanie</h2>
+<ul>
+<li>RFC 1323 - Rozšírenia TCP pre vysoký výkon (zmena veľkosti okna)</li>
+<li>RFC 2018 – možnosti selektívneho potvrdenia TCP</li>
+<li>RFC 6928 - Zvýšenie počiatočného okna TCP</li>
+<li>RFC 8312 - CUBIC algoritmus kontroly preťaženia</li>
+<li>BBR Congestion Control (Google) – https://research.google/pubs/pub45646/</li>
+<li>Dokumentácia k jadru Linux – networking/ip-sysctl.txt</li>
+<li>Windows TCP/IP Performance Tuning Guide (Microsoft)</li>
+<li>Sprievodca ladením siete ESnet – https://fasterdata.es.net/</li>
+</ul>
+<h2>Záver</h2>
+<p>Vyčerpanie vyrovnávacej pamäte je bežnou hlavnou príčinou problémov s výkonom, ktoré sa zdajú byť spojené so sieťou. Pochopením vývoja veľkosti vyrovnávacej pamäte z limitov 128 kB v roku 2009 na dnešné možnosti 128 MB môžu sieťoví inžinieri rýchlo identifikovať a vyriešiť tieto problémy.</p>
+<p>Kľúčové poznatky:</p>
+<ul>
+<li>Moderné systémy potrebujú podstatne väčšie vyrovnávacie pamäte ako staršie konfigurácie (2009).</li>
+<li>Vždy vypočítajte BDP pre vaše špecifické podmienky siete</li>
+<li>Použiť funkcie automatického ladenia operačného systému, ak sú k dispozícii (Windows, moderný Linux)</li>
+<li>Monitorujte a testujte na overenie zmien</li>
+<li>Pri ladení zvážte požiadavky špecifické pre pracovné zaťaženie</li>
+</ul>
+<p>Pamätajte: „Problém so sieťou“ odhalený analýzou paketov, ktorá ukazuje nulové okná TCP, je v skutočnosti problémom so zdrojmi hostiteľského systému. Správnym vyladením vyrovnávacej pamäte môžete tieto falošné diagnózy eliminovať a dosiahnuť optimálny výkon.</p>
+<hr/>
+<p><em>Posledná aktualizácia: 2. februára 2026</em></p>
+<p><em>Autor: Technický tím Baud9600</em></p>

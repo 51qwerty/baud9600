@@ -1,0 +1,36 @@
+{
+  "num": 2671,
+  "title": "Extension Mechanisms for DNS (EDNS0)",
+  "authors": [
+    "P. Vixie"
+  ],
+  "date": "August 1999",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This RFC introduces Extension Mechanisms for DNS (EDNS0), a backward-compatible solution to extend the DNS wire protocol. It addresses limitations such as fixed message size, exhausted protocol fields, and the inability of clients to advertise capabilities to servers. The goal is to enable future growth of DNS while maintaining interoperability with existing implementations.\n\nKey Concepts: EDNS0 introduces an OPT pseudo-RR in the additional data section of DNS messages to carry extended information. It uses extended label types to expand the domain name label encoding space and defines a structured format for option attributes and values. The mechanism allows clients and servers to negotiate larger UDP payload sizes and supports future protocol extensions.\n\nTechnical Details: The OPT pseudo-RR is placed in the additional data section and includes a fixed part with fields such as NAME (empty), TYPE (OPT), CLASS (sender's UDP payload size), TTL (extended RCODE and flags), RDLEN, and RDATA (variable options). The RDATA contains {attribute, value} pairs encoded as OPTION-CODE, OPTION-LENGTH, and OPTION-DATA. Extended label types use the '0 1' prefix to signal that the label type is encoded in the lower six bits. A reserved '1 1 1 1 1 1' label type is defined for future expansion.\n\nUpdates or Improvements: EDNS0 improves DNS by enabling larger message sizes over UDP, allowing capability advertisement, supporting new RCODEs and flags, and providing a standardized way to extend the protocol without breaking backward compatibility. It mitigates issues caused by the 512-byte UDP limit and enables more efficient use of modern network capabilities.\n\nPractical Implications: DNS implementations can now negotiate larger UDP payloads, reducing reliance on TCP for large queries. It facilitates the deployment of new DNS features and improves performance for clients and servers. The mechanism is widely adopted and forms the foundation for subsequent DNS extensions such as DNSSEC and EDNS(0) options for DNSSEC validation and EDNS client subnet (ECS).",
+  "abstract": "Purpose and Motivation: This RFC introduces Extension Mechanisms for DNS (EDNS0), a backward-compatible solution to extend the DNS wire protocol. It addresses limitations such as fixed message size, exhausted protocol fields, and the inability of clients to advertise capabilities to servers. The goa...",
+  "keywords": [
+    "DNS",
+    "EDNS0",
+    "Extension Mechanisms",
+    "OPT pseudo-RR",
+    "UDP payload size",
+    "backward compatibility",
+    "DNS protocol extension"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC2671",
+  "obsoletes": [
+    1035
+  ],
+  "obsoleted_by": [
+    6891
+  ],
+  "updates": [
+    1035
+  ],
+  "updated_by": [
+    3225,
+    6891
+  ]
+}

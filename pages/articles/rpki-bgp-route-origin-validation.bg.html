@@ -1,0 +1,108 @@
+<!--
+.. title: RPKI and BGP Route Origin Validation
+.. slug: rpki-bgp-route-origin-validation
+.. date: 2026-04-07 12:00:00 UTC
+.. tags: rpki, bgp, security, routing, route-hijacking, roa
+.. category: Articles
+.. link:
+.. description: How RPKI and Route Origin Validation protect BGP from hijacks and route leaks — covering ROAs, validation states, the RTR protocol, and deployment statistics.
+.. type: text
+-->
+
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+.state-valid   { color: #276227; font-weight: 600; }
+.state-invalid { color: #b91c1c; font-weight: 600; }
+.state-unknown { color: #92400e; font-weight: 600; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Утвърждаване на произхода на RPKI и PGP</h2>
+<p>Как Ресурсната инфраструктура на публичния ключ предотвратява отвличания на маршрутите, покриващи веригата на RWA доверие, потвърждаващи състояния, протокола RTR, и къде е разположението днес.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="problem">1. Защо PGP няма потвърждение за произход</h3>
+<p>БГП е проектирана за кооперация в интернет, където на всички участници се вярва. Рутерът приема съобщение UPDATE и го разпространява без криптографска проверка, че с произход от АС действително е разрешено да обяви тези IP настройки. Това означава, че всеки AS чрез погрешно конфигуриране или злоба може да обяви нечии други представки, и това съобщение може да се разпространи в световен мащаб в рамките на минути.</p>
+<p>Забележителни инциденти, които ускориха приемането на RPKI:</p>
+<ul>
+<li><strong>През 2008 г.</strong></li>
+<li><strong>През 2010 г.</strong></li>
+<li><strong>Дата на влизане в сила на настоящото споразумение</strong></li>
+<li><strong>2019 г. - Европейско движение през Китай Телеком:</strong></li>
+</ul>
+<h3 id="rpki-trust">2. RPKI Trust Hierarchy</h3>
+<p>RPKI () изгражда йерархия на X.509 сертификати, които отразяват как се делегира IP адресното пространство:</p>
+<ol>
+<li><strong>ИАНА</strong></li>
+<li><strong>RIR</strong></li>
+<li><strong>Членове</strong><em>Оторизации за произхода на маршрута</em></li>
+</ol>
+<p>Проверяващите изтеглят тази подписана йерархия на обектите от пет RIR регистъра (плюс всички делегирани регистри), валидират веригата на сертификатите и изграждат валидирана таблица за полезен товар на ROA (VRP). Routers след това запитване на местен RPKI кеш през  () да получите тази таблица и да извърши валидиране на произхода на входящи PGP UPDATEs.</p>
+<h3 id="roa">3. Упълномощаване на произхода на маршрута (ROAs)</h3>
+<p>ROA () е подписан обект, съдържащ три полета:</p>
+<ul>
+<li><strong>ASN</strong></li>
+<li><strong>Представка</strong></li>
+<li><strong>maxLength</strong></li>
+</ul>
+<div class="callout warn"><strong>Макс Ленгт е често срещан вектор за неопровержение.</strong></div>
+<p>Един ROA може да разреши множество представки за същия ASN, но един ROA не може да разреши множество ASN-та за една префиксация. За да се даде възможност на вторичен ASN (напр. доставчик на транзит или CDN) да произлезе от вашата представка, създайте отделна ROA за този ASN.</p>
+<h3 id="validation-states">4. Утвърждаване на държавите</h3>
+<p>Когато рутер получи PGP UPDATE, той извършва валидиране на произхода () срещу местната маса на VRP:</p>
+<table>
+<tr><th>Държава</th><th>Състояние</th><th>Типично локално референтно лечение</th></tr>
+<tr><td><span class="state-valid">Валиден</span></td><td>Най-малко един ROA покрива представката (представка  годна за представка и представка за дължина ≤ maxLength) И ASN на ROA съвпада с произхода на PGP UPDATE ASN</td><td>+20 или предпочитани (чести)</td></tr>
+<tr><td><span class="state-invalid">Невалиден</span></td><td>Поне един ROA покрива представката, но без покритие ROA има съвпадение ASN и maxLength ≥ обявената дължина на представката</td><td>Задаване на локална преф 0 или капка (оператор избор; RFC 6811 препоръчва позволява, но маркиране)</td></tr>
+<tr><td><span class="state-unknown">NotFound</span></td><td>Не съществува ROA, която покрива обявената представка</td><td>Непроменена (използвана както преди RPKI)</td></tr>
+</table>
+<p>Ключовата идея:  е по-силно доказателство за проблем, отколкото Неоткрито означава, че собственикът на представката още не е създал роа. Невалидно означава, че съществува ROA, която казва, че ASN е  Това е силен сигнал за неубедително или отвличане.</p>
+<h3 id="rtr">5. Протоколът RTR</h3>
+<p>Маршрутите не утвърждават X.509 сертификационните вериги сами по себе си, което би било изчислително скъпо и изисква запазване на пълен кеш. Вместо това, посветен  (Routinator, OctoRPKI, Fort, rpki-client) изтегля и утвърждава пълния регистър на RPKI и изнася само получените валидни товари на ROA (VRP) към рутери чрез RTR протокол ().</p>
+<p>RTR използва TCP (определяно от IANA порт 323; валидатори като Рутинатор по подразбиране до порт 3323, за да се избегне изискване за права на корена) с допълнителен механизъм за синхронизиране: валидатора изпраща серийни номера, а рутерите искат само делтата след последния им синхронизиране. Това поддържа честотната лента ниска дори за големи VRP таблици (понастоящем ~400,000+ IPv4 влиза в световен мащаб).</p>
+<h3 id="deployment">6. Разположение и статистика</h3>
+<p>От началото на 2026 г. разполагането на RPKI достигна значителен мащаб:</p>
+<ul>
+<li>Над 50% от глобално пренасочените IPv4 представки имат поне една покриваща ROA (от ~10% през 2019 г.).</li>
+<li>По-голямата част от Tier-1 и Tier-2 ISP вече извършват валидиране на Route Origin и спадане или премахване на невалидни маршрути.</li>
+<li>MANRS (Нормите, които са договорени за Рутинг Секюрити) изисква създаването на RPKI ROA като предпоставка за членство и публикува табло за съответствие на AS.</li>
+</ul>
+<p>Статистика на живо: , , .</p>
+<h3 id="beyond-rov">7. отвъд ROV: ASPA и PGPSec</h3>
+<p>RPKI Route Origin валидация само потвърждава, че  е упълномощен да обяви представката. Той не утвърждава AS PATH . . . Два стандарта на ETF се отнасят до това:</p>
+<ul>
+<li><strong>BGPSec</strong><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a></li>
+<li><strong>ASPA</strong><a href="https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-profile/" target="_blank">recle-ietf-sidrops-aspa-profile</a></li>
+</ul>
+<h3 id="references">Позоваванията</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">RFC 6480</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">RFC 6482</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">RFC 6811</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8416" target="_blank">RFC 8416</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9286" target="_blank">RFC 9286</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a></li>
+<li><a href="https://www.manrs.org/" target="_blank">MANRS</a></li>
+<li><a href="https://rpki.cloudflare.com/" target="_blank">Cloudflare RPKI Portal</a></li>
+</ul>
+</div>
+</div>
+</div>

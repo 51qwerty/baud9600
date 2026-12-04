@@ -1,0 +1,31 @@
+{
+  "num": 6384,
+  "title": "An FTP Application Layer Gateway (ALG) for IPv6-to-IPv4 Translation",
+  "authors": [
+    "A Networks"
+  ],
+  "date": "October 2011",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document addresses the interoperability issue between IPv6-only clients and IPv4-only FTP servers when IPv6-to-IPv4 translation is used. The File Transfer Protocol (FTP) was originally designed for IPv4, and its active and passive modes rely on IPv4-specific commands (PORT and PASV), which do not work directly in IPv6 environments. Although RFC 2428 introduced extended commands (EPRT and EPSV) to support IP version agnosticism, adoption remains incomplete. This document specifies an FTP Application Layer Gateway (ALG) that enables unmodified IPv6 clients to communicate with unmodified IPv4 servers via IPv6-to-IPv4 translators by translating between IPv6 and IPv4 representations in FTP control and data channels. The ALG supports both active and passive modes through intelligent translation of commands and addresses.\n\nKey Concepts: The core idea is to deploy a middlebox (ALG) that intercepts FTP control channel traffic, translates IPv6 addresses in EPRT and EPSV commands to IPv4, and vice versa, while handling the dynamic port allocation and connection setup. The ALG supports stateful and stateless translation modes and ensures that data channel connections are properly established across the IPv6-to-IPv4 boundary. It also handles edge cases such as default port 20 usage and the interaction with firewalls that may block unexpected data channel connections.\n\nTechnical Details: The ALG operates on the control channel and performs real-time translation of FTP commands. It translates EPRT (IPv6) to PORT (IPv4), and EPSV (IPv6) to PASV (IPv4), and vice versa. It maintains state for active mode connections to track the expected return connections from the server. The ALG may use the ALGS command to query its own behavior. It also handles timeouts by translating NOOP commands to maintain session liveness. The ALG is designed to work with stateful NAT64 (RFC 6146) and IP/ICMP translation (RFC 6145) environments.\n\nUpdates or Improvements: This document improves interoperability in IPv6-to-IPv4 translation scenarios where FTP clients and servers are not upgraded to support extended commands. It enables continued use of legacy FTP without requiring changes to client or server software, which is especially important in environments where operators lack control over end-host implementations. It also provides a standardized solution for ALG behavior, reducing the risk of inconsistent or broken translations.\n\nPractical Implications: Network operators deploying IPv6-to-IPv4 translation can use this ALG to ensure that FTP services remain accessible to IPv6-only clients. This is critical for maintaining backward compatibility during the transition from IPv4 to IPv6. The ALG reduces the burden on application developers and users, allowing seamless file transfer across protocol boundaries. However, it introduces a potential security risk if not properly secured, as it must inspect and modify FTP control messages.",
+  "abstract": "Purpose and Motivation: This document addresses the interoperability issue between IPv6-only clients and IPv4-only FTP servers when IPv6-to-IPv4 translation is used. The File Transfer Protocol (FTP) was originally designed for IPv4, and its active and passive modes rely on IPv4-specific commands (PO...",
+  "keywords": [
+    "FTP",
+    "IPv6",
+    "IPv4",
+    "translation",
+    "ALG",
+    "NAT64",
+    "Application Layer Gateway",
+    "EPRT",
+    "EPSV",
+    "PASV",
+    "PORT"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC6384",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

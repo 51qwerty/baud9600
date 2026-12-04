@@ -1,0 +1,31 @@
+{
+  "num": 4527,
+  "title": "Status of This Memo",
+  "authors": [
+    "K. Zeilenga",
+    "P Foundation"
+  ],
+  "date": "June 2006",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document specifies an extension to the Lightweight Directory Access Protocol (LDAP) that enables clients to read the target entry of an update operation (e.g., Add, Delete, Modify, ModifyDN) as an atomic part of the operation. The extension supports pre-update and post-update entry reads, allowing clients to retrieve the entry state before and after modifications are applied. This enhances client-side consistency and debugging capabilities by providing access to modified or operational attributes. Key Concepts: The extension introduces two LDAP controls: Pre-Read (for retrieving the entry before update) and Post-Read (for retrieving the entry after update). These controls are implemented using ASN.1-encoded controls with specific object identifiers (1.3.6.1.1.13.1 and 1.3.6.1.1.13.2). The controls are processed atomically with the update operation to ensure isolation and consistency. Technical Details: The Pre-Read and Post-Read request controls are attached to LDAP update operations (modifyRequest, delRequest, modDNRequest, addRequest) and contain a BER-encoded AttributeSelection to specify which attributes to return. The corresponding response controls are returned in the response messages (modifyResponse, delResponse, modDNResponse, addResponse) with a success result code (0), containing a BER-encoded SearchResultEntry. Servers must support atomic processing to prevent race conditions. Updates or Improvements: This RFC improves upon existing LDAP functionality by enabling atomic entry inspection during updates, a feature previously available in X.500 DAP. It enhances auditability, debugging, and consistency in distributed directory environments. Practical Implications: Clients can now reliably capture entry state before deletion or modification (e.g., for logging or conflict resolution) and after update (e.g., to obtain operational attributes like 'entryUUID' or 'modifyTimestamp'). This is particularly useful in replication scenarios and automated workflows where state tracking is critical.",
+  "abstract": "Purpose and Motivation: This document specifies an extension to the Lightweight Directory Access Protocol (LDAP) that enables clients to read the target entry of an update operation (e.g., Add, Delete, Modify, ModifyDN) as an atomic part of the operation. The extension supports pre-update and post-u...",
+  "keywords": [
+    "LDAP",
+    "Directory Access",
+    "Update Operation",
+    "Pre-Read Control",
+    "Post-Read Control",
+    "Atomic Operation",
+    "Attribute Selection",
+    "SearchResultEntry",
+    "BER Encoding",
+    "Distinguished Name"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC4527",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

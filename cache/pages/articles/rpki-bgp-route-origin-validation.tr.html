@@ -1,0 +1,97 @@
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+.state-valid   { color: #276227; font-weight: 600; }
+.state-invalid { color: #b91c1c; font-weight: 600; }
+.state-unknown { color: #92400e; font-weight: 600; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>RPKI ve BGP Route Origin Validation</h2>
+<p>Kaynak Toplu Anahtar Altyapısı rotayı nasıl engellemektedir - ROA güven zincirini, geçerliliği eyaletlerini, RTR protokolüni ve bugün nerede dağıtım duruyor.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="problem">1. Neden BGP Yerli Kökeni Geçerliliği Var</h3>
+<p>BGP, tüm katılımcıların güvenildiği bir kooperatif internet için tasarlanmıştır. Bir yönlendirici, UPDATE mesajı kabul eder ve ortaya çıkan AS'nın aslında bu IP eklerini duyurması için kriptografi doğrulamadığı sonucuna varır. Bu, herhangi bir AS anlamına gelir - yanlış yapılandırma veya malce aracılığıyla - başkasının eklerini duyurabilir ve bu duyuru küresel olarak birkaç dakika içinde yayılabilir.</p>
+<p>Hızlanan RPKI'nin kabul ettiği olası olaylar:</p>
+<ul>
+<li><strong>2008 – Pakistan Telecom:</strong></li>
+<li><strong>2010 – China Telecom:</strong></li>
+<li><strong>2018 – Amazon 53 DNS kaçırıyor:</strong></li>
+<li><strong>2019 – Avrupa trafiği Çin Telecom tarafından yeniden yönlendirildi:</strong></li>
+</ul>
+<h3 id="rpki-trust">2. RPKI Trust Hierarchy</h3>
+<p>RPKI ()X.509 sertifikasının bir hiyerarşisi, IP adresi uzayının nasıl delege olduğunu yansıtıyor:</p>
+<ol>
+<li><strong>IANA</strong></li>
+<li><strong>RIRs</strong></li>
+<li><strong>Üye Üyeleri</strong><em>Yol Origin Authorizations</em></li>
+</ol>
+<p>Verifiers, bu imzalanmış nesne hiyerarşisini beş RIR repositories (plus any delegated repositories), sertifika zincirini doğruladı ve doğrulamalı bir ROA ödeme yükü (VRP) masası inşa etti. Daha sonra yerel bir RPKI önbelleği sorgulayın  (Bu masayı almak ve gelen BGP UPDATE'lerde kaynak doğrulama yapmak.</p>
+<h3 id="roa">3. Route Origin Authorizations (ROAs)</h3>
+<p>Bir ROA (A)) üç alan içeren imzalanmış bir nesnedir:</p>
+<ul>
+<li><strong>ASN</strong></li>
+<li><strong>Prefix</strong></li>
+<li><strong>maxLength</strong></li>
+</ul>
+<div class="callout warn"><strong>maxLength, ortak bir yanlış yapılandırma vektörüdür.</strong></div>
+<p>Tek bir ROA aynı ASN için birden çok eki yazar, ancak bir ROA tek bir ön ek için birden fazla ASN'i yazar. Bir ikincil ASN (e.g., bir transit sağlayıcı veya CDN) önceden belirtilmesine izin vermek için, bu ASN için ayrı bir ROA oluşturun.</p>
+<h3 id="validation-states">4. Geçerlilik Devletler</h3>
+<p>Bir yönlendirici BGP UPDATE aldığında, kökenini geçerli kılar (Yerel VRP masasına karşı:</p>
+<table>
+<tr><th>Devlet Devleti</th><th>Durum</th><th>Tipik Local-Preference tedavi</th></tr>
+<tr><td><span class="state-valid">Geçerli Geçerli Geçerli Geçerli Geçerli Geçerli Geçerli Geçerli</span></td><td>En azından bir ROA ön eki kapsar (prefix  the ROA prefix VE ek uzunluk ≤ maxLength) ve ROA'nın ASN BGP UPDATE'nin kökeni ASN</td><td>+20 veya tercih (common)</td></tr>
+<tr><td><span class="state-invalid">Invalid</span></td><td>En azından bir ROA ön eki kapsar, ancak ROA'yı kapsayan bir eşleşen ASN ve maxLength ≥ açık uzunlukta belirtilen ön uzunluğu kapsar.</td><td>Yerel-pref 0 veya damla (operator seçimi; RFC 6811 izin veriyor ama işaret)</td></tr>
+<tr><td><span class="state-unknown">NotFound</span></td><td>Hiçbir ROA, ilan edilen ekileri kapsar</td><td>Unchanged (RPKI'dan önce olduğu gibi)</td></tr>
+</table>
+<p>Anahtar anlayışı:  Bir problemin daha güçlü kanıtları, bir problemden daha güçlüdür NotFound sadece ek sahibinin henüz bir ROA yaratmadığı anlamına gelir. Invalid, bir ROA'nın bu ASN'in olduğunu söylediği anlamına gelir  yetkili - yanlış yapılandırma veya hijack güçlü bir sinyal.</p>
+<h3 id="rtr">5. RTR Protokolü</h3>
+<p>Yönlendiriciler X.509 sertifika zincirlerini kendileri doğrulamaz - bu tam bir RPKI önbelleği tutmalıdır. Bunun yerine, adanmış  (Routinator, OctoRPKI, Fort, rpki-client) indirmeleri ve tam RPKI repository ve ihracat sadece RTR protokolü aracılığıyla yönlendiriciler için geçerli olan ROA Payloads (VRPs) onaylar.).</p>
+<p>RTR, TCP (IANA-assigned port 323; Routinator varsayılan port 3323'ü, kök ayrıcalıklarını talep etmekten kaçınmak için port 3323'ü limana atamak için geçerli olan port 323'ü kullanır: Geçerliatör seri numaraları gönderir ve yönlendiriciler yalnızca son senkronizelerini gönderir. Bu, büyük VRP masaları için bile bant genişliği düşük tutar (şu anda 400,000+ IPv4 global girişleri.</p>
+<h3 id="deployment">6. Deployment and Statistics</h3>
+<p>2026 başlarında RPKI dağıtım önemli ölçüde ulaştı:</p>
+<ul>
+<li>Küresel rotada% 50'den fazla IPv4 ön ekleri en az ROA'yı kapsar ( 2019'da% 10).</li>
+<li>Tier-1 ve Tier-2 ISS'lerin çoğu şimdi rota Origin Validasyonunu gerçekleştiriyor ve invalid rotalarını iptal ediyor.</li>
+<li>MANRS (Mutually Agreed Norms for Routing Security) RPKI ROA oluşturma, üyelik için ön koşul olarak ve per-AS uygun bir paniğe yayınlar.</li>
+</ul>
+<p>Canlı istatistikler: , , .</p>
+<h3 id="beyond-rov">7. ROV'nin Ötesinde: ASPA and BGPsec</h3>
+<p>RPKI Route Origin Validation sadece bunu doğruluyor  Prefix'i duyurmaya yetkilidir. AS PATH'yi doğrulamaz - bir saldırgan hala sonunda meşru bir AS PATH inşa edebilir. İki IETF standartları bunu ele alıyor:</p>
+<ul>
+<li><strong>BGPsec</strong><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">8205</a></li>
+<li><strong>ASPA</strong><a href="https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-profile/" target="_blank">draft-ietf-sidrops-aspa- profil</a></li>
+</ul>
+<h3 id="references">Referanslar Referanslar</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">6480</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">6482</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">Takip 6811</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">8210</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8416" target="_blank">RFC 8416</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9286" target="_blank">RFC 9286</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">8205</a></li>
+<li><a href="https://www.manrs.org/" target="_blank">MANRS</a></li>
+<li><a href="https://rpki.cloudflare.com/" target="_blank">Cloudflare RPKI Portal</a></li>
+</ul>
+</div>
+</div>
+</div>

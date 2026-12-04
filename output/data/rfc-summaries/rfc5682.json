@@ -1,0 +1,26 @@
+{
+  "num": 5682,
+  "title": "is a TCP sender-only algorithm that does not require any TCP options to operate. After retransmitting the first unacknowledged segment triggered by a timeout, the F-RTO algorithm of the TCP sender monitors the incoming acknowledgments to determine whether the timeout was spurious. It then decides whether to send new segments or retransmit unacknowledged segments. The algorithm effectively helps to avoid additional unnecessary retransmissions and thereby improves TCP performance in the case of a spurious timeout.",
+  "authors": [
+    "P. Sarolahti",
+    "Nokia Research Center",
+    "M. Kojo",
+    "K. Yamamoto",
+    "M. Hata",
+    "T Docomo"
+  ],
+  "date": "September 2009",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC standardizes the F-RTO (Forward RTO-Recovery) algorithm for TCP, moving it from Experimental to Standards Track status as originally defined in RFC 4138. The primary motivation is to address the performance degradation caused by spurious retransmission timeouts, where TCP unnecessarily retransmits data due to temporary network delays rather than actual packet loss. F-RTO improves TCP resilience in environments prone to transient delays, such as mobile networks with handovers, by detecting and recovering from spurious timeouts without requiring additional TCP options.\n\nKey Concepts:  \nF-RTO is a sender-side algorithm that detects spurious retransmission timeouts by monitoring incoming acknowledgments after a timeout-triggered retransmission. It determines whether the timeout was genuine or spurious based on whether a valid acknowledgment for the original data arrives within a short window. If the timeout is deemed spurious, F-RTO avoids unnecessary retransmissions and continues sending new data, preserving congestion control state and preventing network overload.\n\nTechnical Details:  \nAfter retransmitting the first unacknowledged segment due to a timeout, F-RTO waits for incoming acknowledgments. If a valid acknowledgment arrives that acknowledges data beyond the retransmitted segment, F-RTO concludes the timeout was spurious and resumes normal data transmission. Otherwise, it proceeds with conventional RTO recovery. The algorithm operates without requiring any TCP options and integrates seamlessly with existing TCP congestion control mechanisms.\n\nUpdated/Improved RFCs:  \nThis document updates RFC 4138 by promoting the F-RTO algorithm for TCP to Standards Track, while maintaining the SCTP version in Experimental status. It clarifies and refines the specification for TCP, ensuring consistent implementation and deployment across compliant systems. The changes improve clarity and operational guidance, enabling broader adoption and interoperability in real-world deployments.\n\nPractical Implications and Use Cases:  \nF-RTO significantly enhances TCP performance in mobile and high-latency environments where spurious timeouts are common, such as during handovers in cellular networks. It prevents excessive retransmissions and abrupt congestion window growth, reducing network congestion and improving throughput. This makes it particularly valuable for real-time applications and mobile users experiencing transient network instability.",
+  "abstract": "Purpose and Motivation:  \nThis RFC standardizes the F-RTO (Forward RTO-Recovery) algorithm for TCP, moving it from Experimental to Standards Track status as originally defined in RFC 4138. The primary motivation is to address the performance degradation caused by spurious retransmission timeouts, wh...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC5682",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    4138
+  ],
+  "updated_by": []
+}

@@ -1,0 +1,123 @@
+<!--
+.. title: Segment Routing Primer — SR-MPLS and SRv6
+.. slug: segment-routing-primer
+.. date: 2026-04-07 12:00:00 UTC
+.. tags: segment-routing, sr-mpls, srv6, mpls, traffic-engineering, networking
+.. category: Articles
+.. link:
+.. description: Practical guide to Segment Routing architecture, SR-MPLS label stacks, SRv6 SIDs and the Segment Routing Header, SR-TE traffic engineering, and comparison with RSVP-TE.
+.. type: text
+-->
+
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Segment Routing Primer - SR- MPLS og SRv6</h2>
+<p>Kilderouting uden per- flow tilstand: hvordan SR erstatter RSVP-TE, hvad Node- SIDs og Adj- SIDs gør, hvordan SRv6 koder instruktioner i IPv6 adresser, og hvor SR- TE passer ind i trafikteknik.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="rsvp-problem">1. Problemet med RSVP-TE</h3>
+<p>RSVP- TE (ressourcereserveringsprotokol - trafikteknik, ) muliggjorde eksplicit kanalkontrol i MPLS-netværk, men indførte betydelig operationel kompleksitet:</p>
+<ul>
+<li><strong>Perflowtilstand:</strong></li>
+<li><strong>Hoved- og slutskiltning:</strong></li>
+<li><strong>Skalerbarhed:</strong></li>
+<li><strong>Fast- Reroute kompleksitet:</strong></li>
+</ul>
+<p>Segment Routing () eliminerer per- flow tilstand ved transitknudepunkter helt. Kilderouteren indkoder hele fremsendelsesvejen som en ordnet liste over  i selve pakkehovedet. Transit routere behandler kun det aktive segment og behøver ikke LSP-tilstand.</p>
+<h3 id="sr-architecture">2. SR Arkitektur (RFC 8402)</h3>
+<p>A  er en instruktion, der fortæller en router, hvordan man sender pakken - det kunne betyde "gå til denne node", "exit på denne specifikke adjaccy", eller "anvende denne VPN opslag". Segmenter identificeres ved segmentidentifikatorer (SID). En ordnet liste over SID 'er er  (eller SID- liste). Det aktive segment behandles ved hvert hop; når behandlingen er afsluttet, fjernes segmentet, og det næste bliver aktivt.</p>
+<p>Der findes to data- planetstørrelser:</p>
+<ul>
+<li><strong>SR- MPLS</strong></li>
+<li><strong>SRv6</strong></li>
+</ul>
+<h3 id="sr-mpls">3. SR- MPLS: Node- SIDs, Adj- SIDs og SRGB</h3>
+<p>SR- MPLS () definerer to grundlæggende SID typer, annonceret af IS- IS () eller OSPF () som TLV-udvidelser:</p>
+<table>
+<tr><th>SID-type</th><th>Anvendelsesområde</th><th>Stabilitet</th><th>Betydning</th></tr>
+<tr><td><strong>Node- SID</strong></td><td>Global (SRGB)</td><td>Vedvarende</td><td>"Levere til denne node ved hjælp af den korteste IGP sti". Hver router har en Node- SID per lookback / router- ID. Alle routere i SR-domænet skal programmere denne etiket.</td></tr>
+<tr><td><strong>Adjacency- SID</strong></td><td>Lokal (SRLB eller dynamisk)</td><td>Efemal (pr. session)</td><td>"Fremsend denne specifikke grænseflade til denne specifikke nabo". Bruges til at tvinge en pakke på et bestemt link uanset den korteste sti.</td></tr>
+<tr><td><strong>Anycast- SID</strong></td><td>Global</td><td>Persistent</td><td>Delt af et sæt knudepunkter (f.eks. en anycast gruppe af rutereflektorer eller datacenter PPS). Pakninger leveres til nærmeste medlem.</td></tr>
+</table>
+<p>EU  (Segment Routing Global Block) er det etiketsortiment, der er forbeholdt globalt signifikante SID 'er. Den almindelige standard er 16000- 23999 (Cisco, Juniper), selv om det er konfigurerbar. Node- SID' er indkodes som  (f.eks. indeks 100) og løst til en etiket ved at tilføje indekset til SRGB-basen (f.eks. 16000 + 100 = etiket 16100). Alle routere skal bruge den samme SRGB for globale SID 'er at være konsekvent - mismatchede SGRBs mellem leverandører eller konfigurationer forårsage forkert mærkning.</p>
+<div class="callout warn"><strong>Adj- SID 'er er lokale og ikke stabile på tværs af reboots eller link flaps.</strong></div>
+<p><strong>SR- MPLS- etiketstabel- eksempel</strong></p>
+<pre>Ingress R1 pushes: [Node-SID(R3)] [Node-SID(R5)]
+  R1→R2: outer label = SID(R3), inner = SID(R5)
+  R2→R3: pops SID(R3) (PHP or explicit-null)
+  R3 sees top label = SID(R5); forwards on shortest path to R5
+  R5 pops SID(R5); delivers to local application</pre>
+<h3 id="srv6">4. SRv6: SID 'er som IPv6-adresser</h3>
+<p>SRv6 () koder SID 'er som 128- bit IPv6 adresser struktureret som:</p>
+<pre>| Locator (e.g., /48) | Function (operator-defined, typically 16 bits) | Argument (remaining bits) |</pre>
+<ul>
+<li><strong>Lokalisering</strong></li>
+<li><strong>Funktion</strong></li>
+<li><strong>Argument</strong></li>
+</ul>
+<p>Segmentlisten findes i  (Segment Routing Header, ) - en IPv6 udvidelse header med Next Header = 43 (Routing Header), Routing Type = 4. SRH indeholder:</p>
+<ul>
+<li>Segment Venstre (SL): Indeks i segmentlisten, der peger på den aktive SID</li>
+<li>Mærke: flowklassifikationsvink</li>
+<li>Segment List [0.. n]: de bestilte SID 'er (sidste SID er destinationen)</li>
+</ul>
+<p>Ved hver SR- aware node, hvis IPv6 destination matcher en lokal SID, knuden udfører SID 's funktion, dekreter Segment Venstre, og kopierer Segment List [Segment Venstre] i IPv6 DA før videresendelse.</p>
+<h3 id="sr-te">5. Trafikteknik med SR- TE</h3>
+<p>SR- TE ( - SR Policy Architecture) erstatter RSVP-TE LSP med , hver defineret ved:</p>
+<ul>
+<li><strong>Hovedstol</strong></li>
+<li><strong>Farve</strong></li>
+<li><strong>Slutpunkt</strong></li>
+<li>En eller flere med en vægtet segmentliste</li>
+</ul>
+<p>Kandidatstier beregnes af forenden (ved hjælp af lokal CSPF / PCE) eller distribueres af en centraliseret SR- PCE / controller over PCEP () eller BGP SR Policy (se  § 8). Dette eliminerer RSVP signalplan helt samtidig bevare eksplicitte sti kontrol.</p>
+<p><strong>On- Demand Next- Hop (ODN)</strong></p>
+<h3 id="comparison">6. SR- MPLS vs SRv6 vs RSVP- TE</h3>
+<table>
+<tr><th></th><th>SR- MPLS</th><th>SRv6</th><th>RSVP- TE</th></tr>
+<tr><td>Dataplan</td><td>MPLS-etiketstak</td><td>IPv6 + SRH udvidelsesheader</td><td>MPLS label stack</td></tr>
+<tr><td>Perflowtilstand ved transit</td><td>Ingen</td><td>None</td><td>Ja (RSVP soft state)</td></tr>
+<tr><td>Underskrift protokol</td><td>Udvidelser af IGP (IS- IS / OSPF)</td><td>IGP-udvidelser</td><td>RSVP- TE (PATH / RESV)</td></tr>
+<tr><td>HW-kompatibilitet</td><td>enhver MPLS HW</td><td>Kræver SRv6- stand ASIC</td><td>Any MPLS HW</td></tr>
+<tr><td>Overskridelse pr. pakke</td><td>4 B pr. etiket</td><td>8 + 16n B (SRH med n SID)</td><td>0 (MPLS-etiket allerede i stak)</td></tr>
+<tr><td>VPN-understøttelse</td><td>Via MPLS VPN-etiketter</td><td>End.DT4 / DT6 / DX2 SID- funktioner</td><td>Via MPLS VPN labels</td></tr>
+<tr><td>Hurtig omdirigering</td><td>TI- LFA (topology- uafhængig, ingen prækonfiguration)</td><td>TI- LFA</td><td>RSVP-FRR (forudbestemt bypass)</td></tr>
+<tr><td>Implementeringsløbetid</td><td>Bredde i SP / DC</td><td>Voksende; ASIC støtte stadig modning</td><td>Gamle men faldende</td></tr>
+</table>
+<h3 id="references">Henvisninger</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8669" target="_blank">RFC 8669</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9252" target="_blank">RFC 9252</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a></li>
+<li><a href="https://datatracker.ietf.org/wg/spring/documents/" target="_blank">Arbejdsgruppen vedrørende IETF-SPRING</a></li>
+</ul>
+</div>
+</div>
+</div>

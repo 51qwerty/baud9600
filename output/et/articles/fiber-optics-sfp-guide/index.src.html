@@ -1,0 +1,957 @@
+<!--
+.. title: Fiber Optics and SFP/Transceiver Selection Guide
+.. slug: fiber-optics-sfp-guide
+.. date: 2026-02-02 19:00:00 UTC
+.. tags: networking, fiber, optics, sfp, transceivers, physical layer
+.. category: articles
+.. link:
+.. description: Comprehensive guide to selecting fiber optic transceivers, calculating optical budgets, and troubleshooting optical links
+.. type: text
+-->
+
+<style>
+.article-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.8;
+    color: #333;
+}
+
+h1 {
+    color: #2c3e50;
+    border-bottom: 3px solid #e74c3c;
+    padding-bottom: 15px;
+    margin-bottom: 30px;
+}
+
+h2 {
+    color: #2c3e50;
+    margin-top: 40px;
+    margin-bottom: 20px;
+    border-left: 5px solid #e74c3c;
+    padding-left: 15px;
+}
+
+h3 {
+    color: #34495e;
+    margin-top: 30px;
+    margin-bottom: 15px;
+}
+
+.intro-box {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+}
+
+.intro-box h2 {
+    color: white;
+    border: none;
+    margin-top: 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 25px 0;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #dee2e6;
+}
+
+th {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+    font-weight: 600;
+}
+
+tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+.warning-box {
+    background: #fff3cd;
+    border-left: 5px solid #ffc107;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.info-box {
+    background: #d1ecf1;
+    border-left: 5px solid #17a2b8;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.success-box {
+    background: #d4edda;
+    border-left: 5px solid #28a745;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.danger-box {
+    background: #f8d7da;
+    border-left: 5px solid #dc3545;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.calculation-box {
+    background: #f8f9fa;
+    border: 2px solid #dee2e6;
+    padding: 25px;
+    margin: 25px 0;
+    border-radius: 12px;
+}
+
+.calculation-box h3 {
+    margin-top: 0;
+    color: #e74c3c;
+}
+
+.formula {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    margin: 15px 0;
+    border-left: 5px solid #e74c3c;
+}
+
+.comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.comparison-card {
+    background: white;
+    border: 2px solid #dee2e6;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.comparison-card h4 {
+    color: #e74c3c;
+    margin-top: 0;
+}
+
+.fiber-spec {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 6px;
+    margin: 10px 0;
+}
+
+.troubleshooting-step {
+    background: white;
+    border-left: 5px solid #e74c3c;
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 6px;
+}
+
+code {
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+}
+
+.command-box {
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    overflow-x: auto;
+    margin: 20px 0;
+}
+</style>
+<div class="article-container">
+<h1>Fiber Optics ja SFP / Transceiver Selection Guide</h1>
+<div class="intro-box">
+<h2>Miks see juhend on oluline</h2>
+<p>Said just saadetise "ühilduvaid" SFP+ transiivereid oma uute andmekeskuse lülitite jaoks. Sa sisestad need ja... mitte midagi. Ei mingit valgust. Ühilduvusviga. Või veel hullem: katkendlikud tilgad, mis maksavad tundide kaupa tõrkeotsingut.</p>
+<p>Käesolev juhend aitab teil:</p>
+<ul>
+<li>Vali oma rakendusele õige transiiver</li>
+<li>Arvuta optilise võimsuse eelarved, et tagada linkide töö</li>
+<li>Mõista ühemoodilist vs mitmemoodilist kiudu</li>
+<li>Optilise ühenduse tõrkeotsing tõhusalt</li>
+<li>Teha teadlikke otsuseid OEM vs. ühilduvad transiiverid</li>
+</ul>
+</div>
+<h2>Fiber Optic põhitõed</h2>
+<h3>Kuidas Fiber Optics töötab</h3>
+<p>Kiudoptilised kaablid edastavad andmeid valgusimpulssidena läbi klaasist või plastikust südamiku. Valgus piirdub südamikuga  südamiku ja katte vahelisel piiril (mille murdumisnäitaja on madalam).</p>
+<div class="comparison-grid">
+<div class="comparison-card">
+<h4>Ühemoodiline kiud (SMF)</h4>
+<div class="fiber-spec"><strong>Põhisuurus:</strong><br/> 125 μm<strong>Lainepikkus:</strong><br/> Üks valgusrada<strong>Kaugus:</strong><br/> Ülekandekulud on suuremad<strong>Värv:</strong></div>
+<p><strong>Kasutusklass:</strong></p>
+</div>
+<div class="comparison-card">
+<h4>Mitmemoodiline kiud (MMF)</h4>
+<div class="fiber-spec"><strong>Põhisuurus:</strong><br/> 125 μm<strong>Lainepikkus:</strong><br/> Mitu valgusrada<strong>Kaugus:</strong><br/> Madalam ülekandekulu<strong>Värv:</strong></div>
+<p><strong>Kasutusklass:</strong></p>
+</div>
+</div>
+<h3>Mitmemoodilised kiudtüübid</h3>
+<table>
+<thead>
+<tr>
+<th>Tüüp</th>
+<th>Põhi/Cladding</th>
+<th>Ribalaius @ 850nm</th>
+<th>10G kaugus</th>
+<th>40G/100G kaugus</th>
+<th>Jakivärv</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OM1</strong></td>
+<td>62,5/125 μm</td>
+<td>200 MHz·km</td>
+<td>33m</td>
+<td>Pole toetatud</td>
+<td>Orange</td>
+</tr>
+<tr>
+<td><strong>OM2</strong></td>
+<td>50/125 μm</td>
+<td>500 MHz·km</td>
+<td>82m</td>
+<td>Not supported</td>
+<td>Orange</td>
+</tr>
+<tr>
+<td><strong>OM3</strong></td>
+<td>50/125 µm</td>
+<td>2000 MHz·km</td>
+<td>300m</td>
+<td>100 m (40G/100G SR) 4</td>
+<td>Aqua</td>
+</tr>
+<tr>
+<td><strong>OM4</strong></td>
+<td>50/125 µm</td>
+<td>4700 MHz·km</td>
+<td>400m</td>
+<td>150 m (40G/100G SR) 4</td>
+<td>Aqua</td>
+</tr>
+<tr>
+<td><strong>OM5</strong></td>
+<td>50/125 µm</td>
+<td>4700 MHz·km @ 850nm2470 MHz·km 950nm</td>
+<td>400m</td>
+<td>150m</td>
+<td>Laimiroheline</td>
+</tr>
+</tbody>
+</table>
+<div class="warning-box"><strong>Tähtis:</strong></div>
+<h2>Transiiverivormi tegurid</h2>
+<table>
+<thead>
+<tr>
+<th>Vormitegur</th>
+<th>Kiirusvahemik</th>
+<th>Füüsikaline suurus</th>
+<th>Staatus</th>
+<th>Märkmed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GBIC</strong></td>
+<td>1 Gbps</td>
+<td>Suur (vanem konstruktsioon)</td>
+<td>Pärand</td>
+<td>Asendatakse SFP-ga, kasutatakse harva</td>
+</tr>
+<tr>
+<td><strong>SFP</strong></td>
+<td>100 Mbps - 1 Gbps</td>
+<td>Väikese vormiteguri lisamine</td>
+<td>Praegune</td>
+<td>Kõige tavalisem 1G transiver</td>
+</tr>
+<tr>
+<td><strong>SFP+</strong></td>
+<td>10 Gbps</td>
+<td>Sama nagu SFP</td>
+<td>Current</td>
+<td>Täiustatud SFP 10G jaoks, mitte tagasiühilduv 1G-ga</td>
+</tr>
+<tr>
+<td><strong>SFP28</strong></td>
+<td>25 Gbps</td>
+<td>Same as SFP</td>
+<td>Current</td>
+<td>Kasutatakse 25G serverites NIC</td>
+</tr>
+<tr>
+<td><strong>QSFP</strong></td>
+<td>40 Gbps (4×10G)</td>
+<td>Quad SFP (4 kanalit)</td>
+<td>Current</td>
+<td>Võib puruneda kuni 4×10G</td>
+</tr>
+<tr>
+<td><strong>QSFP+</strong></td>
+<td>40 Gbps</td>
+<td>Quad SFP</td>
+<td>Current</td>
+<td>täiustatud QSFP</td>
+</tr>
+<tr>
+<td><strong>QSFP28</strong></td>
+<td>100 Gbps (4×25G)</td>
+<td>Quad SFP</td>
+<td>Current</td>
+<td>Võib murda kuni 4×25G või 2×50G</td>
+</tr>
+<tr>
+<td><strong>QSFP56</strong></td>
+<td>200 Gbps (4×50G)</td>
+<td>Quad SFP</td>
+<td>Current</td>
+<td>PAM4 modulatsioon</td>
+</tr>
+<tr>
+<td><strong>QSFP-DD</strong></td>
+<td>400 Gbps (8×50G)</td>
+<td>Topelttihedus (8 kanalit)</td>
+<td>Current</td>
+<td>Tagasiühilduv QSFP28-ga</td>
+</tr>
+<tr>
+<td><strong>OSFP</strong></td>
+<td>400–800 Gbps</td>
+<td>Suurem vormitegur</td>
+<td>Tekkiv</td>
+<td>Parem jahutus kui QSFP-DD</td>
+</tr>
+</tbody>
+</table>
+<h2>Kiiruse ja vahemaa maatriks</h2>
+<h3>1 gigabitine Ethernet (1000BASE-X)</h3>
+<table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Kiudtüüp</th>
+<th>lainepikkust</th>
+<th>Maksimaalne kaugus</th>
+<th>Kasuta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1000BASE-SX</strong></td>
+<td>Rahaturufond (OM1-OM4)</td>
+<td>850nm</td>
+<td>220 m (OM1), 550 m (OM2-OM4)</td>
+<td>Hoone selgroog</td>
+</tr>
+<tr>
+<td><strong>1000BASE-LX</strong></td>
+<td>SMF või rahaturufond</td>
+<td>1310nm</td>
+<td>10 km (SMF), 550 m (MMF)</td>
+<td>Campus selgroog</td>
+</tr>
+<tr>
+<td><strong>1000BASE-ZX</strong></td>
+<td>SMF</td>
+<td>1550nm</td>
+<td>70-120 km</td>
+<td>Metro/WAN-ühendused</td>
+</tr>
+</tbody>
+</table>
+<h3>10 Gigabit Ethernet (10GBASE-X)</h3>
+<table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Fiber Type</th>
+<th>Wavelength</th>
+<th>Max Distance</th>
+<th>Use Case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>10GBASE-SR</strong></td>
+<td>MMF</td>
+<td>850nm</td>
+<td>26 m (OM1), 82 m (OM2), 300 m (OM3), 400 m (OM4)</td>
+<td>Rack-to-rack, andmekeskus</td>
+</tr>
+<tr>
+<td><strong>10GBASE-LR</strong></td>
+<td>SMF</td>
+<td>1310nm</td>
+<td>10 km</td>
+<td>Hoonest hoonesse</td>
+</tr>
+<tr>
+<td><strong>10 GBASE-ER</strong></td>
+<td>SMF</td>
+<td>1550nm</td>
+<td>40 km</td>
+<td>Metro lingid</td>
+</tr>
+<tr>
+<td><strong>10 GBASE- ZR</strong></td>
+<td>SMF</td>
+<td>1550nm</td>
+<td>80 km</td>
+<td>WAN lingid</td>
+</tr>
+</tbody>
+</table>
+<h3>25/ 40/100 Gigabit Ethernet</h3>
+<table>
+<thead>
+<tr>
+<th>Kiirus</th>
+<th>Standard</th>
+<th>Fiber Type</th>
+<th>Max Distance</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>25G</strong></td>
+<td>25GBASE-SR</td>
+<td>Rahaturufond (OM3/OM4)</td>
+<td>70 m (OM3), 100 m (OM4)</td>
+<td>Serveri NIC</td>
+</tr>
+<tr>
+<td><strong>25G</strong></td>
+<td>25GBASE-LR</td>
+<td>SMF</td>
+<td>10 km</td>
+<td>Andmekeskuse omavaheline ühendus</td>
+</tr>
+<tr>
+<td><strong>40G</strong></td>
+<td>40GBASE-SR4</td>
+<td>MMF (4 kiudu)</td>
+<td>100 m (OM3), 150 m (OM4)</td>
+<td>Vajalik on MPO/MTP konnektor</td>
+</tr>
+<tr>
+<td><strong>40G</strong></td>
+<td>40GBASE-LR4</td>
+<td>SMF</td>
+<td>10 km</td>
+<td>WDM duplekskiust</td>
+</tr>
+<tr>
+<td><strong>100G</strong></td>
+<td>100GBASE-SR4</td>
+<td>MMF (4 fibers)</td>
+<td>70m (OM3), 100m (OM4)</td>
+<td>Andmekeskuse selgroog</td>
+</tr>
+<tr>
+<td><strong>100G</strong></td>
+<td>100GBASE-LR4</td>
+<td>SMF</td>
+<td>10 km</td>
+<td>CWDM 4 lainepikkused</td>
+</tr>
+<tr>
+<td><strong>100G</strong></td>
+<td>100 GBASE-ER4</td>
+<td>SMF</td>
+<td>40 km</td>
+<td>Pikka aega</td>
+</tr>
+</tbody>
+</table>
+<h2>Otsekinnitusega vaskkaablid (DAC)</h2>
+<p>Väga lühikeste vahemaade korral raami sees või külgnevate riiulite vahel on vask-otsekinnituskaablid (DAC) kulutõhusamad kui optilised transiiverid.</p>
+<div class="comparison-grid">
+<div class="comparison-card">
+<h4>Passiivne DAC</h4>
+<p><strong>Pikkus:</strong></p>
+<p><strong>Võimsus:</strong></p>
+<p><strong>Maksumus:</strong></p>
+<p><strong>Kasutusklass:</strong></p>
+<p><strong>Plussid:</strong></p>
+<p><strong>Miinused:</strong></p>
+</div>
+<div class="comparison-card">
+<h4>aktiivne DAC</h4>
+<p><strong>Pikkus:</strong></p>
+<p><strong>Võimsus:</strong></p>
+<p><strong>Maksumus:</strong></p>
+<p><strong>Kasutusklass:</strong></p>
+<p><strong>Plussid:</strong></p>
+<p><strong>Miinused:</strong></p>
+</div>
+<div class="comparison-card">
+<h4>Aktiivne optiline kaabel (AOC)</h4>
+<p><strong>Pikkus:</strong></p>
+<p><strong>Võimsus:</strong></p>
+<p><strong>Maksumus:</strong></p>
+<p><strong>Kasutusklass:</strong></p>
+<p><strong>Plussid:</strong></p>
+<p><strong>Miinused:</strong></p>
+</div>
+</div>
+<div class="info-box">
+<h3>Millal kasutada DAC vs. Fiber:</h3>
+<ul>
+<li><strong>< 7m:</strong></li>
+<li><strong>7-15 m.</strong></li>
+<li><strong>> 15 m:</strong></li>
+<li><strong>Vajab paindlikkust:</strong></li>
+<li><strong>Kõrge EMI keskkond:</strong></li>
+</ul>
+</div>
+<h2>Optilise energia eelarve arvutamine</h2>
+<p>Optilise võimsuse eelarve määrab, kas kiudühendus töötab usaldusväärselt. Peate tagama, et saatjal on piisavalt võimsust, et ületada kõik kaotused ja täita ikkagi vastuvõtja tundlikkuse nõudeid.</p>
+<div class="calculation-box">
+<h3>Energiaeelarve valem</h3>
+<div class="formula">Võimsuse eelarve (dB) = TX võimsus (dBm) – RX tundlikkus (dBm)
+
+Olemasolev marginaal (dB) = võimsuseelarve – kogukahjum
+
+Kus kogukadu = kiudkadu + ühenduskadu + lõhede kadu + ohutusmarginaal
+ </div>
+<h3>Näide: 10GBASE-LR üle 5 km</h3>
+<div class="formula"><strong>Antud:</strong><strong>Arvutus:</strong><strong>Olemasolev varu = 11 dB – 6,75 dB = 4,25 dB</strong></div>
+</div>
+<div class="success-box">
+<h3>Pöidlareegel: lingi piir</h3>
+<ul>
+<li><strong>> 3 dB:</strong></li>
+<li><strong>1-3 dB:</strong></li>
+<li><strong>0-1 dB:</strong></li>
+<li><strong>< 0 dB:</strong></li>
+</ul>
+</div>
+<h3>Tüüpilised kahjuväärtused</h3>
+<table>
+<thead>
+<tr>
+<th>Komponent</th>
+<th>Tüüpiline kahju</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SMF @ 1310nm</td>
+<td>0,35 dB/km</td>
+<td>Madalam 1550nm juures (0,25 dB/km)</td>
+</tr>
+<tr>
+<td>SMF @ 1550nm</td>
+<td>0,25 dB/km</td>
+<td>Eelistatud pikamaasõidu korral</td>
+</tr>
+<tr>
+<td>MMF @ 850nm (OM3/OM4)</td>
+<td>3,0 dB/km</td>
+<td>Suurem kahjum kui SMF</td>
+</tr>
+<tr>
+<td>LC/SC konnektor (puhas)</td>
+<td>0,3–0,5 dB</td>
+<td>Nõuetekohane puhastamine on hädavajalik</td>
+</tr>
+<tr>
+<td>LC/SC pistik (muda)</td>
+<td>1,0–3,0+ dB</td>
+<td>Võib põhjustada lingi tõrget</td>
+</tr>
+<tr>
+<td>MPO/MTP konnektor</td>
+<td>0,5–0,75 dB</td>
+<td>12 või 24 kiudmassiivi</td>
+</tr>
+<tr>
+<td>Fusion Splice</td>
+<td>0,05–0,1 dB</td>
+<td>Püsiv, väga väike kahju</td>
+</tr>
+<tr>
+<td>Mehaaniline lõhenemine</td>
+<td>0,2–0,5 dB</td>
+<td>Suurem kadu kui tuumasünteesil</td>
+</tr>
+<tr>
+<td>Patch Panel</td>
+<td>0.5-0.75 dB</td>
+<td>2 pistikut (sisse + välja)</td>
+</tr>
+<tr>
+<td>Paindekadu (tihe paindumine)</td>
+<td>0,5–2,0+ dB</td>
+<td>Minimaalse kurviraadiuse ületamine</td>
+</tr>
+</tbody>
+</table>
+<h2>Optilise lingi probleemide tõrkeotsing</h2>
+<h3>Sümptomid: ei ole linki / ei valgust</h3>
+<div class="troubleshooting-step">
+<h4>1. samm: kontrollige füüsilist ühendust</h4>
+<ul>
+<li>Kas transiiverid istuvad täielikult sadamates?</li>
+<li>Kas kiudkaablid on ühendatud õigete TX/RX portidega?</li>
+<li>TX ühes otsas → RX teises otsas (crossover connection)</li>
+</ul>
+</div>
+<div class="troubleshooting-step">
+<h4>2. samm: kontrollige transiveri ühilduvust</h4>
+<div class="command-box">Cisco
+näidata
+Näita liideseid transiiver
+
+# Otsi:
+- Transiiver tuvastati?
+# - "Cisco Compatible" või müüja nimi
+On sul veateateid?
+ </div>
+</div>
+<div class="troubleshooting-step">
+<h4>3. samm: kontrollige optilisi võimsustasemeid (DOM/DDM)</h4>
+<p>Digitaalne optiline seire (DOM) või digitaalne diagnostikaseire (DDM) näitab reaalajas optilist võimsust:</p>
+<div class="command-box">Cisco
+Näita liideseid transiiveride detail
+
+# Otsi:
+# TX võimsus: peaks olema spetsifikatsiooni piires (nt -3 dBm 10GBASE-LR jaoks)
+# RX võimsus: peaks olema suurem kui RX-tundlikkus (nt > -14 dBm)
+
+# Näidisväljund:
+Gi1/0/1
+Temperatuur: 35,5 °C
+Pinge: 3,25 V
+TX võimsus: -2,8 dBm ← Edastamisvõimsus (peaks olema spekter lähedal)
+RX võimsus: -8,5 dBm ← Vastuvõtu võimsus (peab olema > tundlikkus)
+ </div>
+<h4>Toitetasemete tõlgendamine:</h4>
+<table>
+<thead>
+<tr>
+<th>RX</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normaalvahemikus</td>
+<td>Hea</td>
+<td>Meetmeid ei ole vaja</td>
+</tr>
+<tr>
+<td>Väga väike (lähitundlikkus)</td>
+<td>️️ Hoiatus</td>
+<td>Puhastage pistikud, kontrollige paindeid / purunemisi</td>
+</tr>
+<tr>
+<td>Tundlikkus</td>
+<td>❌ Kriitiline</td>
+<td>Link ei tööta - kontrolli fiiberteed</td>
+</tr>
+<tr>
+<td>Väga kõrge (> -3 dBm)</td>
+<td>⚠️ Warning</td>
+<td>Liiga palju energiat võib vastuvõtjat küllastada (harva kiudainetega, sagedamini lühikese DAC-ga)</td>
+</tr>
+<tr>
+<td>RX võimsuse näit puudub</td>
+<td>❌ Critical</td>
+<td>Valgust ei saadud - kontrollkaabel, TX transiiver, fiiberpidevus</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="troubleshooting-step">
+<h4>4. samm: puhtad kiudpistikud</h4>
+<p><strong>See on # 1 kiuprobleemide põhjus!</strong></p>
+<div class="danger-box"><strong>Ära kunagi koristamist vahele jäta!</strong></div>
+<p><strong>Nõuetekohane puhastusmenetlus:</strong></p>
+<ol>
+<li>Kasutage õiget kiudude puhastuskomplekti (lint-free pühkimine, puhastuspliiats või kassett)</li>
+<li>Puhastage kiudkaabli mõlemad otsad</li>
+<li>Puhtad transiiveravad (kasutada puhastuspulka või suruõhku)</li>
+<li>Mitte kunagi ei lõpe puutekiud sõrmedega</li>
+<li>MITTE KUNAGI EI TOHI pistikuid suuga lüüa (niiskuse saastumine)</li>
+<li>Kontrollige võimaluse korral fiibermikroskoopi</li>
+</ol>
+</div>
+<div class="troubleshooting-step">
+<h4>5. samm: testimine tuntud komponentidega</h4>
+<ul>
+<li>Teadaoleva töövaruga transiiverid</li>
+<li>Katse erineva kiudkaabliga (võimaluse korral tagasivaade)</li>
+<li>Proovi transiiverit erinevates sadamates</li>
+</ul>
+</div>
+<div class="troubleshooting-step">
+<h4>6. samm: kasutage optilist võimsusmõõturit / valgusallikat</h4>
+<p>Professionaalse tõrkeotsingu jaoks kasutage õigeid testimisseadmeid:</p>
+<ul>
+<li><strong>Optiline võimsusmõõtur:</strong></li>
+<li><strong>Valgusallikas:</strong></li>
+<li><strong>Visuaalse rikke lokaator (VFL):</strong></li>
+<li><strong>OTDR:</strong></li>
+</ul>
+</div>
+<h3>Sagedased sümptomid: vahelduvad lingid</h3>
+<div class="troubleshooting-step">
+<h4>Võimalikud põhjused:</h4>
+<ul>
+<li><strong>Optiline piirvõimsus:</strong></li>
+<li><strong>Temperatuuri kõikumine:</strong></li>
+<li><strong>Räpased ühendused:</strong></li>
+<li><strong>Kahjustatud kiud:</strong></li>
+<li><strong>Ülekandesüsteemi ühilduvus:</strong></li>
+</ul>
+<h4>Diagnostilised sammud:</h4>
+<ol>
+<li>Jälgige RX võimsust aja jooksul - kas see kõigub?</li>
+<li>Kontrollige temperatuurinäiteid - kas transiiver ülekuumeneb?</li>
+<li>Otsige CRC vigu või kaadrivigu (näitab füüsilise kihi probleeme)</li>
+<li>Kontrollige kiude nähtavate kahjustuste, pingeliste painde või stressipunktide jaoks</li>
+<li>Kontrolli transiiveri sisestamise/ eemaldamise teadete süsteemilogi</li>
+</ol>
+</div>
+<h2>Müüja ühilduvus: OEM vs. ühilduvad saatjad</h2>
+<h3>Ühilduvuse dilemma</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Algseadmete valmistaja (Cisco/Juniper/jm)</th>
+<th>Ühilduv (3. osapool)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Hind</strong></td>
+<td>💰💰💰💰 ($500-2000+)</td>
+<td>💰 ($50-300)</td>
+</tr>
+<tr>
+<td><strong>Ühilduvus</strong></td>
+<td>✅ Garanteeritud</td>
+<td>Tavaliselt töötab, mõned riskid</td>
+</tr>
+<tr>
+<td><strong>Garantiitoetus</strong></td>
+<td>✅ Täielik müüja tugi</td>
+<td>Võib tühistada garantii (müüjast sõltuv)</td>
+</tr>
+<tr>
+<td><strong>Kindlavara värskendused</strong></td>
+<td>Toetatud</td>
+<td>️️ Võib katkestada ühilduvuse</td>
+</tr>
+<tr>
+<td><strong>Kvaliteedikontroll</strong></td>
+<td>✅ Range testimine</td>
+<td>️️ Müüja varieerub</td>
+</tr>
+<tr>
+<td><strong>DOM/DDM</strong></td>
+<td>✅ Alati toetatud</td>
+<td>✅ Tavaliselt toetatud</td>
+</tr>
+</tbody>
+</table>
+<h3>Risk vs preemia analüüs</h3>
+<div class="success-box">
+<h4>Madal risk ühilduvatele saatjatele:</h4>
+<ul>
+<li>Andmekeskuse serveri ühendused (mittekriitilised, kergesti asendatavad)</li>
+<li>Labori/katsekeskkonnad</li>
+<li>Suured kasutuselevõtud, kus kulude kokkuhoid on märkimisväärne (100+ transiiverid)</li>
+<li>Juurdepääsukihi lülitid (vähem kriitilised kui südamik)</li>
+<li>Mainekate ühilduvate müüjate kasutamisel (FS.com, 10Gtek, Fiberstore)</li>
+</ul>
+</div>
+<div class="warning-box">
+<h4>Kõrgem risk - arvestage OEM-iga:</h4>
+<ul>
+<li>Põhivõrgu infrastruktuur (missioonikriitilised)</li>
+<li>WAN lingid kaugetele saitidele (raske asendada)</li>
+<li>Kui müüja tugi on kriitiline (TAC ei toeta 3. osapoole optikaga probleeme)</li>
+<li>Rangete vastavusnõuetega keskkonnad</li>
+<li>Pikamaaühendused, kus elektri eelarve on tihe</li>
+</ul>
+</div>
+<h3>Transiiveriga ühilduvad parimad tavad</h3>
+<ol>
+<li><strong>Osta mainekatelt müüjatelt</strong></li>
+<li><strong>Testi põhjalikult</strong></li>
+<li><strong>Hoidke OEM varukoopiad alles</strong></li>
+<li><strong>Ühilduvuse andmebaaside kontrollimine</strong></li>
+<li><strong>Tagada DOM/DDM toetus</strong></li>
+<li><strong>Dokumenteeri, mida kasutad</strong></li>
+</ol>
+<h2>Levinud vead ja kuidas neid vältida</h2>
+<div class="danger-box">
+<h3>Viga # 1: 850nm kasutamine SMF- i optika</h3>
+<p><strong>Miks see ebaõnnestub:</strong></p>
+<p><strong>Lahendus:</strong></p>
+</div>
+<div class="danger-box">
+<h3>Viga #2: DAC Cable Length Ratings</h3>
+<p><strong>Miks see ebaõnnestub:</strong></p>
+<p><strong>Lahendus:</strong></p>
+</div>
+<div class="danger-box">
+<h3>Viga # 3: ei arvestata Patch Panel Loss</h3>
+<p><strong>Miks see ebaõnnestub:</strong></p>
+<p><strong>Lahendus:</strong></p>
+</div>
+<div class="danger-box">
+<h3>❌ Viga # 4: Bend Radiuse unustamine</h3>
+<p><strong>Miks see ebaõnnestub:</strong></p>
+<p><strong>Lahendus:</strong></p>
+</div>
+<div class="danger-box">
+<h3>Viga # 5: OM3 ja OM4 segamine arvestamata</h3>
+<p><strong>Miks see võib ebaõnnestuda:</strong></p>
+<p><strong>Lahendus:</strong></p>
+</div>
+<h2>Kulude optimeerimise strateegiad</h2>
+<h3>Millal kasutada kõiki tehnoloogiaid</h3>
+<table>
+<thead>
+<tr>
+<th>Kaugus</th>
+<th>Tehnoloogia</th>
+<th>Tüüpilised kulud</th>
+<th>Parim kasutusviis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-7m</td>
+<td>Passiivne DAC</td>
+<td>$20-50</td>
+<td>Racki ülaosast selgrooni (sama rida)</td>
+</tr>
+<tr>
+<td>7-15m</td>
+<td>aktiivne DAC</td>
+<td>$100-200</td>
+<td>Üle mitme riiuli</td>
+</tr>
+<tr>
+<td>15-100 m</td>
+<td>MMF (SR) + AOC optsioon</td>
+<td>$150-400</td>
+<td>Hoone sees andmekeskuse read</td>
+</tr>
+<tr>
+<td>100-300m</td>
+<td>MMF (OM3/OM4)</td>
+<td>$200-500</td>
+<td>Building backbone</td>
+</tr>
+<tr>
+<td>300m-10km</td>
+<td>SMF (LR)</td>
+<td>$300-800</td>
+<td>Campus, metroo</td>
+</tr>
+<tr>
+<td>10-40 km</td>
+<td>SMF (ER)</td>
+<td>$800-2000</td>
+<td>Metro, WAN</td>
+</tr>
+<tr>
+<td>> 40 km</td>
+<td>SMF (ZR/DWDM)</td>
+<td>$2000-5000+</td>
+<td>Pikamaavedu, vedaja</td>
+</tr>
+</tbody>
+</table>
+<h3>Breakout kaablid kulude kokkuhoiuks</h3>
+<div class="info-box">
+<p><strong>Näide:</strong></p>
+<p><strong>Säästud:</strong></p>
+<p><strong>Kasutusklass:</strong></p>
+</div>
+<h2>Tulevased kaalutlused</h2>
+<h3>Kiudvalik uute paigalduste jaoks</h3>
+<ul>
+<li><strong>OM4 või OM5 rahaturufondi puhul:</strong></li>
+<li><strong>SMF kõigele > 300 m:</strong></li>
+<li><strong>Lisatu tumeda kiu käivitamine:</strong></li>
+<li><strong>MPO/MTP tüvede kasutamine:</strong></li>
+</ul>
+<h2>Kokkuvõtlik kontrollnimekiri</h2>
+<div class="success-box">
+<h3>✓ Transiiverite valimine</h3>
+<ul>
+<li>Sobivad lainepikkused kiutüübile (850nm=MMF, 1310/1550nm=SMF)</li>
+<li>Kontrollige kauguse spetsifikatsiooni vastavalt teie vajadustele</li>
+<li>Kontrolli vormiteguri ühilduvust (SFP, SFP+, QSFP jne)</li>
+<li>Arvutage energia eelarve - tagage positiivne marginaal</li>
+<li>Maksumus: DAC < MMF < SMF (SR) < SMF (LR) < SMF (ER)</li>
+</ul>
+<h3>✓ Paigaldamine</h3>
+<ul>
+<li>Puhastage kõik ühendused enne ühendamist</li>
+<li>Järgige minimaalset painderaadiust</li>
+<li>Märgistada iga kiu mõlemad otsad</li>
+<li>Dokumendi saatja mudelid ja asukohad</li>
+</ul>
+<h3>✓ Tõrkeotsing</h3>
+<ul>
+<li>Kontrollige kõigepealt füüsilist ühendust (alati!)</li>
+<li>Kontrollida transiiveri tuvastamist lüliti abil</li>
+<li>RX võimsuse taseme kontrollimine (DOM/DDM)</li>
+<li>Puhtad ühendused (kõige tavalisemad parandused)</li>
+<li>Katse tuntud heade komponentidega</li>
+</ul>
+</div>
+<h2>Järeldus</h2>
+<p>Kiudoptika on kaasaegsete võrkude selgroog, kuid need nõuavad füüsika, spetsifikatsioonide ja õigete paigaldustehnikate mõistmist. Järgides selle artikli juhiseid - arvutades võimsuseelarveid, valides oma rakenduse jaoks sobivad transiiverid ja süstemaatiliselt tõrkeotsingut - saate luua usaldusväärseid ja suure jõudlusega optilisi võrke.</p>
+<p><strong>Key Takeaways:</strong></p>
+<ul>
+<li>SMF pikamaa (> 300 m), rahaturufond lühikese vahemaa puhul</li>
+<li>Uute rahaturufondide käitiste puhul kasutada OM4 või OM5</li>
+<li>DAC < 7m jaoks on kõige odavam variant</li>
+<li>Arvutage alati energia eelarve enne kasutuselevõttu</li>
+<li>Puhas ühenduspistik lahendab 80% kiuprobleemidest</li>
+<li>DOM/DDM seire on tõrkeotsinguks hädavajalik</li>
+<li>Ühilduvad transiiverid töötavad hästi, kuid testivad põhjalikult</li>
+</ul>
+<hr style="margin-top: 40px;"/>
+<p style="text-align: center; color: #6c757d;"><em>Viimati uuendatud: 2. veebruar 2026 | Autor: Baud9600 Tehniline Meeskond</em></p>
+</div>

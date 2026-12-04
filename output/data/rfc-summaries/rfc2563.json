@@ -1,0 +1,30 @@
+{
+  "num": 2563,
+  "title": "Status of this Memo",
+  "authors": [
+    "R. Troll"
+  ],
+  "date": "May 1999",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This RFC introduces a DHCP option (option code 116) to enable DHCP servers to instruct IPv4 clients not to perform stateless auto-configuration (i.e., assigning a link-local IP address) when no DHCP address is available. The motivation arises from the need for operating systems to support ad-hoc networks with minimal user configuration, while some network environments require that unconfigured clients remain without an IP address. The current DHCP standard allows silent ignoring of unknown clients, making it impossible for clients to distinguish between no administration and administration choosing not to assign addresses. This RFC provides a mechanism for clients to determine whether auto-configuration is permitted on a per-subnet basis.\n\nKey Concepts: The core concept is the 'Auto-Configure' option (code 116), which carries a single 8-bit value indicating whether auto-configuration should be allowed. Two values are defined: 'DoNotAutoConfigure' (0) and 'AutoConfigure' (1). Clients must include this option in their DHCPDISCOVER messages. Servers respond with the option to signal whether the client should or should not auto-assign a link-local address, especially when the 'yiaddr' field in a DHCPOFFER is 0x00000000.\n\nTechnical Details: The option is defined with code 116, length 1 byte, and two possible values. Clients must include the option in DHCPDISCOVER. Upon receiving a DHCPOFFER with 'yiaddr' = 0x00000000, the client checks the Auto-Configure option: if set to 'DoNotAutoConfigure', the client MUST NOT generate a link-local address. The option is only sent by servers that support it and only in response to clients that include it, ensuring backward compatibility. No inter-operability issues arise with non-supporting servers.\n\nUpdates or Improvements: This RFC improves upon the existing DHCP specification by adding a standardized way for servers to explicitly disable stateless auto-configuration in IPv4 clients. It resolves ambiguity in client behavior when no DHCP address is available, enabling more controlled network deployment, especially in environments where link-local addressing is undesirable.\n\nPractical Implications: Network administrators can now control whether unconfigured IPv4 clients assign themselves link-local addresses, improving network security and predictability. This is particularly useful in enterprise environments where unmanaged auto-configuration could lead to IP conflicts or unintended connectivity. It also supports the transition to IPv6 by providing a model for controlled auto-configuration, while maintaining compatibility with existing IPv4 infrastructure.",
+  "abstract": "Purpose and Motivation: This RFC introduces a DHCP option (option code 116) to enable DHCP servers to instruct IPv4 clients not to perform stateless auto-configuration (i.e., assigning a link-local IP address) when no DHCP address is available. The motivation arises from the need for operating syste...",
+  "keywords": [
+    "DHCP",
+    "IPv4",
+    "auto-configuration",
+    "link-local",
+    "stateless configuration",
+    "network administration",
+    "client behavior",
+    "option code 116"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC2563",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": [
+    8925
+  ]
+}

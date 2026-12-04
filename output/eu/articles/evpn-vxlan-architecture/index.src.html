@@ -1,0 +1,105 @@
+<!--
+.. title: EVPN/VXLAN Architecture Deep Dive
+.. slug: evpn-vxlan-architecture
+.. date: 2026-04-07 12:00:00 UTC
+.. tags: evpn, vxlan, bgp, datacenter, overlay, networking
+.. category: Articles
+.. link:
+.. description: BGP EVPN route types RT-1 through RT-5, VTEP discovery, symmetric and asymmetric IRB, ARP suppression, and multi-homing with ESI — with vendor CLI examples.
+.. type: text
+-->
+
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>EVPN/VXLAN Arkitektura Deep Dive</h2>
+<p>BGP EVPN bide motak, VTEPren aurkikuntza, simetriko vs asimetriko IRB, ARP kentzea eta multihoming - Cisco NX-OS, Arista EOS eta Junos CLI adibideekin.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="why-vxlan">Zergatik VXLAN?</h3>
+<p>IEEE 802.1Q VLANak 4.094 ID ditu emisio-domeinuko, murriztapen gogorra intentsibo anitzeko datu-zentroetan, non milaka bezero-segmentuk elkarrekin bizi behar duten azpiegitura partekatuan. VXLAN (Virtual eXtensible LAN, ) Ethernet markoak UDP/IP barruan kapsulatuz ebazten du, 24 biteko VNI (VXLAN sareko identifikatzailea) erabiliz 16,7 milioi segmentu logiko onartzeko.</p>
+<p>VXLANek 2. geruza birtualaren topologia deskodetzen du 3 geruza fisikotik, VXLANeko tunelaren amaierako puntuen artean IP bideraketa estandarra (ECMP, OSPF, BGP) baimenduz. Kanpoko UDP goiburuak helburuko ataka erabiltzen du  (IANAk sinatua; inplementazio goiztiarrek 8472) erabili zuten. ~50 byte IPv4n, ~70 byte IPv6an.</p>
+<div class="callout"><strong>Kapsulatze pila (RFC 7348):</strong></div>
+<h3 id="vtep-discovery">2. VTEP Discovery Methods</h3>
+<p>VTEPek VTEP parekoak aurkitu behar ditu tunelak konfiguratzeko eta BUM (Broadcast, Unknown unicast, Multicast) trafikoa banatzeko. Hiru mekanismo daude praktikan:</p>
+<table>
+<tr><th>Metodoa</th><th>Nola funtzionatzen duen</th><th>Prostituzioa</th><th>Cons</th></tr>
+<tr><td><strong>Multidifusioa</strong></td><td>VNI bakoitzak PIM multicast talde batera mapatzen du, beheko lerroan; BUMen trafikoa talde horretara doa.</td><td>Parekoen aurkikuntza automatikoa</td><td>PIM multicast-a behar du azpilanetan; operadore askok multicast-a desgaitzen dute</td></tr>
+<tr><td><strong>Ingress erreplikazioa</strong></td><td>VTEP bakoitzak VNIko urruneko VTEPen zerrenda esplizitua mantentzen du; BUM trafikoa pareko bakoitzari erreplikatzen zaio.</td><td>Ez da multidifusiorik behar</td><td>Headend-ek BUM paketeko O(N) erreplikazioa egiten du; aldizkako zerrendak eskuzko mantentze-lanak behar ditu</td></tr>
+<tr><td><strong>BGP EVPN</strong></td><td>RT-3 IMET bideek VTEPko kide izatea iragartzen dute; RT-2 bideek MAC+IP loturak banatzen dituzte; ez dago uholderik eta ez da ikasketarik</td><td>Kontrol-planetako MAC ikaskuntza; ARP kentzea; eskalak milaka VTEPtara; estandarra</td><td>BGP pila behar da VTEP edo ibilbide-erreflektore guztietan</td></tr>
+</table>
+<p>Eremu berde modernoko datu-zentroek BGP EVPN erabiltzen dute soilik. Multicast-a eta ingress-erreplikazioa paisaia marroietan oraindik aurkitzen diren ikuspegi heredatuak dira.</p>
+<h3 id="bgp-evpn">BGP EVPN bide motak</h3>
+<p>BGP EVPN () AFI 25 (L2VPN) / SAFI 70 (EVPN) erabiltzen du bost ibilbide mota banatzeko. RT-5 bereizita definitu zen  (2021eko urria).</p>
+<table>
+<tr><th>RT</th><th>Izena</th><th>Xedea</th><th>Key NLRI eremuak</th></tr>
+<tr><td><strong>1</strong></td><td>Ethernet Auto-diskoa</td><td>Per-ES eta per-EVI, lotura-hutsegitean; karga-balancing multihoming aktiborako aliasa</td><td>RD, ESI, Ethernet Etiketa ID, MPLS etiketa</td></tr>
+<tr><td><strong>2</strong></td><td>MAC/IP iragarkiak</td><td>Banatu MAC helbideak (eta, aukeran, IP lotuak) ARPa kentzeko eta uholdeak ezabatzeko</td><td>RD, ESI, VLAN etiketa, MAC helbidea, IP helbidea (aukerakoa), L2VNI + L3VNI etiketak</td></tr>
+<tr><td><strong>3</strong></td><td>Multicast Ethernet etiketa inklusiboa (IMET)</td><td>Iragar ezazu VTEPen irisgarritasuna VNIko; ingres-erreplikazio zerrendak egiten eta BUM birbidaltzen</td><td>RD, Ethernet etiketa IDa, bideratzailearen IPa (VTEP helbidea); PMSI tunnel atributuak VNI eta tunel mota ditu.</td></tr>
+<tr><td><strong>4</strong></td><td>Ethernet segmentuaren bidea</td><td>Ethernet-eko segmentu bat partekatzen duten PEen artean Forwarder (DF) hauteskunde izendatuak, PE bakarra ziurtatzen du BUM CE segmentuan</td><td>RD, ESI, bideratzailearen IPa</td></tr>
+<tr><td><strong>5</strong></td><td>IP aurrizkiaren bidea </td><td>Iragar ezazu IP aurrizkiak EVPN gainjarriz azpisareen arteko bideraketarako; L3VNI dedikatua behar du (VNI transitatua)</td><td>RD, Ethernet Etiketa IDa, IP aurrizkiaren luzera, IP aurrizkia, GW IP helbidea, L3VNI etiketa</td></tr>
+</table>
+<div class="callout warn"><strong>Dokumentazio arruntaren errorea:</strong></div>
+<h3 id="irb">4. Symmetric vs Asymmetric IRB</h3>
+<p>Bideratze eta Bridging Integratuak (IRB) deskribatzen du nola VTEPek gainjarritako azpisareen arteko trafikoa. Bi modelo definitzen dira: :</p>
+<p><strong>IRB asimetrikoa:</strong><em>helburua</em></p>
+<p><strong>IRB simetrikoa:</strong><em>L3VNI</em></p>
+<table>
+<tr><th></th><th>IRB asimimetrikoa</th><th>IRB simetrikoa</th></tr>
+<tr><td>L2VNIs behar da VTEP bakoitzeko</td><td>VNIs guztiak oihalean</td><td>Lokalki erantsitako azpisareak bakarrik</td></tr>
+<tr><td>L3VNI (transit VNI)</td><td>Ez da beharrezkoa</td><td>Beharrezkoa - bat VRF bakoitzeko</td></tr>
+<tr><td>Ibilbideko lupak</td><td>Ingress VTEP bakarrik</td><td>Ingress eta egress VTEP</td></tr>
+<tr><td>Eskala</td><td>Behartsua (VNIs guztiak alde guztietan)</td><td>Ona (azpisare lokalak bakarrik)</td></tr>
+<tr><td>RT-5 aurrizkiak</td><td>Ez dago onartuta</td><td>Onartua (L3VNI erabiltzen du)</td></tr>
+</table>
+<h3 id="arp-suppression">5.</h3>
+<p>EVPN gabe, ostalari baten ARP eskaera bere VNIra igortzen da eta oihaleko VTEP guztietara isurtzen da. BGP EVPNrekin, RT-2 bideek MAC+IP loturak banatzen dizkiete VTEP guztiei ostalariak ikasi bezain laster. ARP ostalariak urruneko IP bat eskatzen duenean, VTEP lokalak zuzenean erantzuten du BGPk duen taulatik; ARP paketeak ez du VXLAN ehuna zeharkatzen. Horrek BUMeko uholdeak ezabatzen ditu ostalari ezagunentzat, eta eragin berezia du VTEPko milaka VMko ehunetan.</p>
+<p>ND (Neighbor Discovery) ezabatzeko lanak IPv6rako berdinak dira; RT-2 bideek IPv6 helbideak dituzte NLRIren IP eremuan, eta VTEPk NS mezuak erantzuten ditu lokalki.</p>
+<h3 id="multihoming">6. Homing eta ESI</h3>
+<p>Ethernet Segmentu identifikatzailea (ESI) 10 byteko identifikatzaile bat da, CE gailu bat PE VTEP anitzekin konektatzen duen pakete logikoari esleituta. Bi bide daude:</p>
+<ul>
+<li><strong>Inaktiboa</strong></li>
+<li><strong>Aktiboa</strong></li>
+</ul>
+<h3 id="vendor-cli">7. Hornitzailea CLI Erreferentzia azkarra</h3>
+<table>
+<tr><th>Zeregina</th><th>Cisco NX- OS</th><th>Arista EOS</th><th>Juniper Junos</th></tr>
+<tr><td>Erakutsi EVPN bideak</td><td><code>show bgp l2vpn evpn</code></td><td><code>show bgp evpn</code></td><td><code>show route table bgp.evpn.0</code></td></tr>
+<tr><td>Erakutsi VTEP parekoak</td><td><code>show nve peers</code></td><td><code>show vxlan vtep</code></td><td><code>show evpn instance</code></td></tr>
+<tr><td>Erakutsi gainjarriak</td><td><code>show mac address-table</code></td><td><code>show vxlan address-table</code></td><td><code>show evpn mac-ip-table</code></td></tr>
+<tr><td>Erakutsi ARP-a kentzeko cachea</td><td><code>show ip arp suppression-cache detail</code></td><td><code>show vxlan address-table detail</code></td><td><code>show evpn mac-ip-table extensive</code></td></tr>
+<tr><td>Erakutsi VNI-tik-VRF mapatzea</td><td><code>show nve vni</code></td><td><code>show vxlan vni</code></td><td><code>show evpn instance extensive</code></td></tr>
+<tr><td>Erakutsi ESI multihoming</td><td><code>show nve ethernet-segment</code></td><td><code>show bgp evpn instance</code></td><td><code>show evpn instance extensive</code></td></tr>
+</table>
+<h3 id="references">Erreferentziak</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8365" target="_blank">RFC 8365</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136</a></li>
+<li><a href="https://datatracker.ietf.org/wg/bess/documents/" target="_blank">IETF BESS Working Group</a></li>
+</ul>
+</div>
+</div>
+</div>

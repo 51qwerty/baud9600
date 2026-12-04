@@ -1,0 +1,127 @@
+<!--
+.. title: IPv6 Transition Mechanisms Reference
+.. slug: ipv6-transition-mechanisms
+.. date: 2026-04-07 12:00:00 UTC
+.. tags: ipv6, nat64, 464xlat, ds-lite, map-e, 6rd, transition, networking
+.. category: Articles
+.. link:
+.. description: Comparison and decision guide for IPv6 transition mechanisms — 6rd, DS-Lite, NAT64/DNS64, 464XLAT, MAP-E, MAP-T, and deprecated 6to4/Teredo — with RFC references.
+.. type: text
+-->
+
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+.callout.danger { background: #fde8e8; border-color: #f87171; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-right: 4px; }
+.tag-good { background: #d1fae5; color: #065f46; }
+.tag-deprecated { background: #fee2e2; color: #991b1b; }
+.tag-stateful { background: #dbeafe; color: #1e40af; }
+.tag-stateless { background: #fef3c7; color: #92400e; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>IPv6 Odniesienie do mechanizmów przejściowych</h2>
+<p>Porównanie i wytyczne dotyczące decyzji dla mechanizmów 6rd, DS- Lite, NAT64 / DNS64, 464XLAT, MAP- E, MAP- T i deprecjacji - z odniesieniami RFC i kontekstem wdrożenia.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="why">1. Dlaczego istnieją mechanizmy przejściowe</h3>
+<p>Adresy IPv4 osiągnęły poziom IANA w lutym 2011 r.; następuje wyczerpanie puli bezpłatnej RIR (APNIC 2011, RIPE NCC 2012, ARIN 2015, LACNIC 2014, AFRINIC 2021). ISP opierają się obecnie na NAT klasy wagonowej (CGN), aby udostępnić jeden adres IPv4 wśród wielu klientów - kosztem złożoności operacyjnej, kosztów ogólnych przydziałów portowych i utraty możliwości przypisania na koniec.</p>
+<p>Długoterminowe rozwiązanie jest rodzime  lub tylko sieci IPv6. Mechanizmy przejściowe to mosty, które pozwalają sieciom IPv6 dotrzeć do zawartości IPv4 lub pozwalają na wdrażanie usług IPv6 nad infrastrukturą IPv4, a migracja postępuje.</p>
+<div class="callout"><strong>Najlepsza opcja, gdy jest dostępna:</strong><a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">RFC 6555</a></div>
+<h3 id="tunnels">2. Mechanizmy tunelowe IPv6- over- IPv4</h3>
+<h4>6rd - IPv6 Rapid Deployment ()</h4>
+<p><span class="tag tag-stateless">Bezpaństwowiec</span><span class="tag tag-good">Rozkład</span></p>
+<p>ISP przydziela prefiks IPv6 / 32 lub krótszy i umieszcza adres IPv4 każdego klienta w dolnych bitach w celu uzyskania prefiksu klienta / 56 lub / 60. CPE (6rd CE) zawiera pakiety IPv6 w IPv4 (proto 41) adresowane do 6rd BR ISP (Border Relay). Ruch powrotny w BR jest odcięty.</p>
+<ul>
+<li><strong>Przypadek użycia:</strong></li>
+<li><strong>Kluczowe ograniczenie:</strong></li>
+</ul>
+<h4>Tunel ręczny 6in4 ()</h4>
+<p><span class="tag tag-stateless">Bezpaństwowiec</span></p>
+<p>Ręcznie skonfigurowany tunel IPv6- in- IPv4 (numer protokołu 41) pomiędzy dwoma stałymi punktami końcowymi. Nadal służy do łączności z laboratorium i obsługi TunnelBroker.</p>
+<h3 id="nat64-dns64">3. NAT64 + DNS64</h3>
+<p><span class="tag tag-stateful">Stateful</span><span class="tag tag-good">Szeroko rozmieszczony</span></p>
+<p><strong>NAT64</strong><a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">RFC 6146</a></p>
+<p><strong>DNS64</strong><a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">RFC 6147</a></p>
+<div class="callout warn"><strong>DNS64 nie działa z walidacją DNSSEC u klienta.</strong></div>
+<h3 id="464xlat">4. 464XLAT</h3>
+<p><span class="tag tag-stateful">Stateful (PLAT)</span><span class="tag tag-stateless">Bezpaństwowiec (CLAT)</span><span class="tag tag-good">Norma dla telefonów komórkowych / komórkowych</span></p>
+<p>464XLAT () rozwiązuje problem DNSEC 64 / DNSSEC, a także obsługuje aplikacje, które osadzają litery IPv4. Posiada dwa składniki:</p>
+<ul>
+<li><strong>KLAT</strong></li>
+<li><strong>PLAT</strong></li>
+</ul>
+<p>Wynik netto: aplikacje uruchomione na urządzeniu widzą prawdziwy interfejs IPv4. Literalne połączenia IPv4 działają. DNSSEC działa. Jest to standardowy model dla sieci komórkowych LTE / 5G (T- Mobile US, wielu operatorów z UE).</p>
+<p>CLAT odkrywa przedrostek NAT64 poprzez DNS (: querying ipv4only.arpa) lub poprzez opcje RA ( Opcja PREF64).</p>
+<h3 id="ds-lite">5. DS- Lite - Dual- Stack Lite</h3>
+<p><span class="tag tag-stateful">Stateful (AFTR)</span><span class="tag tag-good">Wspólne w dziedzinie łączności szerokopasmowej</span></p>
+<p>DS- Lite () jest przeznaczony dla dostawców usług internetowych z siecią dostępu IPv6, którzy nadal muszą obsługiwać IPv4 dla klientów. CPE otrzymuje rodzimy adres IPv6, ale nie ma publicznego IPv4. Ruch IPv4 z LAN klienta znajduje się w IPv6 (element B4 w CPE) i jest wysyłany na adres ISP Family Transition Router (AFTR).</p>
+<p>AFTR dekapsuluje i wykonuje CGN (klasy wagonów NAT) ze wspólnej puli IPv4. Sesje IPv4 są śledzone w AFTR. Ponieważ w pętli dostępu nie ma IPv4, ISP zapisują adresy IPv4; ponieważ sieć dostępu jest natywną IPv6, ruch IPv6 przebiega szybko bez tłumaczenia.</p>
+<ul>
+<li><strong>Przypadek użycia:</strong></li>
+<li><strong>Kluczowe ograniczenie:</strong></li>
+</ul>
+<h3 id="map">6. MAP- E i MAP- T</h3>
+<p><span class="tag tag-stateless">Bezpaństwowiec</span><span class="tag tag-good">Rosnące wdrażanie</span></p>
+<p>Mapowanie adresu i portu (MAP) jest bezpaństwowym tłumaczeniem / zamknięciem, które eliminuje tabelę sesji CGN poprzez matematyczne wyciągnięcie adresu i zakresu portu każdego klienta z ich przedrostka IPv6. Brak stanu sesji w Przekazie Granicznym - może to być prosty router lub nawet funkcja karty liniowej.</p>
+<ul>
+<li><strong>MAP- E</strong><a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">RFC 7597</a></li>
+<li><strong>MAP... T</strong><a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">RFC 7599</a></li>
+</ul>
+<p>Program MAP jest coraz bardziej popularny w programach DOCSIS 3.1 i PON, w których zeropaństwowe BR są atrakcyjne do skalowania. Wymaga ostrożnego planowania port- range: każdy CE otrzymuje ograniczony zakres portów (np. 1024- 2047 z 65536 portów ogółem) pochodzących z jego przedrostka IPv6 / 56.</p>
+<h3 id="deprecated">7. Mechanizmy zdegenerowane - Nie używać</h3>
+<div class="callout danger"><strong>6to4 i Teredo są oficjalnie zdeprecjonowane. Nie należy ich rozmieszczać ani włączać.</strong></div>
+<ul>
+<li><strong>6to4</strong><a href="https://www.rfc-editor.org/rfc/rfc3056" target="_blank">RFC 3056</a><a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">RFC 7526</a></li>
+<li><strong>Teredo</strong><a href="https://www.rfc-editor.org/rfc/rfc4380" target="_blank">RFC 4380</a></li>
+</ul>
+<h3 id="comparison">8. Tabela porównania</h3>
+<table>
+<tr><th>Mechanizm</th><th>Sieć dostępu</th><th>IPv4 dla klienta?</th><th>Stateczny?</th><th>Nagłówek</th><th>Najlepiej dla</th></tr>
+<tr><td>Dual- Stack</td><td>IPv4 + IPv6</td><td>Tak (rodzimy)</td><td>Nie.</td><td>Brak</td><td>Preferowane wszędzie</td></tr>
+<tr><td>6rd</td><td>IPv4</td><td>Nr (IPv6 przez tunel)</td><td>No</td><td>20B / pkt</td><td>ISP wdraża IPv6 przez dostęp IPv4</td></tr>
+<tr><td>DS- Lite</td><td>IPv6</td><td>Tak (AFTR CGN)</td><td>Tak (AFTR)</td><td>40B / pkt</td><td>Łączność szerokopasmowa; ISP chce dostępu do IPv6 + usługa IPv4</td></tr>
+<tr><td>NAT64 + DNS64</td><td>Tylko IPv6</td><td>Tłumaczenie za pomocą</td><td>Tak (NAT64)</td><td>None</td><td>Tylko sieć IPv6 do IPv4 Internet</td></tr>
+<tr><td>464XLAT</td><td>IPv6 only</td><td>Tak (CLAT na urządzeniu)</td><td>Tak (PLAT / NAT64)</td><td>None</td><td>Mobilna / komórkowa tylko IPv6-; aplikacje wymagające gniazda IPv4</td></tr>
+<tr><td>MAP- E</td><td>IPv6</td><td>Tak (bezpaństwowiec)</td><td>No</td><td>40B/pkt</td><td>Rozmieszczanie w skali CPE; stan zerowy BR</td></tr>
+<tr><td>MAP... T</td><td>IPv6</td><td>Yes (stateless)</td><td>No</td><td>Brak (tłumacz)</td><td>Tak samo jak MAP- E, ale bez pokrywy</td></tr>
+<tr><td>6to4</td><td>IPv4</td><td>No</td><td>No</td><td>20B/pkt</td><td><strong>Deprecated - nie używać</strong></td></tr>
+<tr><td>Teredo</td><td>IPv4 (za NAT)</td><td>No</td><td>No</td><td>8B / pkt UDP</td><td><strong>Deprecated — do not use</strong></td></tr>
+</table>
+<h3 id="references">Odniesienia</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">RFC 6555</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc4213" target="_blank">RFC 4213</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5969" target="_blank">RFC 5969</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">RFC 6146</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">RFC 6147</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6333" target="_blank">RFC 6333</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6877" target="_blank">RFC 6877</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7050" target="_blank">RFC 7050</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">RFC 7526</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">RFC 7597</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">RFC 7599</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8781" target="_blank">RFC 8781</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8585" target="_blank">RFC 8585</a></li>
+</ul>
+</div>
+</div>
+</div>

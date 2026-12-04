@@ -1,0 +1,33 @@
+{
+  "num": 7048,
+  "title": "Neighbor Unreachability Detection Is Too Impatient",
+  "authors": [
+    "E. Nordmark",
+    "I. Gashinsky"
+  ],
+  "date": "January 2014",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document addresses the issue of Neighbor Unreachability Detection (NUD) in IPv6 Neighbor Discovery being overly aggressive by default, with a 3-second timeout after three one-second spaced probes. This behavior is appropriate when alternative neighbors exist, but becomes problematic when no alternatives are available, leading to unnecessary network congestion and reduced robustness against transient link-layer failures. The document proposes relaxing the retransmission rules to allow implementations to use longer timeouts when no alternative neighbors are present, improving resilience during network instability such as spanning tree reconvergence. Key Concepts: The introduction of a new UNREACHABLE state in the Neighbor Cache Entry (NCE) model, where the link-layer address is retained but Neighbor Solicitations are sent as multicast with exponential backoff. This state prevents premature deletion of NCEs in the absence of alternative neighbors, reducing unnecessary multicast traffic. Technical Details: The document updates RFC 4861 by replacing the directive to discard NCEs after MAX_UNICAST_SOLICIT/MAX_MULTICAST_SOLICIT probes with a transition to the UNREACHABLE state. In this state, retransmissions use exponential backoff and are sent as multicast to the solicited-node multicast address. The maximum retransmission timer is capped at 60 seconds, consistent with DHCPv6. Implementations may still delete NCEs created via Redirect messages. Updates or Improvements: The document updates RFC 4861 to allow more robust NUD behavior in the absence of alternative neighbors, aligning IPv6 Neighbor Discovery with the more resilient behavior of IPv4 ARP. This change enhances operational stability without impacting security. Practical Implications: Network implementations can now adopt more resilient NUD strategies, especially in environments prone to temporary link-layer disruptions. This reduces unnecessary multicast traffic and improves overall network reliability, particularly in large-scale or dynamic network topologies.",
+  "abstract": "Purpose and Motivation: This document addresses the issue of Neighbor Unreachability Detection (NUD) in IPv6 Neighbor Discovery being overly aggressive by default, with a 3-second timeout after three one-second spaced probes. This behavior is appropriate when alternative neighbors exist, but becomes...",
+  "keywords": [
+    "IPv6",
+    "Neighbor Discovery",
+    "Neighbor Unreachability Detection",
+    "NUD",
+    "Retransmission",
+    "Exponential Backoff",
+    "Solicited-Node Multicast",
+    "Neighbor Cache Entry",
+    "RFC 4861",
+    "Robustness"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC7048",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    4861
+  ],
+  "updated_by": []
+}

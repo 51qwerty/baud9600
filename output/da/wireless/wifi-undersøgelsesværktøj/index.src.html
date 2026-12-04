@@ -1,0 +1,521 @@
+
+
+.. titel: WiFi Survey Tool
+.. slug: wifi-undersøgelsesværktøj
+.. dato: 29-12-2025 16:00:00 UTC
+.. tags: netværk, lommeregner, værktøj, wifi, rf, trådløs, undersøgelse
+.. kategori:
+.. link:
+.. beskrivelse: Active WiFi site survey tool til optagelse og visualisering af trådløse signalmålinger
+.. type: tekst
+<link href="/assets/css/rf-modeling-tool.css" rel="stylesheet"/>
+<style>
+/* Survey Tool Specific Styles */
+.survey-modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.survey-modal-overlay.active {
+    display: flex;
+}
+
+.survey-modal {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    width: 600px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.survey-modal-header {
+    background: #343a40;
+    color: #fff;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.survey-modal-header h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.survey-modal-close {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+}
+
+.survey-modal-close:hover {
+    color: #dc3545;
+}
+
+.survey-modal-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.survey-modal-footer {
+    padding: 15px 20px;
+    background: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.os-tabs {
+    display: flex;
+    border-bottom: 2px solid #dee2e6;
+    margin-bottom: 15px;
+}
+
+.os-tab {
+    padding: 10px 20px;
+    background: #f8f9fa;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    font-size: 14px;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+}
+
+.os-tab:hover {
+    background: #e9ecef;
+}
+
+.os-tab.active {
+    background: #fff;
+    border-bottom-color: #007bff;
+    color: #007bff;
+    font-weight: 600;
+}
+
+.os-command-box {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 12px 15px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 13px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.os-command-box code {
+    color: #9cdcfe;
+}
+
+.copy-btn {
+    background: #4a4a4a;
+    border: none;
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.copy-btn:hover {
+    background: #5a5a5a;
+}
+
+.rf-data-input {
+    width: 100%;
+    height: 200px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 12px;
+    padding: 10px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    resize: vertical;
+}
+
+.rf-data-input:focus {
+    border-color: #007bff;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.parsed-data-preview {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 15px;
+    margin-top: 15px;
+    display: none;
+}
+
+.parsed-data-preview.has-data {
+    display: block;
+}
+
+.parsed-data-preview h4 {
+    margin: 0 0 10px 0;
+    font-size: 14px;
+    color: #495057;
+}
+
+.parsed-field {
+    display: flex;
+    margin-bottom: 5px;
+    font-size: 13px;
+}
+
+.parsed-field-label {
+    font-weight: 600;
+    min-width: 120px;
+    color: #6c757d;
+}
+
+.parsed-field-value {
+    color: #212529;
+}
+
+.parsed-field-value.good {
+    color: #28a745;
+}
+
+.parsed-field-value.medium {
+    color: #ffc107;
+}
+
+.parsed-field-value.poor {
+    color: #dc3545;
+}
+
+.ssid-selector {
+    margin-bottom: 15px;
+}
+
+.ssid-selector label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.ssid-selector select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+.survey-point-marker {
+    cursor: pointer;
+}
+
+.survey-points-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.survey-point-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    border-bottom: 1px solid #dee2e6;
+    font-size: 12px;
+}
+
+.survey-point-item:hover {
+    background: #f8f9fa;
+}
+
+.survey-point-item .signal-indicator {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+.survey-point-item .delete-btn {
+    background: none;
+    border: none;
+    color: #dc3545;
+    cursor: pointer;
+    padding: 2px 6px;
+}
+
+.survey-point-item .delete-btn:hover {
+    background: #f8d7da;
+    border-radius: 3px;
+}
+
+.min-points-warning {
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+    border-radius: 4px;
+    padding: 10px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: #856404;
+}
+
+.metadata-toggle {
+    color: #007bff;
+    cursor: pointer;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+.metadata-toggle:hover {
+    text-decoration: underline;
+}
+
+.metadata-section {
+    display: none;
+    margin-top: 10px;
+    padding: 10px;
+    background: #e9ecef;
+    border-radius: 4px;
+    font-size: 11px;
+}
+
+.metadata-section.visible {
+    display: block;
+}
+
+.point-label-input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+</style>
+YDRE TABEL: Sidebjælke | Lærredsområde
+<table class="rf-outer-table">
+<tr>
+VENSTRE SIDEBAR (250px fast bredde)
+<td class="rf-sidebar-cell">
+<div class="rf-sidebar-title">WiFi-undersøgelsesværktøj</div>
+<div class="rf-sidebar-subtitle">Aktiv Site Survey</div>
+Upload sektion
+<div class="rf-section" id="uploadSection">
+<div class="rf-section-title">Upload af plantegning</div>
+<div class="rf-upload-area" id="uploadArea">
+<div class="rf-upload-icon">📁</div>
+<div class="rf-upload-text">Klik for at uploade plantegning</div>
+<div class="rf-upload-hint">(PNG, JPG eller PDF)</div>
+</div>
+<input accept="image/*,.pdf" id="floorPlanInput" style="display: none;" type="file"/>
+</div>
+Kalibreringssektion
+<div class="rf-section" id="calibrationSection">
+<div class="rf-section-title">Kalibrering af skala</div>
+<div class="rf-form-group">
+<label class="rf-label" for="calibrationDistance">Kendt afstand</label>
+<input class="rf-input" id="calibrationDistance" min="0" placeholder="Enter distance" step="0.1" type="number"/>
+</div>
+<div class="rf-form-group">
+<label class="rf-label" for="calibrationUnit">Enhed</label>
+<select class="rf-select" id="calibrationUnit">
+<option value="feet">Fødder</option>
+<option value="meters">Meter</option>
+</select>
+</div>
+<button class="rf-btn rf-btn-primary" disabled="" id="startCalibrationBtn">Start kalibrering</button>
+<span class="rf-hint">Klik på to punkter på plantegningen for at indstille skalaen</span>
+</div>
+Survey Data Visualization Sektion
+<div class="rf-section" id="surveyVisualizationSection">
+<div class="rf-section-title">Undersøgelsesvisualisering</div>
+<div style="margin-bottom: 10px;">
+<label style="display: block; margin-bottom: 5px;">
+<input id="showHeatmap" style="margin-right: 5px;" type="checkbox"/>Vis dækningsvarmekort</label>
+</div>
+<div class="min-points-warning" id="minPointsWarning" style="display: none;">Tilføj mindst 3 undersøgelsespunkter for at generere varmekort</div>
+<button class="rf-btn rf-btn-primary" id="regenerateHeatmapBtn" style="margin-bottom: 10px; width: 100%;">🔄 Regenerer varmekort</button>
+<div class="rf-slider-group">
+<label class="rf-slider-label">Netopløsning<span class="rf-slider-value" id="gridResValue">20</span>px</label>
+<input class="rf-slider" id="gridResolution" max="50" min="5" step="5" type="range" value="20"/>
+</div>
+<div class="rf-slider-group">
+<label class="rf-slider-label">IDW Power<span class="rf-slider-value" id="idwPowerValue">2</span>
+</label>
+<input class="rf-slider" id="idwPower" max="4" min="1" step="0.5" type="range" value="2"/>
+</div>
+<div style="margin-top: 10px; font-size: 11px; color: #6c757d;">
+<div><strong>Legende:</strong></div>
+<div style="display: flex; align-items: center; margin-top: 3px;">
+<span style="display: inline-block; width: 40px; height: 12px; background: linear-gradient(to right, #ff0000, #ffff00, #00ff00); border: 1px solid #ccc;"></span>
+<span style="margin-left: 5px;">Svag → Stærk</span>
+</div>
+<div style="margin-top: 5px;">
+<span style="color: #28a745;">●</span>&gt;-50 dBm (fremragende)<br/>
+<span style="color: #ffc107;">●</span>-50 til -70 dBm (godt)<br/>
+<span style="color: #dc3545;">●</span>&lt;-70 dBm (dårlig)</div>
+</div>
+</div>
+Se kontrolafsnittet
+<div class="rf-section" id="viewControlsSection">
+<div class="rf-section-title">Vis kontrolelementer</div>
+<div style="display: flex; gap: 5px; margin-bottom: 10px;">
+<button class="rf-btn rf-btn-secondary" id="zoomInBtn" style="flex: 1;">+ Zoom ind</button>
+<button class="rf-btn rf-btn-secondary" id="zoomOutBtn" style="flex: 1;">- Zoom ud</button>
+</div>
+<button class="rf-btn rf-btn-secondary" id="resetViewBtn" style="width: 100%; margin-bottom: 10px;">Nulstil visning</button>
+<div style="font-size: 11px; color: #6c757d;">
+<div><strong>Zoom:</strong> <span id="zoomLevel">100 %</span></div>
+<div style="margin-top: 5px;">
+<strong>Kontrolelementer:</strong><br/>* Musehjul for at zoome<br/>* Shift + træk for at panorere<br/>* Midterste mus til at panorere</div>
+</div>
+</div>
+</td>
+HØJRE LÆRDSOMRÅDE
+<td class="rf-canvas-cell">
+NESTED BORD: 3x3 gitter til linealer og lærred
+<table class="rf-ruler-table">
+<tr>
+Øverste venstre hjørne
+<td class="rf-ruler-corner"></td>
+Top lineal
+<td class="rf-ruler-top" id="rulerTop"></td>
+Øverste højre hjørne
+<td class="rf-ruler-corner"></td>
+</tr>
+<tr>
+Venstre lineal
+<td class="rf-ruler-left" id="rulerLeft"></td>
+LÆRD i midten
+<td class="rf-canvas-container">
+<canvas height="600" id="rfCanvas" width="800"></canvas>
+</td>
+Højre hersker
+<td class="rf-ruler-right" id="rulerRight"></td>
+</tr>
+<tr>
+Nederste venstre hjørne
+<td class="rf-ruler-corner"></td>
+Nederste lineal
+<td class="rf-ruler-bottom" id="rulerBottom"></td>
+Nederste højre hjørne
+<td class="rf-ruler-corner"></td>
+</tr>
+</table>
+Statuslinje under den indlejrede tabel
+<div class="rf-status-bar">
+<span class="rf-status-left">
+<span id="statusText">Klar - Upload en plantegning for at begynde</span>
+</span>
+<span class="rf-status-right" id="cursorPosition">X: 0, Y: 0</span>
+</div>
+</td>
+HØJRE SIDEBAR (250px fast bredde)
+<td class="rf-right-sidebar-cell">
+<div class="rf-sidebar-title">Undersøgelsespunkter</div>
+Sektion for undersøgelsespunkter
+<div class="rf-section" id="surveyPointsSection">
+<div class="rf-section-title">Registrerede point (<span id="pointCount">0</span>)</div>
+<div class="survey-points-list" id="surveyPointsList">
+<div style="color: #6c757d; font-size: 12px; padding: 10px; text-align: center;">Klik på kortet for at tilføje undersøgelsespunkter</div>
+</div>
+<div style="margin-top: 10px;">
+<button class="rf-btn rf-btn-secondary" disabled="" id="clearAllPointsBtn" style="width: 100%;">Ryd alle punkter</button>
+</div>
+<div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #dee2e6;">
+<button class="rf-btn rf-btn-secondary" disabled="" id="exportDataBtn" style="width: 100%; margin-bottom: 5px;">Eksporter undersøgelsesdata (JSON)</button>
+<button class="rf-btn rf-btn-secondary" id="importDataBtn" style="width: 100%;">Importer undersøgelsesdata</button>
+<input accept=".json" id="importFileInput" style="display: none;" type="file"/>
+</div>
+</div>
+Instruktionsafsnit
+<div class="rf-section" id="instructionsSection">
+<div class="rf-section-title">Sådan bruges</div>
+<div style="font-size: 11px; color: #6c757d;">
+<ol style="margin: 0; padding-left: 20px;">
+<li>Upload dit plantegningsbillede</li>
+<li>Kalibrer skalaen med en kendt afstand</li>
+<li>Gå til et sted på gulvet</li>
+<li>Klik på det sted på kortet</li>
+<li>Kør WiFi-kommandoen og indsæt outputtet</li>
+<li>Gentag i mindst 3 punkter</li>
+<li>Aktiver heatmap for at visualisere dækning</li>
+</ol>
+</div>
+</div>
+</td>
+</tr>
+</table>
+Survey Data Input Modal
+<div class="survey-modal-overlay" id="surveyModal">
+<div class="survey-modal">
+<div class="survey-modal-header">
+<h3>Tilføj undersøgelsespunkt</h3>
+<button class="survey-modal-close" id="closeModalBtn">×</button>
+</div>
+<div class="survey-modal-body">
+Punktmærke
+<div style="margin-bottom: 15px;">
+<label style="display: block; margin-bottom: 5px; font-weight: 600; font-size: 13px;">Punktetiket (valgfrit)</label>
+<input class="point-label-input" id="pointLabelInput" placeholder="e.g., Conference Room A, Hallway, etc." type="text"/>
+</div>
+OS-faner
+<div class="os-tabs">
+<button class="os-tab active" data-os="osx">macOS</button>
+<button class="os-tab" data-os="windows">Windows</button>
+<button class="os-tab" data-os="linux">Linux</button>
+</div>
+OS-specifikke kommandobokse
+<div class="os-command-box" id="osxCommand">
+<code>sudo wdutil info</code>
+<button class="copy-btn" data-command="sudo wdutil info">Kopi</button>
+</div>
+<div class="os-command-box" id="windowsCommand" style="display: none;">
+<code>netsh wlan show networks mode=bssid</code>
+<button class="copy-btn" data-command="netsh wlan show networks mode=bssid">Kopi</button>
+</div>
+<div class="os-command-box" id="linuxCommand" style="display: none;">
+<code>nmcli device wifi list</code>
+<button class="copy-btn" data-command="nmcli device wifi list">Kopi</button>
+</div>
+SSID-vælger (til Windows med flere netværk)
+<div class="ssid-selector" id="ssidSelector" style="display: none;">
+<label>Vælg netværk:</label>
+<select id="ssidSelect"></select>
+</div>
+Datainput
+<textarea class="rf-data-input" id="rfDataInput" placeholder="Paste the command output here..."></textarea>
+Forhåndsvisning af parserede data
+<div class="parsed-data-preview" id="parsedDataPreview">
+<h4>Parserede data</h4>
+<div id="parsedDataFields"></div>
+<div class="metadata-toggle" id="metadataToggle">Vis yderligere metadata</div>
+<div class="metadata-section" id="metadataSection"></div>
+</div>
+</div>
+<div class="survey-modal-footer">
+<button class="rf-btn rf-btn-secondary" id="cancelSurveyBtn">Ophæve</button>
+<button class="rf-btn rf-btn-primary" disabled="" id="saveSurveyBtn">Gem punkt</button>
+</div>
+</div>
+</div>
+<script src="/assets/js/wifi-survey-tool.js"></script>

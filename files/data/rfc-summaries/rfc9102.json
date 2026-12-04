@@ -1,0 +1,34 @@
+{
+  "num": 9102,
+  "title": "TLS DNSSEC Chain Extension",
+  "authors": [
+    "Viktor Dukhovni",
+    "Shumon Huque",
+    "Willem Toorop",
+    "Paul Wouters",
+    "Melinda Shore"
+  ],
+  "date": "08 2021",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation: This document introduces an experimental TLS extension for in-band transport of DNSSEC-validated DNS records required for DANE (DNS-Based Authentication of Named Entities) authentication of TLS servers. The goal is to eliminate the need for out-of-band DNS lookups, which may be unavailable or introduce latency, particularly in scenarios like DNS over TLS. The extension also supports authenticated denial-of-existence proofs when no TLSA records exist, enabling secure fallback to PKIX authentication and preventing downgrade attacks. It further mitigates unknown key share (UKS) attacks when using raw public keys by binding the server's DNS name to its TLSA record.\n\nKey Concepts: The extension enables a TLS server to return a complete DNSSEC authentication chain for its TLSA record (or denial-of-existence proof) directly within the TLS handshake. The client verifies the chain using a preconfigured trust anchor. The mechanism supports both X.509 certificate and raw public key authentication via DANE. It includes provisions for caching, regeneration, handling expired signatures, and extension pinning to manage state and improve security.\n\nTechnical Details: The extension is defined for both TLS 1.2 and TLS 1.3. It uses a new TLS extension type to carry serialized DNSSEC authentication chains, which include DNSKEYs, RRSIGs, and DS records. Authenticated denial-of-existence is conveyed via NSEC or NSEC3 records. The chain is constructed by the server using cached or freshly queried data, with regeneration based on TTL and expiration. The client verifies the chain using DNSSEC validation logic and a trust anchor. Extension pinning is used to track and clear outdated or irrelevant chains.\n\nUpdates or Improvements: This extension improves upon traditional DANE by removing dependency on external DNS resolution during TLS handshake, reducing latency, and enhancing security by ensuring authenticated proof of absence. It also provides a mechanism to securely signal non-existence of TLSA records, which is critical for maintaining security posture in mixed DANE/PKIX environments.\n\nPractical Implications: This extension is particularly valuable in constrained environments where DNS resolution is unreliable or unavailable, such as in DNS-over-TLS (DoT) clients. It enables DANE-based authentication without requiring a full DNSSEC resolver on the client side. The experiment aims to evaluate real-world deployability, especially regarding extension pinning complexities. Successful deployment could lead to broader adoption and potential standardization.",
+  "abstract": "Purpose and Motivation: This document introduces an experimental TLS extension for in-band transport of DNSSEC-validated DNS records required for DANE (DNS-Based Authentication of Named Entities) authentication of TLS servers. The goal is to eliminate the need for out-of-band DNS lookups, which may ...",
+  "keywords": [
+    "TLS",
+    "DNSSEC",
+    "DANE",
+    "authentication",
+    "DNS over TLS",
+    "authenticated denial of existence",
+    "TLS extension",
+    "experimental",
+    "chain validation",
+    "trust anchor"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC9102",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

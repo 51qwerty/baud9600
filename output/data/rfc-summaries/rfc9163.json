@@ -1,0 +1,22 @@
+{
+  "num": 9163,
+  "title": "Expect-CT Extension for HTTP",
+  "authors": [
+    "Emily Stark"
+  ],
+  "date": "06 2022",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation: This document introduces the Expect-CT HTTP header field to enable web host operators to instruct user agents (UAs) to expect valid Signed Certificate Timestamps (SCTs) in TLS connections. The goal is to detect misconfigurations in Certificate Transparency (CT) deployments and ensure that any misissued certificate accepted by a UA supporting Expect-CT will be discoverable in CT logs, enhancing trust in certificate validity.\n\nKey Concepts: Expect-CT is a trust-on-first-use (TOFU) mechanism that marks hosts as 'Known Expect-CT Hosts' after the first connection. UAs evaluate subsequent connections for CT compliance based on their internal CT policy. The header supports directives like report-uri (for reporting violations), enforce (to block non-compliant connections), and max-age (to define the duration of host tracking).\n\nTechnical Details: The Expect-CT header field is sent by servers over secure transport and includes optional directives. UAs process the header upon first connection, record the effective date, and subsequently verify SCT presence during TLS handshakes. If a connection fails CT compliance, UAs may either report the violation to a specified URI or enforce connection failure, depending on the 'enforce' directive. The mechanism is compatible with RFC 6962 and RFC 9162 but not necessarily future CT versions.\n\nUpdates or Improvements: This specification improves upon prior mechanisms like HSTS and HPKP by extending the concept of policy enforcement to Certificate Transparency. It provides a proactive way for hosts to ensure their certificates are publicly auditable and helps identify certificate issuance issues early.\n\nPractical Implications: Web host operators can use Expect-CT to monitor and improve their CT logging practices. However, misconfiguration may lead to connection failures, so cautious deployment with reporting enabled and gradual enforcement is recommended. UAs must implement CT policy evaluation and reporting infrastructure. The mechanism enhances security by reducing the risk of undetected misissued certificates.",
+  "abstract": "Purpose and Motivation: This document introduces the Expect-CT HTTP header field to enable web host operators to instruct user agents (UAs) to expect valid Signed Certificate Timestamps (SCTs) in TLS connections. The goal is to detect misconfigurations in Certificate Transparency (CT) deployments an...",
+  "keywords": [
+    "certificate transparency",
+    "expect-ct"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC9163",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

@@ -1,0 +1,23 @@
+{
+  "num": 2861,
+  "title": "TCP Congestion Window Validation",
+  "authors": [
+    "M. Handley",
+    "J. Padhye",
+    "S. Floyd"
+  ],
+  "date": "June 2000",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation:  \nThe primary goal of RFC 2861 is to address the issue of an outdated or invalid congestion window (cwnd) in TCP when the sender remains idle or application-limited for extended periods. During such times, the congestion window may no longer accurately reflect the current state of the network, leading to potential over-investment in network capacity upon resumption of data transmission. This can result in unnecessary packet loss, increased latency, and reduced throughput. The RFC proposes a mechanism to validate and adjust the congestion window upon resuming transmission after prolonged inactivity, improving TCP's responsiveness and efficiency in real-world scenarios involving bursty traffic or intermittent application activity.\n\nKey Concepts:  \nThe RFC introduces a validation mechanism that decays the congestion window when a sender transitions from a long application-limited period, using the slow-start threshold (ssthresh) to preserve the prior cwnd value for recovery. It mandates that the sender should not increase cwnd during application-limited periods, as the previous cwnd value may not have been fully utilized, making any increase potentially misleading. Upon resuming transmission, the sender resets cwnd to a conservative value—typically 1 segment—unless ssthresh indicates a higher safe value, ensuring a controlled ramp-up. This approach prevents aggressive retransmission bursts that could overwhelm the network and enhances fairness and stability in shared environments. The algorithm has been validated through simulations and real-world testing in FreeBSD, demonstrating improved performance under application-limited workloads.",
+  "abstract": "Purpose and Motivation:  \nThe primary goal of RFC 2861 is to address the issue of an outdated or invalid congestion window (cwnd) in TCP when the sender remains idle or application-limited for extended periods. During such times, the congestion window may no longer accurately reflect the current sta...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC2861",
+  "obsoletes": [],
+  "obsoleted_by": [
+    7661
+  ],
+  "updates": [],
+  "updated_by": []
+}

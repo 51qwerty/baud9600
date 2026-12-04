@@ -1,0 +1,3929 @@
+[
+  {
+    "id": "sys-hostname",
+    "category": "System",
+    "subcategory": "Basic",
+    "function": "Set hostname",
+    "description": "Configure the device hostname",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "hostname <NAME>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "hostname <NAME>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set system host-name <NAME>",
+        "notes": "Run 'commit' to apply",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set system host-name <NAME>",
+        "notes": "Run 'commit' to apply",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "hostname <NAME>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "hostname <NAME>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "hostname <NAME>",
+        "notes": "Configure via vtysh or /etc/sonic/config_db.json",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure device name <NAME>",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "sys-mgmt-ip",
+    "category": "System",
+    "subcategory": "Management",
+    "function": "Management IP address",
+    "description": "Assign IP address to management interface",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface GigabitEthernet0/0\nip address <IP> <MASK>",
+        "notes": "Use GigE0/0 or management0",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface mgmt0\nip address <IP>/<PREFIX>",
+        "notes": "NX-OS uses CIDR notation",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set interfaces fxp0 unit 0 family inet address <IP>/<PREFIX>",
+        "notes": "fxp0 is the management interface on most Juniper platforms",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set interfaces eth0 address <IP>/<PREFIX>",
+        "notes": "eth0 is typically the management interface",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface mgmt\nip address <IP>/<PREFIX>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface mgmt 1/1/1\nip address <IP>/<PREFIX>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config interface ip add eth0 <IP>/<PREFIX>",
+        "notes": "eth0 is the management interface",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure vlan Mgmt ipaddress <IP> <MASK>",
+        "notes": "Management VLAN is named 'Mgmt' by default",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "sys-default-route",
+    "category": "System",
+    "subcategory": "Management",
+    "function": "Default gateway / static route",
+    "description": "Configure default gateway or static default route",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "ip route 0.0.0.0 0.0.0.0 <GW>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "ip route 0.0.0.0/0 <GW>",
+        "notes": "NX-OS uses CIDR notation for static routes",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set routing-options static route 0.0.0.0/0 next-hop <GW>",
+        "notes": "Run 'commit' to apply",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols static route 0.0.0.0/0 next-hop <GW>",
+        "notes": "Run 'commit' to apply",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "ip route 0.0.0.0/0 <GW>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "ip route 0.0.0.0/0 <GW>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config route add default via <GW>",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure iproute add default <GW>",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "sys-ntp",
+    "category": "System",
+    "subcategory": "Management",
+    "function": "NTP server",
+    "description": "Configure Network Time Protocol server",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "ntp server <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "ntp server <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set system ntp server <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set system ntp server <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "ntp server <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "ntp server <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config ntp add <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure ntp add server <IP>",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "sys-dns",
+    "category": "System",
+    "subcategory": "Management",
+    "function": "DNS name server",
+    "description": "Configure DNS resolver",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "ip name-server <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "ip name-server <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set system name-server <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set system name-server <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "ip dns server-address <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "ip name-server <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config dns nameserver add <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure dns-client add name-server <IP>",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "sys-syslog",
+    "category": "System",
+    "subcategory": "Management",
+    "function": "Remote syslog server",
+    "description": "Send syslog messages to a remote server",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "logging host <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "logging server <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set system syslog host <IP> any any",
+        "notes": "Uses facility/severity: 'any any' = all",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set system syslog host <IP> facility all level info",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "logging <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "logging <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config syslog add <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure syslog add <IP> local7 debug",
+        "notes": "Facility and severity required; 'local7 debug' sends all messages",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "sys-radius",
+    "category": "System",
+    "subcategory": "Authentication",
+    "function": "RADIUS server",
+    "description": "Configure RADIUS authentication server",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "radius server <NAME>\naddress ipv4 <IP> auth-port 1812\nkey <KEY>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "radius-server host <IP> key <KEY>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set system radius-server <IP> secret <KEY>",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set system login radius-server <IP> secret <KEY>",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "radius-server host <IP> key <KEY>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "radius-server host <IP> key <KEY>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config aaa authentication login default radius",
+        "notes": "SONiC uses Linux PAM for RADIUS; additional config via /etc/pam.d/",
+        "verified": false
+      },
+      "extreme_xos": {
+        "command": "configure radius primary server <IP> client-ip <MGMT-IP> shared-secret <KEY>",
+        "notes": "client-ip is required",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "sys-tacacs",
+    "category": "System",
+    "subcategory": "Authentication",
+    "function": "TACACS+ server",
+    "description": "Configure TACACS+ authentication server",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "tacacs server <NAME>\naddress ipv4 <IP>\nkey <KEY>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "tacacs-server host <IP> key <KEY>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set system tacplus-server <IP> secret <KEY>",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set system login tacacs server <IP> key <KEY>",
+        "notes": "VyOS 1.4+ (Sagitta) confirmed syntax",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "tacacs-server host <IP> key <KEY>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "tacacs-server host <IP> key <KEY>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config tacacs add <IP>",
+        "notes": "Basic TACACS+ support; verify with SONiC documentation for your release",
+        "verified": false
+      },
+      "extreme_xos": {
+        "command": "configure tacacs primary server <IP> client-ip <MGMT-IP> shared-secret <KEY>",
+        "notes": "client-ip is required",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "sys-ssh-enable",
+    "category": "System",
+    "subcategory": "Management",
+    "function": "Enable SSH server",
+    "description": "Enable SSH remote access",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "crypto key generate rsa modulus 2048\nip ssh version 2\nline vty 0 4\ntransport input ssh",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "feature ssh",
+        "notes": "SSH enabled by default; 'feature ssh' re-enables if disabled",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set system services ssh",
+        "notes": "Can restrict with 'set system services ssh root-login deny'",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set service ssh",
+        "notes": "Run 'commit' to apply",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "ssh server vrf mgmt",
+        "notes": "Enable per VRF; use 'ssh server vrf default' for data plane",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "ip ssh server enable",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "sudo systemctl enable ssh\nsudo systemctl start ssh",
+        "notes": "SSH is enabled by default in most SONiC builds",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "enable ssh2",
+        "notes": "Requires SSH module to be installed on older versions",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "sys-save-config",
+    "category": "System",
+    "subcategory": "Basic",
+    "function": "Save configuration",
+    "description": "Persist running configuration to startup/permanent storage",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "write memory",
+        "notes": "Aliases: 'copy running-config startup-config'",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "copy running-config startup-config",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "commit",
+        "notes": "Use 'commit confirmed <N>' for a timed rollback safety net",
+        "verified": true
+      },
+      "vyos": {
+        "command": "commit\nsave",
+        "notes": "'commit' applies changes; 'save' persists to disk for next boot",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "write memory",
+        "notes": "Also: 'copy running-config startup-config'",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "write memory",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config save",
+        "notes": "Saves config_db.json; auto-applied on boot",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "save configuration",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "sys-show-version",
+    "category": "System",
+    "subcategory": "Basic",
+    "function": "Show software version",
+    "description": "Display OS version and hardware information",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "show version",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "show version",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "show version",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "show version",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "show version",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "show version",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "show version",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "show version",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "sys-show-running",
+    "category": "System",
+    "subcategory": "Basic",
+    "function": "Show running configuration",
+    "description": "Display the current active configuration",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "show running-config",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "show running-config",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "show configuration",
+        "notes": "Use 'show configuration | display set' for set-format output",
+        "verified": true
+      },
+      "vyos": {
+        "command": "show configuration",
+        "notes": "Use 'show configuration commands' for set-format output",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "show running-config",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "show running-configuration",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "show runningconfiguration all",
+        "notes": "Or view /etc/sonic/config_db.json directly",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "show configuration",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "intf-l3-ip",
+    "category": "Interfaces",
+    "subcategory": "L3",
+    "function": "Assign L3 IP address",
+    "description": "Configure IP address on a routed interface",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface <INTF>\nno switchport\nip address <IP> <MASK>",
+        "notes": "Catalyst switches need 'no switchport' to enable L3 mode",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface <INTF>\nno switchport\nip address <IP>/<PREFIX>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set interfaces <INTF> unit 0 family inet address <IP>/<PREFIX>",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set interfaces ethernet <INTF> address <IP>/<PREFIX>",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface <INTF>\nno switchport\nip address <IP>/<PREFIX>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface <INTF>\nno switchport\nip address <IP>/<PREFIX>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config interface ip add Ethernet<N> <IP>/<PREFIX>",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure vlan <NAME> ipaddress <IP> <MASK>",
+        "notes": "ExtremeXOS assigns IPs to VLANs, not physical ports directly",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "intf-svi",
+    "category": "Interfaces",
+    "subcategory": "L3",
+    "function": "Create SVI / IRB",
+    "description": "Create a Layer 3 VLAN interface (SVI/IRB)",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface Vlan<ID>\nip address <IP> <MASK>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "feature interface-vlan\ninterface Vlan<ID>\nip address <IP>/<PREFIX>",
+        "notes": "Requires 'feature interface-vlan' to be enabled",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set interfaces irb unit <ID> family inet address <IP>/<PREFIX>",
+        "notes": "irb = Integrated Routing and Bridging",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set interfaces vif <ID> address <IP>/<PREFIX>",
+        "notes": "Sub-interface VLAN on parent interface, e.g., 'set interfaces ethernet eth0 vif 10 address ...'",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface vlan <ID>\nip address <IP>/<PREFIX>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface vlan <ID>\nip address <IP>/<PREFIX>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config interface ip add Vlan<ID> <IP>/<PREFIX>",
+        "notes": "VLAN must be created first with 'config vlan add <ID>'",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure vlan <NAME> ipaddress <IP> <MASK>",
+        "notes": "ExtremeXOS VLANs serve as SVIs when given an IP address",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "intf-loopback",
+    "category": "Interfaces",
+    "subcategory": "L3",
+    "function": "Create loopback interface",
+    "description": "Create a logical loopback interface",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface Loopback<N>\nip address <IP> 255.255.255.255",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface loopback<N>\nip address <IP>/32",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set interfaces lo0 unit <N> family inet address <IP>/32",
+        "notes": "Primary loopback is lo0; additional units add more loopback addresses",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set interfaces loopback lo<N> address <IP>/32",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface loopback <N>\nip address <IP>/32",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface loopback <N>\nip address <IP>/32",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config interface ip add Loopback<N> <IP>/32",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "create loopback interface lo<N>\nconfigure loopback interface lo<N> add ipaddress <IP>/32",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "intf-lag-create",
+    "category": "Interfaces",
+    "subcategory": "LAG",
+    "function": "Create LAG / port-channel",
+    "description": "Create a Link Aggregation Group (LAG / port-channel / bond)",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface port-channel<N>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface port-channel<N>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set interfaces ae<N> aggregated-ether-options lacp active",
+        "notes": "Also set 'set chassis aggregated-devices ethernet device-count <N>' once",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set interfaces bonding bond<N> mode 802.3ad",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface lag <N>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface port-channel <N>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config portchannel add <N>",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "create sharing <MASTER-PORT> grouping <PORT-LIST> algorithm address-based L3_L4 lacp",
+        "notes": "Master port is the lowest-numbered member; grouping specifies all members",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "intf-lag-member",
+    "category": "Interfaces",
+    "subcategory": "LAG",
+    "function": "Add member to LAG",
+    "description": "Assign a physical interface to a LAG/port-channel",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface <INTF>\nchannel-group <N> mode active",
+        "notes": "'active' = LACP active mode",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface <INTF>\nchannel-group <N> mode active",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set interfaces <INTF> ether-options 802.3ad ae<N>",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set interfaces ethernet <INTF> bond-group bond<N>",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface <INTF>\nlag <N>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface <INTF>\nchannel-group <N> mode active",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config portchannel member add <N> Ethernet<M>",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "(membership set at LAG creation)",
+        "notes": "Members are specified in the 'create sharing' command; use 'configure sharing <MASTER> add ports <PORT>' to add later",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "intf-description",
+    "category": "Interfaces",
+    "subcategory": "L2",
+    "function": "Interface description",
+    "description": "Add a text description to an interface",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface <INTF>\ndescription <TEXT>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface <INTF>\ndescription <TEXT>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set interfaces <INTF> description \"<TEXT>\"",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set interfaces ethernet <INTF> description \"<TEXT>\"",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface <INTF>\ndescription <TEXT>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface <INTF>\ndescription <TEXT>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config interface description Ethernet<N> \"<TEXT>\"",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure ports <PORT> display-string <TEXT>",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "intf-enable-disable",
+    "category": "Interfaces",
+    "subcategory": "Status",
+    "function": "Enable / disable interface",
+    "description": "Administratively bring interface up or down",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface <INTF>\nno shutdown",
+        "notes": "Use 'shutdown' to disable",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface <INTF>\nno shutdown",
+        "notes": "Use 'shutdown' to disable",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "delete interfaces <INTF> disable",
+        "notes": "To disable: 'set interfaces <INTF> disable'",
+        "verified": true
+      },
+      "vyos": {
+        "command": "delete interfaces ethernet <INTF> disable",
+        "notes": "To disable: 'set interfaces ethernet <INTF> disable'",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface <INTF>\nno shutdown",
+        "notes": "Use 'shutdown' to disable",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface <INTF>\nno shutdown",
+        "notes": "Use 'shutdown' to disable",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config interface startup Ethernet<N>",
+        "notes": "To disable: 'config interface shutdown Ethernet<N>'",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "enable port <PORT>",
+        "notes": "To disable: 'disable port <PORT>'",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "intf-mtu",
+    "category": "Interfaces",
+    "subcategory": "L3",
+    "function": "Set interface MTU",
+    "description": "Configure the maximum transmission unit on an interface",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface <INTF>\nip mtu <BYTES>",
+        "notes": "For jumbo globally: 'system mtu jumbo <BYTES>'",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface <INTF>\nmtu <BYTES>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set interfaces <INTF> mtu <BYTES>",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set interfaces ethernet <INTF> mtu <BYTES>",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface <INTF>\nmtu <BYTES>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface <INTF>\nmtu <BYTES>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config interface mtu Ethernet<N> <BYTES>",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure ports <PORT> jumbo-frames",
+        "notes": "ExtremeXOS enables jumbo frames per port; frame size set globally with 'configure jumbo-frame-size <BYTES>'",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "intf-speed",
+    "category": "Interfaces",
+    "subcategory": "L2",
+    "function": "Set interface speed",
+    "description": "Configure interface speed (and duplex)",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface <INTF>\nspeed <10|100|1000|10000|auto>",
+        "notes": "Use 'duplex full' for forced speed",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface <INTF>\nspeed <VALUE>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set interfaces <INTF> ether-options speed <VALUE>",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set interfaces ethernet <INTF> speed <VALUE>",
+        "notes": "Use 'set interfaces ethernet <INTF> duplex full'",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface <INTF>\nspeed <VALUE>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface <INTF>\nspeed <VALUE>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config interface speed Ethernet<N> <SPEED>",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure ports <PORT> auto off speed <SPEED> duplex full",
+        "notes": "Must disable autoneg before forcing speed",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "intf-show-status",
+    "category": "Interfaces",
+    "subcategory": "Status",
+    "function": "Show interface status",
+    "description": "Display interface operational state and IP address",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "show interfaces <INTF>",
+        "notes": "Use 'show ip interface brief' for summary",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "show interface <INTF>",
+        "notes": "Use 'show interface brief' for summary",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "show interfaces <INTF>",
+        "notes": "Use 'show interfaces terse' for summary",
+        "verified": true
+      },
+      "vyos": {
+        "command": "show interfaces <INTF>",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "show interface <INTF>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "show interface <INTF>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "show interface status",
+        "notes": "Or 'show interfaces status' for all",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "show ports <PORT> information detail",
+        "notes": "Use 'show ports' for summary",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "intf-show-counters",
+    "category": "Interfaces",
+    "subcategory": "Status",
+    "function": "Show interface counters",
+    "description": "Display interface packet and byte statistics",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "show interfaces <INTF>",
+        "notes": "Counters appear in the lower section of output",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "show interface <INTF> counters",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "show interfaces <INTF> statistics",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "show interfaces <INTF>",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "show interface <INTF>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "show interface <INTF>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "show interfaces counters",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "show ports <PORT> statistics",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "intf-show-neighbors",
+    "category": "Interfaces",
+    "subcategory": "Status",
+    "function": "Show LLDP neighbors",
+    "description": "Display LLDP (or CDP) neighbor table",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "show lldp neighbors",
+        "notes": "CDP alternative: 'show cdp neighbors'",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "show lldp neighbors",
+        "notes": "CDP alternative: 'show cdp neighbors'",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "show lldp neighbors",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "show lldp neighbors",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "show lldp neighbor-info",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "show lldp neighbors",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "show lldp neighbors",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "show lldp neighbors",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "l2-vlan-create",
+    "category": "VLAN / L2",
+    "subcategory": "VLAN",
+    "function": "Create VLAN",
+    "description": "Add a VLAN to the VLAN database",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "vlan <ID>",
+        "notes": "Enter VLAN config mode; exit to commit",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "vlan <ID>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set vlans <NAME> vlan-id <ID>",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "vlan <ID>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface vlan <ID>",
+        "notes": "Dell OS10 creates VLAN when you enter its interface mode",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config vlan add <ID>",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "create vlan <NAME> tag <ID>",
+        "notes": "ExtremeXOS creates a named VLAN with a tag; name is required",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "l2-vlan-name",
+    "category": "VLAN / L2",
+    "subcategory": "VLAN",
+    "function": "Assign VLAN name",
+    "description": "Set a descriptive name for a VLAN",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "vlan <ID>\nname <NAME>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "vlan <ID>\nname <NAME>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "(VLAN name is the config key)",
+        "notes": "The VLAN name is set as part of the 'set vlans <NAME>' path",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "vlan <ID>\nname <NAME>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface vlan <ID>\nname <NAME>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config vlan name <ID> <NAME>",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "(VLAN name set at creation)",
+        "notes": "To rename: 'configure vlan <OLD-NAME> name <NEW-NAME>'",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "l2-port-access",
+    "category": "VLAN / L2",
+    "subcategory": "Switching",
+    "function": "Access port (untagged)",
+    "description": "Configure a port as an access port in a specific VLAN",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface <INTF>\nswitchport mode access\nswitchport access vlan <ID>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface <INTF>\nswitchport mode access\nswitchport access vlan <ID>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set interfaces <INTF> unit 0 family ethernet-switching interface-mode access\nset interfaces <INTF> unit 0 family ethernet-switching vlan members <VLAN-NAME>",
+        "notes": "Use the VLAN name (not ID) in 'members'",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface <INTF>\nvlan access <ID>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface <INTF>\nswitchport mode access\nswitchport access vlan <ID>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config interface vlan add Ethernet<N> <ID>",
+        "notes": "Adds as untagged (access); default is tagged — use this without -u for untagged on newer SONiC builds. Verify with your version.",
+        "verified": false
+      },
+      "extreme_xos": {
+        "command": "configure vlan <NAME> add ports <PORT> untagged",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "l2-port-trunk",
+    "category": "VLAN / L2",
+    "subcategory": "Switching",
+    "function": "Trunk port (tagged)",
+    "description": "Configure a port as a trunk carrying multiple VLANs",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface <INTF>\nswitchport mode trunk\nswitchport trunk allowed vlan <LIST>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface <INTF>\nswitchport mode trunk\nswitchport trunk allowed vlan <LIST>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set interfaces <INTF> unit 0 family ethernet-switching interface-mode trunk\nset interfaces <INTF> unit 0 family ethernet-switching vlan members [<VLAN-NAME-LIST>]",
+        "notes": "List VLAN names separated by spaces inside brackets",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface <INTF>\nvlan trunk allowed <LIST>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface <INTF>\nswitchport mode trunk\nswitchport trunk allowed vlan <LIST>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config vlan member add <ID> Ethernet<N>",
+        "notes": "No -u flag = tagged (trunk). Repeat for each VLAN.",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure vlan <NAME> add ports <PORT> tagged",
+        "notes": "Repeat for each VLAN to add to the trunk",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "l2-trunk-native",
+    "category": "VLAN / L2",
+    "subcategory": "Switching",
+    "function": "Native / untagged VLAN on trunk",
+    "description": "Set the native (untagged) VLAN on a trunk port",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface <INTF>\nswitchport trunk native vlan <ID>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface <INTF>\nswitchport trunk native vlan <ID>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set interfaces <INTF> unit 0 family ethernet-switching vlan members <NATIVE-VLAN-NAME>",
+        "notes": "JunOS does not have a distinct 'native VLAN' concept; set the untagged member in access or mixed mode. Use 'native-vlan-id' under EX4xxx platforms.",
+        "verified": false
+      },
+      "aruba_aoscx": {
+        "command": "interface <INTF>\nvlan trunk native <ID>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface <INTF>\nswitchport trunk native-vlan-id <ID>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config interface vlan add Ethernet<N> <ID> -u",
+        "notes": "Use -u for untagged (native) while other VLANs are tagged on same port",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure vlan <NAME> add ports <PORT> untagged",
+        "notes": "Only one VLAN can be untagged per port",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "l2-show-vlan",
+    "category": "VLAN / L2",
+    "subcategory": "Status",
+    "function": "Show VLAN database",
+    "description": "Display VLAN table and membership",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "show vlan brief",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "show vlan brief",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "show vlans",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "show vlan",
+        "notes": "Use 'show vlan <ID>' for specific VLAN",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "show vlan",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "show vlan brief",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "show vlan detail",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "l2-show-mac",
+    "category": "VLAN / L2",
+    "subcategory": "Status",
+    "function": "Show MAC address table",
+    "description": "Display the Layer 2 MAC address forwarding table",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "show mac address-table",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "show mac address-table",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "show ethernet-switching table",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "show mac-address-table",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "show mac address-table",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "show mac",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "show fdb",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "l2-port-channel-mode",
+    "category": "VLAN / L2",
+    "subcategory": "Switching",
+    "function": "LAG load-balance algorithm",
+    "description": "Configure how traffic is distributed across LAG members",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "port-channel load-balance <src-dst-ip|src-dst-mac|...>",
+        "notes": "Set globally; options vary by platform",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "port-channel load-balance <METHOD>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set interfaces ae<N> aggregated-ether-options lacp active",
+        "notes": "JunOS LAG load balancing uses built-in hashing; algorithm is not user-configurable on most platforms",
+        "verified": false
+      },
+      "aruba_aoscx": {
+        "command": "interface lag <N>\nhash l3-src-dst",
+        "notes": "Options: l3-src-dst, l2-src-dst, l4-src-dst",
+        "verified": false
+      },
+      "dell_os10": {
+        "command": "port-channel load-balance <METHOD>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config portchannel add <N> --min-links=1",
+        "notes": "SONiC load balance uses kernel-level LACP hashing; not directly configurable via click CLI",
+        "verified": false
+      },
+      "extreme_xos": {
+        "command": "configure sharing <MASTER-PORT> algorithm address-based L3_L4",
+        "notes": "Algorithm set at LAG creation; options: address-based L2, L3, L3_L4",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "l2-enable-jumbo",
+    "category": "VLAN / L2",
+    "subcategory": "Switching",
+    "function": "Enable jumbo frames",
+    "description": "Configure jumbo frame support (MTU > 1500)",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "system mtu jumbo 9000",
+        "notes": "Global command on Catalyst switches; some platforms use per-interface MTU",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface <INTF>\nmtu 9216",
+        "notes": "Set per interface on NX-OS; 9216 is typical max",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set interfaces <INTF> mtu 9192",
+        "notes": "Set per interface; typical max is 9192 or 9216 depending on platform",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set interfaces ethernet <INTF> mtu 9000",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface <INTF>\nmtu 9198",
+        "notes": "AOS-CX max MTU is typically 9198",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface <INTF>\nmtu 9216",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config interface mtu Ethernet<N> 9216",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure jumbo-frame-size 9216\nenable jumbo-frame ports all",
+        "notes": "Global size setting + per-port enable",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "l2-show-lldp",
+    "category": "VLAN / L2",
+    "subcategory": "Status",
+    "function": "Show LLDP neighbors",
+    "description": "Display LLDP neighbor table",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "show lldp neighbors detail",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "show lldp neighbors detail",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "show lldp neighbors",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "show lldp neighbors",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "show lldp neighbor-info",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "show lldp neighbors detail",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "show lldp neighbors",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "show lldp neighbors",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "stp-enable-rstp",
+    "category": "Spanning Tree",
+    "subcategory": "Configuration",
+    "function": "Enable RSTP / RPVST+",
+    "description": "Enable Rapid Spanning Tree Protocol globally",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "spanning-tree mode rapid-pvst",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "spanning-tree mode rapid-pvst",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols rstp",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "spanning-tree mode rpvst\nspanning-tree",
+        "notes": "AOS-CX uses 'rpvst' (not 'rapid-pvst'); 'spanning-tree' enables it globally after mode is set",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "spanning-tree mode rstp",
+        "notes": "Dell OS10 uses 'rstp' (not 'rapid-pvst')",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config spanning_tree enable pvst",
+        "notes": "SONiC STP uses PVST (RSTP-based per-VLAN) via click CLI",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure stpd s0 mode dot1w\nenable stpd s0",
+        "notes": "dot1w = 802.1w = RSTP; s0 is the default STP domain",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "stp-enable-mstp",
+    "category": "Spanning Tree",
+    "subcategory": "Configuration",
+    "function": "Enable MSTP",
+    "description": "Enable Multiple Spanning Tree Protocol globally",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "spanning-tree mode mst",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "spanning-tree mode mst",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols mstp",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "spanning-tree mode mstp\nspanning-tree",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "spanning-tree mode mstp",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config spanning_tree enable mst",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure stpd s0 mode mstp cist\nenable stpd s0",
+        "notes": "s0 is the CIST (MSTP instance 0)",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "stp-bridge-priority",
+    "category": "Spanning Tree",
+    "subcategory": "Configuration",
+    "function": "Set bridge priority",
+    "description": "Configure spanning tree bridge priority to influence root election",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "spanning-tree vlan <ID> priority <VALUE>",
+        "notes": "Value must be multiple of 4096 (0, 4096, 8192...32768). Lower = higher priority",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "spanning-tree vlan <ID> priority <VALUE>",
+        "notes": "Value must be multiple of 4096",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols rstp bridge-priority <VALUE>",
+        "notes": "Value range 0-61440 in steps of 4096",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "spanning-tree vlan <VLAN-ID> priority <0-15>",
+        "notes": "AOS-CX uses a multiplier (0-15) × 4096; e.g., priority 1 = bridge priority 4096",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "spanning-tree vlan <ID> priority <VALUE>",
+        "notes": "Value must be multiple of 4096",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config spanning_tree priority <0-61440>",
+        "notes": "Global priority; per-VLAN: 'config spanning_tree vlan priority <VLAN-ID> <VALUE>'",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure stpd s0 priority <VALUE>",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "stp-portfast",
+    "category": "Spanning Tree",
+    "subcategory": "Port Settings",
+    "function": "PortFast / edge port",
+    "description": "Enable PortFast (edge port mode) to skip STP listening/learning",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface <INTF>\nspanning-tree portfast",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface <INTF>\nspanning-tree port type edge",
+        "notes": "NX-OS uses 'port type edge' instead of 'portfast'",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols rstp interface <INTF> edge",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface <INTF>\nspanning-tree port-type admin-edge",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface <INTF>\nspanning-tree portfast",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config spanning_tree interface portfast enable <INTF>",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure stpd s0 ports fast-start enable <PORT>",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "stp-bpduguard",
+    "category": "Spanning Tree",
+    "subcategory": "Port Settings",
+    "function": "BPDU Guard",
+    "description": "Enable BPDU Guard to protect edge ports from rogue switches",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface <INTF>\nspanning-tree bpduguard enable",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface <INTF>\nspanning-tree bpduguard enable",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols rstp bpdu-block-on-edge",
+        "notes": "Global: disables any RSTP edge port that receives a BPDU. Per-port alternative: 'set protocols layer2-control bpdu-block interface <INTF>'. Recovery: 'clear ethernet-switching bpdu-error'",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface <INTF>\nspanning-tree bpdu-guard",
+        "notes": "Note: AOS-CX uses 'bpdu-guard' (hyphenated), not 'bpduguard'",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface <INTF>\nspanning-tree bpduguard enable",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config spanning_tree interface bpdu-guard enable <INTF>",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure stpd s0 ports edge-safeguard enable <PORT>",
+        "notes": "edge-safeguard is ExtremeXOS equivalent of BPDU Guard",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "stp-rootguard",
+    "category": "Spanning Tree",
+    "subcategory": "Port Settings",
+    "function": "Root Guard",
+    "description": "Prevent a port from becoming a root port (protect root bridge)",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface <INTF>\nspanning-tree guard root",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface <INTF>\nspanning-tree guard root",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols rstp interface <INTF> no-root-port",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface <INTF>\nspanning-tree root-guard",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface <INTF>\nspanning-tree guard root",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config spanning_tree interface root_guard enable <INTF>",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure stpd s0 ports root-protect enable <PORT>",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "stp-show-status",
+    "category": "Spanning Tree",
+    "subcategory": "Status",
+    "function": "Show STP status",
+    "description": "Display spanning tree topology and port states",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "show spanning-tree",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "show spanning-tree",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "show spanning-tree bridge",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "show spanning-tree",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "show spanning-tree",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "show spanning_tree",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "show stpd s0",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "stp-show-interface",
+    "category": "Spanning Tree",
+    "subcategory": "Status",
+    "function": "Show STP port state",
+    "description": "Display spanning tree state for a specific interface",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "show spanning-tree interface <INTF>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "show spanning-tree interface <INTF>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "show spanning-tree interface <INTF>",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "show spanning-tree interface <INTF>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "show spanning-tree interface <INTF>",
+        "notes": "",
+        "verified": false
+      },
+      "sonic": {
+        "command": "show spanning_tree interface <INTF>",
+        "notes": "",
+        "verified": false
+      },
+      "extreme_xos": {
+        "command": "show stpd s0 port <PORT>",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "stp-mst-instance",
+    "category": "Spanning Tree",
+    "subcategory": "Configuration",
+    "function": "MST instance VLAN mapping",
+    "description": "Map VLANs to an MST instance",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "spanning-tree mst configuration\ninstance <N> vlan <LIST>",
+        "notes": "Enter MST config submode first",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "spanning-tree mst configuration\ninstance <N> vlan <LIST>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols mstp msti <N> vlan <LIST>",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "spanning-tree instance <INSTANCE-ID> vlan <VLAN-LIST>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "spanning-tree mst configuration\ninstance <N> vlan <LIST>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config spanning_tree mst instance vlan add <INSTANCE-ID> <VLAN-ID>",
+        "notes": "",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure stpd s<N> mode mstp msti <N>\nconfigure stpd s<N> tag <VLAN-TAG>",
+        "notes": "ExtremeXOS creates a separate STPD per MSTI",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "ospf-enable",
+    "category": "OSPF",
+    "subcategory": "Process",
+    "function": "Enable OSPF process",
+    "description": "Initialize the OSPF routing process",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router ospf <PID>",
+        "notes": "PID is local significance only; does not need to match peers",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "feature ospf\nrouter ospf <PID>",
+        "notes": "Must enable feature first",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols ospf area <AREA> interface <INTF>",
+        "notes": "JunOS OSPF is interface-centric; enabling OSPF on an interface enables the process",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols ospf area <AREA> network <IP>/<PREFIX>",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router ospf <PID>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router ospf <PID>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "router ospf",
+        "notes": "Configure via vtysh (FRR shell)",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "enable ospf\nconfigure ospf add vlan <VLAN-NAME> area <AREA>",
+        "notes": "Must add a VLAN/interface after enabling",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "ospf-router-id",
+    "category": "OSPF",
+    "subcategory": "Process",
+    "function": "OSPF Router ID",
+    "description": "Set the OSPF Router ID",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router ospf <PID>\nrouter-id <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router ospf <PID>\nrouter-id <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set routing-options router-id <IP>",
+        "notes": "Shared with BGP; set globally in routing-options",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols ospf parameters router-id <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router ospf <PID>\nrouter-id <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router ospf <PID>\nrouter-id <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "ospf router-id <IP>",
+        "notes": "Under 'router ospf' in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure ospf routerid <IP>",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "ospf-network",
+    "category": "OSPF",
+    "subcategory": "Area",
+    "function": "Add network to OSPF area",
+    "description": "Advertise a network prefix into an OSPF area",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router ospf <PID>\nnetwork <IP> <WILDCARD> area <AREA>",
+        "notes": "Use wildcard mask (inverse of subnet mask)",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router ospf <PID>\nnetwork <IP> <WILDCARD> area <AREA>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols ospf area <AREA> interface <INTF>",
+        "notes": "JunOS is interface-based; there is no 'network' statement",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols ospf area <AREA> network <IP>/<PREFIX>",
+        "notes": "VyOS uses CIDR prefix notation",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router ospf <PID>\nnetwork <IP>/<PREFIX> area <AREA>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router ospf <PID>\nnetwork <IP>/<PREFIX> area <AREA>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "network <IP>/<PREFIX> area <AREA>",
+        "notes": "Under 'router ospf' in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure ospf add vlan <VLAN-NAME> area <AREA>",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "ospf-passive",
+    "category": "OSPF",
+    "subcategory": "Interface",
+    "function": "OSPF passive interface",
+    "description": "Suppress OSPF hellos on an interface (suppress neighbor adjacency)",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router ospf <PID>\npassive-interface <INTF>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router ospf <PID>\npassive-interface <INTF>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols ospf area <AREA> interface <INTF> passive",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols ospf passive-interface <INTF>",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router ospf <PID>\npassive-interface <INTF>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router ospf <PID>\npassive-interface <INTF>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "passive-interface <INTF>",
+        "notes": "Under 'router ospf' in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure ospf vlan <VLAN-NAME> passive",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "ospf-area-stub",
+    "category": "OSPF",
+    "subcategory": "Area",
+    "function": "OSPF stub area",
+    "description": "Configure an OSPF area as a stub (blocks external LSAs)",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router ospf <PID>\narea <AREA> stub",
+        "notes": "Must be configured on all routers in the area",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router ospf <PID>\narea <AREA> stub",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols ospf area <AREA> stub",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols ospf area <AREA> area-type stub",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router ospf <PID>\narea <AREA> stub",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router ospf <PID>\narea <AREA> stub",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "area <AREA> stub",
+        "notes": "Under 'router ospf' in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure ospf area <AREA> stub",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "ospf-area-nssa",
+    "category": "OSPF",
+    "subcategory": "Area",
+    "function": "OSPF NSSA area",
+    "description": "Configure an OSPF area as NSSA (allows limited external redistribution)",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router ospf <PID>\narea <AREA> nssa",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router ospf <PID>\narea <AREA> nssa",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols ospf area <AREA> nssa",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols ospf area <AREA> area-type nssa",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router ospf <PID>\narea <AREA> nssa",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router ospf <PID>\narea <AREA> nssa",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "area <AREA> nssa",
+        "notes": "Under 'router ospf' in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure ospf area <AREA> nssa",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "ospf-auth-md5",
+    "category": "OSPF",
+    "subcategory": "Interface",
+    "function": "OSPF MD5 authentication",
+    "description": "Enable MD5 authentication on an OSPF interface",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface <INTF>\nip ospf message-digest-key 1 md5 <KEY>\nip ospf authentication message-digest",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface <INTF>\nip ospf message-digest-key 1 md5 <KEY>\nip ospf authentication message-digest",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols ospf area <AREA> interface <INTF> authentication md5 <KEY-ID> key <KEY>",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols ospf interface <INTF> authentication md5 key-id <ID> md5-key <KEY>",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface <INTF>\nip ospf authentication message-digest\nip ospf message-digest-key 1 md5 <KEY>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface <INTF>\nip ospf authentication message-digest\nip ospf message-digest-key 1 md5 <KEY>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "ip ospf authentication message-digest\nip ospf message-digest-key 1 md5 <KEY>",
+        "notes": "Under interface context in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure ospf vlan <VLAN-NAME> authentication md5\nconfigure ospf vlan <VLAN-NAME> authentication md5 key-id <ID> key <KEY>",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "ospf-cost",
+    "category": "OSPF",
+    "subcategory": "Interface",
+    "function": "OSPF interface cost",
+    "description": "Set the OSPF metric for an interface",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface <INTF>\nip ospf cost <VALUE>",
+        "notes": "Valid range 1-65535",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface <INTF>\nip ospf cost <VALUE>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols ospf area <AREA> interface <INTF> metric <VALUE>",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols ospf interface <INTF> cost <VALUE>",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface <INTF>\nip ospf cost <VALUE>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface <INTF>\nip ospf cost <VALUE>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "ip ospf cost <VALUE>",
+        "notes": "Under interface context in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure ospf vlan <VLAN-NAME> cost <COST>",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "ospf-hello-dead",
+    "category": "OSPF",
+    "subcategory": "Interface",
+    "function": "OSPF hello/dead intervals",
+    "description": "Configure OSPF hello and dead timer intervals",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface <INTF>\nip ospf hello-interval <SECONDS>\nip ospf dead-interval <SECONDS>",
+        "notes": "Dead interval should be 4× hello interval",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface <INTF>\nip ospf hello-interval <SECONDS>\nip ospf dead-interval <SECONDS>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols ospf area <AREA> interface <INTF> hello-interval <N>\nset protocols ospf area <AREA> interface <INTF> dead-interval <N>",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols ospf interface <INTF> hello-interval <N>\nset protocols ospf interface <INTF> dead-interval <N>",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface <INTF>\nip ospf hello-interval <N>\nip ospf dead-interval <N>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "interface <INTF>\nip ospf hello-interval <N>\nip ospf dead-interval <N>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "ip ospf hello-interval <N>\nip ospf dead-interval <N>",
+        "notes": "Under interface context in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure ospf vlan <VLAN-NAME> timer hello <N> dead <N>",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "ospf-redistribute-connected",
+    "category": "OSPF",
+    "subcategory": "Redistribution",
+    "function": "Redistribute connected into OSPF",
+    "description": "Advertise directly connected routes into OSPF",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router ospf <PID>\nredistribute connected subnets",
+        "notes": "The 'subnets' keyword is required",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router ospf <PID>\nredistribute direct route-map <NAME>",
+        "notes": "NX-OS uses 'direct' instead of 'connected'; requires a route-map",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols ospf export connected",
+        "notes": "Requires a matching export policy named 'connected' or use 'set policy-options policy-statement OSPF-EXPORT term 1 from protocol direct'",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols ospf redistribute connected",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router ospf <PID>\nredistribute connected",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router ospf <PID>\nredistribute connected",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "redistribute connected",
+        "notes": "Under 'router ospf' in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "enable ospf export direct cost <COST> cost-type ase-type-2",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "ospf-redistribute-static",
+    "category": "OSPF",
+    "subcategory": "Redistribution",
+    "function": "Redistribute static into OSPF",
+    "description": "Advertise static routes into OSPF",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router ospf <PID>\nredistribute static subnets",
+        "notes": "The 'subnets' keyword is required",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router ospf <PID>\nredistribute static route-map <NAME>",
+        "notes": "Requires a route-map",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols ospf export static",
+        "notes": "Requires matching export policy; use 'set policy-options policy-statement OSPF-EXPORT term 1 from protocol static'",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols ospf redistribute static",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router ospf <PID>\nredistribute static",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router ospf <PID>\nredistribute static",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "redistribute static",
+        "notes": "Under 'router ospf' in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "enable ospf export static cost <COST> cost-type ase-type-2",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "ospf-default-originate",
+    "category": "OSPF",
+    "subcategory": "Redistribution",
+    "function": "Originate default route",
+    "description": "Advertise a default route (0.0.0.0/0) into OSPF",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router ospf <PID>\ndefault-information originate always",
+        "notes": "Omit 'always' to only advertise when a default route exists in the routing table",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router ospf <PID>\ndefault-information originate always",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols ospf default-information originate",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols ospf default-information originate always",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router ospf <PID>\ndefault-information originate",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router ospf <PID>\ndefault-information originate",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "default-information originate",
+        "notes": "Under 'router ospf' in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "enable ospf originate-default cost <COST> cost-type ase-type-2 always",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "ospf-show-neighbors",
+    "category": "OSPF",
+    "subcategory": "Status",
+    "function": "Show OSPF neighbors",
+    "description": "Display OSPF adjacency table",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "show ip ospf neighbor",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "show ip ospf neighbors",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "show ospf neighbor",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "show ip ospf neighbor",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "show ip ospf neighbors",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "show ip ospf neighbor",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "show ip ospf neighbor",
+        "notes": "Via vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "show ospf neighbor",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "ospf-show-routes",
+    "category": "OSPF",
+    "subcategory": "Status",
+    "function": "Show OSPF routes",
+    "description": "Display OSPF-learned routes in the routing table",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "show ip route ospf",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "show ip route ospf",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "show route protocol ospf",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "show ip route ospf",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "show ip route ospf",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "show ip route ospf",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "show ip route ospf",
+        "notes": "Via vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "show ospf lsdb area <AREA>",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "ospf-show-database",
+    "category": "OSPF",
+    "subcategory": "Status",
+    "function": "Show OSPF LSDB",
+    "description": "Display the OSPF Link State Database",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "show ip ospf database",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "show ip ospf database",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "show ospf database",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "show ip ospf database",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "show ip ospf database",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "show ip ospf database",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "show ip ospf database",
+        "notes": "Via vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "show ospf lsdb area <AREA>",
+        "notes": "",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "bgp-enable",
+    "category": "BGP",
+    "subcategory": "Basic Setup",
+    "function": "Enable BGP process",
+    "description": "Initialize BGP with local AS number",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router bgp <ASN>",
+        "notes": "Requires 'ip routing' to be enabled globally",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "feature bgp\nrouter bgp <ASN>",
+        "notes": "Must enable feature first; one BGP process per device",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols bgp group <GROUP-NAME> type external",
+        "notes": "JunOS organizes neighbors into groups; define a group first. ASN set per neighbor or per group.",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols bgp <ASN>",
+        "notes": "VyOS 1.3.x syntax. For 1.4+ (Sagitta): 'set protocols bgp system-as <ASN>'",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router bgp <ASN>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router bgp <ASN>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "router bgp <ASN>",
+        "notes": "Configure via vtysh (FRR shell). Enter vtysh first.",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure bgp AS-number <ASN>\nenable bgp",
+        "notes": "Must also run 'enable bgp' globally",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "bgp-router-id",
+    "category": "BGP",
+    "subcategory": "Basic Setup",
+    "function": "BGP Router ID",
+    "description": "Set the BGP Router ID",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router bgp <ASN>\nbgp router-id <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router bgp <ASN>\nbgp router-id <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set routing-options router-id <IP>",
+        "notes": "Shared with OSPF; set globally in routing-options",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols bgp <ASN> parameters router-id <IP>",
+        "notes": "1.3.x; for 1.4+: 'set protocols bgp parameters router-id <IP>'",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router bgp <ASN>\nbgp router-id <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router bgp <ASN>\nbgp router-id <IP>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "bgp router-id <IP>",
+        "notes": "Under 'router bgp <ASN>' in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure bgp routerid <IP>",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "bgp-neighbor-ebgp",
+    "category": "BGP",
+    "subcategory": "Neighbors",
+    "function": "Configure eBGP neighbor",
+    "description": "Add an external BGP (eBGP) peer",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router bgp <ASN>\nneighbor <IP> remote-as <PEER-ASN>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router bgp <ASN>\nneighbor <IP> remote-as <PEER-ASN>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols bgp group <GROUP> type external\nset protocols bgp group <GROUP> peer-as <PEER-ASN>\nset protocols bgp group <GROUP> neighbor <IP>",
+        "notes": "Group must be type 'external' for eBGP",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols bgp <ASN> neighbor <IP> remote-as <PEER-ASN>",
+        "notes": "1.3.x; for 1.4+: 'set protocols bgp neighbor <IP> remote-as <PEER-ASN>'",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router bgp <ASN>\nneighbor <IP> remote-as <PEER-ASN>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router bgp <ASN>\nneighbor <IP> remote-as <PEER-ASN>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "neighbor <IP> remote-as <PEER-ASN>",
+        "notes": "Under 'router bgp <ASN>' in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "create bgp neighbor <IP> remote-AS-number <PEER-ASN>\nenable bgp neighbor <IP>",
+        "notes": "Must also enable the neighbor after creating it",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "bgp-neighbor-ibgp",
+    "category": "BGP",
+    "subcategory": "Neighbors",
+    "function": "Configure iBGP neighbor",
+    "description": "Add an internal BGP (iBGP) peer (same AS)",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router bgp <ASN>\nneighbor <IP> remote-as <LOCAL-ASN>",
+        "notes": "Same ASN as local router",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router bgp <ASN>\nneighbor <IP> remote-as <LOCAL-ASN>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols bgp group <GROUP> type internal\nset protocols bgp group <GROUP> neighbor <IP>",
+        "notes": "Group must be type 'internal' for iBGP; ASN inherited from local-as",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols bgp <ASN> neighbor <IP> remote-as <LOCAL-ASN>",
+        "notes": "1.3.x; for 1.4+: 'set protocols bgp neighbor <IP> remote-as <LOCAL-ASN>'",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router bgp <ASN>\nneighbor <IP> remote-as <LOCAL-ASN>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router bgp <ASN>\nneighbor <IP> remote-as <LOCAL-ASN>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "neighbor <IP> remote-as <LOCAL-ASN>",
+        "notes": "Under 'router bgp <ASN>' in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "create bgp neighbor <IP> remote-AS-number <LOCAL-ASN>\nenable bgp neighbor <IP>",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "bgp-update-source",
+    "category": "BGP",
+    "subcategory": "Neighbors",
+    "function": "BGP update-source loopback",
+    "description": "Set the BGP session source to a loopback interface",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router bgp <ASN>\nneighbor <IP> update-source Loopback<N>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router bgp <ASN>\nneighbor <IP> update-source loopback<N>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols bgp group <GROUP> local-address <LOOPBACK-IP>",
+        "notes": "Specifies the local IP address to use for the session",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols bgp <ASN> neighbor <IP> update-source <INTF>",
+        "notes": "1.3.x; for 1.4+: 'set protocols bgp neighbor <IP> update-source <INTF>'",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router bgp <ASN>\nneighbor <IP> update-source loopback <N>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router bgp <ASN>\nneighbor <IP> update-source loopback <N>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "neighbor <IP> update-source lo<N>",
+        "notes": "Under 'router bgp' in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure bgp neighbor <IP> source-interface loopback <VLAN-NAME>",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "bgp-activate-ipv4",
+    "category": "BGP",
+    "subcategory": "Neighbors",
+    "function": "Activate neighbor in IPv4 unicast",
+    "description": "Enable IPv4 unicast route exchange with a BGP neighbor",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router bgp <ASN>\naddress-family ipv4 unicast\nneighbor <IP> activate",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router bgp <ASN>\naddress-family ipv4 unicast\nneighbor <IP> activate",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "",
+        "notes": "IPv4 unicast is active by default for all BGP groups; no explicit activation command needed",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols bgp <ASN> address-family ipv4-unicast",
+        "notes": "1.3.x; for 1.4+: 'set protocols bgp address-family ipv4-unicast'",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router bgp <ASN>\naddress-family ipv4 unicast\nneighbor <IP> activate",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router bgp <ASN>\naddress-family ipv4 unicast\nneighbor <IP> activate",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "address-family ipv4 unicast\nneighbor <IP> activate",
+        "notes": "Under 'router bgp' in vtysh",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "bgp-next-hop-self",
+    "category": "BGP",
+    "subcategory": "Neighbors",
+    "function": "Next-hop-self",
+    "description": "Advertise self as next-hop to iBGP peers (override EBGP next-hop)",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router bgp <ASN>\nneighbor <IP> next-hop-self",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router bgp <ASN>\nneighbor <IP> next-hop-self",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols bgp group <GROUP> export next-hop self",
+        "notes": "Applied at group level via export policy; all neighbors in the group inherit it",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols bgp <ASN> neighbor <IP> nexthop-self",
+        "notes": "1.3.x; for 1.4+: 'set protocols bgp neighbor <IP> address-family ipv4-unicast nexthop-self'",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router bgp <ASN>\nneighbor <IP> next-hop-self",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router bgp <ASN>\nneighbor <IP> next-hop-self",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "neighbor <IP> next-hop-self",
+        "notes": "Under 'router bgp' in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure bgp neighbor <IP> next-hop-self",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "bgp-rr-client",
+    "category": "BGP",
+    "subcategory": "Neighbors",
+    "function": "Route Reflector client",
+    "description": "Designate a neighbor as a Route Reflector client",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router bgp <ASN>\nneighbor <IP> route-reflector-client",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router bgp <ASN>\nneighbor <IP> route-reflector-client",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols bgp group <GROUP> type internal\nset protocols bgp group <GROUP> cluster <CLUSTER-ID>",
+        "notes": "All neighbors in the group become RR clients; no per-neighbor command",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols bgp <ASN> neighbor <IP> route-reflector-client",
+        "notes": "1.3.x; for 1.4+: 'set protocols bgp neighbor <IP> address-family ipv4-unicast route-reflector-client'",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router bgp <ASN>\nneighbor <IP> route-reflector-client",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router bgp <ASN>\nneighbor <IP> route-reflector-client",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "neighbor <IP> route-reflector-client",
+        "notes": "Under 'router bgp' in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure bgp neighbor <IP> route-reflector-client\nconfigure bgp cluster-id <CLUSTER-ID>",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "bgp-send-community",
+    "category": "BGP",
+    "subcategory": "Policy",
+    "function": "Send BGP community",
+    "description": "Enable sending of BGP communities to a neighbor",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router bgp <ASN>\nneighbor <IP> send-community both",
+        "notes": "'both' sends standard and extended communities",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router bgp <ASN>\nneighbor <IP> send-community both",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "",
+        "notes": "JunOS sends communities by default when a policy exports them; no explicit send-community command exists",
+        "verified": true
+      },
+      "vyos": {
+        "command": "",
+        "notes": "VyOS sends standard and extended communities by default. Use 'set protocols bgp neighbor <IP> disable-send-community extended' to disable",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router bgp <ASN>\nneighbor <IP> send-community both",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router bgp <ASN>\nneighbor <IP> send-community both",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "neighbor <IP> send-community both",
+        "notes": "Under 'router bgp' in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure bgp neighbor <IP> send-community (both|extended|standard|none)",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "bgp-local-pref",
+    "category": "BGP",
+    "subcategory": "Policy",
+    "function": "BGP default local-preference",
+    "description": "Set the default BGP local-preference value",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router bgp <ASN>\nbgp default local-preference <VALUE>",
+        "notes": "Default is 100; higher value is preferred",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router bgp <ASN>\nbgp default local-preference <VALUE>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set policy-options policy-statement <NAME> term <T> then local-preference <VALUE>",
+        "notes": "JunOS sets LP via policy; apply policy as import policy on neighbors",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols bgp <ASN> parameters default local-pref <VALUE>",
+        "notes": "1.3.x; for 1.4+: 'set protocols bgp parameters default local-pref <VALUE>'",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router bgp <ASN>\nbgp default local-preference <VALUE>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router bgp <ASN>\nbgp default local-preference <VALUE>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "bgp default local-preference <VALUE>",
+        "notes": "Under 'router bgp' in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure bgp local-preference <VALUE>",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "bgp-redistribute-connected",
+    "category": "BGP",
+    "subcategory": "Policy",
+    "function": "Redistribute connected into BGP",
+    "description": "Advertise directly connected routes into BGP",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router bgp <ASN>\nredistribute connected",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router bgp <ASN>\naddress-family ipv4 unicast\nredistribute direct route-map <NAME>",
+        "notes": "NX-OS uses 'direct' and requires a route-map",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set policy-options policy-statement EXPORT term 1 from protocol direct\nset protocols bgp group <GROUP> export EXPORT",
+        "notes": "JunOS uses policy-based export; assign policy to BGP group",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols bgp <ASN> redistribute connected",
+        "notes": "1.3.x; for 1.4+: 'set protocols bgp address-family ipv4-unicast redistribute connected'",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router bgp <ASN>\nredistribute connected",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router bgp <ASN>\nredistribute connected",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "redistribute connected",
+        "notes": "Under 'router bgp' → 'address-family ipv4 unicast' in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "enable bgp export direct",
+        "notes": "Optionally with 'export-policy <NAME>' to filter",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "bgp-prefix-list",
+    "category": "BGP",
+    "subcategory": "Policy",
+    "function": "Create prefix-list",
+    "description": "Define a prefix-list for route filtering",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "ip prefix-list <NAME> seq <N> permit <IP>/<PREFIX>",
+        "notes": "Use 'deny' to block; add 'ge' and 'le' for range matching",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "ip prefix-list <NAME> seq <N> permit <IP>/<PREFIX>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set policy-options prefix-list <NAME> <IP>/<PREFIX>",
+        "notes": "Multiple entries can be added; apply via match condition in a policy-statement",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set policy prefix-list <NAME> rule <N> action permit\nset policy prefix-list <NAME> rule <N> prefix <IP>/<PREFIX>",
+        "notes": "For 1.4+ (confirmed); 1.3.x uses same syntax",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "ip prefix-list <NAME> seq <N> permit <IP>/<PREFIX>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "ip prefix-list <NAME> seq <N> permit <IP>/<PREFIX>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "ip prefix-list <NAME> seq <N> permit <IP>/<PREFIX>",
+        "notes": "Under vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "edit policy <POLICY-NAME>",
+        "notes": "ExtremeXOS uses text-based policy files (not inline prefix-lists); use 'edit policy' to open editor",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "bgp-route-map-in",
+    "category": "BGP",
+    "subcategory": "Policy",
+    "function": "Apply route-map inbound",
+    "description": "Apply a route-map to filter/modify inbound BGP routes",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router bgp <ASN>\nneighbor <IP> route-map <NAME> in",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router bgp <ASN>\nneighbor <IP> route-map <NAME> in",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols bgp group <GROUP> import <POLICY-NAME>",
+        "notes": "JunOS uses 'import' for inbound policy; applied at group level",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols bgp <ASN> neighbor <IP> route-map import <NAME>",
+        "notes": "1.3.x; for 1.4+: 'set protocols bgp neighbor <IP> address-family ipv4-unicast route-map import <NAME>'",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router bgp <ASN>\nneighbor <IP> route-map <NAME> in",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router bgp <ASN>\nneighbor <IP> route-map <NAME> in",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "neighbor <IP> route-map <NAME> in",
+        "notes": "Under 'router bgp' in vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "configure bgp neighbor <IP> route-policy in <POLICY-NAME>",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "bgp-show-summary",
+    "category": "BGP",
+    "subcategory": "Status",
+    "function": "Show BGP summary",
+    "description": "Display BGP neighbor states and prefix counts",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "show bgp ipv4 unicast summary",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "show bgp ipv4 unicast summary",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "show bgp summary",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "show ip bgp summary",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "show bgp ipv4 unicast summary",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "show bgp ipv4 unicast summary",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "show ip bgp summary",
+        "notes": "Via vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "show bgp neighbor",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "bgp-show-routes",
+    "category": "BGP",
+    "subcategory": "Status",
+    "function": "Show BGP routes",
+    "description": "Display the BGP routing table",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "show bgp ipv4 unicast",
+        "notes": "Use 'show ip bgp' for legacy format",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "show bgp ipv4 unicast",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "show route protocol bgp",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "show ip bgp",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "show bgp ipv4 unicast",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "show bgp ipv4 unicast",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "show ip bgp",
+        "notes": "Via vtysh",
+        "verified": true
+      },
+      "extreme_xos": {
+        "command": "show bgp routes",
+        "notes": "",
+        "verified": false
+      }
+    }
+  },
+  {
+    "id": "evpn-enable-overlay",
+    "category": "BGP EVPN",
+    "subcategory": "Setup",
+    "function": "Enable VXLAN overlay",
+    "description": "Enable VXLAN/NVO overlay feature",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface nve1\nno shutdown\nsource-interface Loopback<N>\nhost-reachability protocol bgp",
+        "notes": "IOS-XE VXLAN syntax; requires VXLAN-capable platform (ASR1K, Cat9K with EVPN license)",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "feature vn-segment-vlan-based\nfeature nv overlay\nnv overlay evpn",
+        "notes": "Three feature commands required before NVE configuration",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols evpn encapsulation vxlan\nset protocols evpn extended-vni-list all",
+        "notes": "For default-switch model (QFX). For routing-instance model: set under 'set routing-instances <NAME> protocols evpn'",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set interfaces vxlan <INTF> source-address <IP>\nset interfaces vxlan <INTF> parameters external\nset interfaces vxlan <INTF> parameters nolearning",
+        "notes": "VyOS 1.4+ (Sagitta). 'parameters external' enables EVPN control plane. 'nolearning' disables data-plane MAC learning.",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface vxlan 1\nno shutdown\nsource ip <VTEP-IP>",
+        "notes": "AOS-CX 10.05+ required for BGP EVPN support",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "nve\nsource-interface loopback0",
+        "notes": "Dell OS10 uses global 'nve' mode (not 'interface nve1')",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config vxlan add <VTEP-NAME> <SRC-IP>\nconfig vxlan evpn_nvo add <NVO-NAME> <VTEP-NAME>",
+        "notes": "Click CLI for data plane; BGP EVPN control plane configured in vtysh",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "evpn-vtep-source",
+    "category": "BGP EVPN",
+    "subcategory": "Setup",
+    "function": "VTEP source interface",
+    "description": "Set the loopback interface as the VTEP source IP",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "interface nve1\nsource-interface Loopback<N>",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "interface nve1\nsource-interface loopback<N>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set switch-options vtep-source-interface lo0.0",
+        "notes": "For default-switch model. For routing-instance model: 'set routing-instances <NAME> vtep-source-interface lo0.0'",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set interfaces vxlan <INTF> source-address <LOOPBACK-IP>",
+        "notes": "VyOS uses the IP directly, not the interface name",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface loopback 0\nip address <VTEP-IP>/32",
+        "notes": "The source IP is referenced in 'interface vxlan 1' with 'source ip <VTEP-IP>'",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "nve\nsource-interface loopback0",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config vxlan add vtep <SRC-IP>",
+        "notes": "Source IP set at VTEP creation time in click CLI",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "evpn-bgp-af",
+    "category": "BGP EVPN",
+    "subcategory": "Setup",
+    "function": "BGP L2VPN EVPN address-family",
+    "description": "Enable the BGP L2VPN EVPN address-family",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router bgp <ASN>\naddress-family l2vpn evpn",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router bgp <ASN>\naddress-family l2vpn evpn",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols bgp group <GROUP> family evpn signaling",
+        "notes": "Applied per BGP group; 'signaling' enables EVPN signaling",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols bgp address-family l2vpn-evpn advertise-all-vni",
+        "notes": "VyOS 1.4+ enables the EVPN AF and advertises all VNIs in one command",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router bgp <ASN>\naddress-family l2vpn evpn",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router bgp <ASN>\naddress-family l2vpn evpn",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "router bgp <ASN>\naddress-family l2vpn evpn",
+        "notes": "Via vtysh (FRR)",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "evpn-neighbor-activate",
+    "category": "BGP EVPN",
+    "subcategory": "Setup",
+    "function": "Activate neighbor in EVPN AF",
+    "description": "Enable EVPN route exchange with a BGP neighbor",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "router bgp <ASN>\naddress-family l2vpn evpn\nneighbor <IP> activate\nneighbor <IP> send-community extended",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router bgp <ASN>\naddress-family l2vpn evpn\nneighbor <IP> activate\nneighbor <IP> send-community extended",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols bgp group <GROUP> family evpn signaling\nset protocols bgp group <GROUP> neighbor <IP>",
+        "notes": "All neighbors in a group with 'family evpn signaling' are automatically activated for EVPN",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols bgp peer-group <GROUP> address-family l2vpn-evpn\nset protocols bgp peer-group <GROUP> remote-as <ASN>\nset protocols bgp neighbor <IP> peer-group <GROUP>",
+        "notes": "VyOS 1.4+ — peer-group approach recommended for EVPN neighbors",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "router bgp <ASN>\naddress-family l2vpn evpn\nneighbor <IP> activate\nneighbor <IP> send-community extended",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "router bgp <ASN>\nneighbor <IP>\nsend-community extended\nno shutdown\naddress-family l2vpn evpn\nactivate",
+        "notes": "Dell OS10 uses a nested neighbor submode hierarchy",
+        "verified": true
+      },
+      "sonic": {
+        "command": "address-family l2vpn evpn\nneighbor <IP> activate",
+        "notes": "Under 'router bgp' in vtysh; send-community is set globally",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "evpn-advertise-vni",
+    "category": "BGP EVPN",
+    "subcategory": "VNI",
+    "function": "Advertise all VNIs",
+    "description": "Advertise all local VNIs via BGP EVPN",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "",
+        "notes": "IOS-XE uses per-VNI membership under 'interface nve1'; there is no 'advertise-all-vni' global command",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "router bgp <ASN>\naddress-family l2vpn evpn\nadvertise-all-vni",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set protocols evpn extended-vni-list all",
+        "notes": "Or list specific VNIs; 'all' advertises all configured VNIs",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set protocols bgp address-family l2vpn-evpn advertise-all-vni",
+        "notes": "VyOS 1.4+",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "",
+        "notes": "AOS-CX configures VNI-to-VLAN mapping under 'interface vxlan 1' and RD/RT under the 'evpn' context; no global advertise-all-vni command",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "",
+        "notes": "Dell OS10 uses the 'evpn evi' hierarchy; VNIs are advertised automatically once bound",
+        "verified": true
+      },
+      "sonic": {
+        "command": "router bgp <ASN>\naddress-family l2vpn evpn\nadvertise-all-vni",
+        "notes": "Via vtysh (FRR)",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "evpn-vni-map",
+    "category": "BGP EVPN",
+    "subcategory": "VNI",
+    "function": "Map VLAN to VNI",
+    "description": "Associate a VLAN with a VXLAN VNI",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "vlan configuration <ID>\n  member evpn-instance <N> vni <VNI>",
+        "notes": "IOS-XE Catalyst 9K syntax. Also requires: l2vpn evpn instance <N> vlan-based / encapsulation vxlan / route-target export <RT> / route-target import <RT>. NOT vlan vn-segment (that is NX-OS only).",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "vlan <ID>\nvn-segment <VNI>",
+        "notes": "",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set vlans <VLAN-NAME> vxlan vni <VNI>",
+        "notes": "For default-switch model. For routing-instance: 'set routing-instances <NAME> bridge-domains <BD> vxlan vni <VNI>'",
+        "verified": true
+      },
+      "vyos": {
+        "command": "set interfaces vxlan <INTF> vlan-to-vni <VLAN-ID> vni <VNI>",
+        "notes": "VyOS 1.4+ SVD (Single VXLAN Device) model",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "interface vxlan 1\nvni <VNI>\nvlan <VLAN-ID>",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "virtual-network <VN-ID>\nvxlan-vni <VNI>\nexit\ninterface vlan<VLAN-ID>\nvirtual-network <VN-ID>",
+        "notes": "Dell OS10 uses virtual-network objects, not direct VLAN-VNI binding",
+        "verified": true
+      },
+      "sonic": {
+        "command": "config vxlan map add <VTEP-NAME> <VLAN-ID> <VNI>",
+        "notes": "Click CLI for data plane mapping",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "evpn-rd",
+    "category": "BGP EVPN",
+    "subcategory": "VNI",
+    "function": "Set Route Distinguisher",
+    "description": "Configure the Route Distinguisher for an EVPN instance",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "l2vpn evpn instance <N> vlan-based\n  route-distinguisher <RD>",
+        "notes": "IOS-XE Catalyst 9K: RD configured under l2vpn evpn instance, not under interface nve1",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "evpn\nvni <VNI> l2\nrd auto",
+        "notes": "Use 'rd auto' for automatic RD generation, or 'rd <ASN>:<ID>' for manual",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set routing-instances <NAME> route-distinguisher <IP>:<ID>",
+        "notes": "Set per routing-instance (virtual-switch or mac-vrf model). For default-switch: 'set switch-options route-distinguisher <IP>:<ID>'",
+        "verified": true
+      },
+      "vyos": {
+        "command": "",
+        "notes": "VyOS 1.4+ auto-generates RD; manual RD configuration not documented",
+        "verified": false
+      },
+      "aruba_aoscx": {
+        "command": "evpn\nvlan <VLAN-ID>\nrd <ASN>:<ID>",
+        "notes": "AOS-CX configures RD under the 'evpn' context (not under BGP)",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "evpn\nevi <EVI-ID>\nrd <IP>:<ID>",
+        "notes": "Dell OS10 uses the 'evpn evi' hierarchy",
+        "verified": true
+      },
+      "sonic": {
+        "command": "rd <RD>",
+        "notes": "Under 'address-family l2vpn evpn' in vtysh; also per-VRF",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "evpn-rt",
+    "category": "BGP EVPN",
+    "subcategory": "VNI",
+    "function": "Set Route Target",
+    "description": "Configure Route Target import and export for an EVPN instance",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "l2vpn evpn instance <N> vlan-based\n  route-target export <RT>\n  route-target import <RT>",
+        "notes": "IOS-XE Catalyst 9K: RT configured under l2vpn evpn instance. Use no auto-route-target for manual control.",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "evpn\nvni <VNI> l2\nroute-target import auto\nroute-target export auto",
+        "notes": "Use 'auto' for automatic RT derivation, or specify manually",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "set routing-instances <NAME> vrf-target target:<ASN>:<ID>",
+        "notes": "Sets both import and export. For default-switch: 'set switch-options vrf-target target:<ASN>:<ID>'",
+        "verified": true
+      },
+      "vyos": {
+        "command": "",
+        "notes": "VyOS 1.4+ auto-generates RT from VNI; manual RT not well-documented",
+        "verified": false
+      },
+      "aruba_aoscx": {
+        "command": "evpn\nvlan <VLAN-ID>\nroute-target import <ASN>:<ID>\nroute-target export <ASN>:<ID>",
+        "notes": "AOS-CX configures RT under the 'evpn' context (not under BGP)",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "evpn\nevi <EVI-ID>\nroute-target import <ASN>:<ID>\nroute-target export <ASN>:<ID>",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "route-target import <RT>\nroute-target export <RT>",
+        "notes": "Under address-family in vtysh",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "evpn-show-vni",
+    "category": "BGP EVPN",
+    "subcategory": "Status",
+    "function": "Show VNI table",
+    "description": "Display local VXLAN VNI information and state",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "show nve vni",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "show nve vni",
+        "notes": "Use 'show nve peers' for remote VTEPs",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "show evpn instance",
+        "notes": "",
+        "verified": true
+      },
+      "vyos": {
+        "command": "show vxlan interface",
+        "notes": "",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "show interface vxlan 1",
+        "notes": "Use 'show interface vxlan 1 vni <VNI>' for specific VNI",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "show nve vxlan-vni",
+        "notes": "Also: 'show evpn evi vni <VNI>'",
+        "verified": true
+      },
+      "sonic": {
+        "command": "show vxlan interface\nshow vxlan vlanvnimap",
+        "notes": "Click CLI show commands",
+        "verified": true
+      }
+    }
+  },
+  {
+    "id": "evpn-show-routes",
+    "category": "BGP EVPN",
+    "subcategory": "Status",
+    "function": "Show EVPN routes",
+    "description": "Display BGP EVPN route table",
+    "vendors": {
+      "cisco_iosxe": {
+        "command": "show bgp l2vpn evpn",
+        "notes": "",
+        "verified": true
+      },
+      "cisco_nxos": {
+        "command": "show bgp l2vpn evpn",
+        "notes": "Use 'show l2route evpn mac all' for MAC table",
+        "verified": true
+      },
+      "juniper_junos": {
+        "command": "show evpn database",
+        "notes": "Also: 'show route protocol evpn'",
+        "verified": true
+      },
+      "vyos": {
+        "command": "show bgp l2vpn evpn",
+        "notes": "Via vtysh",
+        "verified": true
+      },
+      "aruba_aoscx": {
+        "command": "show bgp l2vpn evpn",
+        "notes": "",
+        "verified": true
+      },
+      "dell_os10": {
+        "command": "show ip bgp l2vpn evpn",
+        "notes": "",
+        "verified": true
+      },
+      "sonic": {
+        "command": "show bgp l2vpn evpn",
+        "notes": "Via vtysh",
+        "verified": true
+      }
+    }
+  }
+]

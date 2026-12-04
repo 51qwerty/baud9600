@@ -1,0 +1,32 @@
+{
+  "num": 5219,
+  "title": "A More Loss-Tolerant RTP Payload Format for MP3 Audio",
+  "authors": [
+    "R. Finlayson"
+  ],
+  "date": "February 2008",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document introduces a more loss-tolerant RTP payload format for MP3 audio, addressing inefficiencies in the RFC 2250 payload format when handling packet loss. The original format aligns packet boundaries with MP3 frame boundaries, but since MP3 frames are not independent due to back-pointers in the side info, losing a frame can render subsequent or prior frames unusable. The new format restructures data into Application Data Units (ADUs) that are independently decodable, improving resilience to packet loss. Key Concepts: The core innovation is the use of ADU frames—rearranged segments of MP3 data that start at the 'main_data_begin' point defined in the side info—ensuring each RTP packet contains a self-contained, decodable unit. This enables better recovery from packet loss. Technical Details: The payload format uses ADU frames composed of the MP3 header, CRC (if present), side info, and the full audio data from the start of the ADU to the next frame’s start. ADU descriptors are added to each packet to enable reconstruction. The format supports interleaving for additional robustness in lossy environments. Updates or Improvements: The format improves upon RFC 2250 by aligning packet boundaries with true ADUs, enabling independent decoding and better loss tolerance. It also corrects typographical errors and clarifies pseudocode from RFC 3119. Practical Implications: This payload format enhances the reliability of MP3 audio transmission over lossy networks such as the Internet, especially in real-time streaming applications. It allows receivers to recover from packet loss more effectively by discarding corrupted ADUs without affecting other frames.",
+  "abstract": "Purpose and Motivation: This document introduces a more loss-tolerant RTP payload format for MP3 audio, addressing inefficiencies in the RFC 2250 payload format when handling packet loss. The original format aligns packet boundaries with MP3 frame boundaries, but since MP3 frames are not independent...",
+  "keywords": [
+    "RTP",
+    "MP3",
+    "audio",
+    "payload format",
+    "packet loss",
+    "ADU",
+    "interleaving",
+    "MPEG audio",
+    "real-time communication"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC5219",
+  "obsoletes": [
+    3119,
+    2008
+  ],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

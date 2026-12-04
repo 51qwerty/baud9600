@@ -1,0 +1,48 @@
+{
+  "num": 6054,
+  "title": "Using Counter Modes with Encapsulating Security Payload (ESP) and",
+  "authors": [
+    "D. McGrew",
+    "B. Weis"
+  ],
+  "date": "November 2010",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document addresses the challenge of using counter modes (e.g., CTR, GCM, CCM) in IPsec for group applications where multiple senders share a single Security Association (SA) and key. Standard counter modes require unique Initialization Vectors (IVs) per key, which is difficult to ensure in multi-sender environments. The document specifies a method for constructing IVs that ensures uniqueness across senders by combining a Sender Identifier (SID) with a Sender-Specific IV (SSIV), enabling secure use of counter modes in group key management protocols such as GDOI and GSAKMP.\n\nKey Concepts: The core idea is to use a composite IV formed from a unique SID (assigned per sender) and a per-sender counter (SSIV). This ensures that even if multiple senders use the same key, no IV will be reused. The SID is placed in the leftmost bits of the IV, and the SSIV is incremented per packet. This approach maintains cryptographic security while enabling scalable group communications.\n\nTechnical Details: The IV is constructed as a concatenation of SID and SSIV. The SID must be unique across all senders sharing the same SA. The SSIV must be unique per sender and can be implemented as a counter. The construction follows guidelines in RFC 5116 and is applicable to ESP and AH using AES-CTR, AES-GCM, AES-CCM, Camellia-CTR, and GOST-CTR. The method supports dynamic group membership and key updates without requiring reassignment of SIDs.\n\nUpdates or Improvements: This document improves upon prior IPsec standards by enabling secure use of counter modes in multi-sender group scenarios, where previously such usage was restricted due to IV reuse risks. It formalizes a practical, scalable solution for group key management systems, enhancing the applicability of high-performance encryption modes in multicast and many-to-many IPsec deployments.\n\nPractical Implications: The specification enables efficient and secure group communication in large-scale multicast environments (e.g., video conferencing, software distribution) using IPsec. It supports interoperability with existing protocols like GDOI and GSAKMP, reduces management overhead by eliminating per-sender SAs, and maintains performance benefits of counter modes. This makes IPsec viable for real-world group applications requiring strong security and scalability.",
+  "abstract": "Purpose and Motivation: This document addresses the challenge of using counter modes (e.g., CTR, GCM, CCM) in IPsec for group applications where multiple senders share a single Security Association (SA) and key. Standard counter modes require unique Initialization Vectors (IVs) per key, which is dif...",
+  "keywords": [
+    "IPsec",
+    "ESP",
+    "AH",
+    "Counter Mode",
+    "GCM",
+    "CCM",
+    "Group Key Management",
+    "GDOI",
+    "GSAKMP",
+    "Sender Identifier",
+    "IV Construction",
+    "Multicast",
+    "Many-to-Many",
+    "Security Association",
+    "Nonce"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC6054",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    4301,
+    4302,
+    4303,
+    3547,
+    4535,
+    3686,
+    4106,
+    4309,
+    4543,
+    5528,
+    4357
+  ],
+  "updated_by": []
+}

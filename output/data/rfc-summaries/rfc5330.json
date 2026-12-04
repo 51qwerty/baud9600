@@ -1,0 +1,24 @@
+{
+  "num": 5330,
+  "title": "A Link-Type sub-TLV to Convey the Number of Traffic Engineering Label Switched Paths Signalled with Zero Reserved Bandwidth across a Link",
+  "authors": [
+    "P. Vasseur",
+    "M.  Meyer",
+    "K. Kumaki",
+    "D Labs",
+    "A. Bonda",
+    "Telecom Italia"
+  ],
+  "date": "October 2008",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC introduces a new link-type sub-TLV to enable OSPF and IS-IS to advertise the number of unconstrained Traffic Engineering Label Switched Paths (TE LSPs) — those signaled with zero reserved bandwidth — traversing a link. The motivation arises from the need to improve load balancing in MPLS Traffic Engineering deployments where multiple equal-cost paths exist between source and destination routers. Without knowledge of how many unconstrained TE LSPs are using a link, path computation algorithms cannot effectively distribute traffic across these paths, potentially leading to suboptimal utilization and congestion.\n\nKey Concepts:  \nThe core concept is the introduction of a standardized sub-TLV that carries a 2-octet count of unconstrained TE LSPs across a link. This information is used by path computation elements and label switching routers to make informed decisions when load balancing existing or newly established unconstrained TE LSPs across equal-cost multi-path (ECMP) routes. The sub-TLV is designed for use in both IS-IS and OSPF, integrated into existing traffic engineering link-state advertisements, and supports statistical load balancing strategies based on aggregate traffic assumptions.\n\nTechnical Details:  \nIn IS-IS, the sub-TLV is included in the Extended IS Reachability TLV (Type 22) or Multi-Topology IS TLV (Type 222), with a type value of 23 and a length of 2 octets. In OSPF, it is carried within the Link TLV (Type 2) of the Traffic Engineering LSA or OSPFv3 Intra-Area-TE LSA. The value field contains the count of unconstrained TE LSPs. Receivers must process only the first instance if multiple occurrences are detected. This allows routers to estimate traffic distribution across ECMPs and apply load balancing algorithms that avoid overloading any single path.\n\nUpdates and Improvements:  \nRFC 5330 does not obsolete any prior RFCs but extends the existing MPLS TE link advertisement framework defined in RFC 3630 (OSPF) and RFC 5305 (IS-IS). It enhances the ability of routing protocols to support dynamic load balancing for unconstrained TE LSPs by providing a standardized method to advertise the number of such LSPs per link, addressing a gap in the original specifications that lacked this critical metric.\n\nPractical Implications:  \nThis RFC enables more efficient use of network capacity in MPLS TE deployments, especially in symmetric topologies with ECMPs. Network operators can achieve better traffic distribution without manually configuring path weights, improving scalability and resilience. It is particularly beneficial in fast reroute scenarios where unconstrained LSPs are used for protection, ensuring that recovery paths are not only available but also well-distributed across the network.",
+  "abstract": "Purpose and Motivation:  \nThis RFC introduces a new link-type sub-TLV to enable OSPF and IS-IS to advertise the number of unconstrained Traffic Engineering Label Switched Paths (TE LSPs) — those signaled with zero reserved bandwidth — traversing a link. The motivation arises from the need to improve...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC5330",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

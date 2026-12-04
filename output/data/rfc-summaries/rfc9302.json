@@ -1,0 +1,34 @@
+{
+  "num": 9302,
+  "title": "Locator/ID Separation Protocol (LISP) Map-Versioning",
+  "authors": [
+    "Luigi Iannone",
+    "Damien Saucez",
+    "Olivier Bonaventure"
+  ],
+  "date": "10 2022",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document introduces the Locator/ID Separation Protocol (LISP) Map-Versioning mechanism to provide in-packet versioning of Endpoint-ID-to-Routing-Locator (EID-to-RLOC) mappings, enabling ITRs and ETRs to detect and respond to changes in mapping information. The mechanism enhances coordination between tunnel routers, particularly in dynamic environments, by allowing the detection of outdated mappings without requiring additional signaling. It is designed to be optional and transparent to non-supporting implementations.\n\nKey Concepts: The core concept is associating a 12-bit unsigned integer (Map-Version number) with each EID-to-RLOC mapping. This version number is carried in the LISP-specific header of encapsulated packets, indicating the version of both the source and destination mappings used in encapsulation. The Null Map-Version (0x000) signals that versioning is not in use. The mechanism supports use cases such as unidirectional traffic, interworking with proxy-ITRs/ETRs, LISP-NAT, and graceful RLOC shutdown.\n\nTechnical Details: The Map-Version number is included in the LISP-specific header via the V-bit flag. The Dest Map-Version number reflects the mapping used to determine the destination RLOC in the outer header, while the Source Map-Version number reflects the mapping used for the source RLOC. When an ETR receives a packet, it checks the version numbers against its local Map-Cache. If outdated, it can initiate a Map-Request or send a Solicit Map-Request (SMR) to update the ITR. The mechanism relies on standard LISP operations and is backward compatible.\n\nUpdates or Improvements: This document obsoletes RFC 6834, which provided an initial experimental specification of LISP map-versioning. It improves upon the prior version by clarifying the protocol behavior, refining the versioning semantics, and providing detailed deployment and security considerations. It also expands the use cases and clarifies how versioning supports graceful RLOC withdrawal and interworking scenarios.\n\nPractical Implications: Map-Versioning improves reliability and responsiveness in LISP deployments by reducing the dependency on periodic Map-Requests. It enables faster convergence when mappings change, supports secure interworking with proxy components, and facilitates controlled RLOC shutdowns. The mechanism is lightweight and adds minimal overhead, making it suitable for deployment in large-scale and dynamic network environments.",
+  "abstract": "Purpose and Motivation: This document introduces the Locator/ID Separation Protocol (LISP) Map-Versioning mechanism to provide in-packet versioning of Endpoint-ID-to-Routing-Locator (EID-to-RLOC) mappings, enabling ITRs and ETRs to detect and respond to changes in mapping information. The mechanism ...",
+  "keywords": [
+    "LISP",
+    "Map-Versioning",
+    "EID-to-RLOC",
+    "ITR",
+    "ETR",
+    "RLOC",
+    "Encapsulation",
+    "Versioning",
+    "Interworking",
+    "Graceful Shutdown"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC9302",
+  "obsoletes": [
+    6834
+  ],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

@@ -1,0 +1,23 @@
+{
+  "num": 7888,
+  "title": "This document specifies 2 IMAP extensions: LITERAL+ and LITERAL-. LITERAL+ allows the alternate form of literals in all IMAP commands. LITERAL- is the same as LITERAL+, but it disallows the alternate form of literals unless they are 4096 bytes or less.",
+  "authors": [
+    "A. Melnikov",
+    "Isode Ltd"
+  ],
+  "date": "May 2016",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC was created to improve the efficiency of the IMAP protocol by eliminating unnecessary network round trips during the transmission of literal data. The traditional IMAP literal mechanism requires a server-side command continuation request before the client can send the literal data, introducing latency. The LITERAL+ and LITERAL- extensions introduce an alternate literal form that allows immediate data transmission, enhancing performance, especially in high-latency environments.\n\nKey Concepts:  \nThe core innovation is the introduction of non-synchronized literals, which permit the client to send literal data immediately after the octet count without waiting for a server continuation request. LITERAL+ enables this behavior across all IMAP commands, while LITERAL- imposes a size restriction, limiting the alternate form to literals of 4096 bytes or less to ensure backward compatibility and prevent excessive buffer demands on servers.\n\nTechnical Details:  \nIn the new mechanism, the client sends the literal syntax including the octet count followed immediately by the data. The server processes the data upon receipt and responds with a continuation request only if it needs more data. This reduces latency by avoiding a round trip for every literal transfer. Servers must negotiate the use of these extensions during the capability exchange, and clients must check for server support before using the alternate form.\n\nUpdates and Improvements:  \nThis RFC obsoletes RFC 2088 and RFC 2016, which defined earlier versions of the LITERAL+ and LITERAL- extensions. It updates the specification with clarified semantics, improved interoperability, and enhanced security considerations. The new version resolves ambiguities in prior versions and provides a more robust, standardized approach for efficient literal transmission in IMAP.",
+  "abstract": "Purpose and Motivation:  \nThis RFC was created to improve the efficiency of the IMAP protocol by eliminating unnecessary network round trips during the transmission of literal data. The traditional IMAP literal mechanism requires a server-side command continuation request before the client can send ...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC7888",
+  "obsoletes": [
+    2088,
+    2016
+  ],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

@@ -1,0 +1,35 @@
+{
+  "num": 4507,
+  "title": "Transport Layer Security (TLS) Session Resumption without Server-Side State",
+  "authors": [
+    "J. Salowey",
+    "H. Zhou",
+    "Cisco Systems",
+    "P. Eronen",
+    "H. Tschofenig"
+  ],
+  "date": "May 2006",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document introduces a mechanism for Transport Layer Security (TLS) session resumption without requiring the server to maintain per-client session state. It enables servers to offload session state management to clients by encapsulating session information in cryptographically protected tickets, improving scalability and supporting load balancing and memory-constrained environments.\n\nKey Concepts: The core concept involves the server generating a ticket containing session state (e.g., ciphersuite, master secret), encrypting and integrity-protecting it using a server-only key, and sending it to the client via the NewSessionTicket handshake message. The client stores the ticket and uses it in subsequent connections to resume the session, eliminating the need for server-side session storage.\n\nTechnical Details: The mechanism uses a new TLS extension called SessionTicket, defined in the TLS handshake. The client signals support by including the empty SessionTicket extension in ClientHello. If the server supports the mechanism, it sends a NewSessionTicket message after verifying the client's Finished message. The server can optionally renew the ticket upon successful resumption. The protocol is compatible with TLS 1.0 and 1.1 and leverages existing TLS extensions from RFC 4366.\n\nUpdates or Improvements: This specification improves upon traditional TLS session resumption by removing the dependency on server-side session state, enabling better scalability, easier load balancing across multiple servers, and reduced memory usage—especially beneficial for high-traffic or embedded systems.\n\nPractical Implications: The mechanism allows large-scale deployments (e.g., web servers, CDNs) to support efficient session resumption without the overhead of maintaining session caches. It enhances resilience in distributed environments and supports privacy-preserving designs when combined with appropriate ticket lifetime and key management strategies.",
+  "abstract": "Purpose and Motivation: This document introduces a mechanism for Transport Layer Security (TLS) session resumption without requiring the server to maintain per-client session state. It enables servers to offload session state management to clients by encapsulating session information in cryptographi...",
+  "keywords": [
+    "TLS",
+    "session resumption",
+    "stateless",
+    "ticket",
+    "handshake",
+    "security",
+    "scalability",
+    "load balancing",
+    "embedded systems"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC4507",
+  "obsoletes": [],
+  "obsoleted_by": [
+    5077
+  ],
+  "updates": [],
+  "updated_by": []
+}

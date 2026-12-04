@@ -1,0 +1,33 @@
+{
+  "num": 9749,
+  "title": "Use of Voluntary Application Server Identification (VAPID) in JSON Meta Application Protocol (JMAP) Web Push",
+  "authors": [
+    "Daniel Gultsch"
+  ],
+  "date": "03 2025",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document specifies how JMAP servers can advertise support for VAPID authentication in Web Push notifications, enabling secure and standardized authentication of push messages. The motivation is to align JMAP with Web Push security requirements by allowing clients to obtain the server's VAPID public key directly from the JMAP capabilities object, ensuring compatibility with browser-based push services.\n\nKey Concepts: The core concept is the integration of VAPID (Voluntary Application Server Identification) into JMAP through a new capability identifier, urn:ietf:params:jmap:webpush-vapid. This capability exposes the server's ECDSA public key in base64url-encoded, uncompressed format, compatible with browser APIs. The system relies on JWT signing using the corresponding private key for authentication.\n\nTechnical Details: JMAP servers must include the urn:ietf:params:jmap:webpush-vapid capability in the session object, containing the applicationServerKey field with the base64url-encoded ECDSA public key (P-256 curve). Push notifications must be authenticated via JWT signed with the corresponding private key. Key rotation is handled via session state updates, with clients expected to detect changes and recreate push subscriptions. A transitional period allows continued use of old keys, with final destruction after expiration.\n\nUpdates or Improvements: This document enhances JMAP's interoperability with Web Push by standardizing VAPID key discovery, reducing reliance on out-of-band mechanisms. It improves security by ensuring authenticated push delivery and introduces a structured approach to key rotation with client-side synchronization safeguards.\n\nPractical Implications: Clients can now programmatically discover and use VAPID keys from JMAP servers, simplifying integration with Web Push services. This enables secure, scalable push notification delivery in JMAP-based applications. Developers must implement logic to monitor session state changes and handle key rotation gracefully to avoid 403 rejections during transitions.",
+  "abstract": "Purpose and Motivation: This document specifies how JMAP servers can advertise support for VAPID authentication in Web Push notifications, enabling secure and standardized authentication of push messages. The motivation is to align JMAP with Web Push security requirements by allowing clients to obta...",
+  "keywords": [
+    "JMAP",
+    "Web Push",
+    "VAPID",
+    "JSON Web Token",
+    "ECDSA",
+    "Key Rotation",
+    "Push Notification",
+    "Authentication",
+    "Security",
+    "RFC8620",
+    "RFC8292"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC9749",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    8620
+  ],
+  "updated_by": []
+}

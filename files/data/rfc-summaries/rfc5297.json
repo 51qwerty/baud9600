@@ -1,0 +1,19 @@
+{
+  "num": 5297,
+  "title": "Synthetic Initialization Vector (SIV) Authenticated Encryption Using the Advanced Encryption Standard (AES)",
+  "authors": [
+    "D. Harkins"
+  ],
+  "date": "October 2008",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation:  \nThis RFC introduces the Synthetic Initialization Vector (SIV) mode of operation for the Advanced Encryption Standard (AES), designed to provide both deterministic authenticated encryption and nonce-based misuse-resistant authenticated encryption. It was created to address the limitations of traditional authenticated encryption modes that require nonces, which can lead to security failures if reused or omitted. SIV eliminates the need for nonces in certain use cases while maintaining strong security guarantees, making it ideal for applications requiring consistent encryption of identical data, such as key wrapping or stateless systems.\n\nKey Concepts:  \nSIV combines two components: S2V (Synthetic Initialization Vector), a pseudo-random function that generates a synthetic IV from the key and associated data, and CTR (Counter) mode for encryption. The S2V function uses AES-CMAC to create a unique synthetic IV based on the key and any associated data, ensuring authenticity and integrity. This synthetic IV is then used in CTR mode to encrypt the plaintext, producing ciphertext of identical length to the input.\n\nTechnical Details:  \nSIV processes the key, plaintext, and multiple variable-length associated data inputs to generate a synthetic IV using the S2V construction. The synthetic IV is derived through a deterministic AES-CMAC computation over the key and associated data, ensuring that identical inputs produce identical outputs. The same synthetic IV is then used as the initial counter value in AES-CTR mode to encrypt the plaintext, resulting in a ciphertext that matches the plaintext length and is authenticated via the S2V-derived IV.\n\nUpdates or Improvements:  \nThis RFC does not obsolete any prior RFCs but formalizes and standardizes the SIV construction as defined in the original research paper [DAE]. It improves upon existing authenticated encryption modes by providing a single, unified mechanism that supports both nonceless deterministic encryption and nonce-based misuse-resistant encryption, reducing implementation complexity and the risk of misuse. It also supports multiple associated data inputs natively, avoiding the need for manual data marshalling required in some other modes.\n\nPractical Implications and Use Cases:  \nSIV is particularly useful in environments where nonces are difficult to manage or where deterministic encryption is required, such as in key management systems, database encryption, or distributed systems with stateless components. Its resistance to nonce misuse makes it safer in scenarios where nonce generation or tracking may fail. Developers can use SIV to achieve authenticated encryption without the operational overhead of nonce management, enhancing both security and reliability.",
+  "abstract": "Purpose and Motivation:  \nThis RFC introduces the Synthetic Initialization Vector (SIV) mode of operation for the Advanced Encryption Standard (AES), designed to provide both deterministic authenticated encryption and nonce-based misuse-resistant authenticated encryption. It was created to address t...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC5297",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

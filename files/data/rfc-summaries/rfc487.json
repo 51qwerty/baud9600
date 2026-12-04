@@ -1,0 +1,28 @@
+{
+  "num": 487,
+  "title": "In the past several months, many people have commented to me about",
+  "authors": [
+    "Bob Bressler",
+    "Free File Transfer"
+  ],
+  "date": "April 1973",
+  "status": "UNKNOWN",
+  "category": "Unknown",
+  "summary": "Purpose and Motivation: This RFC introduces the STARTTLS extension to SMTP, enabling secure, authenticated communication over the Internet using Transport Layer Security (TLS). It addresses the need to protect SMTP communications from eavesdropping and tampering, especially when traversing untrusted networks. The motivation is to enhance the security of email transmission by providing privacy and mutual authentication between SMTP clients and servers.\n\nKey Concepts: The core concept is the addition of the STARTTLS command to the SMTP protocol, which initiates a TLS handshake after an EHLO exchange. The extension allows SMTP agents to negotiate encryption and authentication during the session. The protocol resets to the initial state after TLS negotiation, ensuring that session state is not carried over insecurely. Authentication and privacy levels are evaluated post-handshake, with the option to terminate the session if security requirements are not met.\n\nTechnical Details: The STARTTLS extension is signaled via the EHLO keyword 'STARTTLS'. The client sends the STARTTLS command with no parameters. Upon a successful 220 response, the client and server perform a TLS handshake. After completion, both parties reset the SMTP session state, discard pre-TLS state (e.g., EHLO arguments, extension lists), and reissue EHLO. The server may return different service extensions post-TLS based on client authentication. The client may reject the session if authentication or privacy is insufficient. Servers may require TLS for non-publicly-referenced systems, returning 530 or 5.7.0 if STARTTLS is not issued first.\n\nUpdates or Improvements: This RFC improves the security posture of SMTP by introducing a standardized mechanism for transport-layer encryption and authentication. It enables secure email submission and relay without requiring changes to the underlying SMTP protocol structure. It also provides guidance on how to handle authentication and session state after TLS, enhancing interoperability and security.\n\nPractical Implications: SMTP servers and clients that implement STARTTLS can now protect sensitive email content and authenticate each other. This is crucial for secure email submission (e.g., from mail clients to servers) and for preventing man-in-the-middle attacks. Publicly-referenced servers must not require STARTTLS to maintain interoperability, but private servers may enforce it. The extension supports selective advertising of SMTP extensions based on client identity, enabling more granular security policies.",
+  "abstract": "Purpose and Motivation: This RFC introduces the STARTTLS extension to SMTP, enabling secure, authenticated communication over the Internet using Transport Layer Security (TLS). It addresses the need to protect SMTP communications from eavesdropping and tampering, especially when traversing untrusted...",
+  "keywords": [
+    "SMTP",
+    "TLS",
+    "STARTTLS",
+    "security",
+    "authentication",
+    "privacy",
+    "transport-layer security"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC487",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

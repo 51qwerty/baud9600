@@ -1,0 +1,34 @@
+{
+  "num": 3309,
+  "title": "Stream Control Transmission Protocol (SCTP) Checksum Change",
+  "authors": [
+    "J. Stone",
+    "R. Stewart",
+    "Cisco Systems",
+    "D. Otis"
+  ],
+  "date": "September 2002",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document addresses a fundamental weakness in the Stream Control Transmission Protocol (SCTP) using the Adler-32 checksum, which provides poor error detection for small packets. Due to the algorithm's inability to evenly distribute checksum values—especially in short packets—the risk of undetected transmission errors is increased. This RFC updates SCTP to use the CRC-32c checksum, which offers superior error detection capabilities, particularly for short messages. The change is critical for SCTP's intended use as a signaling transport protocol where messages are typically small.\n\nKey Concepts: The core issue lies in Adler-32's behavior with short packets, where the s1 accumulator does not wrap, leading to a non-uniform distribution of checksum values and reduced fault detection. CRC-32c, based on the Castagnoli polynomial (0x11EDC6F41), provides a more uniform distribution and better coverage of the checksum space. The update replaces Adler-32 with CRC-32c without a graceful transition mechanism.\n\nTechnical Details: The new checksum procedure requires calculating CRC-32c over the entire SCTP packet, including the common header and all chunks. The Checksum field is initially set to zero, then filled with the CRC-32c result. Upon reception, the receiver validates the checksum by recalculating CRC-32c with the Checksum field set to zero and comparing it with the received value. Hardware implementations should be verifiable by software.\n\nUpdates or Improvements: This document updates RFC 2960 by replacing the Adler-32 checksum with CRC-32c, significantly improving data integrity for small packets. It also clarifies the checksum procedures and ensures consistent implementation across SCTP endpoints.\n\nPractical Implications: All SCTP implementations must immediately adopt CRC-32c; use of Adler-32 is deprecated. There is no backward compatibility or migration mechanism, requiring all systems to switch simultaneously. This change enhances reliability in signaling applications, where small packet size and error detection are crucial.",
+  "abstract": "Purpose and Motivation: This document addresses a fundamental weakness in the Stream Control Transmission Protocol (SCTP) using the Adler-32 checksum, which provides poor error detection for small packets. Due to the algorithm's inability to evenly distribute checksum values—especially in short pack...",
+  "keywords": [
+    "SCTP",
+    "checksum",
+    "Adler-32",
+    "CRC-32c",
+    "error detection",
+    "data integrity",
+    "transport protocol"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC3309",
+  "obsoletes": [],
+  "obsoleted_by": [
+    4960
+  ],
+  "updates": [
+    2960
+  ],
+  "updated_by": []
+}

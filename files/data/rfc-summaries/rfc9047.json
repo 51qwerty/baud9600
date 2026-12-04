@@ -1,0 +1,27 @@
+{
+  "num": 9047,
+  "title": "Propagation of ARP/ND Flags in an Ethernet Virtual Private Network (EVPN)",
+  "authors": [
+    "Jorge Rabadan",
+    "Senthil Sathappan",
+    "Kiran Nagaraj",
+    "Wen Lin"
+  ],
+  "date": "06 2021",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document introduces an Extended Community for EVPN MAC/IP Advertisement routes to carry ARP/ND resolution flags, enabling EVPN Provider Edges (PEs) to correctly respond to ARP Requests and Neighbor Solicitation messages. The motivation stems from the fact that standard EVPN routes lack sufficient information to determine whether an IPv6 address is associated with a router or host, or whether it is an anycast address, which is critical for proper proxy-ARP/ND behavior.\n\nKey Concepts: The EVPN ARP/ND Extended Community is a transitive BGP Extended Community (Type 0x06, Sub-Type 0x08) that includes a Flags field to convey router, override, and other relevant ND flags. It is used in conjunction with EVPN MAC/IP Advertisement routes to inform remote PEs about the nature of IP-MAC bindings, particularly for IPv6. The flags help PEs generate accurate Neighbor Advertisement messages with correct flag settings (e.g., R flag for router vs. host).\n\nTechnical Details: The Extended Community is structured with a 1-octet Flags field where bits 7 (R), 6 (O), and 5 (I) are defined. The R flag indicates if the IPv6->MAC entry belongs to a router (set) or host (cleared). The O flag enables override of local ND tables. The I flag indicates if the address is a proxy. These flags are ignored for IPv4 entries. The community is advertised with EVPN MAC/IP routes and processed by PEs to populate proxy-ARP/ND tables correctly.\n\nUpdates or Improvements: This document enhances the EVPN specification by adding granular control over ARP/ND behavior through the Extended Community, improving scalability and reducing unnecessary flooding in broadcast domains. It enables more accurate and efficient proxy-ARP/ND responses, especially in multi-tenant and mobile environments.\n\nPractical Implications: Network operators using EVPN with IRB or proxy-ARP/ND functions can now ensure that Neighbor Advertisement messages are correctly formatted based on the advertised flags, improving network reliability and performance. This is particularly beneficial in large-scale deployments where accurate ND behavior is essential for IPv6 connectivity and mobility support.",
+  "abstract": "Purpose and Motivation: This document introduces an Extended Community for EVPN MAC/IP Advertisement routes to carry ARP/ND resolution flags, enabling EVPN Provider Edges (PEs) to correctly respond to ARP Requests and Neighbor Solicitation messages. The motivation stems from the fact that standard E...",
+  "keywords": [
+    "proxy-arp",
+    "proxy-nd",
+    "proxy-arp/nd",
+    "arp/nd extended community"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC9047",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

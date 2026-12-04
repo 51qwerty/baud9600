@@ -1,0 +1,261 @@
+
+
+.. τίτλος: BGP Decision Process Step-through Debugger
+.. γυμνοσάλιαγκος: bgp-decision-debugger
+.. ημερομηνία: 27-03-2026 12:00:00 UTC
+.. ετικέτες: δικτύωση, bgp, δρομολόγηση, αριθμομηχανή, εργαλείο
+.. κατηγορία: Αριθμομηχανές
+.. σύνδεσμος:
+.. περιγραφή: Περπατήστε και στα 9 κριτήρια επιλογής βέλτιστων μονοπατιών BGP βήμα προς βήμα. Εισαγάγετε δύο ανταγωνιστικές καταχωρήσεις RIB και δείτε ποιο κριτήριο επιλέγει τον νικητή με ετυμηγορίες ανά χαρακτηριστικό.
+.. τύπος: κείμενο
+<style>
+/* ── CANONICAL DESIGN SYSTEM ──────────────────────────────────────────────── */
+.calc-container { max-width: 900px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-top: 20px; }
+.input-group { display: flex; flex-direction: column; }
+.input-group label { margin-bottom: 8px; font-weight: 600; color: rgba(255,255,255,0.95); font-size: 14px; }
+.input-group input, .input-group select, .input-group textarea { padding: 14px; font-size: 14px; border: 2px solid rgba(255,255,255,0.3); border-radius: 6px; background: rgba(255,255,255,0.95); transition: all 0.3s ease; box-sizing: border-box; font-family: inherit; }
+.input-group input:focus, .input-group select:focus, .input-group textarea:focus { outline: none; border-color: #4CAF50; background: white; box-shadow: 0 0 0 3px rgba(76,175,80,0.1); }
+.button-container { margin-top: 20px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.calc-button { padding: 14px 35px; font-size: 16px; background: #4CAF50; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: all 0.3s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+.calc-button:hover  { background: #45a049; transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0,0,0,0.3); }
+.calc-button:active { background: #3d8b40; transform: translateY(0); }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); transition: all 0.3s ease; }
+.result-section:hover { box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+.section-header { background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); color: white; padding: 15px 20px; font-size: 18px; font-weight: bold; }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .input-grid, .peer-grid { grid-template-columns: 1fr; } .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+/* Page-specific: BGP debugger two-path input panels */
+.peer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 16px; }
+.peer-box { border-radius: 8px; padding: 14px; background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.4); }
+.peer-box h4 { margin: 0 0 10px 0; color: white; font-size: 15px; }
+.peer-box.b { border-color: rgba(231,76,60,0.7); }
+.peer-box.b h4 { color: #ffb3b3; }
+/* Step list */
+.step-list { list-style: none; padding: 0; margin: 0; }
+.step { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-bottom: 1px solid #eee; font-size: 13px; }
+.step:last-child { border-bottom: none; }
+.step-num { background: #4CAF50; color: white; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; flex-shrink: 0; margin-top: 2px; }
+.step.tie .step-num  { background: #95a5a6; }
+.step-body { flex: 1; }
+.step-name { font-weight: bold; color: #2c3e50; }
+.step-vals { color: #666; margin: 2px 0; }
+.verdict { font-weight: bold; margin-top: 4px; }
+.verdict.a   { color: #3498db; }
+.verdict.b   { color: #e74c3c; }
+.verdict.tie { color: #95a5a6; }
+.winner-box { background: #d4edda; border: 2px solid #28a745; border-radius: 8px; padding: 14px; text-align: center; font-size: 1.2em; margin-top: 8px; }
+.winner-box.b { background: #fde8e8; border-color: #e74c3c; }
+code { background: #f0f0f0; padding: 1px 4px; border-radius: 3px; font-size: 12px; }
+@media (max-width: 600px) { .peer-grid { grid-template-columns: 1fr; } }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>BGP Decision Process Step-through Debugger</h2>
+<p>Εισαγάγετε δύο ανταγωνιστικές συμμετοχές RIB και περπατήστε και στα 9 κριτήρια καλύτερης διαδρομής BGP βήμα προς βήμα.</p>
+<div class="peer-grid">
+<div class="peer-box">
+<h4>Μονοπάτι Α</h4>
+<div class="input-group"><label>Βάρος (μόνο Cisco, τοπικό)</label>
+<input id="aWeight" max="65535" min="0" type="number" value="100"/></div>
+<div class="input-group"><label>Τοπική προτίμηση</label>
+<input id="aLp" max="4294967295" min="0" type="number" value="100"/></div>
+<div class="input-group"><label>Τοπικής προέλευσης;</label>
+<select id="aLocal"><option value="0">Οχι</option><option value="1">Ναι (δίκτυο/συγκεντρωτικό)</option></select></div>
+<div class="input-group"><label>AS-Μήκος διαδρομής</label>
+<input id="aAsp" max="255" min="0" type="number" value="2"/></div>
+<div class="input-group"><label>Προέλευση</label>
+<select id="aOrigin"><option value="0">IGP (i)</option><option value="1">EGP (ε)</option><option value="2">Ελλιπής (?)</option></select></div>
+<div class="input-group"><label>MED</label>
+<input id="aMed" max="4294967295" min="0" type="number" value="0"/></div>
+<div class="input-group"><label>Τύπος συνεδρίας</label>
+<select id="aType"><option value="e">eBGP</option><option value="i">iBGP</option></select></div>
+<div class="input-group"><label>IGP Metric (στο επόμενο άλμα)</label>
+<input id="aIgp" max="4294967295" min="0" type="number" value="10"/></div>
+<div class="input-group"><label>BGP Router-ID</label>
+<input id="aRid" placeholder="10.0.0.1" type="text" value="10.0.0.1"/></div>
+</div>
+<div class="peer-box b">
+<h4>Μονοπάτι Β</h4>
+<div class="input-group"><label>Βάρος (μόνο Cisco, τοπικό)</label>
+<input id="bWeight" max="65535" min="0" type="number" value="100"/></div>
+<div class="input-group"><label>Τοπική προτίμηση</label>
+<input id="bLp" max="4294967295" min="0" type="number" value="100"/></div>
+<div class="input-group"><label>Τοπικής προέλευσης;</label>
+<select id="bLocal"><option value="0">Οχι</option><option value="1">Ναι (δίκτυο/συγκεντρωτικό)</option></select></div>
+<div class="input-group"><label>AS-Μήκος διαδρομής</label>
+<input id="bAsp" max="255" min="0" type="number" value="3"/></div>
+<div class="input-group"><label>Προέλευση</label>
+<select id="bOrigin"><option value="0">IGP (i)</option><option value="1">EGP (ε)</option><option value="2">Ελλιπής (?)</option></select></div>
+<div class="input-group"><label>MED</label>
+<input id="bMed" max="4294967295" min="0" type="number" value="0"/></div>
+<div class="input-group"><label>Τύπος συνεδρίας</label>
+<select id="bType"><option value="e">eBGP</option><option value="i">iBGP</option></select></div>
+<div class="input-group"><label>IGP Metric (στο επόμενο άλμα)</label>
+<input id="bIgp" max="4294967295" min="0" type="number" value="20"/></div>
+<div class="input-group"><label>BGP Router-ID</label>
+<input id="bRid" placeholder="10.0.0.2" type="text" value="10.0.0.2"/></div>
+</div>
+</div>
+<div class="button-container">
+<button class="calc-button" onclick="runDebugger()">Βήμα μέσω της διαδικασίας απόφασης</button>
+</div>
+</div>
+<div class="result-section" id="resultsSection" style="display:none">
+<div class="section-header">Βήματα επιλογής καλύτερης διαδρομής</div>
+<div class="section-content">
+<ul class="step-list" id="stepList"></ul>
+<div id="winnerBox"></div>
+</div>
+</div>
+<div class="result-section">
+<div class="section-header">Αναφορά κριτηρίων βέλτιστης διαδρομής BGP (RFC 4271)</div>
+<div class="section-content">
+<table style="width:100%;border-collapse:collapse;font-size:13px">
+<tr style="background:#4CAF50;color:white"><th style="padding:7px">Βήμα</th><th style="padding:7px">Κριτήριο</th><th style="padding:7px">Νικητής</th><th style="padding:7px">Σημειώσεις</th></tr>
+<tr><td style="padding:7px;border-bottom:1px solid #eee">1</td><td style="padding:7px;border-bottom:1px solid #eee">Βάρος</td><td style="padding:7px;border-bottom:1px solid #eee">Πιο ψηλά</td><td style="padding:7px;border-bottom:1px solid #eee">Ιδιόκτητο της Cisco, τοπικό στον δρομολογητή</td></tr>
+<tr><td style="padding:7px;border-bottom:1px solid #eee">2</td><td style="padding:7px;border-bottom:1px solid #eee">Τοπική προτίμηση</td><td style="padding:7px;border-bottom:1px solid #eee">Πιο ψηλά</td><td style="padding:7px;border-bottom:1px solid #eee">Χαρακτηριστικό iBGP, πολιτική σε επίπεδο AS</td></tr>
+<tr><td style="padding:7px;border-bottom:1px solid #eee">3</td><td style="padding:7px;border-bottom:1px solid #eee">Τοπικής καταγωγής</td><td style="padding:7px;border-bottom:1px solid #eee">Τοπικές νίκες</td><td style="padding:7px;border-bottom:1px solid #eee">εντολές δικτύου/συγκεντρωτικών</td></tr>
+<tr><td style="padding:7px;border-bottom:1px solid #eee">4</td><td style="padding:7px;border-bottom:1px solid #eee">AS-Μήκος διαδρομής</td><td style="padding:7px;border-bottom:1px solid #eee">Κοντύτερος</td><td style="padding:7px;border-bottom:1px solid #eee">Μπορεί να απενεργοποιηθεί με bgp bestpath as-path ignore</td></tr>
+<tr><td style="padding:7px;border-bottom:1px solid #eee">5</td><td style="padding:7px;border-bottom:1px solid #eee">Προέλευση</td><td style="padding:7px;border-bottom:1px solid #eee">IGP &gt; EGP &gt; ?</td><td style="padding:7px;border-bottom:1px solid #eee">RFC 4271 §9.1.2.2</td></tr>
+<tr><td style="padding:7px;border-bottom:1px solid #eee">6</td><td style="padding:7px;border-bottom:1px solid #eee">MED</td><td style="padding:7px;border-bottom:1px solid #eee">Χαμηλότερος</td><td style="padding:7px;border-bottom:1px solid #eee">Συγκρίνεται μόνο εάν το ίδιο γειτονικό AS (RFC 4271)</td></tr>
+<tr><td style="padding:7px;border-bottom:1px solid #eee">7</td><td style="padding:7px;border-bottom:1px solid #eee">eBGP έναντι iBGP</td><td style="padding:7px;border-bottom:1px solid #eee">Το eBGP κερδίζει</td><td style="padding:7px;border-bottom:1px solid #eee">Προτιμώνται εξωτερικές διαδρομές έναντι εσωτερικών</td></tr>
+<tr><td style="padding:7px;border-bottom:1px solid #eee">8</td><td style="padding:7px;border-bottom:1px solid #eee">IGP Metric</td><td style="padding:7px;border-bottom:1px solid #eee">Χαμηλότερος</td><td style="padding:7px;border-bottom:1px solid #eee">Κόστος για το επόμενο άλμα BGP μέσω IGP</td></tr>
+<tr><td style="padding:7px">9</td><td style="padding:7px">Router-ID</td><td style="padding:7px">Χαμηλότερος</td><td style="padding:7px">Ισοπαλία, ντετερμινιστική επιλογή</td></tr>
+</table>
+</div>
+</div>
+</div>
+<script>
+function ipToNum(ip) {
+    const parts = ip.trim().split('.').map(Number);
+    if (parts.length !== 4 || parts.some(p => isNaN(p) || p < 0 || p > 255)) return null;
+    return ((parts[0]<<24)|(parts[1]<<16)|(parts[2]<<8)|parts[3])>>>0;
+}
+
+function runDebugger() {
+    const get = id => document.getElementById(id);
+    const a = {
+        weight: parseInt(get('aWeight').value), lp: parseInt(get('aLp').value),
+        local: parseInt(get('aLocal').value), asp: parseInt(get('aAsp').value),
+        origin: parseInt(get('aOrigin').value), med: parseInt(get('aMed').value),
+        type: get('aType').value, igp: parseInt(get('aIgp').value),
+        rid: get('aRid').value,
+    };
+    const b = {
+        weight: parseInt(get('bWeight').value), lp: parseInt(get('bLp').value),
+        local: parseInt(get('bLocal').value), asp: parseInt(get('bAsp').value),
+        origin: parseInt(get('bOrigin').value), med: parseInt(get('bMed').value),
+        type: get('bType').value, igp: parseInt(get('bIgp').value),
+        rid: get('bRid').value,
+    };
+
+    const aRidNum = ipToNum(a.rid);
+    const bRidNum = ipToNum(b.rid);
+    const resultsSection = document.getElementById('resultsSection');
+    resultsSection.style.display = 'block';
+
+    const originName = v => ['IGP (i)','EGP (e)','Incomplete (?)'][v];
+
+    const criteria = [
+        {
+            name: 'Weight (Cisco)', higher: true, aVal: a.weight, bVal: b.weight,
+            aLabel: a.weight, bLabel: b.weight,
+            note: 'Higher weight wins. Cisco proprietary, not sent to peers.',
+        },
+        {
+            name: 'Local Preference', higher: true, aVal: a.lp, bVal: b.lp,
+            aLabel: a.lp, bLabel: b.lp,
+            note: 'Higher local-pref wins. iBGP-propagated, AS-wide policy knob.',
+        },
+        {
+            name: 'Locally Originated', higher: true, aVal: a.local, bVal: b.local,
+            aLabel: a.local ? 'Yes' : 'No', bLabel: b.local ? 'Yes' : 'No',
+            note: 'Locally originated (network/aggregate) preferred over learned routes.',
+        },
+        {
+            name: 'AS-Path Length', higher: false, aVal: a.asp, bVal: b.asp,
+            aLabel: `${a.asp} hops`, bLabel: `${b.asp} hops`,
+            note: 'Shorter AS-Path wins.',
+        },
+        {
+            name: 'Origin Code', higher: false, aVal: a.origin, bVal: b.origin,
+            aLabel: originName(a.origin), bLabel: originName(b.origin),
+            note: 'IGP (i) < EGP (e) < Incomplete (?). Lower numeric value wins.',
+        },
+        {
+            name: 'MED', higher: false, aVal: a.med, bVal: b.med,
+            aLabel: a.med, bLabel: b.med,
+            note: 'Lower MED wins. Only compared between paths from same neighboring AS (RFC 4271).',
+        },
+        {
+            name: 'eBGP over iBGP',
+            aVal: a.type === 'e' ? 0 : 1, bVal: b.type === 'e' ? 0 : 1,
+            higher: false,
+            aLabel: a.type === 'e' ? 'eBGP' : 'iBGP',
+            bLabel: b.type === 'e' ? 'eBGP' : 'iBGP',
+            note: 'eBGP paths preferred over iBGP paths.',
+        },
+        {
+            name: 'IGP Metric to Next-Hop', higher: false, aVal: a.igp, bVal: b.igp,
+            aLabel: a.igp, bLabel: b.igp,
+            note: 'Lower IGP cost to BGP next-hop wins.',
+        },
+        {
+            name: 'BGP Router-ID', higher: false,
+            aVal: aRidNum !== null ? aRidNum : 0,
+            bVal: bRidNum !== null ? bRidNum : 0,
+            aLabel: a.rid, bLabel: b.rid,
+            note: 'Lower router-ID wins (final deterministic tie-breaker).',
+        },
+    ];
+
+    let winner = null;
+    const steps = criteria.map((c, i) => {
+        let verdict, cls;
+        if (winner) {
+            // Already decided
+            return `<li class="step tie">
+                <div class="step-num">${i+1}</div>
+                <div class="step-body">
+                    <div class="step-name">${c.name}</div>
+                    <div class="step-vals">A: ${c.aLabel} | B: ${c.bLabel}</div>
+                    <div class="verdict tie">— Skipped (winner already determined) —</div>
+                </div>
+            </li>`;
+        }
+        if (c.higher) {
+            if (c.aVal > c.bVal) { verdict = 'Path A wins'; cls = 'a'; winner = 'A'; }
+            else if (c.bVal > c.aVal) { verdict = 'Path B wins'; cls = 'b'; winner = 'B'; }
+            else { verdict = 'Tie — proceed to next criterion'; cls = 'tie'; }
+        } else {
+            if (c.aVal < c.bVal) { verdict = 'Path A wins'; cls = 'a'; winner = 'A'; }
+            else if (c.bVal < c.aVal) { verdict = 'Path B wins'; cls = 'b'; winner = 'B'; }
+            else { verdict = 'Tie — proceed to next criterion'; cls = 'tie'; }
+        }
+        return `<li class="step${winner ? ' decided' : ''}">
+            <div class="step-num">${i+1}</div>
+            <div class="step-body">
+                <div class="step-name">${c.name}</div>
+                <div class="step-vals">A: ${c.aLabel} | B: ${c.bLabel}</div>
+                <div class="step-vals" style="color:#999;font-size:12px">${c.note}</div>
+                <div class="verdict ${cls}">${verdict}</div>
+            </div>
+        </li>`;
+    });
+
+    const winnerBox = winner
+        ? `<div class="winner-box${winner === 'B' ? ' b' : ''}">
+            <strong>Best Path: Path ${winner}</strong>
+           </div>`
+        : `<div class="winner-box" style="background:#fff8e0;border-color:#f0a500">
+            <strong>Complete tie after all 9 criteria — implementation-specific tiebreaker</strong>
+           </div>`;
+
+    document.getElementById('stepList').innerHTML = steps.join('');
+    document.getElementById('winnerBox').innerHTML = winnerBox;
+}
+</script>

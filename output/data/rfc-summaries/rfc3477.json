@@ -1,0 +1,34 @@
+{
+  "num": 3477,
+  "title": "Signalling Unnumbered Links in Resource ReSerVation Protocol -",
+  "authors": [
+    "K. Kompella",
+    "Y. Rekhter"
+  ],
+  "date": "January 2003",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document addresses the lack of support for unnumbered links in MPLS Traffic Engineering (MPLS TE) signaling using RSVP-TE. Unnumbered links, which do not have IP addresses, are common in network designs to conserve IP address space and simplify configuration. Current RSVP-TE signaling does not provide a mechanism to represent unnumbered links in Explicit Route Objects (EROs) and Record Route Objects (RROs), limiting the scalability and deployment of MPLS TE in such environments. The document introduces extensions to RSVP-TE to enable the signaling of unnumbered links, ensuring compatibility with IGP extensions for traffic engineering (e.g., ISIS-TE, OSPF-TE) and supporting both regular unnumbered links and unnumbered forwarding adjacencies.\n\nKey Concepts: The core concept is the use of 32-bit link identifiers assigned locally by each LSR at the endpoints of an unnumbered link. These identifiers are exchanged via protocols such as LMP, RSVP/CR-LDP, or IGP extensions. The document introduces the LSP_TUNNEL_INTERFACE_ID object (class 193, C-Type 1) to carry these identifiers in Path and Resv messages. The object is used to signal the local and remote identifiers for unnumbered links and forwarding adjacencies, enabling end-to-end LSP setup and routing.\n\nTechnical Details: The LSP_TUNNEL_INTERFACE_ID object contains a 32-bit Router ID and a 32-bit Interface ID. It may appear in either Path (as Forward Interface ID) or Resv (as Reverse Interface ID) messages. For unnumbered forwarding adjacencies, the head-end LSR includes the object in the Path message with its own Router ID and allocated interface ID. The tail-end LSR allocates its own identifier and includes the object in the Resv message. During ERO processing, the local and remote identifiers are used to resolve the link, enabling correct path computation and LSP establishment.\n\nUpdates or Improvements: This document extends RSVP-TE (defined in RFC 3473) to support unnumbered links, which were previously unsupported. It enables MPLS TE to operate in environments where IP addresses are not assigned to links, improving scalability and reducing administrative overhead. The solution is backward compatible with existing RSVP-TE implementations and integrates seamlessly with IGP-based TE extensions.\n\nPractical Implications: Network operators can now deploy MPLS TE in large-scale networks with unnumbered links, such as in carrier-grade backbones or service provider networks, without requiring IP address assignment for every link. This reduces IP address consumption and simplifies network management. The use of standardized identifiers and object-based signaling ensures interoperability across vendors and facilitates automated provisioning of LSPs in complex topologies.",
+  "abstract": "Purpose and Motivation: This document addresses the lack of support for unnumbered links in MPLS Traffic Engineering (MPLS TE) signaling using RSVP-TE. Unnumbered links, which do not have IP addresses, are common in network designs to conserve IP address space and simplify configuration. Current RSV...",
+  "keywords": [
+    "RSVP-TE",
+    "MPLS TE",
+    "unnumbered links",
+    "forwarding adjacency",
+    "link identifier",
+    "LSP_TUNNEL_INTERFACE_ID",
+    "Explicit Route Object",
+    "Record Route Object",
+    "traffic engineering"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC3477",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    3473
+  ],
+  "updated_by": [
+    6107
+  ]
+}

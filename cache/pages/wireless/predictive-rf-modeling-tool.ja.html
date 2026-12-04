@@ -1,0 +1,86 @@
+<link href="/assets/css/rf-modeling-tool.css" rel="stylesheet"/>
+<!-- OUTER TABLE: Sidebar | Canvas Area -->
+<table class="rf-outer-table">
+<tr>
+<!-- LEFT SIDEBAR (250px fixed width) -->
+<td class="rf-sidebar-cell">
+<div class="rf-sidebar-title">RFモデリングツール</div>
+<div class="rf-sidebar-subtitle">予測WiFiのカバレッジ</div>
+<!-- Upload Section -->
+<div class="rf-section" id="uploadSection">
+<div class="rf-section-title">フロアプランのアップロード</div>
+<div class="rf-upload-area" id="uploadArea">
+<div class="rf-upload-icon"></div>
+<div class="rf-upload-text">フロアプランのアップロードはこちら</div>
+<div class="rf-upload-hint">(PNG、JPG、PDF)</div>
+</div>
+<input accept="image/*,.pdf" id="floorPlanInput" style="display: none;" type="file"/>
+</div>
+<!-- Calibration Section -->
+<div class="rf-section" id="calibrationSection"><div class="rf-section-title">スケールの口径測定</div><div class="rf-form-group"><label class="rf-label" for="calibrationUnit">ユニット</label><select class="rf-select" id="calibrationUnit"><option value="feet">フィート</option><option value="meters">メートル</option></select></div><span class="rf-hint">フロアプランの2ポイントをクリックしてスケールを設定</span></div>
+<!-- AP Properties Section -->
+<div class="rf-section" id="apPropertiesSection" style="display: none;"><div class="rf-section-title">アクセスポイントのプロパティ</div><div class="rf-slider-group"><label class="rf-slider-label">TXパワー <span class="rf-slider-value" id="txPowerValue">2018年12月20日</span> デシベルム
+ </label><input class="rf-slider" id="txPower" max="30" min="0" step="1" type="range" value="20"/></div><div class="rf-form-group"><label class="rf-label">頻度:</label><select class="rf-select" id="frequency"><option value="2400">2.4 GHzの</option><option selected="" value="5000">5 GHzの</option><option value="6000">6 GHzの</option></select></div><div class="rf-slider-group" id="beamwidthGroup" style="display: none;"><label class="rf-slider-label">ビーム幅 <span class="rf-slider-value" id="beamwidthValue">360円</span>ログイン
+ </label><input class="rf-slider" id="beamwidth" max="360" min="30" step="5" type="range" value="360"/></div><button class="rf-btn rf-btn-danger" id="deleteAPBtn">APを削除</button></div>
+<!-- Simulation Section -->
+<div class="rf-section" id="simulationSection"><div class="rf-section-title">RFシミュレーション</div><button class="rf-btn rf-btn-primary" id="regenerateHeatmapBtn" style="margin-bottom: 10px; width: 100%;">再生成ヒートマップ
+ </button><div class="rf-slider-group"><label class="rf-slider-label">最小信号 <span class="rf-slider-value" id="minSignalValue">日 時</span> デシベルム
+ </label><input class="rf-slider" id="minSignal" max="-60" min="-100" step="5" type="range" value="-85"/></div></div>
+<!-- View Controls Section -->
+<div class="rf-section" id="viewControlsSection"><div class="rf-section-title">コントロールを見る</div><button class="rf-btn rf-btn-secondary" id="resetViewBtn" style="width: 100%; margin-bottom: 10px;">再設定表示
+ </button></div>
+</td>
+<!-- RIGHT CANVAS AREA -->
+<td class="rf-canvas-cell">
+<!-- NESTED TABLE: 3x3 grid for rulers and canvas -->
+<table class="rf-ruler-table">
+<tr>
+<!-- Top-left corner -->
+<td class="rf-ruler-corner"></td>
+<!-- Top ruler -->
+<td class="rf-ruler-top" id="rulerTop"></td>
+<!-- Top-right corner -->
+<td class="rf-ruler-corner"></td>
+</tr>
+<tr>
+<!-- Left ruler -->
+<td class="rf-ruler-left" id="rulerLeft"></td>
+<!-- CANVAS in center -->
+<td class="rf-canvas-container">
+<canvas height="600" id="rfCanvas" width="800"></canvas>
+</td>
+<!-- Right ruler -->
+<td class="rf-ruler-right" id="rulerRight"></td>
+</tr>
+<tr>
+<!-- Bottom-left corner -->
+<td class="rf-ruler-corner"></td>
+<!-- Bottom ruler -->
+<td class="rf-ruler-bottom" id="rulerBottom"></td>
+<!-- Bottom-right corner -->
+<td class="rf-ruler-corner"></td>
+</tr>
+</table>
+<!-- Status bar below the nested table -->
+<div class="rf-status-bar"><span class="rf-status-left"><span id="statusText">Ready - フロアプランをアップロードする</span><span class="rf-mode-indicator inactive" id="wallModeIndicator">壁モード:オフ(プレスW)</span></span></div>
+</td>
+<!-- RIGHT SIDEBAR (250px fixed width) -->
+<td class="rf-right-sidebar-cell">
+<div class="rf-sidebar-title">工具・材料</div>
+<!-- Hardware Section -->
+<div class="rf-section" id="hardwareSection" style="display: none;"><div class="rf-section-title">アクセスポイント</div><div id="hardwareList" style="max-height: 400px; overflow-y: auto;"><div style="color: #6c757d; font-size: 12px;">ハードウェアの読み込み</div></div></div>
+<!-- Wall Materials Section -->
+<div class="rf-section" id="materialsSection">
+<div class="rf-section-title">壁材料</div>
+<div id="materialList">
+<div style="color: #6c757d; font-size: 12px;">ローディング材料...</div>
+</div>
+<div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #dee2e6;"><label style="display: block; margin-bottom: 5px; font-size: 12px;"><input id="continuousDrawing" style="margin-right: 5px;" type="checkbox"/>連続的な壁のデッサン
+ </label><label style="display: block; margin-bottom: 5px; font-size: 12px;"><input id="wallSelectionMode" style="margin-right: 5px;" type="checkbox"/>選択モード(クリックして選択)
+ </label><div style="font-size: 10px; color: #6c757d; margin-top: 5px;"><strong>壁モード:</strong> プレス W<br/><strong>選択:</strong> Ctrl + 複数選択のクリック<br/><strong>ショートカット:</strong> Ctrl+C(コピー)、Ctrl+V(ペースト)、Del(delete)
+ </div></div>
+</div>
+</td>
+</tr>
+</table>
+<script src="/assets/js/rf-modeling-tool.js"></script>

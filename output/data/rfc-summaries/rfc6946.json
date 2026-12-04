@@ -1,0 +1,24 @@
+{
+  "num": 6946,
+  "title": "packet). Thus, an attacker can cause hosts to employ atomic fragments by forging ICMPv6 \"Packet Too Big\" error messages, and then launch any fragmentation-based attacks against such traffic. This document discusses the generation of the aforementioned atomic fragments and the corresponding security implications. Additionally, atomic fragments are processed independently of any other fragments, thus completely eliminating the aforementioned attack vector.",
+  "authors": [
+    "F. Gont",
+    "Huawei Technologies"
+  ],
+  "date": "May 2013",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC was created to address a security vulnerability in IPv6 implementations where hosts could be coerced into sending atomic fragments—packets with a Fragment Header but no actual fragmentation—by forging ICMPv6 \"Packet Too Big\" messages with a Next-Hop MTU below 1280 bytes. These atomic fragments, when processed as regular fragments, could enable fragmentation-based attacks such as bypassing firewalls or evading intrusion detection systems, especially when overlapping fragments were permitted. The motivation was to eliminate this attack vector by changing how atomic fragments are handled in the IPv6 stack.\n\nKey Concepts:  \nIPv6 atomic fragments are packets that include a Fragment Header with both the Fragment Offset and M flag set to zero, indicating no fragmentation. The key concept introduced is that such packets must be processed independently and not subjected to reassembly with other fragments, even if they share the same {Source Address, Destination Address, Fragment Identification} tuple. This ensures that atomic fragments are treated as complete units, preventing exploitation via fragment reassembly attacks.\n\nTechnical Details:  \nWhen a host receives an ICMPv6 \"Packet Too Big\" message with a Next-Hop MTU below 1280 bytes, it must insert a Fragment Header in subsequent packets. If the Fragment Offset and M flag are both zero, the packet is an atomic fragment. Under this RFC, such packets are no longer eligible for reassembly with other fragments. Instead, they are delivered directly to the upper-layer protocol without waiting for additional fragments, thereby removing the possibility of malicious fragment-based attacks.\n\nUpdated RFCs:  \nThis RFC updates RFC 2460 and RFC 5722 by modifying the reassembly behavior for atomic fragments. It explicitly prohibits treating atomic fragments as part of a fragment reassembly queue, even if they match the same fragment identifier as other packets. This change aligns the specification with secure processing practices, effectively eliminating the attack vector while maintaining compatibility with existing IPv6 operations.\n\nPractical Implications:  \nImplementations that previously attempted to reassemble atomic fragments are now required to treat them as standalone packets, improving security without impacting legitimate traffic. This change is particularly important for systems using IPv6 translators, firewalls, or intrusion detection systems that rely on consistent and predictable fragment handling. Developers must ensure their IPv6 stacks comply with the new reassembly rules to prevent exploitation.",
+  "abstract": "Purpose and Motivation:  \nThis RFC was created to address a security vulnerability in IPv6 implementations where hosts could be coerced into sending atomic fragments—packets with a Fragment Header but no actual fragmentation—by forging ICMPv6 \"Packet Too Big\" messages with a Next-Hop MTU below 1280 ...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC6946",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    2460,
+    5722,
+    2013
+  ],
+  "updated_by": []
+}

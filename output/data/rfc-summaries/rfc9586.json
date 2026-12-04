@@ -1,0 +1,33 @@
+{
+  "num": 9586,
+  "title": "IMAP Extension for Using and Returning Unique Identifiers (UIDs) Only",
+  "authors": [
+    "Alexey Melnikov",
+    "Arun Prakash Achuthan",
+    "Vikram Nagulakonda",
+    "Ashutosh Singh",
+    "Luis Alves"
+  ],
+  "date": "05 2024",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation: This RFC introduces the UIDONLY extension to the Internet Message Access Protocol (IMAP) to allow clients and servers to operate using only Unique Identifiers (UIDs) and eliminate the use of message sequence numbers. This reduces the resource overhead required to maintain mappings between message numbers and UIDs, improving efficiency for both clients and servers. The extension is designed for experimental evaluation and aims to simplify IMAP operations in environments where message numbers are unnecessary.\n\nKey Concepts: The UIDONLY extension enables a mode where message numbers are no longer used in requests or responses. Once enabled via the ENABLE command, the server rejects any command using message numbers and returns a UIDREQUIRED response code. All mailbox change notifications and data retrieval must use UIDs exclusively. The extension interacts with other IMAP extensions like CONDSTORE and QRESYNC but requires careful handling of command compatibility.\n\nTechnical Details: The extension is advertised via the CAPABILITY response with the UIDONLY token. Clients enable it using the ENABLE command. After activation, the server must reject any command containing message sequence numbers and must not return message numbers in responses. The FETCH, STORE, SEARCH, COPY, and MOVE commands are prohibited; clients must use their UID counterparts (UID FETCH, UID STORE, etc.). Unsolicited responses such as EXPUNGE and UID EXPUNGE are modified to use UIDs only. The UIDFETCH response replaces standard FETCH responses when UIDONLY is active.\n\nUpdates or Improvements: This RFC improves upon prior experimental work (e.g., draft-gulbrandsen-imap-uidonly-00) by refining syntax and behavior to better align with IMAP4rev2. It introduces a standardized mechanism for enforcing UID-only operation, reducing ambiguity and enhancing interoperability in experimental implementations.\n\nPractical Implications: The UIDONLY extension reduces memory and computational overhead on both client and server sides by eliminating the need to maintain message number-to-UID mappings. It is particularly beneficial in high-throughput or resource-constrained environments. However, it requires careful coordination between client and server, and its experimental status means it is not suitable for production use without further evaluation.",
+  "abstract": "Purpose and Motivation: This RFC introduces the UIDONLY extension to the Internet Message Access Protocol (IMAP) to allow clients and servers to operate using only Unique Identifiers (UIDs) and eliminate the use of message sequence numbers. This reduces the resource overhead required to maintain map...",
+  "keywords": [
+    "IMAP",
+    "UID",
+    "message numbers",
+    "UIDONLY extension",
+    "experimental protocol",
+    "resource efficiency",
+    "CAPABILITY",
+    "ENABLE command",
+    "UIDREQUIRED response code"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC9586",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

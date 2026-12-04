@@ -1,0 +1,34 @@
+{
+  "num": 4321,
+  "title": "Status of This Memo",
+  "authors": [
+    "R. Sparks",
+    "E Transaction"
+  ],
+  "date": "January 2006",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation: This document identifies and analyzes several critical issues inherent in the Session Initiation Protocol's (SIP) non-INVITE transaction (NIT) model as defined in RFC 3261. The primary motivation is to highlight the limitations and undesirable edge cases that arise due to the fixed duration of NITs, particularly in unreliable transport environments like UDP. These problems affect reliability, timing predictability, and interoperability between SIP components. Key Concepts: The core concept revolves around the fixed timeout mechanism governed by timer T1 and its cascading effects on transaction behavior. The document emphasizes the race condition between UAC and UAS timing, the impact of provisional responses on retransmission timers, and the inability of the NIT model to handle delayed processing or network variability. It also discusses how the current design undermines the ability of UASs to perform necessary processing before sending final responses. Technical Details: The NIT model uses a finite timeout based on T1, with retransmission controlled by Timer E. The state machine transitions from 'Trying' to 'Proceeding' upon receiving a provisional response, which changes the retransmission behavior—resetting Timer E to T2 instead of doubling it. This can delay recovery from lost final responses. Additionally, UASs cannot safely delay final responses due to timing uncertainty, leading to potential race conditions. The document also critiques the use of 408 responses in non-INVITE contexts, which are not effective for their intended purpose. Updates or Improvements: The document proposes that the NIT model may be unsuitable for scenarios requiring processing delays. It suggests alternatives such as using a 202 Accepted response to defer final results, allowing a new transaction to carry the outcome. It also implies the need for updated transaction semantics that better handle timing variability and unreliable transports. Practical Implications: The identified problems can lead to inconsistent views between UAC and UAS, failed transactions despite successful processing, and increased latency in transaction recovery. These issues can degrade user experience in real-time communication systems and limit the feasibility of deploying SIP in environments with variable or unpredictable network characteristics. The findings serve as a foundation for future protocol revisions or extensions to address these shortcomings.",
+  "abstract": "Purpose and Motivation: This document identifies and analyzes several critical issues inherent in the Session Initiation Protocol's (SIP) non-INVITE transaction (NIT) model as defined in RFC 3261. The primary motivation is to highlight the limitations and undesirable edge cases that arise due to the...",
+  "keywords": [
+    "SIP",
+    "non-INVITE transaction",
+    "transaction timeout",
+    "race condition",
+    "provisional response",
+    "retransmission",
+    "UAC",
+    "UAS",
+    "RFC 3261",
+    "T1 timer",
+    "T2 timer",
+    "408 response",
+    "transaction state machine"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC4321",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

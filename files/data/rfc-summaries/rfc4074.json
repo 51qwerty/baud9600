@@ -1,0 +1,24 @@
+{
+  "num": 4074,
+  "title": "Common Misbehavior Against DNS Queries for IPv6 Addresses",
+  "authors": [
+    "Y. Morishita",
+    "T. Jinmei"
+  ],
+  "date": "April 2005",
+  "status": "INFORMATIONAL",
+  "category": "Email",
+  "summary": "Purpose and Motivation: This memo identifies and describes common misbehaviors of DNS authoritative servers when responding to queries for AAAA resource records (RRs), which can disrupt IPv6-enabled name resolution and impact IPv4 connectivity. The motivation is to raise awareness of these issues and encourage corrective actions to ensure robust DNS operation.\n\nKey Concepts: The core concept is that DNS resolvers supporting IPv6 follow a fallback mechanism—querying for AAAA RRs first, then falling back to A RRs if no AAAA record exists. Authoritative servers must respond appropriately (with RCODE 0 and an empty answer section) when no AAAA RR exists. Misbehaviors such as ignoring queries, returning 'Name Error' (RCODE 3), using incorrect response codes (e.g., RCODE 2 or 4), or returning malformed responses can break this fallback, leading to failed lookups, delays, or denial-of-service conditions.\n\nTechnical Details: The memo details five categories of misbehavior: (1) ignoring AAAA queries, (2) returning RCODE 3 ('Name Error'), (3) returning other erroneous codes like RCODE 2 or 4, (4) returning broken responses with incorrect RDATA (e.g., 4-byte IPv4-like data in an AAAA RR), and (5) causing lame delegations. These behaviors interfere with the expected fallback to A RRs and can result in cached negative responses, redundant queries, and application-level failures.\n\nUpdates or Improvements: This memo does not introduce new protocols or standards but serves as an informational guide to highlight known issues and promote best practices in DNS server implementation. It improves awareness and helps developers and administrators diagnose and fix problematic DNS server behaviors.\n\nPractical Implications: Misbehaving servers can cause web browsing delays, failed connections, or email delivery failures. The impact is particularly severe for end users with IPv6-capable resolvers. The memo encourages operators to test and correct their DNS servers to avoid these issues and improve overall DNS reliability and user experience.",
+  "abstract": "Purpose and Motivation: This memo identifies and describes common misbehaviors of DNS authoritative servers when responding to queries for AAAA resource records (RRs), which can disrupt IPv6-enabled name resolution and impact IPv4 connectivity. The motivation is to raise awareness of these issues an...",
+  "keywords": [
+    "resource records",
+    "aaaa",
+    "domain name service"
+  ],
+  "pages": 6,
+  "doi": "10.17487/RFC4074",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

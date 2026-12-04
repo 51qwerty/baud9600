@@ -1,0 +1,43 @@
+{
+  "num": 2698,
+  "title": "A Two Rate Three Color Marker",
+  "authors": [
+    "J. Heinanen",
+    "Telia Finland",
+    "R. Guerin"
+  ],
+  "date": "September 1999",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation: This document introduces the Two Rate Three Color Marker (trTCM), a component for use in Differentiated Services (Diffserv) traffic conditioning. It enables traffic policing by classifying IP packets into three colors—green, yellow, or red—based on two configurable rates: Peak Information Rate (PIR) and Committed Information Rate (CIR), along with their respective burst sizes. The primary motivation is to support granular traffic control at ingress points, enforcing both peak and committed rate limits separately, which is essential for providing varying levels of service assurance.\n\nKey Concepts: The trTCM operates using two token buckets (P for PIR and C for CIR) that are replenished at their respective rates. Packets are marked red if they exceed the PIR, yellow if they exceed the CIR but not the PIR, and green otherwise. The mechanism supports two modes: Color-Blind (assuming uncolored input) and Color-Aware (accounting for pre-colored packets). The color marking is encoded in the DS field of the IP header, with specific PHB (Per-Hop Behavior) implementations like AF PHB defining how colors map to drop precedence.\n\nTechnical Details: The trTCM uses a token bucket model where tokens are added to buckets P and C at rates PIR and CIR, respectively, up to maximum burst sizes PBS and CBS. When a packet arrives, the system checks if sufficient tokens exist in the P bucket (for red marking) and then the C bucket (for yellow marking). In Color-Blind mode, the input is assumed to be uncolored; in Color-Aware mode, pre-coloring from upstream components is considered. The marker updates the DS field accordingly, typically using drop precedence values in AF PHB.\n\nUpdates or Improvements: This document defines a new traffic conditioning mechanism (trTCM) that extends the functionality of the Single Rate Three Color Marker (srTCM) described in RFC 2697. It provides a more flexible approach by introducing two independent rates and burst sizes, enabling better differentiation between peak and committed traffic behavior.\n\nPractical Implications: The trTCM is useful for network operators to implement ingress policing in Diffserv networks, ensuring that traffic exceeding peak rates is marked red (and potentially dropped), while traffic within committed limits is marked green (high assurance) or yellow (best effort). This enables service providers to enforce SLAs, manage congestion, and provide differentiated treatment across traffic classes.",
+  "abstract": "Purpose and Motivation: This document introduces the Two Rate Three Color Marker (trTCM), a component for use in Differentiated Services (Diffserv) traffic conditioning. It enables traffic policing by classifying IP packets into three colors—green, yellow, or red—based on two configurable rates: Pea...",
+  "keywords": [
+    "Two Rate Three Color Marker",
+    "trTCM",
+    "traffic conditioning",
+    "Differentiated Services",
+    "Diffserv",
+    "PIR",
+    "CIR",
+    "Peak Information Rate",
+    "Committed Information Rate",
+    "token bucket",
+    "color marking",
+    "DS field",
+    "PHB",
+    "Assured Forwarding",
+    "ingress policing"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC2698",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    2474,
+    2475,
+    2597
+  ],
+  "updated_by": [
+    2697
+  ]
+}

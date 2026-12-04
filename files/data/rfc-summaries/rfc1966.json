@@ -1,0 +1,25 @@
+{
+  "num": 1966,
+  "title": "BGP Route Reflection An alternative to full mesh IBGP",
+  "authors": [
+    "T. Bates",
+    "R. Chandra",
+    "P Route Reflection"
+  ],
+  "date": "June 1996",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation:  \nThis RFC introduces Route Reflection as a scalable alternative to the traditional full mesh IBGP configuration, which requires every BGP speaker within an autonomous system to establish a direct session with every other speaker. The motivation stems from the severe scaling limitations of full mesh IBGP, where the number of required sessions grows quadratically with the number of routers. Route Reflection enables a more efficient distribution of routing information by allowing a single BGP speaker, known as a route reflector, to propagate routes to other routers without requiring a full mesh, significantly reducing configuration complexity and resource consumption.\n\nKey Concepts:  \nThe core concept is the route reflector, a BGP router that can reflect routes learned from one client to other clients and non-clients within the same AS. It introduces two new optional transitive BGP attributes—Cluster List and Originator ID—to prevent routing loops and ensure correct route propagation. Route reflectors operate in a client-server model where clients are configured to peer with the reflector, and the reflector then redistributes routes among them, eliminating the need for full inter-connection.\n\nTechnical Details:  \nIn a route reflection setup, IBGP speakers are designated as either clients or non-clients of a route reflector. When a route is received from an external peer, the route reflector advertises it to all its clients and non-clients, maintaining the Cluster List to track the path of reflections and using the Originator ID to detect and avoid loops. The reflector applies specific rules to prevent self-looping and ensures consistent route propagation while preserving BGP’s policy-based routing behavior.\n\nChanges and Improvements:  \nRFC 1966 does not obsolete any prior RFCs but presents an experimental alternative to the standard full mesh IBGP model. It improves scalability by reducing the number of required IBGP sessions from O(n²) to O(n), making it practical for large-scale deployments. While not intended as a permanent standard, it laid the foundation for later formalized route reflection mechanisms in subsequent BGP specifications.\n\nPractical Implications and Use Cases:  \nRoute Reflection is particularly useful in large ISP and enterprise networks where managing hundreds of IBGP sessions becomes unmanageable. It simplifies network design by enabling centralized route distribution through a few strategically placed route reflectors, reducing operational overhead and minimizing configuration errors. It is widely adopted in production environments today, especially in multi-homed or geographically distributed networks requiring efficient internal routing.",
+  "abstract": "Purpose and Motivation:  \nThis RFC introduces Route Reflection as a scalable alternative to the traditional full mesh IBGP configuration, which requires every BGP speaker within an autonomous system to establish a direct session with every other speaker. The motivation stems from the severe scaling ...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC1966",
+  "obsoletes": [],
+  "obsoleted_by": [
+    4456
+  ],
+  "updates": [],
+  "updated_by": [
+    2796
+  ]
+}

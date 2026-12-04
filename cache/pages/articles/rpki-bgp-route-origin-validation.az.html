@@ -1,0 +1,106 @@
+.. başlıq: RPKI və BGP Route Origin Validation
+.. şlak: rpki-bgp-route-origin-validation
+.. tarix: 2026-04-07 12:00:00 UTC
+.. teqlər: rpki, bgp, təhlükəsizlik, marşrutlaşdırma, marşrut qaçırma, roa
+.. kateqoriya: Məqalələr
+.. keçid:
+.. təsviri: RPKI və Route Origin Validation BGP-ni qaçırmalardan və marşrut sızmalarından necə qoruyur – ROA-ları, doğrulama vəziyyətlərini, RTR protokolunu və yerləşdirmə statistikasını əhatə edir.
+.. növü: mətn
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+.state-valid   { color: #276227; font-weight: 600; }
+.state-invalid { color: #b91c1c; font-weight: 600; }
+.state-unknown { color: #92400e; font-weight: 600; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>RPKI və BGP Route Origin Validation</h2>
+<p>Resurs Açıq Açar İnfrastrukturunun marşrut qaçırmalarının qarşısını necə alır – ROA etibar zəncirini, doğrulama vəziyyətlərini, RTR protokolunu və yerləşdirmənin bu gün harada olduğunu əhatə edir.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="problem">1. Niyə BGP-də Doğma Mənşə Doğrulaması yoxdur</h3>
+<p>BGP, bütün iştirakçıların etibarlı olduğu kooperativ internet üçün nəzərdə tutulmuşdur. Router YENİLƏNMƏ mesajını qəbul edir və onu heç bir kriptoqrafik yoxlama olmadan yayır ki, mənşəli AS həqiqətən həmin IP prefikslərini elan etmək səlahiyyətinə malikdir. Bu o deməkdir ki, hər hansı AS – səhv konfiqurasiya və ya pis niyyətlə – başqasının prefikslərini elan edə bilər və bu elan bir neçə dəqiqə ərzində qlobal şəkildə yayıla bilər.</p>
+<p>RPKI-nin qəbulunu sürətləndirən diqqətəlayiq hadisələr:</p>
+<ul>
+<li><strong>2008 — Pakistan Telecom:</strong>PTCL təsadüfən YouTube-un ünvan məkanı (208.65.153.0/24) üçün daha spesifik prefiks elan etdi və yuxarı axın provayderləri marşrutu geri çəkməzdən əvvəl ~2 saat ərzində YouTube-u qlobal miqyasda saxladı.</li>
+<li><strong>2010 — China Telecom:</strong>China Telecom, ~18 dəqiqə ərzində ABŞ ordusuna, hökumətinə və kommersiya şəbəkələrinə aid ~50.000 prefiks yaratdı. Təsadüfi və ya qəsdən olub-olmaması heç vaxt təsdiqlənmədi.</li>
+<li><strong>2018 — Amazon Route 53 DNS oğurluğu:</strong>Təcavüzkar 205.251.196.0/24 (Amazon DNS) oğurlamaq üçün BGP-dən istifadə edərək, kriptovalyuta pul kisəsi trafikini vəsaitləri oğurlamaq üçün yönləndirdi. Hücumda eNet-dən (AS10297) BGP YENİLƏMƏSİ istifadə olunub.</li>
+<li><strong>2019 - Avropa trafiki China Telecom vasitəsilə yenidən istiqamətləndirildi:</strong>Avropa mobil trafiki (Vodafone və İsveçrənin Swisscom da daxil olmaqla) BGP marşrutunun sızması səbəbindən təxminən 2 saat ərzində China Telecom vasitəsilə yenidən istiqamətləndirildi.</li>
+</ul>
+<h3 id="rpki-trust">2. RPKI Güvən İerarxiyası</h3>
+<p>RPKI (<a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">RFC 6480</a>) IP ünvan sahəsinin necə həvalə edildiyini əks etdirən X.509 sertifikatlarının iyerarxiyasını qurur:</p>
+<ol>
+<li><strong>IANA</strong>kök etibar lövbərini saxlayır. O, hər biri öz ünvan məkanını əhatə edən beş RIR-ə (ARIN, RIPE NCC, APNIC, LACNIC, AFRINIC) resurs sertifikatları verir.</li>
+<li><strong>RIR-lər</strong>üzvlərinə (İSP-lər, müəssisələr) həmin üzvlərin sahib olduğu ünvan sahəsinə görə sertifikatlar verir.</li>
+<li><strong>Üzvlər</strong>Son Müəssisə (EE) sertifikatlarını verin və imzalayın<em>Marşrut Mənşə İcazələri</em>(ROAs) — xüsusi prefikslər yaratmaq üçün xüsusi ASN-ə icazə verən imzalanmış sertifikatlar.</li>
+</ol>
+<p>Təsdiqləyicilər bu imzalanmış obyekt iyerarxiyasını beş RIR deposundan (üstəlik hər hansı həvalə edilmiş depolardan) yükləyir, sertifikat zəncirini təsdiqləyir və təsdiqlənmiş ROA yükü (VRP) cədvəlini qurur. Daha sonra marşrutlaşdırıcılar vasitəsilə yerli RPKI keşini sorğulayırlar<em>RTR protokolu</em> (<a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a>) bu cədvəli əldə etmək və daxil olan BGP YENİLƏMƏLƏRİ üzrə mənşə doğrulamasını yerinə yetirmək üçün.</p>
+<h3 id="roa">3. Marşrut Mənşə İcazələri (ROA)</h3>
+<p>ROA (<a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">RFC 6482</a>) üç sahəni ehtiva edən imzalanmış obyektdir:</p>
+<ul>
+<li><strong>ASN</strong>: Prefiksi yaratmaq səlahiyyətinə malik olan Avtonom Sistem.</li>
+<li><strong>Prefiks</strong>: İP prefiksi (IPv4 və ya IPv6) icazə verilir.</li>
+<li><strong>maksimum uzunluq</strong>: ASN-nin elan etməyə icazə verdiyi maksimum prefiksin uzunluğu. Göstərilməyibsə, yalnız dəqiq prefiksə icazə verilir. /20 prefiksi üçün məsələn, 24 olaraq təyin olunarsa, ASN /20 və /24 arasında daha spesifik olanı da elan edə bilər.</li>
+</ul>
+<div class="callout warn">
+<strong>maxLength ümumi yanlış konfiqurasiya vektorudur.</strong>ROA-da maxLength = 32 (IPv4) və ya maxLength = 128 (IPv6) təyin edilməsi ASN-ə qaçırma zamanı istifadə oluna bilən /32 host marşrutu da daxil olmaqla, hər hansı daha spesifik alt şəbəkəni elan etməyə imkan verir. Ən yaxşı təcrübə: maxLength-i əslində elan etdiyiniz ən uzun prefiksə təyin edin (çox vaxt prefiksin uzunluğu ilə eynidir).</div>
+<p>Tək ROA eyni ASN üçün birdən çox prefiksə icazə verə bilər, lakin bir ROA bir prefiks üçün birdən çox ASN-ə icazə verə bilməz. İkinci dərəcəli ASN-nin (məsələn, tranzit provayderi və ya CDN) prefiksinizi yaratmasına icazə vermək üçün həmin ASN üçün ayrıca ROA yaradın.</p>
+<h3 id="validation-states">4. Qiymətləndirmə dövlətləri</h3>
+<p>Router BGP YENİLƏMƏSİ qəbul etdikdə mənşənin doğrulanmasını həyata keçirir (<a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">RFC 6811</a>) yerli VRP cədvəlinə qarşı:</p>
+<table>
+<tr><th>dövlət</th><th>Vəziyyət</th><th>Tipik Yerli Üstünlük müalicəsi</th></tr>
+<tr><td><span class="state-valid">Etibarlıdır</span></td><td>Ən azı bir ROA prefiksi əhatə edir (prefiks ⊆ ROA prefiksi VƏ prefiks uzunluğu ≤ maxLength) VƏ ROA-nın ASN-i BGP YENİLƏMƏsinin mənşəyi ASN ilə uyğun gəlir</td><td>+20 və ya üstünlük verilir (ümumi)</td></tr>
+<tr><td><span class="state-invalid">Etibarsızdır</span></td><td>Ən azı bir ROA prefiksi əhatə edir, lakin heç bir əhatə edən ROA-da uyğun ASN və elan edilmiş prefiksin uzunluğundan ≥ maxLength yoxdur</td><td>Yerli-pref 0 və ya buraxın (operator seçimi; RFC 6811 icazə verməyi, lakin işarələməyi tövsiyə edir)</td></tr>
+<tr><td><span class="state-unknown">Tapılmadı</span></td><td>Elan edilmiş prefiksi əhatə edən ROA yoxdur</td><td>Dəyişməmiş (RPKI mövcud olmamışdan əvvəl olduğu kimi qəbul edilir)</td></tr>
+</table>
+<p>Əsas fikir:<em>Etibarsızdır</em>problemin daha güclü sübutudur<em>Tapılmadı</em>. NotFound sadəcə o deməkdir ki, prefiks sahibi hələ ROA yaratmayıb. Yanlış, bu ASN-nin olduğunu söyləyən ROA-nın mövcud olduğunu bildirir<em>yox</em>səlahiyyətli — səhv konfiqurasiyanın və ya qaçırmanın güclü siqnalı.</p>
+<h3 id="rtr">5. RTR Protokolu</h3>
+<p>Routerlər X.509 sertifikat zəncirlərini özləri təsdiq etmirlər – bu, hesablama baxımından baha olardı və tam RPKI keşinin saxlanmasını tələb edir. Bunun əvəzinə, həsr olunmuş<em>RPKI təsdiqləyicisi</em>(Routinator, OctoRPKI, Fort, rpki-client) tam RPKI repozitoriyasını endirir və təsdiqləyir və RTR protokolu vasitəsilə (<a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a>).</p>
+<p>RTR artan sinxronizasiya mexanizmi ilə TCP-dən (IANA tərəfindən təyin edilmiş 323 port; Routinator kimi təsdiqləyicilərdən kök imtiyazları tələb etməmək üçün 3323-cü porta) istifadə edir: validator seriya nömrələri göndərir və marşrutlaşdırıcılar sonuncu sinxronizasiyadan sonra yalnız delta tələb edir. Bu, hətta böyük VRP cədvəlləri (hazırda qlobal miqyasda ~400,000+ IPv4 girişləri) üçün bant genişliyini aşağı saxlayır.</p>
+<h3 id="deployment">6. Yerləşdirmə və Statistika</h3>
+<p>2026-cı ilin əvvəlindən etibarən RPKI-nin yerləşdirilməsi əhəmiyyətli miqyas aldı:</p>
+<ul>
+<li>Qlobal yönləndirilmiş IPv4 prefikslərinin 50%-dən çoxunda ən azı bir ROA əhatə edir (2019-cu ildə ~10%-dən çox).</li>
+<li>Tier-1 və Tier-2 ISP-lərin əksəriyyəti indi Marşrutun Mənşəyinin Təsdiqlənməsini həyata keçirir və Etibarsız marşrutları ləğv edir və ya prioritetləşdirir.</li>
+<li>MANRS (Marşrutlaşdırma Təhlükəsizliyi üçün Qarşılıqlı Razılaşdırılmış Normlar) üzvlük üçün ilkin şərt kimi RPKI ROA yaradılmasını tələb edir və hər AS uyğunluq tablosunu dərc edir.</li>
+</ul>
+<p>Canlı statistika:<a href="https://rpki-monitor.antd.nist.gov/" target="_blank">NIST RPKI Monitor</a>, <a href="https://www.rov.rpki.net/" target="_blank">ROV++</a>, <a href="https://stats.labs.apnic.net/rpki" target="_blank">APNIC RPKI Statistikası</a>.</p>
+<h3 id="beyond-rov">7. ROV-dən kənar: ASPA və BGPsec</h3>
+<p>RPKI Route Origin Validation yalnız bunu yoxlayır<em>mənşəli ASN</em>prefiksi elan etmək səlahiyyətinə malikdir. O, AS_PATH-i təsdiq etmir – təcavüzkar hələ də sonunda qanuni mənşəli AS olan saxta AS_PATH yarada bilər. İki IETF standartı bunu həll edir:</p>
+<ul>
+<li><strong>BGPsec</strong> (<a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a>): Yoldakı hər bir AS qırılmaz nəzarət zənciri yaradaraq YENİLƏMƏni kriptoqrafik olaraq imzalayır. BGPsec-i dəstəkləmək üçün bütün tranzit AS-ləri tələb edir – bu, əhəmiyyətli yerləşdirmə maneəsidir. 2026-cı ildən etibarən nadir hallarda yerləşdirilir.</li>
+<li><strong>ASPA</strong>(Avtonom Sistem Provayderinin İcazəsi,<a href="https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-profile/" target="_blank">layihə-ietf-sidrops-aspa-profili</a>): AS səlahiyyətli upstream təminatçılarını siyahıya alan obyekti imzalayır. Doğrulayıcılar etibarsız vadisiz yolları aşkar edə bilər (məsələn, müştəri provayder kimi marşrutları elan edir). BGPsec-dən daha sadə yerləşdirmə və 2025-2026-cı illərdə cəlbedicilik əldə etmək.</li>
+</ul>
+<h3 id="references">İstinadlar</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">RFC 6480</a>- Təhlükəsiz İnternet Marşrutlaşdırmasını Dəstəkləyən İnfrastruktur (RPKI icmalı)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">RFC 6482</a>— Marşrut Mənşə İcazələri (ROA) üçün Profil</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">RFC 6811</a>— BGP Prefiks Mənşə Doğrulaması</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a>— RPKI-dən Router Protokoluna, Versiya 1 (RTR)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8416" target="_blank">RFC 8416</a>— RPKI ilə Sadələşdirilmiş Yerli İnternet Nömrə Resursunun İdarə Edilməsi (SLURM — yerli ləğvetmələr)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9286" target="_blank">RFC 9286</a>— Resurs Açıq Açar İnfrastrukturunun Manifestləri (RPKI)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a>— BGPsec Protokol Spesifikasiyası</li>
+<li><a href="https://www.manrs.org/" target="_blank">MANRS</a>— Marşrut Təhlükəsizliyi üzrə Qarşılıqlı Razılaşdırılmış Normlar</li>
+<li><a href="https://rpki.cloudflare.com/" target="_blank">Cloudflare RPKI Portalı</a>- canlı ROA axtarışı</li>
+</ul>
+</div>
+</div>
+</div>

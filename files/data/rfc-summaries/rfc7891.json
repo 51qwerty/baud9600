@@ -1,0 +1,39 @@
+{
+  "num": 7891,
+  "title": "Explicit Reverse Path Forwarding (RPF) Vector",
+  "authors": [
+    "J. Asghar",
+    "J. Wijnands",
+    "S. Krishnaswamy",
+    "A. Karan",
+    "V. Arya",
+    "F Vector instead"
+  ],
+  "date": "June 2016",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document introduces a new Explicit Reverse Path Forwarding (RPF) Vector attribute in PIM Join Attributes to enable strict path selection based on explicitly defined PIM neighbors, bypassing unicast route lookups. It addresses scenarios in broadcast video transport networks where path diversity is critical to avoid single points of failure in PIM Live-Live resiliency models. The explicit RPF Vector ensures that multicast joins are forwarded only along pre-defined, directly connected PIM neighbor paths, improving control and reliability in resilient multicast topologies.\n\nKey Concepts: The Explicit RPF Vector is a new TLV type in the PIM Join Attribute that encodes a list of directly connected PIM neighbors. Unlike the loose RPF Vector in RFC 5496, which relies on unicast reachability, the explicit version mandates that the receiving router must have a matching PIM neighbor; otherwise, the join is not processed via loose routing. This enables deterministic, operator-controlled path selection for multicast trees.\n\nTechnical Details: The Explicit RPF Vector is encoded as a new attribute type in the PIM Join Attribute (defined in RFC 5384). It contains a list of IP addresses representing explicitly configured PIM neighbors. Routers process this list without performing a unicast route lookup. If no matching neighbor exists, the router stores the vector and defers processing until the neighbor becomes available. The document specifies procedures for mixed vector processing, conflict resolution, PIM asserts, join suppression, and handling unsupported vectors.\n\nUpdates or Improvements: This document enhances PIM's path selection mechanism by introducing a deterministic, non-look-up-based method for RPF neighbor selection. It improves on RFC 5496 by providing a way to enforce explicit, diverse paths in multicast trees—critical for high-availability video delivery systems. It does not modify core PIM protocol behavior but adds a new attribute to support advanced use cases.\n\nPractical Implications: The Explicit RPF Vector enables network operators to manually or dynamically configure diverse, non-overlapping multicast paths in PIM-SSM or PIM-ASM networks. This is particularly useful in live video streaming environments where redundancy and path isolation are essential. It allows for faster failover, reduced risk of single points of failure, and improved network resilience. The mechanism supports both static configuration and integration with link-state protocols like OSPF or IS-IS for dynamic path calculation.",
+  "abstract": "Purpose and Motivation: This document introduces a new Explicit Reverse Path Forwarding (RPF) Vector attribute in PIM Join Attributes to enable strict path selection based on explicitly defined PIM neighbors, bypassing unicast route lookups. It addresses scenarios in broadcast video transport networ...",
+  "keywords": [
+    "PIM",
+    "Reverse Path Forwarding",
+    "RPF Vector",
+    "Explicit RPF",
+    "Multicast",
+    "Path Diversity",
+    "Live-Live Resiliency",
+    "PIM Join Attribute",
+    "IGP",
+    "OSPF",
+    "IS-IS"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC7891",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    5496,
+    5384
+  ],
+  "updated_by": []
+}

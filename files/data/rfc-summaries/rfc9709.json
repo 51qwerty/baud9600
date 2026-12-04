@@ -1,0 +1,22 @@
+{
+  "num": 9709,
+  "title": "Encryption Key Derivation in the Cryptographic Message Syntax (CMS) Using HKDF with SHA-256",
+  "authors": [
+    "Russ Housley"
+  ],
+  "date": "01 2025",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document specifies the use of the HMAC-based Extract-and-Expand Key Derivation Function (HKDF) with SHA-256 to derive encryption keys in the Cryptographic Message Syntax (CMS), enhancing security against attacks that manipulate algorithm identifiers. The primary motivation is to prevent an attacker from altering the content-encryption or content-authenticated-encryption algorithm identifier to gain plaintext information through decryption oracle attacks.\nKey Concepts: The key concept is that the derived encryption key (CEK') depends on both the input keying material (IKM) and the DER-encoded AlgorithmIdentifier, ensuring that any modification to the algorithm identifier results in a different derived key. This prevents successful decryption by an attacker who alters the algorithm identifier.\nTechnical Details: The CMS_CEK_HKDF_SHA256 function uses HKDF-Extract with a fixed salt ('The Cryptographic Message Syntax') and HKDF-Expand with the DER-encoded AlgorithmIdentifier as the info parameter. The output keying material (OKM) is the same length as the input keying material and is used as the content-encryption or content-authenticated-encryption key. The id-alg-cek-hkdf-sha256 algorithm identifier is used in the contentEncryptionAlgorithm field and in S/MIME Capabilities to signal support.\nUpdates or Improvements: This document introduces a new key derivation mechanism in CMS that improves resistance to algorithm identifier manipulation attacks, which were demonstrated at IETF 118. It provides a standardized, secure method for key derivation using HKDF-SHA256, improving upon previous methods that did not bind the key derivation to the algorithm identifier.\nPractical Implications: Implementations of CMS must now support the id-alg-cek-hkdf-sha256 algorithm identifier in both the contentEncryptionAlgorithm field and S/MIME Capabilities. Recipients must verify that the algorithm identifier used in key derivation matches the one in the message to prevent downgrade attacks. This change enhances security in S/MIME and other CMS-based systems without requiring major protocol changes.",
+  "abstract": "Purpose and Motivation: This document specifies the use of the HMAC-based Extract-and-Expand Key Derivation Function (HKDF) with SHA-256 to derive encryption keys in the Cryptographic Message Syntax (CMS), enhancing security against attacks that manipulate algorithm identifiers. The primary motivati...",
+  "keywords": [
+    "content-encryption key",
+    "content-authenticated-encryption key"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC9709",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

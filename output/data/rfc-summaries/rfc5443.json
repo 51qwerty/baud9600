@@ -1,0 +1,37 @@
+{
+  "num": 5443,
+  "title": "LDP IGP Synchronization",
+  "authors": [
+    "M. Jork",
+    "A. Atlas",
+    "British Telecom",
+    "L. Fang",
+    "P IGP Synchronization"
+  ],
+  "date": "March 2009",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation: This document addresses the issue of traffic blackholing in MPLS networks where Interior Gateway Protocol (IGP) is operational on a link but Label Distribution Protocol (LDP) is not, leading to failure of MPLS-dependent services such as MPLS Virtual Private Networks (VPNs) and BGP route-free cores. The goal is to prevent traffic loss by synchronizing LDP and IGP operational states on links to ensure that only links with fully operational LDP sessions are used for MPLS forwarding.\n\nKey Concepts: The core idea is to prevent IP forwarding over links where LDP is not fully operational by having the IGP advertise such links with maximum cost (e.g., LSInfinity in OSPF or 0xFFFFFE in IS-IS), effectively making them unusable for transit traffic while keeping them in the topology for fallback. This avoids blackholing labeled traffic without requiring any protocol changes.\n\nTechnical Details: LDP is considered fully operational when an LDP Hello adjacency exists, a matching LDP session is established with the peer, and label bindings have been exchanged. Since full label binding verification is not always feasible, a configurable hold-down timer is recommended to delay declaring LDP operational. The mechanism uses existing IGP extensions (e.g., from RFC 3137) to advertise maximum link costs without removing the link from the topology.\n\nUpdates or Improvements: This document improves network reliability by preventing transient or persistent blackholes in MPLS paths due to misalignment between IGP and LDP states. It provides a simple, backward-compatible solution that avoids the need for complex routing or signaling changes.\n\nPractical Implications: Network operators can deploy this mechanism to enhance the stability of MPLS-based services like L2/L3 VPNs. It is particularly useful in scenarios with link flapping, slow LDP session establishment, or configuration errors, reducing service outages and improving overall network resilience.",
+  "abstract": "Purpose and Motivation: This document addresses the issue of traffic blackholing in MPLS networks where Interior Gateway Protocol (IGP) is operational on a link but Label Distribution Protocol (LDP) is not, leading to failure of MPLS-dependent services such as MPLS Virtual Private Networks (VPNs) an...",
+  "keywords": [
+    "MPLS",
+    "LDP",
+    "IGP",
+    "OSPF",
+    "IS-IS",
+    "Label Switched Path",
+    "Traffic Blackholing",
+    "Synchronization",
+    "Network Reliability"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC5443",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    3137
+  ],
+  "updated_by": [
+    6138
+  ]
+}

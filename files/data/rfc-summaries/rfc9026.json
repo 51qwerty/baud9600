@@ -1,0 +1,29 @@
+{
+  "num": 9026,
+  "title": "Multicast VPN Fast Upstream Failover",
+  "authors": [
+    "Thomas Morin",
+    "Robert Kebler",
+    "Greg Mirsky"
+  ],
+  "date": "04 2021",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document introduces extensions and procedures for Multicast VPN (MVPN) to enable fast upstream failover by allowing downstream Provider Edges (PEs) to consider the status of Provider-Tunnels (P-tunnels) when selecting the Upstream PE for a VPN multicast flow. The goal is to improve convergence time during upstream failures in BGP/MPLS IP VPNs, ensuring more stable multicast service delivery.\n\nKey Concepts: The solution leverages Bidirectional Forwarding Detection (BFD) for multipoint networks (RFC 8562) and introduces a new BGP Attribute called BFD Discriminator to monitor P-tunnel health. Additionally, a new BGP Community, 'Standby PE', is defined to allow downstream PEs to pre-configure backup paths without requiring routing message exchanges during failover. The 'hot root standby' mechanism combines these features to further reduce failover time.\n\nTechnical Details: Downstream PEs use tunnel status information—derived via BFD, P-tunnel tracking, or counter-based monitoring—to dynamically select the best Upstream PE. When a failure is detected, the Standby PE Community enables immediate switching to a backup upstream PE. Inter-AS failover procedures are also defined to support multi-domain environments. The mechanism is optional and backward compatible with existing MVPN implementations.\n\nUpdates or Improvements: This document enhances the standard MVPN model described in RFC 6513 and RFC 6514 by adding fast failover capabilities that were previously not available. It improves upon existing solutions like RFC 7431 by providing a BGP-based, scalable approach that does not rely on PIM-specific mechanisms.\n\nPractical Implications: Operators can deploy this mechanism to achieve faster recovery from upstream failures in multicast VPNs, improving service reliability and reducing packet loss during outages. The solution supports both intra-AS and inter-AS scenarios, making it suitable for large-scale service provider networks. Since it is optional and backward compatible, it can be incrementally deployed without disrupting existing multicast services.",
+  "abstract": "Purpose and Motivation: This document introduces extensions and procedures for Multicast VPN (MVPN) to enable fast upstream failover by allowing downstream Provider Edges (PEs) to consider the status of Provider-Tunnels (P-tunnels) when selecting the Upstream PE for a VPN multicast flow. The goal is...",
+  "keywords": [
+    "bfd",
+    "p2mp"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC9026",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    6513,
+    6514,
+    7431,
+    8562
+  ],
+  "updated_by": []
+}

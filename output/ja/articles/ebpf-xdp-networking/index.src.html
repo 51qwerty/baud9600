@@ -1,0 +1,220 @@
+
+
+.. タイトル: Linux eBPF および XDP ネットワーク入門
+..スラッグ: ebpf-xdp-networking
+.. 日付: 2026-03-27 12:00:00 UTC
+.. タグ: Linux、ebpf、xdp、カーネル、ネットワーキング、高度な
+.. カテゴリ: 記事
+..リンク:
+.. 説明: eBPF と XDP の詳細なガイド: フック ポイント、AF_XDP カーネル バイパス、TC BPF トラフィック シェーピング、bpftool/bpftrace イントロスペクション、および注釈付き C コードを使用した実際の例。
+.. タイプ: テキスト
+<style>
+/* ── CANONICAL DESIGN SYSTEM ──────────────────────────────────────────────── */
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+/* Article content */
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Linux eBPF および XDP ネットワーク入門</h2>
+<p>ネットワーク エンジニア向けの BPF プログラム、XDP フック、カーネル バイパス パケット処理に関する実践的なガイド。</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="what-is-ebpf">1. eBPFとは何ですか?</h3>
+<p>eBPF (拡張 Berkeley Packet Filter) は、カーネル ソース コードを変更したり、カーネル モジュールをロードしたりせずに、カーネル内でサンドボックス プログラムを実行できるようにする Linux カーネル サブシステムです。プログラムは実行前にカーネルバイトコードベリファイアによって検証され、安全性が確保されます。</p>
+<p>ネットワーキングの場合、eBPF プログラムは<em>フックポイント</em>カーネルのネットワーク スタック内に存在し、パケットを検査、変更、リダイレクト、またはドロップできます。主な利点<code>iptables</code>カーネル モジュールはパフォーマンスとプログラマビリティです。eBPF プログラムはネイティブ コードに JIT コンパイルされ、状態を共有できます。<strong>地図</strong>(キーと値のストアはカーネルとユーザー空間の間で共有されます)。</p>
+<table>
+<tr><th>フック</th><th>位置</th><th>レイテンシ</th><th>使用事例</th></tr>
+<tr><td>XDP</td><td>NIC ドライバー、sk_buff 割り当て前</td><td>最低</td><td>DDoS ドロップ、ロード バランシング</td></tr>
+<tr><td>TC 入力/出力</td><td>sk_buff割り当て後</td><td>低い</td><td>トラフィックシェーピング、マーキング、リダイレクト</td></tr>
+<tr><td>ソケットフィルター</td><td>ソケット受信パス</td><td>中くらい</td><td>tcpdump スタイルのフィルタリング</td></tr>
+<tr><td>kプローブ/トレースポイント</td><td>カーネル関数の入口/出口</td><td>さまざま</td><td>可観測性、追跡性</td></tr>
+</table>
+<h3 id="xdp-hooks">2. XDP フックポイント</h3>
+<p>XDP (eXpress Data Path) プログラムは、カーネルがネットワーク スタックを割り当てる前の、NIC ドライバー内で、ネットワーク スタックの可能な限り早い時点で実行されます。<code>sk_buff</code>。これはつまり：</p>
+<ul>
+<li><strong>ネイティブXDP</strong>: ドライバーは XDP をネイティブにサポートします (Intel i40e、Mellanox mlx5 など)。最速 — ドライバーコンテキストで実行されます。</li>
+<li><strong>汎用 XDP</strong>: ネイティブ サポートのないドライバーのフォールバック。追いかける<code>sk_buff</code>割り当て — それでも iptables より高速ですが、ネイティブほど高速ではありません。</li>
+<li><strong>オフロードされた XDP</strong>: プログラムは NIC ASIC 自体で実行されます。 SmartNIC ハードウェア (Netronome など) が必要です。 CPU コストゼロ。</li>
+</ul>
+<p>XDP プログラムは、次の 5 つの判定のいずれかを返します。</p>
+<table>
+<tr><th>リターンコード</th><th>アクション</th></tr>
+<tr><td><code>XDP_DROP</code></td><td>パケットを即座にドロップ - 遅延が最も短い破棄</td></tr>
+<tr><td><code>XDP_PASS</code></td><td>通常のネットワークスタックにパスアップ</td></tr>
+<tr><td><code>XDP_TX</code></td><td>同じインターフェイスを送信し返す (バウンス)</td></tr>
+<tr><td><code>XDP_REDIRECT</code></td><td>別のインターフェイスまたは AF_XDP ソケットにリダイレクトします</td></tr>
+<tr><td><code>XDP_ABORTED</code></td><td>エラー パス - トレース イベントで削除</td></tr>
+</table>
+<h3 id="xdp-example">3. XDP パケットドロップの例</h3>
+<p>次のプログラムは、eBPF マップに保存されているソース IP からのすべての UDP パケットをドロップし、ユーザー空間のコントロール プレーンが実行時にブロックリストを更新できるようにします。</p>
+<pre><code>// xdp_drop_udp.c — Drop UDP from IPs in a BPF map
+#include &lt;linux/bpf.h&gt;
+#include &lt;linux/if_ether.h&gt;
+#include &lt;linux/ip.h&gt;
+#include &lt;linux/udp.h&gt;
+#include &lt;bpf/bpf_helpers.h&gt;
+
+// BPF map: src IP → drop flag (1 = drop)
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 1024);
+    __type(key, __u32);    // source IPv4 address
+    __type(value, __u32);  // 1 = block
+} blocklist SEC(".maps");
+
+SEC("xdp")
+int xdp_drop_udp(struct xdp_md *ctx) {
+    void *data     = (void *)(long)ctx-&gt;data;
+    void *data_end = (void *)(long)ctx-&gt;data_end;
+
+    // Parse Ethernet header
+    struct ethhdr *eth = data;
+    if ((void *)(eth + 1) &gt; data_end) return XDP_PASS;
+    if (eth-&gt;h_proto != __constant_htons(ETH_P_IP)) return XDP_PASS;
+
+    // Parse IPv4 header
+    struct iphdr *ip = (void *)(eth + 1);
+    if ((void *)(ip + 1) &gt; data_end) return XDP_PASS;
+    if (ip-&gt;protocol != IPPROTO_UDP) return XDP_PASS;
+
+    // Check blocklist map
+    __u32 src = ip-&gt;saddr;
+    __u32 *val = bpf_map_lookup_elem(&amp;blocklist, &amp;src);
+    if (val &amp;&amp; *val == 1) return XDP_DROP;
+
+    return XDP_PASS;
+}
+
+char _license[] SEC("license") = "GPL";</code></pre>
+<div class="callout">
+<strong>境界チェックは必須です。</strong>eBPF ベリファイアは、メモリにアクセスするプログラムを拒否します。<code>data_end</code>。すべてのポインター算術演算の後に境界チェックを行う必要があります。そうしないと、プログラムはロードされません。</div>
+<p>をロードしてアタッチします<code>ip</code>:</p>
+<pre><code># Compile
+clang -O2 -target bpf -c xdp_drop_udp.c -o xdp_drop_udp.o
+
+# Attach to interface (native XDP)
+ip link set eth0 xdp obj xdp_drop_udp.o sec xdp
+
+# Add an IP to the blocklist via bpftool
+bpftool map update name blocklist key 0x01 0x02 0x03 0x04 value 0x01 0x00 0x00 0x00
+
+# Remove XDP program
+ip link set eth0 xdp off</code></pre>
+<h3 id="af-xdp">4. AF_XDP: カーネルバイパス</h3>
+<p><code>AF_XDP</code>XDP と組み合わせたソケット ファミリです。<code>XDP_REDIRECT</code>判定により、パケットごとにカーネルが関与することなく、パケットをユーザー空間メモリ領域 (UMEM) に直接配信します。これは、DPDK のカーネル バイパス モデルに対する eBPF エコシステムの答えです。</p>
+<p>主要なコンポーネント:</p>
+<ul>
+<li><strong>UMEM</strong>: フレームに分割されたユーザー空間に登録されたメモリ領域。共有メモリを介してカーネルとユーザー空間の間で共有されます。</li>
+<li><strong>指輪</strong>: ソケットごとに 4 つのロックフリー リング: フィル (ユーザー空間 → 空きフレームのあるカーネル)、完了 (カーネル → ユーザー空間のある TX 完了フレーム)、RX リング (カーネル → ユーザー空間のある受信フレーム)、TX リング (ユーザー空間 → 送信フレームのあるカーネル)。</li>
+<li><strong>ゼロコピーモード</strong>: ドライバーがサポートしている場合、フレームはコピーなしで転送されます。単にポインターを渡すだけです。</li>
+</ul>
+<p>AF_XDP は、DPDK の複雑な操作を必要とせずに、ライン レートでのカスタム パケット処理に最適です (基本的な使用に必要な巨大ページや CPU ピン接続はありません)。</p>
+<h3 id="tc-bpf">5. tc BPF: トラフィック シェーピングとフィルタリング</h3>
+<p><code>tc</code>(トラフィック制御) BPF プログラムは、<code>clsact</code>qdisc であり、イングレスまたはエグレスで実行できます。 XDP とは異なり、完全に表示されます。<code>sk_buff</code>ソケットのメタデータ、VLAN、トンネル ヘッダーにアクセスできます。</p>
+<pre><code>// tc_mark.c — Mark packets with DSCP EF (46) for VoIP traffic on port 5060
+#include &lt;linux/bpf.h&gt;
+#include &lt;linux/if_ether.h&gt;
+#include &lt;linux/ip.h&gt;
+#include &lt;linux/udp.h&gt;
+#include &lt;bpf/bpf_helpers.h&gt;
+
+SEC("classifier")
+int tc_mark_voip(struct __sk_buff *skb) {
+    void *data     = (void *)(long)skb-&gt;data;
+    void *data_end = (void *)(long)skb-&gt;data_end;
+
+    struct ethhdr *eth = data;
+    if ((void *)(eth + 1) &gt; data_end) return TC_ACT_OK;
+    if (eth-&gt;h_proto != __constant_htons(ETH_P_IP)) return TC_ACT_OK;
+
+    struct iphdr *ip = (void *)(eth + 1);
+    if ((void *)(ip + 1) &gt; data_end) return TC_ACT_OK;
+    if (ip-&gt;protocol != IPPROTO_UDP) return TC_ACT_OK;
+
+    struct udphdr *udp = (void *)(ip + 1);
+    if ((void *)(udp + 1) &gt; data_end) return TC_ACT_OK;
+
+    // Mark SIP traffic (port 5060) with DSCP EF (46 = 0xB8 in TOS byte)
+    if (udp-&gt;dest == __constant_htons(5060) || udp-&gt;source == __constant_htons(5060)) {
+        // DSCP EF = 46, shifted left 2 bits in TOS field = 184 (0xB8)
+        bpf_skb_store_bytes(skb, offsetof(struct iphdr, tos) + sizeof(struct ethhdr),
+                            &amp;((__u8){184}), 1, BPF_F_RECOMPUTE_CSUM);
+    }
+    return TC_ACT_OK;
+}
+
+char _license[] SEC("license") = "GPL";</code></pre>
+<pre><code># Attach tc BPF program
+tc qdisc add dev eth0 clsact
+tc filter add dev eth0 egress bpf da obj tc_mark.o sec classifier</code></pre>
+<h3 id="rate-limiting">6. eBPF マップによるレート制限</h3>
+<p>eBPF マップによりステートフル処理が可能になります。次のパターンは、<code>BPF_MAP_TYPE_LRU_HASH</code>:</p>
+<pre><code>// Conceptual token bucket per source IP — checks tokens, drops if exceeded
+struct ratelimit_entry {
+    __u64 tokens;        // current token count
+    __u64 last_update;   // nanoseconds timestamp
+};
+
+struct {
+    __uint(type, BPF_MAP_TYPE_LRU_HASH);
+    __uint(max_entries, 65536);
+    __type(key, __u32);                     // source IP
+    __type(value, struct ratelimit_entry);
+} rate_map SEC(".maps");
+
+// In XDP program:
+// 1. bpf_ktime_get_ns() — get current time
+// 2. Lookup entry for src IP
+// 3. Refill tokens: tokens += (elapsed_ns / 1e9) * rate_pps
+// 4. If tokens &gt;= 1: decrement and XDP_PASS
+// 5. Else: XDP_DROP</code></pre>
+<h3 id="introspection">7. bpftool および bpftrace イントロスペクション</h3>
+<p>ライブ eBPF プログラムを操作するための 2 つの重要なツール:</p>
+<pre><code># bpftool — inspect loaded programs and maps
+bpftool prog list                         # list all loaded eBPF programs
+bpftool prog show id 42                   # details for program ID 42
+bpftool prog dump xlated id 42            # disassemble to eBPF bytecode
+bpftool prog dump jited id 42            # dump JIT-compiled native code
+bpftool map list                          # list all BPF maps
+bpftool map dump name blocklist           # dump all entries in map "blocklist"
+bpftool map update name blocklist \
+    key 192 168 1 100 value 1 0 0 0       # add entry (network byte order)</code></pre>
+<pre><code># bpftrace — DTrace-style one-liners for kernel tracing
+# Count XDP drops per second
+bpftrace -e 'tracepoint:xdp:xdp_exception { @drops[args-&gt;action] = count(); } interval:s:1 { print(@drops); clear(@drops); }'
+
+# Trace tcp_retransmit_skb — show retransmit events with comm name
+bpftrace -e 'kprobe:tcp_retransmit_skb { printf("%s retransmit\n", comm); }'
+
+# Histogram of packet sizes on eth0
+bpftrace -e 'tracepoint:net:netif_receive_skb /args-&gt;name == "eth0"/ { @size = hist(args-&gt;len); }'</code></pre>
+<h3 id="vs-dpdk">8. 比較: eBPF/XDP、DPDK、RDMA</h3>
+<table>
+<tr><th>特徴</th><th>eBPF/XDP</th><th>DPDK</th><th>RDMA</th></tr>
+<tr><td>カーネルの関与</td><td>最小限 (ドライバー内の XDP)</td><td>なし（フルバイパス）</td><td>なし (RDMA NIC)</td></tr>
+<tr><td>メモリモデル</td><td>標準 + AF_XDP UMEM</td><td>巨大なページが必要です</td><td>登録されたメモリ領域</td></tr>
+<tr><td>最大スループット</td><td>~100 Gbps ネイティブ XDP</td><td>&gt;100 Gbps</td><td>200+ Gbps (インフィニバンド)</td></tr>
+<tr><td>CPU使用率</td><td>低 (イベント駆動型)</td><td>高 (ビジーポーリングコア)</td><td>ほぼゼロ (オフロード)</td></tr>
+<tr><td>運用の複雑さ</td><td>低 — 標準ツール</td><td>高 - 専用コア、巨大ページ</td><td>高 - ファブリック管理</td></tr>
+<tr><td>使用事例</td><td>DDoS 軽減、LB、可観測性</td><td>仮想ルーター、NFV、パケット生成</td><td>ストレージ (NVMe-oF)、HPC MPI</td></tr>
+<tr><td>言語</td><td>制限C/錆</td><td>C / 錆び</td><td>動詞 API (C)</td></tr>
+</table>
+<div class="callout">
+<strong>経験則:</strong>まずは eBPF/XDP から始めましょう。eBPF/XDP は既存のカーネル ツールと統合され、特別なハードウェアや巨大ページを必要とせず、100 Gbps 未満のほとんどの高性能ネットワーキング ユース ケースを処理します。専用の CPU コアが必要で、カーネル スケジューリングのオーバーヘッドを許容できない場合にのみ DPDK に移行してください。</div>
+</div>
+</div>
+</div>

@@ -1,0 +1,23 @@
+{
+  "num": 7746,
+  "title": "RFC 7746 LSP Self-Ping January 2016",
+  "authors": [
+    "R. Bonica",
+    "I. Minei",
+    "M. Conn",
+    "D. Pacella",
+    "L. Tomotaki"
+  ],
+  "date": "January 2016",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nRFC 7746 introduces LSP Self-ping to address a race condition in RSVP-TE implementations where an ingress Label Switching Router (LSR) may begin forwarding traffic through a Label Switched Path (LSP) before all downstream nodes have completed installing forwarding state. This can result in packet loss, particularly when optimizations allow the ingress LSR to act on the RESV message before downstream nodes are ready. The motivation is to provide a lightweight, reliable mechanism for the ingress LSR to verify end-to-end forwarding state readiness before traffic forwarding begins, thereby improving LSP reliability and operational stability.\n\nKey Concepts:  \nLSP Self-ping is a new protocol designed specifically to verify that forwarding state has been installed on all downstream nodes of an RSVP-TE LSP. It operates independently of LSP Ping and uses a dedicated UDP port and distinct message format. The protocol is intentionally lightweight, requiring no control-plane processing or state maintenance on transit or egress LSRs, and it is initiated by the ingress LSR upon receipt of a RESV message.\n\nTechnical Details:  \nUpon receiving an RSVP RESV message, the ingress LSR sends a self-ping probe packet using the LSP Self-ping mechanism. This packet traverses the LSP in the forward direction and is expected to be echoed back by the egress LSR. The ingress LSR waits for a response to confirm that the complete LSP path has established forwarding state. If the echo reply is received within a timeout interval, the ingress LSR safely proceeds with traffic forwarding; otherwise, it delays forwarding until the path is confirmed ready.\n\nUpdates and Improvements:  \nRFC 7746 does not obsolete any prior RFCs but clarifies and enhances the behavior specified in RFC 3209 (RSVP-TE) regarding the timing of traffic forwarding relative to RSVP RESV message receipt. It provides a standardized method to resolve a known operational issue in RSVP-TE deployments, improving consistency and reliability across implementations without modifying the core RSVP-TE protocol or requiring changes to downstream LSRs.\n\nPractical Implications and Use Cases:  \nLSP Self-ping is particularly valuable in large-scale MPLS networks where traffic engineering and fast reroute mechanisms depend on timely and reliable LSP setup. It enables ingress LSRs to avoid premature traffic injection in scenarios with high path setup variability, reducing packet loss and improving service availability. It is especially useful in environments with strict SLAs or real-time traffic demands where predictable LSP readiness is critical.",
+  "abstract": "Purpose and Motivation:  \nRFC 7746 introduces LSP Self-ping to address a race condition in RSVP-TE implementations where an ingress Label Switching Router (LSR) may begin forwarding traffic through a Label Switched Path (LSP) before all downstream nodes have completed installing forwarding state. Th...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC7746",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

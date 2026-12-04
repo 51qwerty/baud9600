@@ -1,0 +1,26 @@
+{
+  "num": 6176,
+  "title": "This document requires that when Transport Layer Security (TLS) clients and servers establish connections, they never negotiate the the backward compatibility sections found in the Transport Layer Security (TLS).",
+  "authors": [
+    "S. Turner",
+    "T. Polk"
+  ],
+  "date": "March 2011",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC establishes a mandatory requirement that TLS clients and servers must never negotiate the use of SSL version 2.0 during connection establishment. The motivation stems from the well-documented security weaknesses in SSL 2.0, including weak cryptographic algorithms, lack of message authentication, and susceptibility to various attacks. By eliminating support for SSL 2.0, the document enhances the overall security posture of TLS-based communications and aligns implementations with modern security best practices.\n\nKey Concepts:  \nThe primary concept is the removal of backward compatibility with SSL 2.0 in TLS implementations. This involves prohibiting the negotiation of SSL 2.0 through the handshake process, even when legacy clients or servers attempt to initiate such a connection. The mechanism ensures that only secure, standardized TLS versions (such as TLS 1.0, 1.1, and 1.2) are used in any TLS session.\n\nTechnical Details:  \nWhen a TLS client or server receives a handshake message indicating SSL 2.0 compatibility, it must reject the connection rather than attempt to downgrade or negotiate with SSL 2.0. This is enforced by updating the handshake protocols in TLS 1.0, 1.1, and 1.2 to explicitly disable SSL 2.0 support, including modifications to version negotiation logic and alert handling.\n\nChanges and Improvements:  \nThis RFC updates RFC 2246 (TLS 1.0), RFC 4346 (TLS 1.1), and RFC 5246 (TLS 1.2) by removing the backward compatibility provisions that allowed SSL 2.0 negotiation. It formally obsoletes the ability to fallback to SSL 2.0, addressing a long-standing security risk and ensuring consistent enforcement across all TLS implementations.\n\nPractical Implications:  \nImplementers must ensure that their TLS stacks do not accept or respond to SSL 2.0 CLIENT-HELLO messages, which prevents downgrade attacks and ensures secure communications. This change is particularly important for systems handling sensitive data, such as web servers, APIs, and enterprise applications, where security compliance and protection against legacy vulnerabilities are critical.",
+  "abstract": "Purpose and Motivation:  \nThis RFC establishes a mandatory requirement that TLS clients and servers must never negotiate the use of SSL version 2.0 during connection establishment. The motivation stems from the well-documented security weaknesses in SSL 2.0, including weak cryptographic algorithms, ...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC6176",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    2246,
+    4346,
+    5246
+  ],
+  "updated_by": [
+    8996
+  ]
+}

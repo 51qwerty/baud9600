@@ -1,0 +1,21 @@
+{
+  "num": 8514,
+  "title": "This document adds a new capability called \"SAVEDATE\" to the Internet Message Access Protocol (IMAP). It defines a new IMAP message attribute called \"save date\" that, unlike the existing \"internal date\" attribute, always indicates the moment at which the message was saved in its current mailbox. The SAVEDATE capability extends the FETCH command with the means to retrieve the save date attribute and extends the SEARCH command to allow using the save date attribute in searching criteria.",
+  "authors": [
+    "S. Bosch",
+    "Open Xchange Oy",
+    "E Extension"
+  ],
+  "date": "January 2019",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThe SAVEDATE capability was introduced to address a critical limitation in IMAP's existing internal date attribute, which does not reliably reflect when a message was saved in its current mailbox. This distinction is essential for applications requiring accurate tracking of message age within a specific mailbox, such as automated cleanup of trash or archive mailboxes based on retention policies. Without a dedicated save date, clients cannot consistently determine when a message was moved or copied into a mailbox, leading to potential inaccuracies in expiration logic.\n\nKey Concepts:  \nThe core innovation is the introduction of the \"save date\" message attribute, which records the exact time a message was saved in its current mailbox, regardless of how it was delivered. This attribute is distinct from the internal date, which may reflect original arrival time or be arbitrarily set. The SAVEDATE capability enables clients to fetch and search based on this new attribute using extended FETCH and SEARCH command syntax.\n\nTechnical Details:  \nWhen the SAVEDATE capability is advertised, servers include the SAVE DATE attribute in message responses to FETCH commands and allow it to be used in SEARCH criteria with keywords such as SINCE, BEFORE, and ON. The save date is set at the moment of message delivery via APPEND, COPY, or other mailbox-saving operations, and it is updated only when the message is re-saved in the same mailbox. This ensures consistency and reliability for time-based mailbox management.\n\nUpdates and Improvements:  \nRFC 8514 does not obsolete any prior RFCs but extends the IMAP4rev1 specification by adding a new standard capability and message attribute. It improves upon the limitations of relying solely on the internal date for mailbox-specific time tracking, enabling more robust and accurate message lifecycle management in client applications.\n\nPractical Implications:  \nThis extension enables reliable implementation of mailbox retention policies, such as automatic expiration of messages in Trash or Archive folders. It supports use cases like client-side cleanup of old messages based on when they were moved to a trash folder, improving user experience and mailbox performance.",
+  "abstract": "Purpose and Motivation:  \nThe SAVEDATE capability was introduced to address a critical limitation in IMAP's existing internal date attribute, which does not reliably reflect when a message was saved in its current mailbox. This distinction is essential for applications requiring accurate tracking of...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC8514",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

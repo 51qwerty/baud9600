@@ -1,0 +1,386 @@
+{#
+================================================================================
+  base.html — Baud 9600 Nikola Base Template
+  Theme: baud9600-refresh
+  Engine: Jinja2
+
+  BLOCK MAP
+  ─────────────────────────────────────────────────────────────────────────────
+  extra_head   → per-page <link> and <style> tags (tool CSS goes here)
+  content      → main page content (hub pages, tool pages fill this)
+  extra_js     → per-page <script> tags loaded at end of body (calculator JS)
+  sourcelink   → "Source" link in topbar (Nikola built-in)
+
+  GLOBAL CONTEXT (define in conf.py)
+  ─────────────────────────────────────────────────────────────────────────────
+  sidebar_nav  → list of category dicts (see conf.py snippet at bottom)
+  site_title   → "Baud 9600"
+
+  NIKOLA VARIABLES USED
+  ─────────────────────────────────────────────────────────────────────────────
+  {{ title }}         page title
+  {{ description }}   meta description
+  {{ permalink }}     relative URL of current page (used for active-state)
+  {{ lang }}          current language code
+  {{ search_form }}   rendered HTML from Nikola search plugin
+  {{ translations }}  dict of available language codes → names
+  {{ now }}           current datetime (for footer copyright year)
+================================================================================
+#}
+{% set lang_names = {
+    'en': 'English', 'ar': 'العربية', 'de': 'Deutsch', 'es': 'Español',
+    'fr': 'Français', 'hi': 'हिन्दी', 'id': 'Bahasa Indonesia', 'it': 'Italiano',
+    'ja': '日本語', 'ko': '한국어', 'nl': 'Nederlands', 'pt': 'Português',
+    'ru': 'Русский', 'tr': 'Türkçe', 'zh_cn': '简体中文', 'az': 'Azərbaycan',
+    'bg': 'Български', 'ca': 'Català', 'cs': 'Čeština', 'da': 'Dansk',
+    'el': 'Ελληνικά', 'eo': 'Esperanto', 'et': 'Eesti', 'eu': 'Euskara',
+    'fa': 'فارسی', 'fi': 'Suomi', 'gl': 'Galego', 'he': 'עברית',
+    'hu': 'Magyar', 'lt': 'Lietuvių', 'nb': 'Norsk bokmål', 'pl': 'Polski',
+    'sk': 'Slovenčina', 'sl': 'Slovenščina', 'sq': 'Shqip', 'sv': 'Svenska',
+    'th': 'ไทย', 'uk': 'Українська', 'ur': 'اردو', 'vi': 'Tiếng Việt',
+    'zh_tw': '繁體中文'
+} %}
+{% set rtl_langs = ['ar', 'he', 'fa', 'ur'] %}
+<!DOCTYPE html>
+<html lang="{{ lang }}"{% if lang in rtl_langs %} dir="rtl"{% endif %}>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% if title and title != site_title %}{{ title }} | {{ site_title }}{% else %}{{ site_title }}{% endif %}</title>
+
+    {% if description %}
+    <meta name="description" content="{{ description }}">
+    {% endif %}
+
+    <link rel="canonical" href="{{ abs_link(permalink) }}">
+
+    {# Alternate language links for SEO #}
+    {% if translations|length > 1 %}
+        {% for langcode in translations %}
+        <link rel="alternate" hreflang="{{ langcode }}" href="{{ abs_link(permalink) }}">
+        {% endfor %}
+    {% endif %}
+
+    {# ── Existing site CSS (keep your current Bootstrap + site styles) ──── #}
+    <link rel="stylesheet" href="/assets/css/bootstrap.min.css">
+
+    {# ── New layout CSS (sidebar + two-column layout) ──────────────────── #}
+    <link rel="stylesheet" href="/assets/css/baud9600-layout.css">
+
+    {# ── Per-page CSS hook — calculator stylesheets load here ─────────── #}
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="{% if sidebar_collapsed %}sidebar-collapsed{% endif %}">
+
+{# ═══════════════════════════════════════════════════════════════════════════
+   TOP BAR
+   Contains: hamburger toggle (mobile), site title, language selector, source link.
+   Keep this minimal — search lives in the sidebar.
+════════════════════════════════════════════════════════════════════════════ #}
+<header class="site-topbar" role="banner">
+
+    {# Mobile hamburger — hidden on desktop via CSS #}
+    <button class="sidebar-hamburger" id="sidebarHamburger"
+            aria-label="Toggle navigation" aria-controls="sidebar"
+            aria-expanded="false">
+        <span class="hamburger-icon">&#9776;</span>
+    </button>
+
+    {# Desktop sidebar collapse toggle — hidden on mobile #}
+    <button class="sidebar-collapser" id="sidebarCollapser"
+            aria-label="Collapse sidebar" title="Collapse sidebar">
+        <span class="collapser-icon">&#8249;</span>
+    </button>
+
+    <a class="site-title" href="/">{{ site_title }}</a>
+
+    <div class="topbar-actions">
+        {# Language selector — only shown when site has multiple languages #}
+        {% if translations|length > 1 %}
+        <div class="lang-selector dropdown">
+            <span class="lang-current">{{ lang_names.get(lang, lang.upper()) }} ▾</span>
+            <ul class="lang-dropdown">
+                {% for langcode in translations.keys()|sort %}
+                {% if langcode != lang %}
+                <li><a href="{{ _link('root', None, langcode) }}">{{ lang_names.get(langcode, langcode.upper()) }}</a></li>
+                {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {# Source link (Nikola built-in block — renders link to page source) #}
+        {% block sourcelink %}{% endblock %}
+    </div>
+</header>
+{# ═══ END TOP BAR ════════════════════════════════════════════════════════ #}
+
+
+{# ═══════════════════════════════════════════════════════════════════════════
+   MOBILE SIDEBAR BACKDROP — clicking it closes the drawer
+════════════════════════════════════════════════════════════════════════════ #}
+<div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+
+{# ═══════════════════════════════════════════════════════════════════════════
+   LAYOUT WRAPPER
+   Three-column flex layout: sidebar | content | ad column
+════════════════════════════════════════════════════════════════════════════ #}
+{% set full_width = post and post.meta('full_width') %}
+<div class="layout-wrapper{% if full_width %} layout-wrapper--full{% endif %}">
+
+    {# ──────────────────────────────────────────────────────────────────────
+       LEFT SIDEBAR
+       The sidebar is part of base.html — it is the same on every page.
+       Active states are set by matching permalink against each category URL.
+       Categories, sub-groups, and tools are defined via sidebar_nav in conf.py.
+    ──────────────────────────────────────────────────────────────────────── #}
+    {% if not full_width %}
+    <nav class="site-sidebar" id="sidebar" role="navigation" aria-label="Tool categories">
+
+        {# ── Search ────────────────────────────────────────────────────────
+           Nikola search plugin renders {{ search_form }}.
+           Recommended plugin: tipue_search or lunr (both generate static indexes).
+
+           In conf.py:
+               SEARCH_IN_NAVIGATION = False    ← we place it ourselves below
+               EXTRA_PLUGINS = ["tipue_search"]
+
+           The rendered form already has the correct action URL and input name.
+        ─────────────────────────────────────────────────────────────────── #}
+        <div class="sidebar-search-wrap">
+            <div id="search"></div>
+        </div>
+
+        {# ── Navigation tree ───────────────────────────────────────────────
+           sidebar_nav is a list of dicts defined in conf.py GLOBAL_CONTEXT.
+           Each category has: url, label, count, subs[]
+           Each sub has: name, tools[] (each tool: url, label)
+
+           Active category: permalink.startswith(cat.url)
+           Active tool:     permalink == tool.url
+        ─────────────────────────────────────────────────────────────────── #}
+        <ul class="sidebar-nav-list" role="list">
+            {% for cat in sidebar_nav %}
+            {% set cat_active = permalink.startswith(cat.url) %}
+            <li class="nav-cat{% if cat_active %} active{% endif %}">
+
+                {# Category header row — clicking navigates to hub page AND toggles sub-list #}
+                <a href="{{ cat.url }}"
+                   class="nav-cat-label"
+                   data-toggle="nav-sub-{{ loop.index }}"
+                   aria-expanded="{{ 'true' if cat_active else 'false' }}"
+                   aria-controls="nav-sub-{{ loop.index }}">
+                    <span class="nav-cat-name">{{ cat.label }}</span>
+                    <span class="nav-cat-count" aria-label="{{ cat.count }} tools">{{ cat.count }}</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                {# Sub-category groups + tools #}
+                <ul class="nav-sub-list{% if cat_active %} open{% endif %}"
+                    id="nav-sub-{{ loop.index }}"
+                    role="list">
+                    {% for sub in cat.subs %}
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">{{ sub.name }}</span>
+                        <ul class="nav-tool-list" role="list">
+                            {% for tool in sub.tools %}
+                            {% set tool_url = cat.url ~ tool.slug ~ '/' %}
+                            {% set tool_active = permalink.endswith(tool_url) %}
+                            <li class="nav-tool{% if tool_active %} active{% endif %}">
+                                <a href="{{ tool_url }}"{% if tool_active %} aria-current="page"{% endif %}>
+                                    {{ tool.label }}
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                    {% endfor %}
+                </ul>
+
+            </li>
+            {% endfor %}
+        </ul>
+
+    </nav>
+    {% endif %}
+    {# ── END SIDEBAR ──────────────────────────────────────────────────── #}
+
+
+    {# ──────────────────────────────────────────────────────────────────────
+       CONTENT AREA
+       Each page template fills this block.
+         - category_hub.html  → hub page with sub-categorized tool cards
+         - page.html          → individual tool/calculator page
+         - post.html          → article page
+    ──────────────────────────────────────────────────────────────────────── #}
+    <main class="content-area" id="main-content" role="main" data-pagefind-body>
+
+        {# Breadcrumb — rendered by individual page templates via this hook #}
+        {% block breadcrumb %}{% endblock %}
+
+        {# Main content — every child template fills this #}
+        {% block content %}{% endblock %}
+
+    </main>
+    {# ── END CONTENT AREA ─────────────────────────────────────────────── #}
+
+
+    {# ──────────────────────────────────────────────────────────────────────
+       RIGHT AD COLUMN
+       Google AdSense units. The column is 300px wide (standard IAB sizes).
+       Units: 300×250 medium rectangle (top) + 300×600 half-page (sticky below).
+
+       Google best practice for sidebar ads:
+         - 300×250 above the fold → highest CTR
+         - 300×600 sticky below → highest CPM
+         - data-full-width-responsive="true" handles narrower columns gracefully
+
+       The column collapses to display:none below the CSS breakpoint defined
+       in baud9600-layout.css (default: <1200px shows only 300x250 inline).
+    ──────────────────────────────────────────────────────────────────────── #}
+    {% if not full_width and not (post and post.meta('hide_ads')) %}
+    <aside class="ad-column" aria-label="Advertisements">
+
+        {# 300×250 Medium Rectangle — above the fold #}
+        <div class="ad-unit ad-300x250">
+            <ins class="adsbygoogle"
+                 style="display:block;width:300px;height:250px"
+                 data-ad-client="{{ adsense_client | default('ca-pub-XXXXXXXXXXXXXXXX') }}"
+                 data-ad-slot="{{ adsense_slot_300x250 | default('') }}"
+                 data-ad-format="rectangle"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        </div>
+
+        {# 300×600 Half Page — sticky, scrolls with user down to fold #}
+        <div class="ad-unit ad-300x600-sticky">
+            <ins class="adsbygoogle"
+                 style="display:block;width:300px;height:600px"
+                 data-ad-client="{{ adsense_client | default('ca-pub-XXXXXXXXXXXXXXXX') }}"
+                 data-ad-slot="{{ adsense_slot_300x600 | default('') }}"
+                 data-ad-format="rectangle"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        </div>
+
+    </aside>
+    {% endif %}
+    {# ── END RIGHT AD COLUMN ──────────────────────────────────────────── #}
+
+</div>
+{# ═══ END LAYOUT WRAPPER ══════════════════════════════════════════════════ #}
+
+
+{# ═══════════════════════════════════════════════════════════════════════════
+   FOOTER
+════════════════════════════════════════════════════════════════════════════ #}
+<footer class="site-footer" role="contentinfo">
+    <p>Contents &copy; {{ current_year }} &mdash; All contents of this site are provided as is and without warranty, support. All results are best effort.</p>
+</footer>
+
+
+{# ═══════════════════════════════════════════════════════════════════════════
+   SCRIPTS
+   Load order: AdSense async → sidebar.js → per-page JS
+════════════════════════════════════════════════════════════════════════════ #}
+
+{# Google AdSense — async so it never blocks page render #}
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"
+        data-ad-client="{{ adsense_client | default('ca-pub-XXXXXXXXXXXXXXXX') }}"
+        crossorigin="anonymous"></script>
+
+{# Sidebar toggle, collapse, active-state, localStorage persistence #}
+<script src="/assets/js/sidebar.js"></script>
+
+{# Pagefind search UI — only the sidebar (non-full_width) carries #search #}
+{% if not full_width %}
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css">
+<script src="/pagefind/pagefind-ui.js"></script>
+<script>
+    window.addEventListener('DOMContentLoaded', function () {
+        if (typeof PagefindUI !== 'undefined') {
+            new PagefindUI({ element: "#search", showSubResults: true });
+        }
+    });
+</script>
+{% endif %}
+
+{# Per-page JS hook — each tool/calculator loads its own scripts here #}
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>
+
+
+{#
+================================================================================
+  conf.py SNIPPET — define sidebar_nav in GLOBAL_CONTEXT
+================================================================================
+
+  In your conf.py, add:
+
+  GLOBAL_CONTEXT = {
+      "site_title": "Baud 9600",
+      "sidebar_nav": [
+          {
+              "url": "/ethernet-ip/",
+              "label": "Ethernet & IP Tools",
+              "count": 22,
+              "subs": [
+                  {
+                      "name": "IP Addressing",
+                      "tools": [
+                          {"url": "/ethernet-ip/subnet-calculator/",  "label": "Subnet Calculator"},
+                          {"url": "/ethernet-ip/vlsm-planner/",       "label": "VLSM Planner"},
+                          {"url": "/ethernet-ip/ipv6-prefix-calc/",   "label": "IPv6 Prefix Calc"},
+                          {"url": "/ethernet-ip/cidr-visualizer/",    "label": "CIDR Visualizer"},
+                          {"url": "/ethernet-ip/ip-range-finder/",    "label": "IP Range Finder"},
+                      ],
+                  },
+                  {
+                      "name": "Ethernet & Fiber",
+                      "tools": [
+                          {"url": "/ethernet-ip/poe-budget-calc/",    "label": "PoE Budget Calc"},
+                          {"url": "/ethernet-ip/optical-link-budget/","label": "Optical Link Budget"},
+                          {"url": "/ethernet-ip/cable-length-calc/",  "label": "Cable Length Calc"},
+                      ],
+                  },
+                  {
+                      "name": "Switching & VLANs",
+                      "tools": [
+                          {"url": "/ethernet-ip/vlan-calculator/",    "label": "VLAN Calculator"},
+                          {"url": "/ethernet-ip/lacp-hash-analyzer/", "label": "LACP Hash Analyzer"},
+                          {"url": "/ethernet-ip/stp-path-calc/",      "label": "STP Path Calc"},
+                      ],
+                  },
+              ],
+          },
+          {
+              "url": "/performance/",
+              "label": "Performance Tools",
+              "count": 8,
+              "subs": [
+                  {
+                      "name": "Throughput & Latency",
+                      "tools": [
+                          {"url": "/performance/tcp-throughput/",     "label": "TCP Throughput Calc"},
+                          {"url": "/performance/bandwidth-delay/",    "label": "Bandwidth Delay Product"},
+                          {"url": "/performance/iperf3-builder/",     "label": "iPerf3 Builder"},
+                      ],
+                  },
+                  {
+                      "name": "Path & MTU",
+                      "tools": [
+                          {"url": "/performance/mtu-path-discovery/", "label": "MTU Path Discovery"},
+                      ],
+                  },
+              ],
+          },
+          # ... repeat for Wireless, Hardware, Security, Sys Admin, Articles
+      ],
+  }
+
+  SEARCH_IN_NAVIGATION = False   # we place the form in the sidebar ourselves
+
+================================================================================
+#}

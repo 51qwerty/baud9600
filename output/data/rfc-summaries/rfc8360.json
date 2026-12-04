@@ -1,0 +1,24 @@
+{
+  "num": 8360,
+  "title": "RFC 8360 RPKI Validation April 2018",
+  "authors": [
+    "G. Huston",
+    "G. Michaelson",
+    "C. Martinez",
+    "T. Bruijnzeels",
+    "A. Newton",
+    "D. Shaw"
+  ],
+  "date": "April 2018",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nRFC 8360 was created to address operational fragility in the Resource Public Key Infrastructure (RPKI) caused by the strict overclaim validation rules in RFC 6487. Specifically, RFC 6487 mandates the rejection of any resource certificate that overclaims resources not present in the issuing certificate, which can lead to cascading failures when resource misconfigurations occur. The new validation procedure allows for acceptance of certificates based on the intersection of claimed and authorized resources, reducing the risk of widespread validation failure while maintaining security by ensuring no invalid resources are accepted.\n\nKey Concepts:  \nThe key innovation in RFC 8360 is the introduction of a flexible certificate validation mechanism using specific Object Identifiers (OIDs) defined in RFC 3779 and RFC 6484. These OIDs signal that an issuing Certification Authority (CA) intends for overclaiming certificates to be accepted only for the overlapping resource set. This enables a more resilient validation process where partial overclaims do not invalidate entire certificate chains, provided the overlapping resources are validly held. The mechanism applies under a single trust anchor and does not address overlapping resources across multiple trust anchors.\n\nTechnical Details:  \nUnder RFC 8360, when a certificate contains resources not fully contained in the issuer’s certificate, the validator checks for the presence of a specific OID indicating acceptance of the intersection of resources. If the OID is present, the certificate is accepted only for the overlapping resources; otherwise, it is rejected. The process ensures that only validly held resources are attested, preventing unauthorized claims, while limiting the impact of misconfigurations to only the affected resource subsets. This behavior aligns with RFC 6487 when no overclaims or OIDs are used.\n\nUpdates and Improvements:  \nRFC 8360 updates the certificate validation procedure defined in RFC 6487 by introducing a more resilient approach to overclaim handling, reducing the likelihood of cascading failures due to misconfigurations. It does not obsolete RFC 6487 but provides an alternative validation path that can be selectively enabled via OIDs. It also serves as a foundation for updating related RPKI components such as ROA and BGPsec validation, enabling more robust and scalable deployment of secure routing infrastructure.\n\nPractical Implications and Use Cases:  \nThis RFC enables network operators to maintain RPKI validation stability during administrative errors or transitional periods, such as when reassigning or reorganizing IP address and AS number resources. It is particularly valuable in large-scale deployments where strict validation can lead to unintended outages. Use cases include gradual migration between RPKI trust anchors, recovery from accidental overclaims, and improved resilience in multi-provider or multi-organization environments relying on RPKI for route validation.",
+  "abstract": "Purpose and Motivation:  \nRFC 8360 was created to address operational fragility in the Resource Public Key Infrastructure (RPKI) caused by the strict overclaim validation rules in RFC 6487. Specifically, RFC 6487 mandates the rejection of any resource certificate that overclaims resources not presen...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC8360",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

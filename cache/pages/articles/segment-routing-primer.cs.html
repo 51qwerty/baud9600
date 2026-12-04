@@ -1,0 +1,112 @@
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Segment Routing Primer - SR-MPLS a SRv6</h2>
+<p>Zdroj routing bez per- flow stavu: jak SR nahrazuje RSVP-TE, co Node- SID a Adj- SID dělat, jak SRv6 kóduje instrukce v IPv6 adres, a kde SR-TE zapadá do dopravního inženýrství.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="rsvp-problem">1. Problém s RSVP-TE</h3>
+<p>RSVP-TE (Resource Reservation Protocol - Dopravní inženýrství, ) umožnila explicitní kontrolu trasy v sítích MPLS, ale zavedla významnou provozní složitost:</p>
+<ul>
+<li><strong>Stav průtoku:</strong></li>
+<li><strong>Signalizuje se:</strong></li>
+<li><strong>Skalovatelnost:</strong></li>
+<li><strong>Složitost fast- reroute:</strong></li>
+</ul>
+<p>Segment Routing () zcela eliminuje průtok v tranzitních uzlech. Zdrojový směrovač kóduje celou cestu přenosu jako objednaný seznam  v záhlaví paketu. Přepravní routery zpracovávají pouze aktivní segment a nepotřebují stav LSP.</p>
+<h3 id="sr-architecture">2. SR Architektura (RFC 8402)</h3>
+<p>A  je návod, který říká routeru, jak poslat paket - to by mohlo znamenat "jít do tohoto nódu", "výstup na tuto specifickou adjacentnost", nebo "použít tento VPN vyhledávání". Segmenty jsou identifikovány identifikátory segmentů (SID). Objednaný seznam SID je  (nebo SID- list). Aktivní segment se zpracovává na každém chmelu; po dokončení zpracování se segment odstraní a další se aktivuje.</p>
+<p>Existují dvě instance data- rovina:</p>
+<ul>
+<li><strong>SR-MPLS</strong></li>
+<li><strong>SRv6</strong></li>
+</ul>
+<h3 id="sr-mpls">3. SR-MPLS: Node-SID, Adj-SID a SRGB</h3>
+<p>SR-MPLS () definuje dva základní typy SID, inzerované IS-IS () nebo OSPF () jako rozšíření TLV:</p>
+<table>
+<tr><th>Typ SID</th><th>Oblast působnosti</th><th>Stabilita</th><th>Význam</th></tr>
+<tr><td><strong>Node- SID</strong></td><td>Globální (SRGB)</td><td>Perzistentní</td><td>"Doručte do tohoto nódu nejkratší cestu IGP." Každý router má jeden uzel SID / loopback / router- ID. Všechny routery v doméně SR musí tento štítek naprogramovat.</td></tr>
+<tr><td><strong>Adjacency- SID</strong></td><td>Místní (SRLB nebo dynamika)</td><td>Efemér (per- session)</td><td>"Přesměrujte toto specifické rozhraní k tomuto konkrétnímu sousedovi." Používá se k vynucení paketu na konkrétní odkaz bez ohledu na nejkratší cestu.</td></tr>
+<tr><td><strong>Anycast- SID</strong></td><td>Globální</td><td>Persistent</td><td>Sdílená souborem uzlů (např. libovolná skupina odrazek nebo pop datového centra). Balíčky jsou doručeny nejbližšímu členovi.</td></tr>
+</table>
+<p>Př  (Segment Routing Global Block) je rozsah označení vyhrazený pro celosvětově významné SID. Společný výchozí hodnota je 16000-23999 (Cisco, Juniper), i když je konfigurovatelný. Node- SID jsou kódovány jako  (např. index 100) a vyřešen na štítek přidáním indexu k základně SRGB (např. 16000 + 100 = štítek 16100). Všechny routery musí používat stejné SRGB pro globální SID, aby byly konzistentní - neshoda SGRB mezi prodejci nebo konfigurací způsobuje špatné značení.</p>
+<div class="callout warn"><strong>Adj- SID jsou lokální a nejsou stabilní přes reboots nebo linky klapky.</strong></div>
+<p><strong>SR-MPLS štítek zásobník příklad</strong></p>
+<pre>Ingress R1 pushes: [Node-SID(R3)] [Node-SID(R5)]
+  R1→R2: outer label = SID(R3), inner = SID(R5)
+  R2→R3: pops SID(R3) (PHP or explicit-null)
+  R3 sees top label = SID(R5); forwards on shortest path to R5
+  R5 pops SID(R5); delivers to local application</pre>
+<h3 id="srv6">4. SRv6: SID jako IPv6 Adresy</h3>
+<p>SRv6 () kóduje SID jako 128-bit IPv6 adresy strukturované jako:</p>
+<pre>| Locator (e.g., /48) | Function (operator-defined, typically 16 bits) | Argument (remaining bits) |</pre>
+<ul>
+<li><strong>Lokátor</strong></li>
+<li><strong>Funkce</strong></li>
+<li><strong>Argument</strong></li>
+</ul>
+<p>Seznam segmentů  (Segment Routing Header, ) - hlavička rozšíření IPv6 s Další hlavičkou = 43 (Routing hlavička), Routing Type = 4. SRH obsahuje:</p>
+<ul>
+<li>Segment left (SL): index do seznamu segmentů ukazující na aktivní SID</li>
+<li>Označení: náznak klasifikace průtoku</li>
+<li>Seznam segmentů [0.. n]: objednané SID (poslední SID je cíl)</li>
+</ul>
+<p>U každého uzlu SR- aware, pokud se cíl IPv6 shoduje s lokálním SID, provádí nód funkci SID, decrements Segment Left a kopíruje Segment List [Segment Left] do IPv6 DA před odesláním.</p>
+<h3 id="sr-te">5. Dopravní inženýrství se SR-TE</h3>
+<p>SR-TE ( - Architektura politiky SR) nahrazuje RSVP-TE LSP , každý definovaný:</p>
+<ul>
+<li><strong>Hlava</strong></li>
+<li><strong>Barva</strong></li>
+<li><strong>Konečný bod</strong></li>
+<li>Jeden nebo více , každý s váženým seznamem segmentů</li>
+</ul>
+<p>Kandidátské cesty jsou vypočteny headend (pomocí místní CSPF / PCE) nebo distribuovány centralizovaným SR-PCE / regulátor přes PCEP () nebo BGP SR Policy (viz  § 8). Tím se zcela eliminuje RSVP signalizační rovina při zachování explicitního řízení dráhy.</p>
+<p><strong>On- Demand Next- Hop (ODN)</strong></p>
+<h3 id="comparison">6. SR- MPLS vs SRv6 vs RSVP- TE</h3>
+<table>
+<tr><th></th><th>SR-MPLS</th><th>SRv6</th><th>RSVP- TE</th></tr>
+<tr><td>Datová rovina</td><td>Stack na štítku MPLS</td><td>Záhlaví rozšíření IPv6 + SRH</td><td>MPLS label stack</td></tr>
+<tr><td>Stav průtoků při tranzitu</td><td>Žádné</td><td>None</td><td>Ano (RSVP měkký stav)</td></tr>
+<tr><td>Signalizační protokol</td><td>Rozšíření IGP (IS- IS / OSPF)</td><td>Rozšíření IGP</td><td>RSVP-TE (PATH / RESV)</td></tr>
+<tr><td>Kompatibilita HW</td><td>Jakékoli MPLS HW</td><td>Vyžaduje ASIC schopná SRv6Name</td><td>Any MPLS HW</td></tr>
+<tr><td>Overhead per paket</td><td>4 B na etiketu</td><td>8 + 16n B (SRH s n SID)</td><td>0 (štítek MPLS již v zásobníku)</td></tr>
+<tr><td>Podpora VPN</td><td>Via MPLS VPN štítky</td><td>End.DT4 / DT6 / DX2 SID funkce</td><td>Via MPLS VPN labels</td></tr>
+<tr><td>Rychlý přesměrování</td><td>TI-LFA (nezávislá topologie, bez předkonfigurace)</td><td>TI- LFA</td><td>RSVP- FRR (předzásobený bypass)</td></tr>
+<tr><td>Rozvahová splatnost</td><td>Šířka v SP / DC</td><td>Rostoucí; ASIC podpora stále dozrává</td><td>Zralý, ale klesá</td></tr>
+</table>
+<h3 id="references">Odkazy</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8669" target="_blank">RFC 8669</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9252" target="_blank">RFC 9252</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a></li>
+<li><a href="https://datatracker.ietf.org/wg/spring/documents/" target="_blank">Pracovní skupina IETF SPRING</a></li>
+</ul>
+</div>
+</div>
+</div>

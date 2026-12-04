@@ -1,0 +1,20 @@
+{
+  "num": 8475,
+  "title": "host source address selection. It focuses on solving the general problem and covering various complex use cases, and this document adopts its proposed approach to provide a solution for a limited number of common use cases. In particular, the focus of this document is on scenarios in which an enterprise network has two Internet uplinks used either in primary/backup mode or simultaneously and hosts in that network might not yet properly support multihoming as described in RFC 8028.",
+  "authors": [
+    "J. Linkova",
+    "M. Stucchi"
+  ],
+  "date": "October 2018",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation:  \nThis RFC addresses the practical challenge of enterprise multihoming using provider-assigned IPv6 address space without network prefix translation or NAT. It was created to provide a realistic, deployable solution for networks with two Internet uplinks operating in primary/backup or load-sharing modes, where hosts may not yet support advanced multihoming features as defined in RFC 8028. The motivation stems from the gap between theoretical multihoming solutions and real-world deployment constraints, particularly the lack of widespread implementation of Rule 5.5 in the IPv6 address selection algorithm.\n\nKey Concepts:  \nThe document centers on Source Address Dependent Routing (SADR), which allows the network to route packets based on their source address, ensuring traffic exits through the correct ISP link. It leverages Router Advertisements (RAs) to signal host address selection behavior, enabling hosts to prefer source addresses tied to specific uplinks. The approach relies on the optional Rule 5.5 from RFC 6724, which, when implemented, guides hosts to select source addresses matching the advertised prefix of their next hop.\n\nTechnical Details:  \nWhen a host receives Router Advertisements, it learns which source address prefixes are associated with each uplink. The network configures routers to advertise different prefixes on each uplink and uses SADR to route traffic based on the source address. If one uplink fails, the corresponding prefix is withdrawn, and hosts using Rule 5.5 automatically prefer addresses from the active uplink. This ensures consistent egress routing without requiring host-level multihoming support.\n\nUpdates or Obsoletes:  \nThis RFC does not obsolete or update any prior RFCs. It serves as an informational guide that implements and applies the principles from RFC 8028 and the earlier proposal in \"Enterprise Multihoming using Provider-Assigned Addresses without Network Prefix Translation\" to practical, limited use cases. It does not change existing standards but provides deployment guidance for scenarios where full multihoming support is not yet available.",
+  "abstract": "Purpose and Motivation:  \nThis RFC addresses the practical challenge of enterprise multihoming using provider-assigned IPv6 address space without network prefix translation or NAT. It was created to provide a realistic, deployable solution for networks with two Internet uplinks operating in primary/...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC8475",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

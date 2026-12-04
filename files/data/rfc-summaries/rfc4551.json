@@ -1,0 +1,35 @@
+{
+  "num": 4551,
+  "title": "IMAP Extension for Conditional STORE Operation",
+  "authors": [
+    "A. Melnikov",
+    "S. Hole",
+    "E Operation"
+  ],
+  "date": "June 2006",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This RFC introduces an extension to the IMAP protocol (RFC 3501) that enables conditional STORE operations and efficient resynchronization of message flag changes. It addresses the need for multiple IMAP clients to coordinate state changes in shared mailboxes, ensuring atomic updates and conflict detection. The extension is particularly useful in scenarios like message queuing with multiple consumers.\n\nKey Concepts: The extension introduces a modification sequence (mod-sequence), a 64-bit opaque value that increments with each metadata change. It enables clients to detect changes since a known point in time, supports conflict resolution via the UNCHANGEDSINCE modifier, and allows efficient resynchronization using the CHANGEDSINCE FETCH modifier and MODSEQ data items.\n\nTechnical Details: The extension modifies the IMAP protocol by adding new response codes (HIGHESTMODSEQ, NOMODSEQ), new command parameters (CONDSTORE in SELECT/EXAMINE), new FETCH modifiers (CHANGEDSINCE), new search criteria (MODSEQ), and updated SEARCH response syntax. The server maintains mod-sequences per message and updates them only when flags are added or removed. Clients signal support by using CONDSTORE in SELECT/EXAMINE or including MODSEQ in FETCH/SEARCH.\n\nUpdates or Improvements: This RFC updates RFC 3501 by introducing a mechanism for atomic, conflict-resistant metadata updates and efficient change tracking. It improves upon previous IMAP behavior by enabling clients to avoid redundant data transfer and detect concurrent modifications.\n\nPractical Implications: The extension enhances scalability and reliability in multi-client IMAP environments, particularly in shared mailboxes or distributed message queue systems. It allows clients to perform safe, coordinated updates and quickly resynchronize flag states without fetching all message data, reducing network overhead and improving performance.",
+  "abstract": "Purpose and Motivation: This RFC introduces an extension to the IMAP protocol (RFC 3501) that enables conditional STORE operations and efficient resynchronization of message flag changes. It addresses the need for multiple IMAP clients to coordinate state changes in shared mailboxes, ensuring atomic...",
+  "keywords": [
+    "IMAP",
+    "Conditional STORE",
+    "mod-sequence",
+    "message flag synchronization",
+    "mailbox coordination",
+    "conflict resolution",
+    "resynchronization",
+    "CHANGEDSINCE",
+    "UNCHANGEDSINCE"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC4551",
+  "obsoletes": [],
+  "obsoleted_by": [
+    7162
+  ],
+  "updates": [
+    3501
+  ],
+  "updated_by": []
+}

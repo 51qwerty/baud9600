@@ -1,0 +1,108 @@
+<!--
+.. title: RPKI and BGP Route Origin Validation
+.. slug: rpki-bgp-route-origin-validation
+.. date: 2026-04-07 12:00:00 UTC
+.. tags: rpki, bgp, security, routing, route-hijacking, roa
+.. category: Articles
+.. link:
+.. description: How RPKI and Route Origin Validation protect BGP from hijacks and route leaks — covering ROAs, validation states, the RTR protocol, and deployment statistics.
+.. type: text
+-->
+
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+.state-valid   { color: #276227; font-weight: 600; }
+.state-invalid { color: #b91c1c; font-weight: 600; }
+.state-unknown { color: #92400e; font-weight: 600; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Comment</h2>
+<p>Cơ sở dữ liệu Công cộng Key Infra ngăn chặn các vụ cướp lộ trình — bao gồm chuỗi tín nhiệm RA, các bang hợp lệ, giao thức RTR và nơi triển khai hiện nay.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="problem">1. Tại sao BGP không có kiểm tra nguồn gốc bản địa</h3>
+<p>BGP được thiết kế cho một internet hợp tác nơi mà tất cả những người tham gia đều được tin tưởng. Một người đi đường chấp nhận một thông điệp UPDATE và truyền bá thông điệp đó mà không có lời giải mã nào cho thấy rằng sự xuất phát từ AS thực sự có quyền thông báo những tiền tố IP đó. Điều này có nghĩa là bất kỳ dạng nào - thông qua sự kết hợp sai hoặc ác ý - có thể thông báo đầu tiên của người khác, và thông báo đó có thể lan truyền trên toàn cầu trong vòng vài phút.</p>
+<p>Những sự kiện đáng chú ý đã tăng cường việc nhận dạng RPKI:</p>
+<ul>
+<li><strong>2008 — Pakistan Telecom:</strong></li>
+<li><strong>2010 — China Telecom:</strong></li>
+<li><strong>2018 — Phố Amazon 53 DNS bị cướp:</strong></li>
+<li><strong>2019 - giao thông châu Âu tái định tuyến qua Trung Quốc.</strong></li>
+</ul>
+<h3 id="rpki-trust">2.</h3>
+<p>Name) Xây dựng một cấp bậc của chứng nhận X.509 phản ánh cách không gian địa chỉ IP được ủy thác:</p>
+<ol>
+<li><strong>IANA</strong></li>
+<li><strong>RIRs</strong></li>
+<li><strong>Thành viên</strong><em>Comment</em></li>
+</ol>
+<p>Các Verifier tải về cấp bậc đã ký từ năm bộ phận phục hồi đối tượng (hơn bất kỳ kho đã được ủy thác lại), xác nhận chuỗi chứng nhận, và xây dựng một bảng mã ROA có hiệu lực. Các tuyến đường sau đó truy vấn bộ nhớ tạm RPKI cục bộ thông qua  (Tiếng cười)Để có được bảng này và thực hiện hợp lệ gốc trên BGP UP.</p>
+<h3 id="roa">3. Người dùng xuất bản lộ trình (ROA)</h3>
+<p>A ROA (A ROA)) là một vật được ký tên gồm ba cánh đồng:</p>
+<ul>
+<li><strong>ASN</strong></li>
+<li><strong>Tiền tố</strong></li>
+<li><strong>cực đại</strong></li>
+</ul>
+<div class="callout warn"><strong>MaxLingth là một véc tơ cấu hình sai phổ biến.</strong></div>
+<p>Một ROA có thể cho phép nhiều tiền tố cho cùng một nguyên tố ASN, nhưng một ROA không thể cho phép nhiều ASN cho một tiền tố. Để cho phép một ASN thứ hai (v.g., một nhà cung cấp giao thông hoặc CDN) khởi động tiền tố của bạn, tạo một ROA riêng biệt cho ASN đó.</p>
+<h3 id="validation-states">4 Hợp đồng</h3>
+<p>Khi một bộ định tuyến nhận một BGP UP, nó thực hiện hợp lệ gốc () chống lại bảng VRP của địa phương:</p>
+<table>
+<tr><th>Tình trạng</th><th>Điều kiện</th><th>Phương pháp tương thích kiểu mẫu</th></tr>
+<tr><td><span class="state-valid">Hợp lệ</span></td><td>Ít nhất một ROA bao phủ tiền tố (tiền tố RRA và tiền tố-chiếm khuyết tối đa) và ASA của ROA khớp với nguồn gốc của BGP UPDATE</td><td>+ 20 hay được ưa thích (common)</td></tr>
+<tr><td><span class="state-invalid">Không hợp lệ</span></td><td>Ít nhất một ROA bao phủ tiền tố, nhưng không bao gồm ROA có một khớp ASN và tối đa Langth chiều dài đầu tiên được công bố</td><td>Đặt & trước</td></tr>
+<tr><td><span class="state-unknown">Không có</span></td><td>Không có ROA tồn tại mà bao gồm tiền tố được thông báo</td><td>Chưa thay đổi (được xử lý như trước khi RPKI tồn tại)</td></tr>
+</table>
+<p>Sự hiểu biết then chốt:  là bằng chứng mạnh mẽ của một vấn đề hơn Không có nghĩa đơn giản là chủ sở hữu tiền tố chưa tạo ra ROA. Không hợp lệ có nghĩa là một ROA tồn tại nói này ASN là  Có thẩm quyền — một dấu hiệu mạnh mẽ cho thấy một là sự kết hợp sai lầm hoặc một vụ cướp.</p>
+<h3 id="rtr">Giao thức RTR 5.</h3>
+<p>Các tuyến đường không tự xác nhận chứng nhận bằng chứng nhận X.509 — điều này sẽ rất tốn kém và cần giữ một bộ nhớ tạm RPKI đầy đủ. Thay vào đó, một người tận tụy  (Routinator, OctoRPKI, Fort, rpki- students) tải về và xác thực kho và xuất khẩu đầy đủ mã RPRI chỉ kết quả kiểm tra lại ROA Payloads (VRPs) cho rpki thông qua giao thức RTR).</p>
+<p>RTR sử dụng cổng TCP (IANA- ủy nhiệm 323; hợp lệ hoá như thiết bị điều khiển cho cổng 3323 để tránh yêu cầu quyền của người chủ) với một cơ chế đồng bộ tăng dần: bộ tạo chứng nhận gửi số sê-ri, và bộ đánh dấu chỉ yêu cầu đồng bộ từ khi họ đồng bộ lần cuối. Điều này giữ băng thông thấp ngay cả cho bảng VRP lớn (hiện nay ~400.000+ IP4 mục trên toàn cầu).</p>
+<h3 id="deployment">6 Triển khai và thống kê</h3>
+<p>Đầu năm 2026, việc triển khai RPKI đã đạt đến mức đáng kể:</p>
+<ul>
+<li>Hơn 50% các tiền tố IPv4 trên toàn cầu có ít nhất một trang bìa của ROA (từ ~10% vào năm 2019).</li>
+<li>Phần lớn các máy chủ Tier-1 và Tier-2 hiện đang thực hiện kiểm tra nguồn gốc lộ trình và giảm hoặc làm giảm các tuyến đường không hợp lệ.</li>
+<li>MANRS (thường đồng ý với Norms for Routing Security) đòi hỏi sự sáng tạo RPKI ROA là điều kiện tiên quyết cho thành viên và xuất bản một bảng điều khiển tùy theo ý.</li>
+</ul>
+<p>Thống kê sống: . . .</p>
+<h3 id="beyond-rov">7 Hơn ROV: AsPA and BGPsec</h3>
+<p>Bộ kiểm tra nguồn gốc đường RPKI chỉ xác nhận rằng  được ủy quyền công bố tiền tố. Nó không xác nhận AS PATH — một kẻ tấn công vẫn có thể xây dựng một công ty sai với nguồn gốc hợp pháp như vào cuối. Hai tiêu chuẩn IETF cho biết:</p>
+<ul>
+<li><strong>BGPsec</strong><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a></li>
+<li><strong>ASPA</strong><a href="https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-profile/" target="_blank">Comment</a></li>
+</ul>
+<h3 id="references">Tham khảo</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">RFC 6480</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">RFC 6482</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">RFC 6811</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8416" target="_blank">RFC 8416</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9286" target="_blank">RFC 9286</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a></li>
+<li><a href="https://www.manrs.org/" target="_blank">MANRS</a></li>
+<li><a href="https://rpki.cloudflare.com/" target="_blank">Cổng của mây RPKI</a></li>
+</ul>
+</div>
+</div>
+</div>

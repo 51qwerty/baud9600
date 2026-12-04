@@ -1,0 +1,23 @@
+{
+  "num": 5961,
+  "title": "is the same as the socket pair mentioned in RFC 793) to be guessed. Having guessed the 4-tuple correctly, an attacker can inject a TCP segment with the RST bit set, the SYN bit set or data into a TCP connection by systematically guessing the sequence number of the spoofed segment to be in the current receive window. This can cause the connection to abort or cause data corruption. This document specifies small modifications to the way TCP handles inbound segments that can reduce the chances of a successful attack.",
+  "authors": [
+    "A. Ramaiah",
+    "R. Stewart",
+    "M. Dalal"
+  ],
+  "date": "August 2010",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nRFC 5961 was created to address the growing vulnerability of TCP to off-path spoofing attacks, particularly against long-lived connections used in critical network applications like BGP and H.323. As modern networks increasingly rely on stable, predictable 4-tuples (source and destination IP addresses and ports), attackers can more easily guess the connection context and inject malicious segments—such as RST, SYN, or data packets—into the TCP stream by guessing the sequence number within the current receive window. The primary motivation is to enhance TCP's resilience against such attacks without requiring major protocol changes or compromising compatibility.\n\nKey Concepts:  \nThe document introduces refined handling of inbound TCP segments to reduce the success rate of spoofed packet injection. It emphasizes that TCP endpoints should not immediately act on incoming segments with RST or SYN bits set unless they are validated against the current connection state and sequence number window. The core idea is to delay or reject such segments when they fall within the expected window but do not conform to expected sequence patterns, effectively mitigating unauthorized connection termination or data corruption.\n\nTechnical Details:  \nRFC 5961 modifies TCP's behavior by recommending that endpoints verify the sequence number of incoming RST and SYN segments against the expected receive window before taking action. For RST segments, the endpoint should only process them if they match the expected sequence number or if the connection is in a specific state like LISTEN. For SYN segments, the endpoint should reject them unless they are part of a valid three-way handshake. These checks prevent attackers from exploiting predictable sequence numbers in long-lived connections, significantly reducing the risk of successful off-path attacks.\n\nUpdates or Obsoletes:  \nRFC 5961 does not obsolete any previous RFCs but updates the security considerations of TCP as defined in RFC 793 and other foundational TCP specifications. It enhances the security model of TCP by providing actionable guidelines for handling inbound segments, particularly in contexts where 4-tuple predictability increases attack surface. It complements existing TCP implementations by offering practical, minimal-effort mitigations that can be applied across a wide range of network devices.\n\nPractical Implications and Use Cases:  \nThis RFC is especially relevant for network infrastructure devices such as routers, firewalls, and servers running long-lived TCP sessions for protocols like BGP, SIP, and H.323. Implementing the recommended checks helps prevent denial-of-service attacks, session hijacking, and data corruption due to spoofed packets. The changes are lightweight and compatible with existing TCP semantics, making them suitable for deployment in production environments where security and reliability are critical.",
+  "abstract": "Purpose and Motivation:  \nRFC 5961 was created to address the growing vulnerability of TCP to off-path spoofing attacks, particularly against long-lived connections used in critical network applications like BGP and H.323. As modern networks increasingly rely on stable, predictable 4-tuples (source ...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC5961",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": [
+    9293
+  ]
+}

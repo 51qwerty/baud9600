@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux eBPF &amp; XDP Networking Primer | Baud 9600</title>
+<meta name="description" content="In-depth guide to eBPF and XDP: hook points, AF_XDP kernel-bypass, tc BPF traffic shaping, bpftool/bpftrace introspection, and real-world examples with annotated C code.">
+<link rel="canonical" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="en" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="ar" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="de" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="es" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="fr" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="hi" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="id" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="it" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="ja" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="ko" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="nl" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="pt" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="ru" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="tr" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="zh_cn" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="az" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="bg" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="ca" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="cs" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="da" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="el" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="eo" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="et" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="eu" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="fa" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="fi" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="gl" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="he" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="hu" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="lt" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="nb" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="pl" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="sk" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="sl" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="sq" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="sv" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="th" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="uk" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="ur" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="vi" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="alternate" hreflang="zh_tw" href="https://www.baud9600.com/it/articles/ebpf-xdp-networking/">
+<link rel="stylesheet" href="../../../assets/css/bootstrap.min.css">
+<link rel="stylesheet" href="../../../assets/css/baud9600-layout.css">
+</head>
+<body class="">
+
+<header class="site-topbar" role="banner"><button class="sidebar-hamburger" id="sidebarHamburger" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">
+        <span class="hamburger-icon">☰</span>
+    </button>
+
+    <button class="sidebar-collapser" id="sidebarCollapser" aria-label="Collapse sidebar" title="Collapse sidebar">
+        <span class="collapser-icon">‹</span>
+    </button>
+
+    <a class="site-title" href="../../../">Baud 9600</a>
+
+    <div class="topbar-actions">
+        <div class="lang-selector dropdown">
+            <span class="lang-current">Italiano ▾</span>
+            <ul class="lang-dropdown">
+<li><a href="../../../ar/">العربية</a></li>
+                <li><a href="../../../az/">Azərbaycan</a></li>
+                <li><a href="../../../bg/">Български</a></li>
+                <li><a href="../../../ca/">Català</a></li>
+                <li><a href="../../../cs/">Čeština</a></li>
+                <li><a href="../../../da/">Dansk</a></li>
+                <li><a href="../../../de/">Deutsch</a></li>
+                <li><a href="../../../el/">Ελληνικά</a></li>
+                <li><a href="../../../">English</a></li>
+                <li><a href="../../../eo/">Esperanto</a></li>
+                <li><a href="../../../es/">Español</a></li>
+                <li><a href="../../../et/">Eesti</a></li>
+                <li><a href="../../../eu/">Euskara</a></li>
+                <li><a href="../../../fa/">فارسی</a></li>
+                <li><a href="../../../fi/">Suomi</a></li>
+                <li><a href="../../../fr/">Français</a></li>
+                <li><a href="../../../gl/">Galego</a></li>
+                <li><a href="../../../he/">עברית</a></li>
+                <li><a href="../../../hi/">हिन्दी</a></li>
+                <li><a href="../../../hu/">Magyar</a></li>
+                <li><a href="../../../id/">Bahasa Indonesia</a></li>
+                <li><a href="../../../ja/">日本語</a></li>
+                <li><a href="../../../ko/">한국어</a></li>
+                <li><a href="../../../lt/">Lietuvių</a></li>
+                <li><a href="../../../nb/">Norsk bokmål</a></li>
+                <li><a href="../../../nl/">Nederlands</a></li>
+                <li><a href="../../../pl/">Polski</a></li>
+                <li><a href="../../../pt/">Português</a></li>
+                <li><a href="../../../ru/">Русский</a></li>
+                <li><a href="../../../sk/">Slovenčina</a></li>
+                <li><a href="../../../sl/">Slovenščina</a></li>
+                <li><a href="../../../sq/">Shqip</a></li>
+                <li><a href="../../../sv/">Svenska</a></li>
+                <li><a href="../../../th/">ไทย</a></li>
+                <li><a href="../../../tr/">Türkçe</a></li>
+                <li><a href="../../../uk/">Українська</a></li>
+                <li><a href="../../../ur/">اردو</a></li>
+                <li><a href="../../../vi/">Tiếng Việt</a></li>
+                <li><a href="../../../zh/">简体中文</a></li>
+                <li><a href="../../../zh_tw/">繁體中文</a></li>
+            </ul>
+</div>
+
+    </div>
+</header><div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+
+<div class="layout-wrapper">
+
+    <nav class="site-sidebar" id="sidebar" role="navigation" aria-label="Tool categories"><div class="sidebar-search-wrap">
+            <div id="search"></div>
+        </div>
+
+        <ul class="sidebar-nav-list" role="list">
+<li class="nav-cat">
+
+                <a href="../../../ethernet-ip/" class="nav-cat-label" data-toggle="nav-sub-1" aria-expanded="false" aria-controls="nav-sub-1">
+                    <span class="nav-cat-name">Ethernet &amp; IP Tools</span>
+                    <span class="nav-cat-count" aria-label="25 tools">25</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-1" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">IP Addressing</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/network-calc/">
+                                    IPv4 Subnet Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ipv6-calc/">
+                                    IPv6 Subnet Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/subnet-planning-tool/">
+                                    Subnet Planning Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/mac-oui-lookup/">
+                                    MAC OUI Lookup
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Ethernet &amp; Fiber</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/poe-budgeter/">
+                                    PoE Budgeter
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/lacp-hash-distribution/">
+                                    LACP Hash Distribution
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/mtu-fragmentation-analyzer/">
+                                    MTU Fragmentation Analyzer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Switching &amp; VLANs</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/vlan-trunking-analyzer/">
+                                    VLAN Trunking Analyzer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/stp-convergence-simulator/">
+                                    STP/RSTP Convergence Simulator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/spanning-tree-visualizer/">
+                                    Spanning Tree Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ecmp-flow-hash-calculator/">
+                                    ECMP Flow Hash Calculator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Routing Protocols</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-planning/">
+                                    BGP Network Planner
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-whois-lookup/">
+                                    BGP WHOIS
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-decision-debugger/">
+                                    BGP Decision Debugger
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-route-viewer/">
+                                    BGP Route Viewer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ospf-lsa-analyzer/">
+                                    OSPF LSA Analyzer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ospf-spf-walkthrough/">
+                                    OSPF SPF Walkthrough
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/mpls-label-stack-visualizer/">
+                                    MPLS Label Stack Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bfd-ip-sla-calculator/">
+                                    BFD &amp; IP SLA Calculator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">QoS &amp; Packet Inspection</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/qos-dscp-calculator/">
+                                    QOS DSCP Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/packet-visualizer/">
+                                    Packet Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/tcpdump-visualizer/">
+                                    TCPDump Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/traceroute-visualizer/">
+                                    Traceroute Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/tcp-state-machine/">
+                                    TCP State Machine Diagram
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/nat-pat-visualizer/">
+                                    NAT/PAT Table Visualizer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../performance/" class="nav-cat-label" data-toggle="nav-sub-2" aria-expanded="false" aria-controls="nav-sub-2">
+                    <span class="nav-cat-name">Performance Tools</span>
+                    <span class="nav-cat-count" aria-label="10 tools">10</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-2" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Throughput &amp; Latency</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../performance/tcp-throughput-calculator/">
+                                    TCP Throughput Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/tcp-optimal-window-size-calculator/">
+                                    TCP Optimal Window Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/maximum-ethernet-tcp-throughput/">
+                                    Maximum Ethernet TCP Throughput
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/file-transfer-speed-calculator/">
+                                    File Transfer Speed
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/http2-http3-latency-modeler/">
+                                    HTTP/2 vs HTTP/3 Modeler
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">TCP Tuning</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../performance/buffer-bloat-bdp-tool/">
+                                    Buffer Bloat &amp; BDP Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/linux-tcp-sysctl-reference/">
+                                    Linux TCP Sysctl Reference
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/nic-ring-buffer-calculator/">
+                                    NIC Ring Buffer Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/tcp-congestion-control-comparison/">
+                                    TCP Congestion Control Comparison
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Load Distribution</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../performance/load-balancer-pool-distribution-analyzer/">
+                                    Load Balancer Pool Analyzer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../services-utilities/" class="nav-cat-label" data-toggle="nav-sub-3" aria-expanded="false" aria-controls="nav-sub-3">
+                    <span class="nav-cat-name">Services &amp; Utilities</span>
+                    <span class="nav-cat-count" aria-label="6 tools">6</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-3" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Network Services</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../services-utilities/dns-query-tracer-visualizer/">
+                                    DNS Query Tracer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/ntp-stratum-visualizer/">
+                                    NTP Stratum Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/dhcp-option43/">
+                                    DHCP Option 43
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Converters &amp; Utilities</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../services-utilities/decimal-to-hex-to-binary/">
+                                    Decimal to Hex to Binary
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/celsius-to-fahrenheit/">
+                                    Celsius to Fahrenheit
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/cli-output-parser/">
+                                    CLI Output Analyzer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../wireless/" class="nav-cat-label" data-toggle="nav-sub-4" aria-expanded="false" aria-controls="nav-sub-4">
+                    <span class="nav-cat-name">Wireless Tools</span>
+                    <span class="nav-cat-count" aria-label="11 tools">11</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-4" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">RF Survey &amp; Modeling</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../wireless/predictive-rf-modeling-tool/">
+                                    Predictive RF Modeling Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/wifi-survey-tool/">
+                                    Active WiFi Survey Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/mobile-wifi-survey-tool/">
+                                    Mobile WiFi Survey Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-ap-deployment-estimator/">
+                                    AP Deployment Estimator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Path Loss &amp; RF Math</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../wireless/rf-rss-path-loss-estimator/">
+                                    RF RSS Path Loss
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-freespacepathloss/">
+                                    Free Space Path Loss
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-friis-transmission-equation/">
+                                    Friis Transmission Equation
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-fresnel-zone/">
+                                    Fresnel Zone
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-milliwatt-to-dbm/">
+                                    Milliwatt to dBm
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-signaltonoiseratio/">
+                                    Signal to Noise Ratio
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Modulation</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../wireless/modulation-visualizer/">
+                                    Modulation Visualizer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../hardware/" class="nav-cat-label" data-toggle="nav-sub-5" aria-expanded="false" aria-controls="nav-sub-5">
+                    <span class="nav-cat-name">Hardware Planning</span>
+                    <span class="nav-cat-count" aria-label="5 tools">5</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-5" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Topology &amp; BOM</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../hardware/dynamic-network-mapping/">
+                                    Dynamic Network Diagrams
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../hardware/bom-assistant/">
+                                    BOM Assistant
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Power &amp; Optical</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../hardware/volt-watt-amp-converter/">
+                                    Volt to Watt to Amp
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../hardware/btu-heatload-calculator/">
+                                    BTU Heatload Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../hardware/optical-link-budget-calculator/">
+                                    Optical Link Budget Calculator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../security/" class="nav-cat-label" data-toggle="nav-sub-6" aria-expanded="false" aria-controls="nav-sub-6">
+                    <span class="nav-cat-name">Security Tools</span>
+                    <span class="nav-cat-count" aria-label="4 tools">4</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-6" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Policy &amp; Audit</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../security/firewall-policy-analyzer/">
+                                    Firewall Policy Analyzer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../security/acl-conflict-detector/">
+                                    ACL Conflict Detector
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../security/rpki-roa-validator/">
+                                    RPKI ROA Validator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../security/cisco-type7-password-decoder/">
+                                    Cisco Type 7 Password Decoder
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../sys-admin/" class="nav-cat-label" data-toggle="nav-sub-7" aria-expanded="false" aria-controls="nav-sub-7">
+                    <span class="nav-cat-name">Sys Admin</span>
+                    <span class="nav-cat-count" aria-label="4 tools">4</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-7" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Logging &amp; Scheduling</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../sys-admin/syslog-priority-calculator/">
+                                    Syslog Priority Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../sys-admin/cron-expression-builder/">
+                                    Cron Expression Builder
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Linux &amp; TLS</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../sys-admin/linux-namespace-visualizer/">
+                                    Network Namespace Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../sys-admin/ssl-certificate-decoder/">
+                                    SSL/TLS Certificate Decoder
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../articles/" class="nav-cat-label" data-toggle="nav-sub-8" aria-expanded="false" aria-controls="nav-sub-8">
+                    <span class="nav-cat-name">Articles</span>
+                    <span class="nav-cat-count" aria-label="17 tools">17</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-8" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Networking Fundamentals</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../articles/network-troubleshooting-methodology/">
+                                    Network Troubleshooting Methodology
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/network-acronyms/">
+                                    Network Acronyms
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/network-vendor-comparison/">
+                                    Network Vendor CLI Comparison
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/linux-commands/">
+                                    Linux Commands
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/system-buffer-tuning/">
+                                    System Buffer Tuning
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/whats-my-ip/">
+                                    What's My IP
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Physical Layer</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../articles/copper-cable-terminations/">
+                                    Copper Cable Terminations
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/fiber-optics-sfp-guide/">
+                                    Fiber Optic and SFP Guide
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/power-outlets-and-plugs/">
+                                    Power Outlets and Plugs
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Advanced Topics</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool active">
+                                <a href="../../../articles/ebpf-xdp-networking/" aria-current="page">
+                                    eBPF &amp; XDP Networking Primer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/evpn-vxlan-architecture/">
+                                    EVPN/VXLAN Architecture Deep Dive
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/ipv6-transition-mechanisms/">
+                                    IPv6 Transition Mechanisms
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/segment-routing-primer/">
+                                    Segment Routing Primer (SR-MPLS + SRv6)
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/rpki-bgp-route-origin-validation/">
+                                    RPKI &amp; BGP Route Origin Validation
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">IETF RFC Summaries</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../articles/ietf-summaries/">
+                                    IETF RFC Summaries (index)
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/rfc791-internet-protocol/">
+                                    RFC 791 — Internet Protocol
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/rfc1918-ip4-privateaddress/">
+                                    RFC 1918 — IPv4 Private Address
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+        </ul></nav><main class="content-area" id="main-content" role="main" data-pagefind-body><nav class="breadcrumb-bar" aria-label="Breadcrumb"><a href="../../../">Home</a>
+    <span class="breadcrumb-sep">/</span>
+                <a href="../../../articles/">Articles</a>
+                <span class="breadcrumb-sep">/</span>
+                <span>Linux eBPF &amp; XDP Networking Primer</span>
+</nav><div class="tool-page">
+
+    <h1>Linux eBPF &amp; XDP Networking Primer</h1>
+
+    <details class="translation-bar"><summary>Also available in 40 other languages</summary><div class="translation-links">
+            <a href="https://www.baud9600.com/en/articles/ebpf-xdp-networking/"></a>
+            <a href="https://www.baud9600.com/ar/articles/ebpf-xdp-networking/">./ar</a>
+            <a href="https://www.baud9600.com/de/articles/ebpf-xdp-networking/">./de</a>
+            <a href="https://www.baud9600.com/es/articles/ebpf-xdp-networking/">./es</a>
+            <a href="https://www.baud9600.com/fr/articles/ebpf-xdp-networking/">./fr</a>
+            <a href="https://www.baud9600.com/hi/articles/ebpf-xdp-networking/">./hi</a>
+            <a href="https://www.baud9600.com/id/articles/ebpf-xdp-networking/">./id</a>
+            <a href="https://www.baud9600.com/ja/articles/ebpf-xdp-networking/">./ja</a>
+            <a href="https://www.baud9600.com/ko/articles/ebpf-xdp-networking/">./ko</a>
+            <a href="https://www.baud9600.com/nl/articles/ebpf-xdp-networking/">./nl</a>
+            <a href="https://www.baud9600.com/pt/articles/ebpf-xdp-networking/">./pt</a>
+            <a href="https://www.baud9600.com/ru/articles/ebpf-xdp-networking/">./ru</a>
+            <a href="https://www.baud9600.com/tr/articles/ebpf-xdp-networking/">./tr</a>
+            <a href="https://www.baud9600.com/zh_cn/articles/ebpf-xdp-networking/">./zh</a>
+            <a href="https://www.baud9600.com/az/articles/ebpf-xdp-networking/">./az</a>
+            <a href="https://www.baud9600.com/bg/articles/ebpf-xdp-networking/">./bg</a>
+            <a href="https://www.baud9600.com/ca/articles/ebpf-xdp-networking/">./ca</a>
+            <a href="https://www.baud9600.com/cs/articles/ebpf-xdp-networking/">./cs</a>
+            <a href="https://www.baud9600.com/da/articles/ebpf-xdp-networking/">./da</a>
+            <a href="https://www.baud9600.com/el/articles/ebpf-xdp-networking/">./el</a>
+            <a href="https://www.baud9600.com/eo/articles/ebpf-xdp-networking/">./eo</a>
+            <a href="https://www.baud9600.com/et/articles/ebpf-xdp-networking/">./et</a>
+            <a href="https://www.baud9600.com/eu/articles/ebpf-xdp-networking/">./eu</a>
+            <a href="https://www.baud9600.com/fa/articles/ebpf-xdp-networking/">./fa</a>
+            <a href="https://www.baud9600.com/fi/articles/ebpf-xdp-networking/">./fi</a>
+            <a href="https://www.baud9600.com/gl/articles/ebpf-xdp-networking/">./gl</a>
+            <a href="https://www.baud9600.com/he/articles/ebpf-xdp-networking/">./he</a>
+            <a href="https://www.baud9600.com/hu/articles/ebpf-xdp-networking/">./hu</a>
+            <a href="https://www.baud9600.com/lt/articles/ebpf-xdp-networking/">./lt</a>
+            <a href="https://www.baud9600.com/nb/articles/ebpf-xdp-networking/">./nb</a>
+            <a href="https://www.baud9600.com/pl/articles/ebpf-xdp-networking/">./pl</a>
+            <a href="https://www.baud9600.com/sk/articles/ebpf-xdp-networking/">./sk</a>
+            <a href="https://www.baud9600.com/sl/articles/ebpf-xdp-networking/">./sl</a>
+            <a href="https://www.baud9600.com/sq/articles/ebpf-xdp-networking/">./sq</a>
+            <a href="https://www.baud9600.com/sv/articles/ebpf-xdp-networking/">./sv</a>
+            <a href="https://www.baud9600.com/th/articles/ebpf-xdp-networking/">./th</a>
+            <a href="https://www.baud9600.com/uk/articles/ebpf-xdp-networking/">./uk</a>
+            <a href="https://www.baud9600.com/ur/articles/ebpf-xdp-networking/">./ur</a>
+            <a href="https://www.baud9600.com/vi/articles/ebpf-xdp-networking/">./vi</a>
+            <a href="https://www.baud9600.com/zh_tw/articles/ebpf-xdp-networking/">./zh_tw</a>
+        </div>
+    </details><div class="tool-content">
+        <style>
+/* ── CANONICAL DESIGN SYSTEM ──────────────────────────────────────────────── */
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+/* Article content */
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Linux eBPF &amp; XDP Networking Primer</h2>
+<p>Guida pratica ai programmi BPF, ai ganci XDP e all'elaborazione dei pacchetti kernel-bypass per gli ingegneri di rete.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="what-is-ebpf">1. Che cosa è eBPF?</h3>
+<p>eBPF (extended Berkeley Packet Filter) è un sottosistema del kernel Linux che consente di eseguire programmi sandbox all'interno del kernel senza modificare il codice sorgente del kernel o i moduli del kernel di caricamento. I programmi sono verificati da un kernel bytecode verifier prima dell'esecuzione, assicurando la sicurezza.</p>
+<p>Per la rete, i programmi eBPF si attaccano a  nello stack di rete del kernel e può ispezionare, modificare, reindirizzare o rilasciare pacchetti. Il vantaggio chiave sopra  o i moduli del kernel sono prestazioni e programmabilità: i programmi eBPF sono conformi a JIT e possono condividere lo stato tramite  (magazzini di valore chiave condivisi tra kernel e userspace).</p>
+<table>
+<tr>
+<th>gancio</th>
+<th>Location</th>
+<th>Lattice</th>
+<th>Utilizzare il caso</th>
+</tr>
+<tr>
+<td>XDP</td>
+<td>NIC driver, prima sk buff allocazione</td>
+<td>Più basso</td>
+<td>DDoS drop, bilanciamento del carico</td>
+</tr>
+<tr>
+<td>tc ingresso/ingresso</td>
+<td>Dopo l'assegnazione di sk buff</td>
+<td>Basso</td>
+<td>Traffico modellante, marcatura, reindirizzare</td>
+</tr>
+<tr>
+<td>filtro presa</td>
+<td>Presa ricevere il percorso</td>
+<td>Media</td>
+<td>tcpdump-style filtering</td>
+</tr>
+<tr>
+<td>kprobe/trasporto</td>
+<td>Entrata/uscita della funzione del kernel</td>
+<td>Vasi</td>
+<td>Osservabilità, tracciamento</td>
+</tr>
+</table>
+<h3 id="xdp-hooks">2. Punti di gancio XDP</h3>
+<p>I programmi XDP (eXpress Data Path) vengono eseguiti al più presto possibile nello stack di rete — all'interno del driver NIC, prima che il kernel assegna un Questo significa:</p>
+<ul>
+<li><strong>XDP nativo</strong></li>
+<li>
+<strong>XDP generico</strong><code>sk_buff</code>
+</li>
+<li><strong>XDP scaricato</strong></li>
+</ul>
+<p>Un programma XDP restituisce uno dei cinque verdetti:</p>
+<table>
+<tr>
+<th>Codice di ritorno</th>
+<th>Azione</th>
+</tr>
+<tr>
+<td><code>XDP_DROP</code></td>
+<td>Goccia pacchetto immediatamente — scarto di latenza più basso</td>
+</tr>
+<tr>
+<td><code>XDP_PASS</code></td>
+<td>Passa fino a normale stack di rete</td>
+</tr>
+<tr>
+<td><code>XDP_TX</code></td>
+<td>Trasmettere indietro la stessa interfaccia (bounce)</td>
+</tr>
+<tr>
+<td><code>XDP_REDIRECT</code></td>
+<td>Reindirizza un'altra interfaccia o presa AF XDP</td>
+</tr>
+<tr>
+<td><code>XDP_ABORTED</code></td>
+<td>percorso di errore — goccia con evento traccia</td>
+</tr>
+</table>
+<h3 id="xdp-example">3. Esempio di caduta del pacchetto XDP</h3>
+<p>Il seguente programma lascia cadere tutti i pacchetti UDP da un IP sorgente memorizzato in una mappa eBPF, permettendo a un piano di controllo dello spazio utente di aggiornare il blocklist a runtime.</p>
+<pre><code>// xdp_drop_udp.c — Drop UDP from IPs in a BPF map
+#include <linux bpf.h>
+#include <linux if_ether.h>
+#include <linux ip.h>
+#include <linux udp.h>
+#include <bpf bpf_helpers.h>
+
+// BPF map: src IP → drop flag (1 = drop)
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 1024);
+    __type(key, __u32);    // source IPv4 address
+    __type(value, __u32);  // 1 = block
+} blocklist SEC(".maps");
+
+SEC("xdp")
+int xdp_drop_udp(struct xdp_md *ctx) {
+    void *data     = (void *)(long)ctx-&gt;data;
+    void *data_end = (void *)(long)ctx-&gt;data_end;
+
+    // Parse Ethernet header
+    struct ethhdr *eth = data;
+    if ((void *)(eth + 1) &gt; data_end) return XDP_PASS;
+    if (eth-&gt;h_proto != __constant_htons(ETH_P_IP)) return XDP_PASS;
+
+    // Parse IPv4 header
+    struct iphdr *ip = (void *)(eth + 1);
+    if ((void *)(ip + 1) &gt; data_end) return XDP_PASS;
+    if (ip-&gt;protocol != IPPROTO_UDP) return XDP_PASS;
+
+    // Check blocklist map
+    __u32 src = ip-&gt;saddr;
+    __u32 *val = bpf_map_lookup_elem(&amp;blocklist, &amp;src);
+    if (val &amp;&amp; *val == 1) return XDP_DROP;
+
+    return XDP_PASS;
+}
+
+char _license[] SEC("license") = "GPL";</bpf></linux></linux></linux></linux></code></pre>
+<div class="callout">
+<strong>Il controllo dei bound è obbligatorio.</strong><code>data_end</code>
+</div>
+<p>Carica e attacca con :</p>
+<pre><code># Compile
+clang -O2 -target bpf -c xdp_drop_udp.c -o xdp_drop_udp.o
+
+# Attach to interface (native XDP)
+ip link set eth0 xdp obj xdp_drop_udp.o sec xdp
+
+# Add an IP to the blocklist via bpftool
+bpftool map update name blocklist key 0x01 0x02 0x03 0x04 value 0x01 0x00 0x00 0x00
+
+# Remove XDP program
+ip link set eth0 xdp off</code></pre>
+<h3 id="af-xdp">4. AF XDP: Kernel-Bypass</h3>
+<p><code>AF_XDP</code><code>XDP_REDIRECT</code></p>
+<p>Componenti chiave:</p>
+<ul>
+<li><strong>UMEM</strong></li>
+<li><strong>Anelli</strong></li>
+<li><strong>Modalità zero-copia</strong></li>
+</ul>
+<p>AF XDP è ideale per l'elaborazione di pacchetti personalizzati a velocità di linea senza la complessità operativa di DPDK (senza pagine enormi, senza pinning della CPU necessaria per l'uso di base).</p>
+<h3 id="tc-bpf">5. tc BPF: Traffic Shaping &amp; Filtering</h3>
+<p><code>tc</code><code>clsact</code><code>sk_buff</code></p>
+<pre><code>// tc_mark.c — Mark packets with DSCP EF (46) for VoIP traffic on port 5060
+#include <linux bpf.h>
+#include <linux if_ether.h>
+#include <linux ip.h>
+#include <linux udp.h>
+#include <bpf bpf_helpers.h>
+
+SEC("classifier")
+int tc_mark_voip(struct __sk_buff *skb) {
+    void *data     = (void *)(long)skb-&gt;data;
+    void *data_end = (void *)(long)skb-&gt;data_end;
+
+    struct ethhdr *eth = data;
+    if ((void *)(eth + 1) &gt; data_end) return TC_ACT_OK;
+    if (eth-&gt;h_proto != __constant_htons(ETH_P_IP)) return TC_ACT_OK;
+
+    struct iphdr *ip = (void *)(eth + 1);
+    if ((void *)(ip + 1) &gt; data_end) return TC_ACT_OK;
+    if (ip-&gt;protocol != IPPROTO_UDP) return TC_ACT_OK;
+
+    struct udphdr *udp = (void *)(ip + 1);
+    if ((void *)(udp + 1) &gt; data_end) return TC_ACT_OK;
+
+    // Mark SIP traffic (port 5060) with DSCP EF (46 = 0xB8 in TOS byte)
+    if (udp-&gt;dest == __constant_htons(5060) || udp-&gt;source == __constant_htons(5060)) {
+        // DSCP EF = 46, shifted left 2 bits in TOS field = 184 (0xB8)
+        bpf_skb_store_bytes(skb, offsetof(struct iphdr, tos) + sizeof(struct ethhdr),
+                            &amp;((__u8){184}), 1, BPF_F_RECOMPUTE_CSUM);
+    }
+    return TC_ACT_OK;
+}
+
+char _license[] SEC("license") = "GPL";</bpf></linux></linux></linux></linux></code></pre>
+<pre><code># Attach tc BPF program
+tc qdisc add dev eth0 clsact
+tc filter add dev eth0 egress bpf da obj tc_mark.o sec classifier</code></pre>
+<h3 id="rate-limiting">6. Limitare il tasso con le mappe eBPF</h3>
+<p>Le mappe eBPF consentono l'elaborazione di dati. Il seguente modello implementa il tasso per-source-IP limitante utilizzando un secchio token memorizzato in un :</p>
+<pre><code>// Conceptual token bucket per source IP — checks tokens, drops if exceeded
+struct ratelimit_entry {
+    __u64 tokens;        // current token count
+    __u64 last_update;   // nanoseconds timestamp
+};
+
+struct {
+    __uint(type, BPF_MAP_TYPE_LRU_HASH);
+    __uint(max_entries, 65536);
+    __type(key, __u32);                     // source IP
+    __type(value, struct ratelimit_entry);
+} rate_map SEC(".maps");
+
+// In XDP program:
+// 1. bpf_ktime_get_ns() — get current time
+// 2. Lookup entry for src IP
+// 3. Refill tokens: tokens += (elapsed_ns / 1e9) * rate_pps
+// 4. If tokens &gt;= 1: decrement and XDP_PASS
+// 5. Else: XDP_DROP</code></pre>
+<h3 id="introspection">7. bpftool &amp; bpftrace Introspezione</h3>
+<p>Due strumenti essenziali per lavorare con programmi live eBPF:</p>
+<pre><code># bpftool — inspect loaded programs and maps
+bpftool prog list                         # list all loaded eBPF programs
+bpftool prog show id 42                   # details for program ID 42
+bpftool prog dump xlated id 42            # disassemble to eBPF bytecode
+bpftool prog dump jited id 42            # dump JIT-compiled native code
+bpftool map list                          # list all BPF maps
+bpftool map dump name blocklist           # dump all entries in map "blocklist"
+bpftool map update name blocklist \
+    key 192 168 1 100 value 1 0 0 0       # add entry (network byte order)</code></pre>
+<pre><code># bpftrace — DTrace-style one-liners for kernel tracing
+# Count XDP drops per second
+bpftrace -e 'tracepoint:xdp:xdp_exception { @drops[args-&gt;action] = count(); } interval:s:1 { print(@drops); clear(@drops); }'
+
+# Trace tcp_retransmit_skb — show retransmit events with comm name
+bpftrace -e 'kprobe:tcp_retransmit_skb { printf("%s retransmit\n", comm); }'
+
+# Histogram of packet sizes on eth0
+bpftrace -e 'tracepoint:net:netif_receive_skb /args-&gt;name == "eth0"/ { @size = hist(args-&gt;len); }'</code></pre>
+<h3 id="vs-dpdk">8. Confronto: eBPF/XDP vs DPDK vs RDMA</h3>
+<table>
+<tr>
+<th>Caratteristica</th>
+<th>eBPF/XDP</th>
+<th>DPDK</th>
+<th>RDMA</th>
+</tr>
+<tr>
+<td>coinvolgimento del Kernel</td>
+<td>Minimal (XDP in driver)</td>
+<td>Nessuno (passo completo)</td>
+<td>Nessuno (RDMA NIC)</td>
+</tr>
+<tr>
+<td>Modello di memoria</td>
+<td>Standard + AF XDP UMEM</td>
+<td>Hugepages richiesto</td>
+<td>Regioni di memoria registrate</td>
+</tr>
+<tr>
+<td>Max throughput</td>
+<td>~ 100 Gbps nativi XDP</td>
+<td>&gt; 100 Gbps</td>
+<td>200+ Gbps (InfiniBand)</td>
+</tr>
+<tr>
+<td>Utilizzo della CPU</td>
+<td>Basso (event-driven)</td>
+<td>Elevato (coperture da busy-poll)</td>
+<td>Vicino a zero (scaricato)</td>
+</tr>
+<tr>
+<td>Ops complessità</td>
+<td>Basso — strumenti standard</td>
+<td>Alto — core dedicati, pagine enormi</td>
+<td>Alta gestione del tessuto</td>
+</tr>
+<tr>
+<td>Caso di utilizzo</td>
+<td>DDoS mitigazione, LB, osservabilità</td>
+<td>router virtuali, NFV, pacchetto gen</td>
+<td>Storage (NVMe-oF), HPC MPI</td>
+</tr>
+<tr>
+<td>Lingua</td>
+<td>Restricted C / Rust</td>
+<td>C / Rust</td>
+<td>Verbs API (C)</td>
+</tr>
+</table>
+<div class="callout"><strong>Regola del pollice:</strong></div>
+</div>
+</div>
+</div>
+    </div>
+
+
+    <div class="related-tools">
+        <h3 class="related-tools-title">Related tools</h3>
+        <div class="related-tools-links">
+            <a href="../../../articles/network-troubleshooting-methodology/" class="related-tool-link">Network Troubleshooting Methodology</a>
+            <a href="../../../articles/network-acronyms/" class="related-tool-link">Network Acronyms</a>
+            <a href="../../../articles/network-vendor-comparison/" class="related-tool-link">Network Vendor CLI Comparison</a>
+            <a href="../../../articles/linux-commands/" class="related-tool-link">Linux Commands</a>
+            <a href="../../../articles/system-buffer-tuning/" class="related-tool-link">System Buffer Tuning</a>
+            <a href="../../../articles/whats-my-ip/" class="related-tool-link">What's My IP</a>
+        </div>
+    </div>
+
+</div>
+
+
+    </main><aside class="ad-column" aria-label="Advertisements"><div class="ad-unit ad-300x250">
+            <ins class="adsbygoogle" style="display:block;width:300px;height:250px" data-ad-client="ca-pub-5672027502338700" data-ad-slot="" data-ad-format="rectangle"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+        <div class="ad-unit ad-300x600-sticky">
+            <ins class="adsbygoogle" style="display:block;width:300px;height:600px" data-ad-client="ca-pub-5672027502338700" data-ad-slot="" data-ad-format="rectangle"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+    </aside>
+</div>
+
+
+<footer class="site-footer" role="contentinfo"><p>Contents © 2026 — All contents of this site are provided as is and without warranty, support. All results are best effort.</p>
+</footer><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" data-ad-client="ca-pub-5672027502338700" crossorigin="anonymous"></script><script src="../../../assets/js/sidebar.js"></script><link rel="stylesheet" href="../../../pagefind/pagefind-ui.css">
+<script src="../../../pagefind/pagefind-ui.js"></script><script>
+    window.addEventListener('DOMContentLoaded', function () {
+        if (typeof PagefindUI !== 'undefined') {
+            new PagefindUI({ element: "#search", showSubResults: true });
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "num": 4680,
+  "title": "TLS Handshake Message for Supplemental Data",
+  "authors": [
+    "S. Santesson"
+  ],
+  "date": "September 2006",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document defines a new TLS handshake message, 'supplemental_data', to enable the exchange of application-specific supplemental data during the TLS handshake. It aims to avoid the need for multiple handshake messages for different types of supplemental data by providing a unified mechanism. The message allows for the transfer of data such as user name hints, attribute certificates, and SAML assertions that assist higher-layer applications in authentication and authorization decisions.\n\nKey Concepts: The supplemental_data message is negotiated via TLS extensions in the ClientHello and ServerHello messages. It is designed to carry data intended exclusively for applications above the TLS layer, not processed by TLS itself. The message structure supports multiple data entries, each with a type identifier and associated data length. The message must be sent as the first handshake message if present, and only one such message is allowed from each party.\n\nTechnical Details: The message is defined using the TLS Presentation Language. It includes a handshake type field, length field, and a body containing a list of SupplementalDataEntry structures. Each entry consists of a SupplementalDataType (an enum value), a length field, and the actual data. The specification ensures that only agreed-upon data types are transmitted, and unexpected messages result in a fatal error. The message flow is illustrated in Figure 1, showing the placement of the message in the handshake sequence.\n\nUpdates or Improvements: This specification updates RFC 4346 by introducing a standardized handshake message for supplemental data, reducing the need for future extensions for each new data type. It provides a reusable framework for future specifications to define specific supplemental data types and their negotiation mechanisms.\n\nPractical Implications: This allows applications to securely exchange auxiliary data during the TLS handshake without requiring changes to the core TLS protocol. It supports flexible, extensible communication of application-level metadata, improving interoperability and reducing protocol complexity. Implementers must ensure proper negotiation of data types via extensions and handle message ordering and validation strictly to avoid security issues.",
+  "abstract": "Purpose and Motivation: This document defines a new TLS handshake message, 'supplemental_data', to enable the exchange of application-specific supplemental data during the TLS handshake. It aims to avoid the need for multiple handshake messages for different types of supplemental data by providing a...",
+  "keywords": [
+    "TLS",
+    "handshake message",
+    "supplemental data",
+    "application data",
+    "authentication",
+    "authorization",
+    "SAML",
+    "attribute certificates",
+    "user name hints",
+    "extension negotiation"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC4680",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    4346,
+    2006
+  ],
+  "updated_by": [
+    8447,
+    8996
+  ]
+}

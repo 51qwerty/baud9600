@@ -1,0 +1,32 @@
+{
+  "num": 6977,
+  "title": "Triggering DHCPv6 Reconfiguration from Relay Agents",
+  "authors": [
+    "M. Boucadair",
+    "X. Pougnard"
+  ],
+  "date": "July 2013",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document addresses the need for DHCPv6 relay agents to trigger reconfiguration messages from DHCPv6 servers when configuration information changes. In scenarios where relay agents hold critical configuration data (e.g., via RSOO), they cannot directly initiate a Reconfigure message to clients. This RFC introduces two new DHCPv6 messages—Reconfigure-Request and Reconfigure-Reply—to enable relay agents to notify servers of configuration changes, allowing the server to send a Reconfigure message to clients. The motivation stems from limitations in existing mechanisms that rely on the server to detect changes independently.\n\nKey Concepts: The core innovation is the introduction of two new DHCPv6 message types: Reconfigure-Request, sent by a relay agent to signal a configuration change to the server, and Reconfigure-Reply, sent by the server to acknowledge receipt. The Link Address Option is defined to help the server identify the link where the client resides. The solution enables proactive reconfiguration initiated by relay agents, improving responsiveness in dynamic network environments.\n\nTechnical Details: The Reconfigure-Request message includes a Link Address Option to identify the client’s link. It is sent by the relay agent to the DHCPv6 server. The server must validate the message and respond with a Reconfigure-Reply. The server is responsible for sending a Reconfigure message to clients only after receiving and processing the request. Relay agents must not send Reconfigure-Request messages to unknown servers. Rate-limiting mechanisms are recommended to prevent abuse.\n\nUpdates or Improvements: This document improves upon existing DHCPv6 reconfiguration mechanisms by enabling relay agents to act as triggers for reconfiguration, which was not previously supported. It enhances the functionality of RSOO (Relay-Supplied Options) by allowing dynamic feedback from relay agents to initiate server-driven reconfiguration, reducing dependency on server-side detection of changes.\n\nPractical Implications: The new mechanism enables faster and more reliable reconfiguration in networks where relay agents have up-to-date configuration data (e.g., in broadband access networks using DS-Lite). It supports more responsive network management, especially in environments where client configuration depends on dynamic server-side data provided via relay agents. Security considerations include validating relay agent authenticity and rate-limiting to prevent denial-of-service attacks.",
+  "abstract": "Purpose and Motivation: This document addresses the need for DHCPv6 relay agents to trigger reconfiguration messages from DHCPv6 servers when configuration information changes. In scenarios where relay agents hold critical configuration data (e.g., via RSOO), they cannot directly initiate a Reconfig...",
+  "keywords": [
+    "DHCPv6",
+    "Relay Agent",
+    "Reconfigure-Request",
+    "Reconfigure-Reply",
+    "Link Address Option",
+    "Configuration Change",
+    "RSOO",
+    "Dynamic Reconfiguration"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC6977",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    3315,
+    6422
+  ],
+  "updated_by": []
+}

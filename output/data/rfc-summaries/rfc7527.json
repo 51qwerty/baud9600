@@ -1,0 +1,29 @@
+{
+  "num": 7527,
+  "title": "Discovery (ND) messages used by DAD. This document includes mitigation techniques and outlines the Enhanced DAD algorithm to automate the detection of looped back IPv6 ND messages used by DAD. For network loopback tests, the Enhanced DAD algorithm allows IPv6 to self-heal after a loopback is placed and removed. Further, for certain access networks, this document automates resolving a specific and 4862.",
+  "authors": [
+    "R. Asati",
+    "H. Singh",
+    "W. Beebee",
+    "C. Pignataro",
+    "E. Dart",
+    "W. George",
+    "Time Warner Cable"
+  ],
+  "date": "April 2015",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC addresses a critical issue in IPv6 networks where Neighbor Discovery (ND) messages used in Duplicate Address Detection (DAD) can be looped back to the originating interface due to misconfigured or faulty network equipment, leading to DAD failure. Without detection, this can result in address conflicts and loss of connectivity. The motivation is to enable automated detection and recovery from such loopbacks, particularly in access networks and during loopback testing, ensuring IPv6 can self-heal after transient loopback conditions.\n\nKey Concepts:  \nThe primary concept introduced is the Enhanced DAD algorithm, which detects looped back Neighbor Solicitation (NS) messages during DAD by analyzing message characteristics such as source and destination addresses, and by leveraging a unique identifier in the NS message. The algorithm enables a node to recognize when its own DAD probe has been reflected back, allowing it to transition out of a DAD-failed state without manual intervention.\n\nTechnical Details:  \nThe Enhanced DAD algorithm modifies the DAD process by including a unique, randomized identifier in the NS message sent during DAD. When the node receives an NS with the same identifier, it detects that the message was looped back. Upon detection, the node can retry the DAD process or trigger recovery mechanisms, thereby avoiding permanent DAD failure. This detection is implemented at the IPv6 stack level and operates transparently to higher-layer protocols.\n\nUpdates to Prior RFCs:  \nThis document updates RFC 4429 by incorporating the Enhanced DAD algorithm into Optimistic DAD to prevent failure due to looped back probes. It updates RFC 4861 by specifying how the enhanced NS message format supports loopback detection. It also updates RFC 4862 to standardize the use of the Enhanced DAD algorithm for both standard and optimistic DAD, improving reliability in environments where hardware loopback suppression is unavailable.\n\nPractical Implications:  \nThis enhancement enables robust IPv6 deployment in access networks, especially where loopback testing or faulty equipment may cause DAD failures. It supports automatic recovery in scenarios such as service provider network maintenance, reducing the need for manual troubleshooting and improving network resilience and user experience.",
+  "abstract": "Purpose and Motivation:  \nThis RFC addresses a critical issue in IPv6 networks where Neighbor Discovery (ND) messages used in Duplicate Address Detection (DAD) can be looped back to the originating interface due to misconfigured or faulty network equipment, leading to DAD failure. Without detection,...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC7527",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    4429,
+    4861,
+    4862
+  ],
+  "updated_by": []
+}

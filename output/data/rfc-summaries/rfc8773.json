@@ -1,0 +1,21 @@
+{
+  "num": 8773,
+  "title": "TLS 1.3 Extension for Certificate-Based Authentication with an External Pre-Shared Key",
+  "authors": [
+    "Russ Housley"
+  ],
+  "date": "03 2020",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation: This document introduces a TLS 1.3 extension that enables server authentication using a combination of a digital certificate and an external pre-shared key (PSK). The primary motivation is to enhance forward secrecy in anticipation of potential future threats posed by large-scale quantum computers, which could break current cryptographic algorithms like RSA and ECDSA. By incorporating a strong external PSK into the TLS 1.3 key schedule, the protocol aims to protect today's communications from future decryption, even if quantum computers become viable. The extension is designed for initial handshakes and does not interfere with existing certificate-based authentication mechanisms.\n\nKey Concepts: The key concepts include the use of an external PSK (distinct from resumption PSKs), integration of the external PSK into the TLS 1.3 key schedule, and the requirement for the server to support both certificate-based authentication and the selected external PSK. The extension is intended for experimental evaluation and is not part of the Standards Track. It relies on the existing TLS 1.3 handshake structure and does not modify authentication logic, only augmenting the keying material.\n\nTechnical Details: The extension, named \"tls_cert_with_extern_psk\", is included in the ClientHello and ServerHello messages. It must be accompanied by the \"key_share\", \"psk_key_exchange_modes\", and \"pre_shared_key\" extensions. The \"early_data\" extension is incompatible and must not be used alongside this extension. The key schedule incorporates both the (EC)DHE shared secret and the selected external PSK, affecting the Early Secret, Handshake Secret, and Master Secret. Authentication remains unchanged and depends solely on valid certificate signatures.\n\nUpdates or Improvements: This document does not update any prior RFCs. It introduces a new experimental extension to TLS 1.3 to improve security against post-quantum threats. It builds upon the existing TLS 1.3 framework but does not modify core protocol behavior. The extension is intended to gather operational experience before consideration for standardization.\n\nPractical Implications: The extension allows for stronger protection of communications against future quantum attacks without requiring changes to certificate-based authentication. It enables experimental deployment and interoperability testing. However, since it is experimental, it should not be used in production environments without caution. The approach may inform future standardization efforts on post-quantum secure TLS mechanisms.",
+  "abstract": "Purpose and Motivation: This document introduces a TLS 1.3 extension that enables server authentication using a combination of a digital certificate and an external pre-shared key (PSK). The primary motivation is to enhance forward secrecy in anticipation of potential future threats posed by large-s...",
+  "keywords": [
+    "cryptography"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC8773",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

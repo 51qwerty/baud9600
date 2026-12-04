@@ -1,0 +1,33 @@
+{
+  "num": 5588,
+  "title": "This document defines a new function for the Generic Security Service Application Program Interface (GSS-API), which allows applications to store delegated (and other) credentials in the implicit GSS-API credential store. This is needed for GSS-API applications to use delegated credentials as they would use other credentials.",
+  "authors": [
+    "N. Williams"
+  ],
+  "date": "July 2009",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This RFC introduces the GSS_Store_cred() function to enable GSS-API applications to store delegated and other credentials in the implicit GSS-API credential store, addressing a gap in the GSS-API specification where delegated credentials could not be acquired via standard credential acquisition functions like GSS_Acquire_cred() or GSS_Add_cred(). This limitation hindered the usability of delegated credentials, especially in environments like Unix systems where process execution (exec()) destroys credential handles. The new function allows such credentials to be persisted and reused as if they were regular acquired credentials.\n\nKey Concepts: The primary concept is extending the GSS-API with a mechanism to store credentials in the implicit credential store, supporting both full credential and per-mechanism element storage. The function supports credential usage modes (initiate-only, accept-only, initiate-and-accept), overwrite control, and default credential designation. It enables applications to manage delegated credentials more flexibly across user context changes and process boundaries.\n\nTechnical Details: GSS_Store_cred() takes a credential handle, usage type, optional mechanism OID, overwrite flag, and default credential flag. It stores the credential in the current credential store, returning the set of successfully stored mechanism OIDs and the actual usage stored. It supports mechanism-specific error reporting via minor status when a specific mechanism fails. The function returns standard GSS status codes, including GSS_S_COMPLETE for success, GSS_S_CREDENTIALS_EXPIRED, GSS_S_NO_CRED, GSS_S_UNAVAILABLE, GSS_S_DUPLICATE_ELEMENT, and GSS_S_FAILURE.\n\nUpdates or Improvements: This RFC enhances the GSS-API by providing a missing credential persistence mechanism, improving interoperability and usability of delegated credentials across different application scenarios. It enables better integration with systems requiring context switching or process replacement, such as Unix systems using setuid() or exec().\n\nPractical Implications: Applications can now securely store delegated credentials after authorization checks, allowing them to reuse these credentials in subsequent operations without losing them during context switches or process restarts. This is especially beneficial for server applications that act as intermediaries in security contexts, ensuring continuity of delegated trust and reducing the need for re-authentication or re-negotiation.",
+  "abstract": "Purpose and Motivation: This RFC introduces the GSS_Store_cred() function to enable GSS-API applications to store delegated and other credentials in the implicit GSS-API credential store, addressing a gap in the GSS-API specification where delegated credentials could not be acquired via standard cre...",
+  "keywords": [
+    "GSS-API",
+    "delegated credentials",
+    "credential store",
+    "GSS_Store_cred",
+    "security",
+    "authentication",
+    "authorization",
+    "Unix",
+    "context switching",
+    "exec()"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC5588",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    2743,
+    2744
+  ],
+  "updated_by": []
+}

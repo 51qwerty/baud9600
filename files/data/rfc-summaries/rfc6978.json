@@ -1,0 +1,22 @@
+{
+  "num": 6978,
+  "title": "This document describes an extension to the TCP Authentication Option (TCP-AO) to support its use over connections that pass through Network Address Translators and/or Network Address and Port Translators (NATs/NAPTs). This extension changes the data used to compute traffic keys, but it does not alter TCP-AO's packet processing or key generation algorithms.",
+  "authors": [
+    "J. Touch",
+    "T Traversal",
+    "P Authentication Option",
+    "Independent Submission"
+  ],
+  "date": "July 2013",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation:  \nThis RFC introduces TCP-AO-NAT, an extension to the TCP Authentication Option (TCP-AO) designed to enable secure TCP connections through Network Address Translators (NATs) and Network Address and Port Translators (NAPTs). The primary motivation is that standard TCP-AO is sensitive to address and port translations performed by NATs, causing authenticated segments to be rejected due to mismatched traffic keys. This extension allows TCP-AO to function reliably in environments where NATs are present, supporting secure communication in complex network topologies.\n\nKey Concepts:  \nThe key concept is the modification of the traffic key computation in TCP-AO to exclude the local IP address and local TCP port from the key derivation when the connection passes through a NAT. Instead, the traffic key uses the original (pre-NAT) endpoint addresses and ports, which are preserved in the TCP-AO option itself. This ensures that both endpoints can compute the same traffic key despite the translation, maintaining authentication integrity.\n\nTechnical Details:  \nTCP-AO-NAT alters the input data used to compute the traffic key by replacing the translated local IP address and port with the original values stored in the TCP-AO option during connection setup. The remote address, remote port, and ISNs remain unchanged. This allows both ends to derive the same traffic key even after NAT translation, without modifying the core TCP-AO packet processing or key generation mechanisms defined in RFC 5925 and RFC 5926.\n\nUpdates or Obsoletes:  \nThis RFC does not obsolete any prior RFCs but extends RFC 5925 (TCP-AO) by introducing a mechanism to handle NAT/NAPT environments. It preserves the original TCP-AO functionality while adding compatibility with network devices that modify IP addresses and ports, making it suitable for use in advanced scenarios like multipath TCP (MPTCP) where multiple paths and address translation are common.\n\nPractical Implications and Use Cases:  \nTCP-AO-NAT enables secure, authenticated TCP connections in networks with NATs, such as enterprise or mobile backbones, where direct TCP-AO would fail. It is particularly valuable for experimental protocols like multipath TCP, which rely on multiple IP addresses per connection and must traverse NATs while maintaining security and integrity. This extension enhances the deployability of TCP-AO in real-world, heterogeneous network environments.",
+  "abstract": "Purpose and Motivation:  \nThis RFC introduces TCP-AO-NAT, an extension to the TCP Authentication Option (TCP-AO) designed to enable secure TCP connections through Network Address Translators (NATs) and Network Address and Port Translators (NAPTs). The primary motivation is that standard TCP-AO is se...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC6978",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

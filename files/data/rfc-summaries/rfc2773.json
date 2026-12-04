@@ -1,0 +1,35 @@
+{
+  "num": 2773,
+  "title": "Encryption using KEA and SKIPJACK",
+  "authors": [
+    "R. Housley",
+    "P. Yee",
+    "W. Nace"
+  ],
+  "date": "February 2000",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation: This document defines an experimental method for encrypting file transfers using the FTP protocol (RFC 959) and its security extensions (RFC 2228), leveraging the Key Exchange Algorithm (KEA) for mutual authentication and the SKIPJACK symmetric encryption algorithm for securing both the command channel and data transfers. The goal is to enhance FTP's inherent lack of security by providing confidentiality, integrity, and authenticated sessions.\n\nKey Concepts: The protocol profile uses KEA for key exchange and mutual authentication, SKIPJACK for encryption, and Base64 encoding for secure transmission of protected commands and responses. Security labels are used to define access control policies, and session parameters such as buffer sizes are negotiated. The process involves a series of authenticated exchanges, including certificate exchange, key wrapping, initialization vector transfer, and encrypted label transmission.\n\nTechnical Details: The client initiates authentication with the AUTH KEA-SKIPJACK command. The server responds with a Base64-encoded certificate and random value. The client then sends its certificate, a random value, a wrapped MEK (Message Encryption Key), an IV, and encrypted label data (including type, length, list, padding, and ICV). The server responds with the IV for the client to use. Subsequent commands are protected via Base64 encoding and the ENC command, with data protection controlled by the PROT command. The protocol relies on ASN.1-encoded certificates and assumes implicit decryption and path validation.\n\nUpdates or Improvements: This document updates RFC 959 by providing a specific security profile using KEA and SKIPJACK, extending the FTP Security Extensions (RFC 2228) with a concrete implementation. It improves upon the base FTP protocol by introducing mutual authentication, session encryption, and label-based access control, which were not present in the original specification.\n\nPractical Implications: This method enables secure FTP sessions in environments requiring strong authentication and encryption, such as government or military systems. It supports interoperability with Fortezza Crypto Cards and is suitable for use in high-security contexts. However, as an experimental protocol, it is not standardized and is not recommended for general deployment. The use of SKIPJACK, a classified algorithm at the time, limits its applicability outside of specific authorized systems.",
+  "abstract": "Purpose and Motivation: This document defines an experimental method for encrypting file transfers using the FTP protocol (RFC 959) and its security extensions (RFC 2228), leveraging the Key Exchange Algorithm (KEA) for mutual authentication and the SKIPJACK symmetric encryption algorithm for securi...",
+  "keywords": [
+    "FTP",
+    "KEA",
+    "SKIPJACK",
+    "encryption",
+    "authentication",
+    "security extensions",
+    "mutual authentication",
+    "key exchange",
+    "data protection",
+    "command channel encryption",
+    "experimental protocol"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC2773",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    959
+  ],
+  "updated_by": []
+}

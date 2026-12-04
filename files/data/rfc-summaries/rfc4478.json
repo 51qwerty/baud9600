@@ -1,0 +1,29 @@
+{
+  "num": 4478,
+  "title": "Status of This Memo",
+  "authors": [
+    "Y. Nir"
+  ],
+  "date": "April 2006",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation: This document introduces a mechanism for repeated mutual authentication in the Internet Key Exchange version 2 (IKEv2) protocol, particularly in remote access scenarios where periodic re-authentication is required to limit the window of opportunity for a third party to misuse established security associations (SAs). The motivation arises from the need to enhance security by ensuring that authentication credentials are periodically refreshed, especially when human users provide them via Extensible Authentication Protocol (EAP), making it impractical for the gateway to initiate new exchanges.\n\nKey Concepts: The core concept is the introduction of a new AUTH_LIFETIME notification that allows the Responder to inform the Initiator of the time remaining before the next authentication must occur. This notification is sent during the IKE_AUTH exchange or in a separate INFORMATIONAL exchange and is protected by the IKE SA. The Initiator is expected to initiate a new Initial Exchange before the specified time elapses.\n\nTechnical Details: The AUTH_LIFETIME notification is a payload with a fixed length of 12 octets, using Notify Message Type 16403 (assigned by IANA), Protocol ID 0, and a Lifetime field in seconds. A zero value indicates immediate re-authentication. The notification must be protected and can be sent at any time. If the Initiator fails to re-authenticate, the Responder may delete the SA. The mechanism is independent of IKE SA rekeying and is not required for implementations that do not support it.\n\nUpdates or Improvements: This document extends the IKEv2 protocol defined in [IKEv2] by adding a new notification type for managing periodic re-authentication. It improves security in remote access scenarios without requiring changes to the core IKEv2 exchange structure.\n\nPractical Implications: The mechanism enables more secure long-lived IPsec tunnels by enforcing periodic re-authentication, reducing the risk of credential compromise. It is especially useful in environments where user authentication is involved and automated re-authentication is not feasible. However, non-supporting implementations will ignore the notification, requiring manual configuration for periodic re-authentication.",
+  "abstract": "Purpose and Motivation: This document introduces a mechanism for repeated mutual authentication in the Internet Key Exchange version 2 (IKEv2) protocol, particularly in remote access scenarios where periodic re-authentication is required to limit the window of opportunity for a third party to misuse...",
+  "keywords": [
+    "IKEv2",
+    "repeated authentication",
+    "security association",
+    "remote access",
+    "Extensible Authentication Protocol",
+    "AUTH_LIFETIME",
+    "notification",
+    "security policy",
+    "IPsec"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC4478",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

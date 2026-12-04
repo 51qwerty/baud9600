@@ -1,0 +1,219 @@
+<!--
+.. title: Linux eBPF & XDP Networking Primer
+.. slug: ebpf-xdp-networking
+.. date: 2026-03-27 12:00:00 UTC
+.. tags: linux, ebpf, xdp, kernel, networking, advanced
+.. category: Articles
+.. link:
+.. description: In-depth guide to eBPF and XDP: hook points, AF_XDP kernel-bypass, tc BPF traffic shaping, bpftool/bpftrace introspection, and real-world examples with annotated C code.
+.. type: text
+-->
+
+<style>
+/* ── CANONICAL DESIGN SYSTEM ──────────────────────────────────────────────── */
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+/* Article content */
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Linux eBPF 和 XDP 網路入門程式</h2>
+<p>BPF 程式的實用指導, XDP 勾通, 有網絡工程師用內核- bypass包處理 。</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="what-is-ebpf">1. 什么是eBPF?</h3>
+<p>eBPF (Extended Berkeley Packet Filter) 是一款 Linux 內核子系統, 它可以讓您在內核中執行沙盒化的程序而无需修改內核源碼或載入內核模組. 在執行前由內核字元碼驗證人去驗證程序,</p>
+<p>就網路而言, EBPF 程式被附加到  在內核的網路堆疊中可以檢查、修改、重定向或放放包。 有相關優勢  或內核模組是性能和可程式性: eBPF 程式由 JIT 編譯成本地代碼并可以通訊相通  (內核和用戶空間相通的金鑰值商店).</p>
+<table>
+<tr><th>虎克</th><th>位置</th><th>相關</th><th>使用大小寫</th></tr>
+<tr><td>XDP 通訊錄</td><td>在 sk  buff 分配前的 NIC 驅動程式</td><td>最低</td><td>DDoS 下放, 載入平衡</td></tr>
+<tr><td>tc入室/入室/入室/入室</td><td>sk buff 分配后</td><td>低</td><td>交通相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相相相相相相接相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相</td></tr>
+<tr><td>套接字过滤器</td><td>套接字接收路徑</td><td>中</td><td>tcpdump 式的滤波</td></tr>
+<tr><td>kprobe/ 追蹤點</td><td>內核函數出入口</td><td>有變數</td><td>二.可觀察性、可追蹤性</td></tr>
+</table>
+<h3 id="xdp-hooks">2. XDP 胡克點</h3>
+<p>XDP (eXpress Data Path) 程式在網路堆栈中最先跑出 : 在 NIC 驅動程式中, 在內核分出一個前 。即:</p>
+<ul>
+<li><strong>原生 XDP</strong></li>
+<li><strong>一般 XDP</strong><code>sk_buff</code></li>
+<li><strong>已卸下 XDP</strong></li>
+</ul>
+<p>XDP 程式回傳了五項判決中的一项:</p>
+<table>
+<tr><th>返回代碼</th><th>動作</th></tr>
+<tr><td><code>XDP_DROP</code></td><td>即時放放包- 最小空間丟棄</td></tr>
+<tr><td><code>XDP_PASS</code></td><td>傳到正常的網路堆栈</td></tr>
+<tr><td><code>XDP_TX</code></td><td>傳出同樣相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相相關相關相通相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相</td></tr>
+<tr><td><code>XDP_REDIRECT</code></td><td>重定向到另一個介面或 AFQQDP 套接字</td></tr>
+<tr><td><code>XDP_ABORTED</code></td><td>出錯路徑- 有追蹤事件放入</td></tr>
+</table>
+<h3 id="xdp-example">3. XDP 包放出示例</h3>
+<p>以下程式從被儲存在 eBPF 地圖中的源碼 IP 中取出所有 UDP 包, 讓用戶空間控制平面在跑取時更新封鎖列表 。</p>
+<pre><code>// xdp_drop_udp.c — Drop UDP from IPs in a BPF map
+#include <linux/bpf.h>
+#include <linux/if_ether.h>
+#include <linux/ip.h>
+#include <linux/udp.h>
+#include <bpf/bpf_helpers.h>
+
+// BPF map: src IP → drop flag (1 = drop)
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 1024);
+    __type(key, __u32);    // source IPv4 address
+    __type(value, __u32);  // 1 = block
+} blocklist SEC(".maps");
+
+SEC("xdp")
+int xdp_drop_udp(struct xdp_md *ctx) {
+    void *data     = (void *)(long)ctx->data;
+    void *data_end = (void *)(long)ctx->data_end;
+
+    // Parse Ethernet header
+    struct ethhdr *eth = data;
+    if ((void *)(eth + 1) > data_end) return XDP_PASS;
+    if (eth->h_proto != __constant_htons(ETH_P_IP)) return XDP_PASS;
+
+    // Parse IPv4 header
+    struct iphdr *ip = (void *)(eth + 1);
+    if ((void *)(ip + 1) > data_end) return XDP_PASS;
+    if (ip->protocol != IPPROTO_UDP) return XDP_PASS;
+
+    // Check blocklist map
+    __u32 src = ip->saddr;
+    __u32 *val = bpf_map_lookup_elem(&blocklist, &src);
+    if (val && *val == 1) return XDP_DROP;
+
+    return XDP_PASS;
+}
+
+char _license[] SEC("license") = "GPL";</code></pre>
+<div class="callout"><strong>有分界檢查是必須的.</strong><code>data_end</code></div>
+<p>載入并附帶到 :</p>
+<pre><code># Compile
+clang -O2 -target bpf -c xdp_drop_udp.c -o xdp_drop_udp.o
+
+# Attach to interface (native XDP)
+ip link set eth0 xdp obj xdp_drop_udp.o sec xdp
+
+# Add an IP to the blocklist via bpftool
+bpftool map update name blocklist key 0x01 0x02 0x03 0x04 value 0x01 0x00 0x00 0x00
+
+# Remove XDP program
+ip link set eth0 xdp off</code></pre>
+<h3 id="af-xdp">4. AFQDP:克能-比帕斯</h3>
+<p><code>AF_XDP</code><code>XDP_REDIRECT</code></p>
+<p>主要元件:</p>
+<ul>
+<li><strong>穆姆</strong></li>
+<li><strong>戒指</strong></li>
+<li><strong>零取出模式</strong></li>
+</ul>
+<p>AFQQDP 在沒有 DPDK 的操作複雜度( 沒有大頁面、 沒有基本用取需要的 CPU 平接) 下, 有自訂的套件處理相當理想 。</p>
+<h3 id="tc-bpf">5.tc BPF:交通分類和滤取</h3>
+<p><code>tc</code><code>clsact</code><code>sk_buff</code></p>
+<pre><code>// tc_mark.c — Mark packets with DSCP EF (46) for VoIP traffic on port 5060
+#include <linux/bpf.h>
+#include <linux/if_ether.h>
+#include <linux/ip.h>
+#include <linux/udp.h>
+#include <bpf/bpf_helpers.h>
+
+SEC("classifier")
+int tc_mark_voip(struct __sk_buff *skb) {
+    void *data     = (void *)(long)skb->data;
+    void *data_end = (void *)(long)skb->data_end;
+
+    struct ethhdr *eth = data;
+    if ((void *)(eth + 1) > data_end) return TC_ACT_OK;
+    if (eth->h_proto != __constant_htons(ETH_P_IP)) return TC_ACT_OK;
+
+    struct iphdr *ip = (void *)(eth + 1);
+    if ((void *)(ip + 1) > data_end) return TC_ACT_OK;
+    if (ip->protocol != IPPROTO_UDP) return TC_ACT_OK;
+
+    struct udphdr *udp = (void *)(ip + 1);
+    if ((void *)(udp + 1) > data_end) return TC_ACT_OK;
+
+    // Mark SIP traffic (port 5060) with DSCP EF (46 = 0xB8 in TOS byte)
+    if (udp->dest == __constant_htons(5060) || udp->source == __constant_htons(5060)) {
+        // DSCP EF = 46, shifted left 2 bits in TOS field = 184 (0xB8)
+        bpf_skb_store_bytes(skb, offsetof(struct iphdr, tos) + sizeof(struct ethhdr),
+                            &((__u8){184}), 1, BPF_F_RECOMPUTE_CSUM);
+    }
+    return TC_ACT_OK;
+}
+
+char _license[] SEC("license") = "GPL";</code></pre>
+<pre><code># Attach tc BPF program
+tc qdisc add dev eth0 clsact
+tc filter add dev eth0 egress bpf da obj tc_mark.o sec classifier</code></pre>
+<h3 id="rate-limiting">6. 以 eBPF 地圖限制速率</h3>
+<p>eBPF地圖能有狀態處理 。 以下樣式執行每源碼相關速率限制 : :</p>
+<pre><code>// Conceptual token bucket per source IP — checks tokens, drops if exceeded
+struct ratelimit_entry {
+    __u64 tokens;        // current token count
+    __u64 last_update;   // nanoseconds timestamp
+};
+
+struct {
+    __uint(type, BPF_MAP_TYPE_LRU_HASH);
+    __uint(max_entries, 65536);
+    __type(key, __u32);                     // source IP
+    __type(value, struct ratelimit_entry);
+} rate_map SEC(".maps");
+
+// In XDP program:
+// 1. bpf_ktime_get_ns() — get current time
+// 2. Lookup entry for src IP
+// 3. Refill tokens: tokens += (elapsed_ns / 1e9) * rate_pps
+// 4. If tokens >= 1: decrement and XDP_PASS
+// 5. Else: XDP_DROP</code></pre>
+<h3 id="introspection">7. bpftool & bpftrace 透視</h3>
+<p>二是活生生的eBPF方案:</p>
+<pre><code># bpftool — inspect loaded programs and maps
+bpftool prog list                         # list all loaded eBPF programs
+bpftool prog show id 42                   # details for program ID 42
+bpftool prog dump xlated id 42            # disassemble to eBPF bytecode
+bpftool prog dump jited id 42            # dump JIT-compiled native code
+bpftool map list                          # list all BPF maps
+bpftool map dump name blocklist           # dump all entries in map "blocklist"
+bpftool map update name blocklist \
+    key 192 168 1 100 value 1 0 0 0       # add entry (network byte order)</code></pre>
+<pre><code># bpftrace — DTrace-style one-liners for kernel tracing
+# Count XDP drops per second
+bpftrace -e 'tracepoint:xdp:xdp_exception { @drops[args->action] = count(); } interval:s:1 { print(@drops); clear(@drops); }'
+
+# Trace tcp_retransmit_skb — show retransmit events with comm name
+bpftrace -e 'kprobe:tcp_retransmit_skb { printf("%s retransmit\n", comm); }'
+
+# Histogram of packet sizes on eth0
+bpftrace -e 'tracepoint:net:netif_receive_skb /args->name == "eth0"/ { @size = hist(args->len); }'</code></pre>
+<h3 id="vs-dpdk">8.相對:eBPF/XDP相對 DPDK相對 RDMA相對</h3>
+<table>
+<tr><th>地貌</th><th>eBPF/XDP</th><th>DPDK (德文)</th><th>(RDMA) (德語).</th></tr>
+<tr><td>C. 核心参与</td><td>最小 (驅動程式中的 XDP)</td><td>無 (完全绕行)</td><td>無 (RDMA NIC)</td></tr>
+<tr><td>記憶模型</td><td>標準 + AF XDP UMEM</td><td>需要大頁</td><td>已登入的回憶區域</td></tr>
+<tr><td>最大通量</td><td>~100 Gbps 本地 XDP</td><td>> 100克/秒</td><td>二百多克( InfiniBand)</td></tr>
+<tr><td>CPU用法</td><td>低 (由事件所驱动)</td><td>高 (大便- 通通芯)</td><td>接近零 (已下載)</td></tr>
+<tr><td>外觀複雜度</td><td>低等- 標準工具</td><td>高 -- -- 有專心的核心,大頁</td><td>高 -- -- 织物管理</td></tr>
+<tr><td>使用大小寫</td><td>DDoS 缓解、 LB、可觀性</td><td>NFV 虛擬路由器</td><td>儲存 (NVMe- oF), HPC MPI</td></tr>
+<tr><td>語言</td><td>有限制 C / 有限制</td><td>C / 粗</td><td>有位數 API (C)</td></tr>
+</table>
+<div class="callout"><strong>指指法:</strong></div>
+</div>
+</div>
+</div>

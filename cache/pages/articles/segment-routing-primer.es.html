@@ -1,0 +1,121 @@
+.. título: Introducción al enrutamiento de segmentos: SR-MPLS y SRv6
+.. slug: cebador de enrutamiento de segmentos
+.. fecha: 2026-04-07 12:00:00 UTC
+.. etiquetas: enrutamiento de segmentos, sr-mpls, srv6, mpls, ingeniería de tráfico, redes
+.. categoría: Artículos
+.. enlace:
+.. descripción: Guía práctica para la arquitectura de enrutamiento de segmentos, pilas de etiquetas SR-MPLS, SID SRv6 y encabezado de enrutamiento de segmentos, ingeniería de tráfico SR-TE y comparación con RSVP-TE.
+.. tipo: texto
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Introducción al enrutamiento de segmentos: SR-MPLS y SRv6</h2>
+<p>Enrutamiento de origen sin estado por flujo: cómo SR reemplaza RSVP-TE, qué hacen los Node-SID y Adj-SID, cómo SRv6 codifica instrucciones en direcciones IPv6 y dónde encaja SR-TE en la ingeniería de tráfico.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="rsvp-problem">1. El problema con RSVP-TE</h3>
+<p>RSVP-TE (Protocolo de reserva de recursos: ingeniería de tráfico,<a href="https://www.rfc-editor.org/rfc/rfc3209" target="_blank">RFC 3209</a>) permitió el control de ruta explícito en redes MPLS pero introdujo una complejidad operativa significativa:</p>
+<ul>
+<li><strong>Estado por flujo:</strong>Cada LSP requiere el estado de cada enrutador a lo largo de la ruta (mensajes RSVP PATH y RESV). En una red con miles de LSP, los enrutadores de tránsito mantienen enormes tablas de estado suave que deben actualizarse continuamente.</li>
+<li><strong>Señalización de cabecera:</strong>El enrutador de entrada (cabecera) señala la ruta a través de RSVP. Cualquier cambio de topología requiere una nueva señalización, lo que genera una sobrecarga de convergencia.</li>
+<li><strong>Escalabilidad:</strong>La cantidad de LSP crece con O(N²) para malla completa y cada LSP consume entradas LFIB en cada enrutador de tránsito.</li>
+<li><strong>Complejidad del redireccionamiento rápido:</strong>RSVP-FRR (RFC 4090) protege a los LSP con desvíos precalculados o túneles de derivación de instalaciones, una característica que funciona pero agrega otra capa de estado.</li>
+</ul>
+<p>Enrutamiento de segmentos (<a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>) elimina por completo el estado por flujo en los nodos de tránsito. El enrutador de origen codifica toda la ruta de reenvío como una lista ordenada de<em>segmentos</em>en el propio encabezado del paquete. Los enrutadores de tránsito procesan solo el segmento activo y no necesitan el estado LSP.</p>
+<h3 id="sr-architecture">2. Arquitectura SR (RFC 8402)</h3>
+<p>A <em>segmento</em>es una instrucción que le indica al enrutador cómo reenviar el paquete; podría significar "ir a este nodo", "salir en esta adyacencia específica" o "aplicar esta búsqueda de VPN". Los segmentos se identifican mediante identificadores de segmento (SID). Una lista ordenada de SID es la<em>lista de segmentos</em>(o lista SID). El segmento activo se procesa en cada salto; cuando se completa el procesamiento, el segmento se elimina y el siguiente se activa.</p>
+<p>Existen dos instancias del plano de datos:</p>
+<ul>
+<li><strong>SR-MPLS</strong>: Los SID son etiquetas MPLS. La lista de segmentos es una pila de etiquetas. Compatible con versiones anteriores del hardware MPLS existente.</li>
+<li><strong>SRv6</strong>: Los SID son direcciones IPv6 de 128 bits. La lista de segmentos se incluye en el encabezado de enrutamiento de segmento (SRH, encabezado de extensión IPv6). IPv6 nativo; no se requiere MPLS.</li>
+</ul>
+<h3 id="sr-mpls">3. SR-MPLS: Node-SID, Adj-SID y SRGB</h3>
+<p>SR-MPLS (<a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>) define dos tipos de SID fundamentales, anunciados por IS-IS (<a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>) o OSPF (<a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>) como extensiones TLV:</p>
+<table>
+<tr><th>Tipo de ID</th><th>Alcance</th><th>Estabilidad</th><th>Significado</th></tr>
+<tr><td><strong>Nodo-SID</strong></td><td>Global (SRGB)</td><td>Persistente</td><td>"Entregue a este nodo utilizando la ruta IGP más corta". Cada enrutador tiene un Nodo-SID por loopback/ID de enrutador. Todos los enrutadores del dominio SR deben programar esta etiqueta.</td></tr>
+<tr><td><strong>Adyacencia-SID</strong>(Adj-SID)</td><td>Local (SRLB o dinámico)</td><td>Efímero (por sesión)</td><td>"Reenvíe esta interfaz específica a este vecino específico". Se utiliza para forzar un paquete a un enlace particular independientemente de la ruta más corta.</td></tr>
+<tr><td><strong>Anycast-SID</strong></td><td>Global</td><td>Persistente</td><td>Compartido por un conjunto de nodos (por ejemplo, un grupo anycast de reflectores de ruta o PoP de centro de datos). Los paquetes se entregan al miembro más cercano.</td></tr>
+</table>
+<p>El<strong>SRGB</strong>(Bloque global de enrutamiento de segmentos) es el rango de etiquetas reservado para SID de importancia global. El valor predeterminado común es 16000–23999 (Cisco, Juniper), aunque es configurable. Los SID de nodo están codificados como<em>valores de índice</em>(por ejemplo, índice 100) y se resuelve en una etiqueta agregando el índice a la base SRGB (por ejemplo, 16000 + 100 = etiqueta 16100). Todos los enrutadores deben usar el mismo SRGB para que los SID globales sean consistentes; los SGRB que no coinciden entre proveedores o configuraciones causan etiquetado incorrecto.</p>
+<div class="callout warn">
+<strong>Los Adj-SID son locales y no son estables tras reinicios o cambios de enlace.</strong>Nunca utilice un Adj-SID en una política SR estática ni lo persista en scripts operativos. Utilice Node-SID para rutas estables y Adj-SID solo dentro de rutas SR-TE calculadas dinámicamente donde el controlador rastrea los valores actuales.</div>
+<p><strong>Ejemplo de pila de etiquetas SR-MPLS</strong>— enviar tráfico de R1 a R5 a través de R3 (punto de ruta explícito), evitando la ruta directa R1→R5:</p>
+<pre>Ingress R1 pushes: [Node-SID(R3)] [Node-SID(R5)]
+  R1→R2: outer label = SID(R3), inner = SID(R5)
+  R2→R3: pops SID(R3) (PHP or explicit-null)
+  R3 sees top label = SID(R5); forwards on shortest path to R5
+  R5 pops SID(R5); delivers to local application</pre>
+<h3 id="srv6">4. SRv6: SID como direcciones IPv6</h3>
+<p>SRv6 (<a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>) codifica los SID como direcciones IPv6 de 128 bits estructuradas como:</p>
+<pre>| Locator (e.g., /48) | Function (operator-defined, typically 16 bits) | Argument (remaining bits) |</pre>
+<ul>
+<li><strong>Locador</strong>: Prefijo IPv6 enrutable asignado al nodo. Los enrutadores de tránsito enrutan normalmente hacia este prefijo. El localizador está anunciado en la IGP.</li>
+<li><strong>Función</strong>: Identifica la operación específica que se realizará en el punto final SID. Ejemplos: End (reenviar al siguiente SID), End.X (reenviar adyacencia específica), End.DT4 (descap y búsqueda de tablas IPv4, utilizado para VPN IPv4), End.DX2 (decap y conexión cruzada L2).</li>
+<li><strong>Argumento</strong>: Contexto adicional opcional para la función (por ejemplo, un ID de flujo para entropía).</li>
+</ul>
+<p>La lista de segmentos se lleva en el<strong>SSR</strong>(Encabezado de enrutamiento de segmento,<a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>): un encabezado de extensión IPv6 con encabezado siguiente = 43 (encabezado de enrutamiento), tipo de enrutamiento = 4. El SRH contiene:</p>
+<ul>
+<li>Segmento izquierdo (SL): índice en la lista de segmentos que apunta al SID activo</li>
+<li>Etiqueta: sugerencia de clasificación de flujo</li>
+<li>Lista de segmentos[0..n]: los SID ordenados (el último SID es el destino)</li>
+</ul>
+<p>En cada nodo compatible con SR, si el destino IPv6 coincide con un SID local, el nodo ejecuta la función del SID, disminuye el segmento izquierdo y copia la lista de segmentos [segmento izquierdo] en el DA IPv6 antes de reenviar.</p>
+<h3 id="sr-te">5. Ingeniería de Tráfico con SR-TE</h3>
+<p>SR-TE (<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>— Arquitectura de políticas SR) reemplaza los LSP RSVP-TE con<em>Políticas de RS</em>, cada uno definido por:</p>
+<ul>
+<li><strong>cabecera</strong>: El nodo de entrada que crea una instancia de la política.</li>
+<li><strong>Color</strong>: Un identificador de 32 bits utilizado para asociar el tráfico (a través de la comunidad extendida BGP Color) con la política.</li>
+<li><strong>Punto final</strong>: El nodo de destino</li>
+<li>Uno o más<strong>caminos candidatos</strong>, cada uno con una lista de segmentos ponderados</li>
+</ul>
+<p>Las rutas candidatas son calculadas por la cabecera (usando CSPF/PCE local) o distribuidas por un SR-PCE/controlador centralizado a través de PCEP (<a href="https://www.rfc-editor.org/rfc/rfc5440" target="_blank">RFC 5440</a>) o Política BGP SR (consulte<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>§8). Esto elimina por completo el plano de señalización RSVP y al mismo tiempo preserva el control explícito de la ruta.</p>
+<p><strong>Siguiente salto bajo demanda (ODN)</strong>es una característica SR-TE donde la cabecera crea automáticamente una instancia de una política SR cuando llega una ruta BGP con una comunidad de color específica, sin aprovisionamiento previo, lo que permite la dirección automatizada del tráfico para VPN y prefijos CDN.</p>
+<h3 id="comparison">6. SR-MPLS frente a SRv6 frente a RSVP-TE</h3>
+<table>
+<tr><th></th><th>SR-MPLS</th><th>SRv6</th><th>Confirmar asistencia-TE</th></tr>
+<tr><td>Plano de datos</td><td>Pila de etiquetas MPLS</td><td>Encabezado de extensión IPv6 + SRH</td><td>Pila de etiquetas MPLS</td></tr>
+<tr><td>Estado por flujo en tránsito</td><td>Ninguno</td><td>Ninguno</td><td>Sí (estado suave de confirmación de asistencia)</td></tr>
+<tr><td>Protocolo de señalización</td><td>Extensiones IGP (IS-IS/OSPF)</td><td>extensiones IGP</td><td>RSVP-TE (RUTA/RESV)</td></tr>
+<tr><td>Compatibilidad de hardware</td><td>Cualquier hardware MPLS</td><td>Requiere ASIC compatible con SRv6</td><td>Cualquier hardware MPLS</td></tr>
+<tr><td>Gastos generales por paquete</td><td>4 B por etiqueta</td><td>8 + 16n B (SRH con n SID)</td><td>0 (la etiqueta MPLS ya está en la pila)</td></tr>
+<tr><td>Soporte VPN</td><td>A través de etiquetas MPLS VPN</td><td>Funciones SID finales DT4/DT6/DX2</td><td>A través de etiquetas MPLS VPN</td></tr>
+<tr><td>Redireccionamiento rápido</td><td>TI-LFA (independiente de la topología, sin configuración previa)</td><td>TI-LFA</td><td>RSVP-FRR (bypass preaprovisionado)</td></tr>
+<tr><td>Madurez de implementación</td><td>Generalizado en SP/DC</td><td>Creciente; El soporte ASIC aún está madurando</td><td>Maduro pero en declive</td></tr>
+</table>
+<h3 id="references">Referencias</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>— Arquitectura de enrutamiento de segmentos</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>— Enrutamiento de segmentos con el plano de datos MPLS</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>— Extensiones OSPF para enrutamiento de segmentos</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>— Extensiones IS-IS para enrutamiento de segmentos</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8669" target="_blank">RFC 8669</a>— Extensiones SID de prefijo de enrutamiento de segmentos para BGP</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>— Encabezado de enrutamiento de segmento IPv6 (SRH)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>— Programación de red de enrutamiento de segmentos sobre IPv6 (SRv6)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9252" target="_blank">RFC 9252</a>— Servicios de superposición de BGP basados ​​en enrutamiento de segmentos sobre IPv6 (SRv6)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>— Arquitectura de política de enrutamiento de segmentos</li>
+<li><a href="https://datatracker.ietf.org/wg/spring/documents/" target="_blank">Grupo de trabajo de PRIMAVERA del IETF</a>— Enrutamiento de paquetes de origen en Networking (borradores SR activos)</li>
+</ul>
+</div>
+</div>
+</div>

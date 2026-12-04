@@ -1,0 +1,34 @@
+{
+  "num": 215,
+  "title": "NCP, ICP, and TELNET:",
+  "authors": [
+    "A. McKenzie",
+    "P Implementation"
+  ],
+  "date": "August 1971",
+  "status": "UNKNOWN",
+  "category": "Unknown",
+  "summary": "Purpose and Motivation: This RFC documents the implementation choices and deviations from standard protocols in the Terminal IMP system, which provides network access for up to 64 terminals. The primary motivation is to describe how resource constraints—especially limited memory (8K 16-bit words)—influenced design decisions, particularly in the implementation of NCP, ICP, and TELNET protocols. The Terminal IMP prioritizes terminal access over network service, leading to simplified or omitted features such as server-side ICP support and full buffering.\n\nKey Concepts: The Terminal IMP operates under severe storage limitations, necessitating minimal buffering and direct socket assignment based on terminal hardware address. It implements only core protocols (NCP, ICP, TELNET) and intentionally deviates from protocol guarantees for ECO responses, RFC handling, and CLS timing to conserve memory. The system uses a 'no buffering' policy, leading to non-deterministic behavior in response to control messages.\n\nTechnical Details: The Terminal IMP does not guarantee ERP responses to ECO commands unless both a free buffer and an unblocked control link exist. It handles unsolicited RFCs with the same criteria, either issuing CLS or discarding them. CLS responses are not waited for indefinitely—after 30–60 seconds, connections are forgotten. Socket numbers are assigned based on physical terminal address (high 16 bits for device, low bits for gender). The system uses a 'Listen' mode during ICP rather than 'Init' to avoid deadlocks. RST handling is rate-limited, with only one RRP sent per burst.\n\nUpdates or Improvements: The RFC acknowledges that some deviations will be corrected in the future, and future implementations may include data transfer protocols like infinite bit stream and transparent mode. The author expresses interest in reducing socket number length to 16 bits.\n\nPractical Implications: The design sacrifices protocol compliance for practicality under tight memory constraints. This leads to a high likelihood of successful operation (>99%) in normal conditions, but risks terminal hang if foreign hosts fail to respond to CLS. The system is optimized for user terminal access rather than full network service, making it suitable for its intended role but limiting interoperability in strict protocol environments.",
+  "abstract": "Purpose and Motivation: This RFC documents the implementation choices and deviations from standard protocols in the Terminal IMP system, which provides network access for up to 64 terminals. The primary motivation is to describe how resource constraints—especially limited memory (8K 16-bit words)—in...",
+  "keywords": [
+    "Terminal IMP",
+    "NCP",
+    "ICP",
+    "TELNET",
+    "protocol implementation",
+    "memory constraints",
+    "socket assignment",
+    "ECO",
+    "RFC",
+    "CLS",
+    "RST",
+    "buffering",
+    "deviations from protocol"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC215",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

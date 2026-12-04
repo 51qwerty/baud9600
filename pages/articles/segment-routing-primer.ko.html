@@ -1,0 +1,123 @@
+
+
+.. 제목: 세그먼트 라우팅 입문서 — SR-MPLS 및 SRv6
+.. 슬러그: 세그먼트 라우팅 프라이머
+.. 날짜: 2026-04-07 12:00:00 UTC
+.. 태그: 세그먼트 라우팅, sr-mpls, srv6, mpls, 트래픽 엔지니어링, 네트워킹
+.. 카테고리: 기사
+.. 링크:
+.. 설명: 세그먼트 라우팅 아키텍처, SR-MPLS 레이블 스택, SRv6 SID 및 세그먼트 라우팅 헤더, SR-TE 트래픽 엔지니어링 및 RSVP-TE와의 비교에 대한 실용 가이드입니다.
+.. 유형: 텍스트
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>세그먼트 라우팅 입문서 — SR-MPLS 및 SRv6</h2>
+<p>흐름별 상태가 없는 소스 라우팅: SR이 RSVP-TE를 대체하는 방법, Node-SID 및 Adj-SID가 수행하는 작업, SRv6가 IPv6 주소에서 명령을 인코딩하는 방법, SR-TE가 트래픽 엔지니어링에 적합한 위치.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="rsvp-problem">1. RSVP-TE의 문제점</h3>
+<p>RSVP-TE(자원 예약 프로토콜 - 트래픽 엔지니어링,<a href="https://www.rfc-editor.org/rfc/rfc3209" target="_blank">RFC 3209</a>)는 MPLS 네트워크에서 명시적인 경로 제어를 활성화했지만 상당한 운영 복잡성을 초래했습니다.</p>
+<ul>
+<li><strong>흐름별 상태:</strong>모든 LSP에는 경로에 있는 모든 라우터의 상태가 필요합니다(RSVP PATH 및 RESV 메시지). 수천 개의 LSP가 있는 네트워크에서 전송 라우터는 지속적으로 새로 고쳐야 하는 거대한 소프트 상태 테이블을 유지 관리합니다.</li>
+<li><strong>헤드엔드 신호:</strong>수신(헤드엔드) 라우터는 RSVP를 통해 경로에 신호를 보냅니다. 토폴로지를 변경하려면 재신호가 필요하므로 수렴 오버헤드가 발생합니다.</li>
+<li><strong>확장성:</strong>풀 메시의 경우 LSP 수가 O(N²)로 증가하고 각 LSP는 모든 전송 라우터에서 LFIB 항목을 사용합니다.</li>
+<li><strong>빠른 경로 변경 복잡성:</strong>RSVP-FRR(RFC 4090)은 사전 계산된 우회 또는 시설 우회 터널을 통해 LSP를 보호합니다. 이 기능은 작동하지만 또 다른 상태 계층을 추가합니다.</li>
+</ul>
+<p>세그먼트 라우팅(<a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>)은 전송 노드에서 흐름별 상태를 완전히 제거합니다. 소스 라우터는 전체 전달 경로를 순서가 지정된 목록으로 인코딩합니다.<em>세그먼트</em>패킷 헤더 자체에 있습니다. 전송 라우터는 활성 세그먼트만 처리하며 LSP 상태는 필요하지 않습니다.</p>
+<h3 id="sr-architecture">2. SR 아키텍처(RFC 8402)</h3>
+<p>A <em>분절</em>는 라우터에 패킷 전달 방법을 알려주는 명령입니다. "이 노드로 이동", "이 특정 인접 항목에서 종료" 또는 "이 VPN 조회 적용"을 의미할 수 있습니다. 세그먼트는 SID(세그먼트 식별자)로 식별됩니다. 순서가 지정된 SID 목록은 다음과 같습니다.<em>세그먼트 목록</em>(또는 SID 목록). 활성 세그먼트는 각 홉에서 처리됩니다. 처리가 완료되면 세그먼트가 제거되고 다음 세그먼트가 활성화됩니다.</p>
+<p>두 가지 데이터 영역 인스턴스화가 존재합니다.</p>
+<ul>
+<li><strong>SR-MPLS</strong>: SID는 MPLS 레이블입니다. 세그먼트 목록은 레이블 스택입니다. 기존 MPLS 하드웨어와 역호환됩니다.</li>
+<li><strong>SRv6</strong>: SID는 128비트 IPv6 주소입니다. 세그먼트 목록은 세그먼트 라우팅 헤더(SRH, IPv6 확장 헤더)에 포함됩니다. IPv6 기반; MPLS가 필요하지 않습니다.</li>
+</ul>
+<h3 id="sr-mpls">3. SR-MPLS: Node-SID, Adj-SID 및 SRGB</h3>
+<p>SR-MPLS(<a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>)는 IS-IS에서 광고하는 두 가지 기본 SID 유형을 정의합니다(<a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>) 또는 OSPF(<a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>) TLV 확장으로:</p>
+<table>
+<tr><th>SID 유형</th><th>범위</th><th>안정</th><th>의미</th></tr>
+<tr><td><strong>노드-SID</strong></td><td>글로벌(SRGB)</td><td>지속성 있는</td><td>"가장 짧은 IGP 경로를 사용하여 이 노드에 전달합니다." 각 라우터에는 루프백/라우터 ID당 하나의 Node-SID가 있습니다. SR 도메인의 모든 라우터는 이 레이블을 프로그래밍해야 합니다.</td></tr>
+<tr><td><strong>인접성-SID</strong>(조정-SID)</td><td>로컬(SRLB 또는 동적)</td><td>임시(세션별)</td><td>"이 특정 인터페이스를 이 특정 이웃으로 전달합니다." 최단 경로에 관계없이 특정 링크로 패킷을 강제로 보내는 데 사용됩니다.</td></tr>
+<tr><td><strong>애니캐스트-SID</strong></td><td>글로벌</td><td>지속성 있는</td><td>노드 집합(예: 경로 리플렉터 또는 데이터 센터 PoP의 애니캐스트 그룹)에서 공유됩니다. 패킷은 가장 가까운 구성원에게 전달됩니다.</td></tr>
+</table>
+<p>그만큼<strong>SRGB</strong>(세그먼트 라우팅 글로벌 블록)은 전 세계적으로 중요한 SID를 위해 예약된 레이블 범위입니다. 일반적인 기본값은 16000–23999(Cisco, Juniper)이지만 구성 가능합니다. Node-SID는 다음과 같이 인코딩됩니다.<em>인덱스 값</em>(예: 인덱스 100) SRGB 기반에 인덱스를 추가하여 레이블로 확인됩니다(예: 16000 + 100 = 레이블 16100). 글로벌 SID가 일관되게 유지되도록 모든 라우터는 동일한 SRGB를 사용해야 합니다. 공급업체 또는 구성 간에 SGRB가 일치하지 않으면 레이블이 잘못 지정될 수 있습니다.</p>
+<div class="callout warn">
+<strong>Adj-SID는 로컬이며 재부팅이나 링크 플랩에서 안정적이지 않습니다.</strong>정적 SR 정책에서 Adj-SID를 사용하거나 운영 스크립트에 유지하지 마십시오. 안정적인 경로에는 Node-SID를 사용하고 컨트롤러가 현재 값을 추적하는 동적으로 계산된 SR-TE 경로 내에서만 Adj-SID를 사용하세요.</div>
+<p><strong>SR-MPLS 라벨 스택 예시</strong>— 직접 R1→R5 경로를 피하면서 R3(명시적 웨이포인트)을 통해 R1에서 R5로 트래픽을 전송합니다.</p>
+<pre>Ingress R1 pushes: [Node-SID(R3)] [Node-SID(R5)]
+  R1→R2: outer label = SID(R3), inner = SID(R5)
+  R2→R3: pops SID(R3) (PHP or explicit-null)
+  R3 sees top label = SID(R5); forwards on shortest path to R5
+  R5 pops SID(R5); delivers to local application</pre>
+<h3 id="srv6">4. SRv6: IPv6 주소로서의 SID</h3>
+<p>SRv6(<a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>)는 SID를 다음과 같이 구성된 128비트 IPv6 주소로 인코딩합니다.</p>
+<pre>| Locator (e.g., /48) | Function (operator-defined, typically 16 bits) | Argument (remaining bits) |</pre>
+<ul>
+<li><strong>광구 경계 설정자</strong>: 노드에 할당된 라우팅 가능한 IPv6 접두사입니다. 전송 라우터는 일반적으로 이 접두사를 향해 라우팅됩니다. 로케이터는 IGP에 공지됩니다.</li>
+<li><strong>기능</strong>: SID 끝점에서 수행할 특정 작업을 식별합니다. 예: End(다음 SID로 전달), End.X(특정 인접성 전달), End.DT4(디캡 및 IPv4 테이블 조회 - IPv4 VPN에 사용됨), End.DX2(디캡 및 L2 교차 연결).</li>
+<li><strong>논쟁</strong>: 함수에 대한 선택적 추가 컨텍스트(예: 엔트로피의 흐름 ID)입니다.</li>
+</ul>
+<p>세그먼트 목록은<strong>SRH</strong>(세그먼트 라우팅 헤더,<a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>) — 다음 헤더 = 43(라우팅 헤더), 라우팅 유형 = 4인 IPv6 확장 헤더. SRH에는 다음이 포함됩니다.</p>
+<ul>
+<li>Segment Left (SL): 활성 SID를 가리키는 세그먼트 목록의 색인</li>
+<li>태그: 흐름 분류 힌트</li>
+<li>Segment List[0..n]: 순서가 지정된 SID(마지막 SID가 대상)</li>
+</ul>
+<p>각 SR 인식 노드에서 IPv6 대상이 로컬 SID와 일치하면 노드는 SID의 기능을 실행하고 Segment Left를 감소시키고 전달하기 전에 Segment List[Segment Left]를 IPv6 DA에 복사합니다.</p>
+<h3 id="sr-te">5. SR-TE를 이용한 교통공학</h3>
+<p>SR-TE(<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>— SR 정책 아키텍처)는 RSVP-TE LSP를 다음으로 대체합니다.<em>SR 정책</em>, 각각은 다음과 같이 정의됩니다.</p>
+<ul>
+<li><strong>헤드엔드</strong>: 정책을 인스턴스화하는 수신 노드</li>
+<li><strong>색상</strong>: 트래픽(BGP 색상 확장 커뮤니티를 통해)을 정책과 연결하는 데 사용되는 32비트 식별자입니다.</li>
+<li><strong>엔드포인트</strong>: 대상 노드</li>
+<li>하나 이상<strong>후보 경로</strong>, 각각 가중치가 적용된 세그먼트 목록 포함</li>
+</ul>
+<p>후보 경로는 헤드엔드(로컬 CSPF/PCE 사용)에 의해 계산되거나 PCEP를 통해 중앙 집중식 SR-PCE/컨트롤러에 의해 배포됩니다(<a href="https://www.rfc-editor.org/rfc/rfc5440" target="_blank">RFC 5440</a>) 또는 BGP SR 정책(참조<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>§8). 이는 명시적인 경로 제어를 유지하면서 RSVP 신호 평면을 완전히 제거합니다.</p>
+<p><strong>온디맨드 다음 홉(ODN)</strong>BGP 경로가 특정 색상 커뮤니티와 함께 ​​도착할 때 사전 프로비저닝 없이 헤드엔드가 자동으로 SR 정책을 인스턴스화하는 SR-TE 기능으로, VPN 및 CDN 접두사에 대한 자동화된 트래픽 조정을 활성화합니다.</p>
+<h3 id="comparison">6. SR-MPLS 대 SRv6 대 RSVP-TE</h3>
+<table>
+<tr><th></th><th>SR-MPLS</th><th>SRv6</th><th>RSVP-TE</th></tr>
+<tr><td>데이터 플레인</td><td>MPLS 라벨 스택</td><td>IPv6 + SRH 확장 헤더</td><td>MPLS 라벨 스택</td></tr>
+<tr><td>전송 시 흐름별 상태</td><td>없음</td><td>없음</td><td>예(RSVP 소프트 상태)</td></tr>
+<tr><td>신호 프로토콜</td><td>IGP(IS-IS/OSPF) 확장</td><td>IGP 확장</td><td>RSVP-TE(경로/RESV)</td></tr>
+<tr><td>하드웨어 호환성</td><td>모든 MPLS HW</td><td>SRv6 지원 ASIC 필요</td><td>모든 MPLS HW</td></tr>
+<tr><td>패킷당 오버헤드</td><td>라벨당 4B</td><td>8 + 16n B(n SID가 있는 SRH)</td><td>0(MPLS 레이블이 이미 스택에 있음)</td></tr>
+<tr><td>VPN 지원</td><td>MPLS VPN 레이블을 통해</td><td>End.DT4/DT6/DX2 SID 기능</td><td>MPLS VPN 레이블을 통해</td></tr>
+<tr><td>빠른 경로 재지정</td><td>TI-LFA(토폴로지 독립적, 사전 구성 없음)</td><td>TI-LFA</td><td>RSVP-FRR(사전 프로비저닝된 우회)</td></tr>
+<tr><td>배포 성숙도</td><td>SP/DC에 널리 보급됨</td><td>성장; ASIC 지원은 여전히 ​​성숙 중</td><td>성숙했지만 쇠퇴하고 있음</td></tr>
+</table>
+<h3 id="references">참고자료</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>— 세그먼트 라우팅 아키텍처</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>— MPLS 데이터 플레인을 사용한 세그먼트 라우팅</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>— 세그먼트 라우팅을 위한 OSPF 확장</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>— 세그먼트 라우팅을 위한 IS-IS 확장</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8669" target="_blank">RFC 8669</a>— BGP용 세그먼트 라우팅 접두사 SID 확장</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>— IPv6 세그먼트 라우팅 헤더(SRH)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>— IPv6(SRv6) 네트워크 프로그래밍을 통한 세그먼트 라우팅</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9252" target="_blank">RFC 9252</a>— IPv6(SRv6)을 통한 세그먼트 라우팅 기반 BGP 오버레이 서비스</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>— 세그먼트 라우팅 정책 아키텍처</li>
+<li><a href="https://datatracker.ietf.org/wg/spring/documents/" target="_blank">IETF SPRING 워킹 그룹</a>— NetworkinG의 소스 패킷 라우팅(활성 SR 초안)</li>
+</ul>
+</div>
+</div>
+</div>

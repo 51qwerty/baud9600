@@ -1,0 +1,59 @@
+<h3>Cấu hình chi tiết</h3>
+<p>Xin lưu ý, cấu hình sau giả định rằng các hệ thống đã được cấu hình theo tài liệu triển khai của nhà cung cấp.</p>
+<h4>Cisco IOS Switch: Máy chủ DHCP</h4>
+<div class="code"><pre class="code literal-block">configure<span class="w"> </span>terminal
+
+ipv6<span class="w"> </span>dhcp<span class="w"> </span>pool<span class="w"> </span><span class="o">[</span>pool<span class="w"> </span>name<span class="o">]</span>
+
+address<span class="w"> </span>prefix<span class="w"> </span><span class="o">[</span>IPv6-prefix<span class="o">]</span><span class="w"> </span>lifetime<span class="w"> </span><span class="o">[</span>TTL<span class="w"> </span><span class="k">in</span><span class="w"> </span>seconds<span class="w"> </span><span class="m">5</span><span class="w"> </span>to<span class="w"> </span><span class="m">4294967295</span><span class="w"> </span>OR<span class="w"> </span>infinite<span class="o">]</span>
+
+link-address<span class="w"> </span><span class="o">[</span>IPv6-prefix<span class="o">]</span>
+
+vendor-specific<span class="w"> </span><span class="o">[</span>Vendor<span class="w"> </span>ID<span class="o">]</span>
+
+suboption<span class="w"> </span><span class="o">[</span>number<span class="w"> </span><span class="m">1</span>-65535<span class="o">]</span><span class="w"> </span><span class="o">[</span>IPv6<span class="w"> </span>Address<span class="w"> </span>or<span class="w"> </span>ASCII<span class="w"> </span>text<span class="w"> </span>or<span class="w"> </span>HEX<span class="w"> </span>string<span class="w"> </span>*dependant<span class="w"> </span>on<span class="w"> </span>option<span class="w"> </span>used*<span class="o">]</span>
+
+<span class="w">  </span>*<span class="w"> </span>For<span class="w"> </span>option<span class="w"> </span><span class="m">52</span>
+<span class="w">  </span>*<span class="w"> </span>suboption<span class="w"> </span><span class="m">52</span><span class="w"> </span><span class="o">[</span>array<span class="w"> </span>of<span class="w"> </span>IPv6<span class="w"> </span>Controller<span class="w"> </span>Addresses<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>or<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+
+end
+</pre></div>
+
+<p>Cấu hình trên giả định rằng một giao diện đã được cấu hình để trả lời các yêu cầu DHCP.</p>
+<h4>Windows Server 2008 - 2012: Máy chủ DHCP</h4>
+<p>Mở DHCP Manager</p>
+<p>Nhấp chuột phải vào IPv6</p>
+<p>Chọn "Set Predefined Options"</p>
+<p>Trong "Options Class" chọn "DHCP Standard Options" và nhấp vào "Add"</p>
+<p>Trong cửa sổ "Option Type"</p>
+<ul>
+<li>Nhập Tên cho Option mới (ví dụ: capwap-ac-v6)</li>
+<li>Đặt Kiểu Dữ liệu thành "IPv6 Address"</li>
+<li>Nhập Mã "52"</li>
+<li>nhấp vào "OK" và "OK"</li>
+</ul>
+<p>Để gán option mới cho một phạm vi (scope)</p>
+<ul>
+<li>Mở rộng IPv6 Scope</li>
+<li>Nhấp chuột phải vào "Scope Options"</li>
+<li>Chọn "Configure Options"<ul>
+<li>Trong cửa sổ Scope Options</li>
+<li>Danh sách Tùy chọn có sẵn - chọn tùy chọn "00052 capwap-ac-v6"</li>
+<li>Trong trường "New IPv6 address" nhập các Địa chỉ IPv6 MGMT cho các bộ điều khiển chính, phụ, thứ ba.</li>
+<li>Nhấp vào Add</li>
+</ul>
+</li>
+</ul>
+<h4>Linux ISC (nhà sản xuất BIND) Máy chủ DHCP</h4>
+<p>Mở "dhcpd6.conf</p>
+<p>định nghĩa option mới</p>
+<div class="code"><pre class="code literal-block">option<span class="w"> </span>dhcp6.capwap-ac-v6<span class="w"> </span>code<span class="w"> </span><span class="nv">52</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span>Controller<span class="w"> </span>IPv6<span class="w"> </span>Addresses<span class="w"> </span><span class="k">in</span><span class="w"> </span>an<span class="w"> </span>array<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>and<span class="w"> </span>line<span class="w"> </span>terminated<span class="w"> </span>by<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+</pre></div>
+
+<p>Xác định Scope IPv6</p>
+<div class="code"><pre class="code literal-block">option<span class="w"> </span>dhcp6.capwap-ac-v6<span class="w"> </span>code<span class="w"> </span><span class="nv">52</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span>Controller<span class="w"> </span>IPv6<span class="w"> </span>Addresses<span class="w"> </span><span class="k">in</span><span class="w"> </span>an<span class="w"> </span>array<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>and<span class="w"> </span>line<span class="w"> </span>terminated<span class="w"> </span>by<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+</pre></div>
+
+<p>Khởi động lại Dịch vụ DHCPv6</p>
+<p>```sh
+service isc-dhcp-server6 restart</p>

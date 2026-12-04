@@ -1,0 +1,35 @@
+{
+  "num": 6976,
+  "title": "Framework for Loop-Free Convergence",
+  "authors": [
+    "M. Shand",
+    "S. Bryant",
+    "S. Previdi",
+    "C. Filsfils",
+    "P. Francois",
+    "A Networks",
+    "O. Bonaventure"
+  ],
+  "date": "July 2013",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation: This document presents a framework for achieving loop-free convergence in link-state routing protocols by using an Ordered Forwarding Information Base (oFIB) approach. It addresses transient routing loops that occur during topology changes such as link or node failures, metric adjustments, or controlled restarts. The goal is to ensure that routers update their forwarding tables in a coordinated, ordered manner to prevent forwarding loops.\n\nKey Concepts: The core idea is to assign a 'rank' to each router based on its position in the network topology relative to the change. This rank determines the sequence in which routers update their FIBs. The mechanism applies to non-urgent events (e.g., planned shutdowns, metric changes) and can be combined with fast reroute (FRR) to handle sudden failures by treating them as non-urgent changes. The oFIB state machine manages the convergence process across routers.\n\nTechnical Details: Routers compute their update rank using a distributed algorithm based on the direction of the topology change (e.g., link down vs. link up). For link down or router down events, routers with higher rank (closer to the failure) delay FIB updates. For link up or router up events, the order is reversed. Completion messages are introduced to accelerate convergence by allowing routers to proceed once dependencies are satisfied. The oFIB state machine defines five states: OFIB_STABLE, OFIB_HOLDING_DOWN, OFIB_HOLDING_UP, OFIB_ONGOING, and OFIB_ABANDONED.\n\nUpdates or Improvements: The framework improves upon traditional convergence by eliminating transient loops without requiring changes to the underlying routing protocol. It introduces a scalable, distributed mechanism for FIB update ordering. The use of completion messages reduces convergence time compared to relying solely on timers. The document also discusses fallback to conventional convergence if delays become excessive.\n\nPractical Implications: This approach enables faster, more stable network recovery during topology changes, reducing packet loss and service disruption. It is particularly useful in large-scale networks where loop formation during convergence can cause significant performance degradation. While not a protocol specification, it provides a foundation for future standardized implementations and informs design choices in routing software.",
+  "abstract": "Purpose and Motivation: This document presents a framework for achieving loop-free convergence in link-state routing protocols by using an Ordered Forwarding Information Base (oFIB) approach. It addresses transient routing loops that occur during topology changes such as link or node failures, metri...",
+  "keywords": [
+    "loop-free convergence",
+    "forwarding information base",
+    "oFIB",
+    "link-state routing",
+    "topology change",
+    "FIB update ordering",
+    "fast reroute",
+    "convergence delay",
+    "network stability"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC6976",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

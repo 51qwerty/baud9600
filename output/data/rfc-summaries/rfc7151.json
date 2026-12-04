@@ -1,0 +1,35 @@
+{
+  "num": 7151,
+  "title": "The File Transfer Protocol, as defined in RFC 959, does not provide a way for FTP clients and servers to differentiate between multiple DNS names that are registered for a single IP address. This document defines a new FTP command that provides a mechanism for FTP clients and servers to identify individual virtual hosts on an FTP server.",
+  "authors": [
+    "P. Hethmon",
+    "Hethmon Brothers",
+    "R. McMurray",
+    "Microsoft Corporation"
+  ],
+  "date": "March 2014",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document introduces a new FTP command, HOST, to enable FTP clients and servers to distinguish between multiple virtual hosts sharing a single IP address. The motivation stems from the limitations of RFC 959, which does not support differentiation based on DNS names, thereby preventing individual virtual hosts from having unique file systems or authentication mechanisms. The HOST command addresses this by allowing clients to specify the target virtual host during an FTP session, similar to how HTTP/1.1 uses the Host header field.\n\nKey Concepts: The HOST command enables virtual host identification in FTP by allowing clients to declare the intended virtual host after connection. It operates within the FTP control connection and must be issued before authentication. The command supports both explicit virtual host identification and integration with existing FTP state transitions, including handling of the REIN command and user-PI semantics. The server uses the HOST value to route the session to the appropriate virtual host’s file system and authentication context.\n\nTechnical Details: The HOST command syntax is defined using ABNF, with the hostname expressed as a string of visible characters and whitespace. The command must be sent before user credentials are transmitted. Servers must respond with appropriate status codes for valid and invalid host names. The FEAT command is extended to indicate support for the HOST command. The document specifies state transitions and error handling, including cases where HOST is used after authentication or in invalid contexts. The command is designed to be backward compatible and integrates with existing FTP state machines.\n\nUpdates or Improvements: This document updates RFC 959 by introducing a new command (HOST) that enhances FTP's ability to support virtual hosting. It improves protocol flexibility, enabling multiple virtual hosts on a single IP address with distinct file systems and security policies. It also aligns FTP with modern web protocols like HTTP/1.1, which already support host-based routing.\n\nPractical Implications: The HOST command allows hosting providers and organizations to run multiple FTP services on a single IP address, improving resource utilization and scalability. It enables secure, isolated virtual hosting environments, which is essential for cloud and shared hosting scenarios. Clients must be updated to support the HOST command, and servers must implement the new semantics. This change promotes better security and management of FTP services in virtualized environments.",
+  "abstract": "Purpose and Motivation: This document introduces a new FTP command, HOST, to enable FTP clients and servers to distinguish between multiple virtual hosts sharing a single IP address. The motivation stems from the limitations of RFC 959, which does not support differentiation based on DNS names, ther...",
+  "keywords": [
+    "FTP",
+    "virtual host",
+    "HOST command",
+    "file transfer protocol",
+    "multi-tenancy",
+    "server virtualization",
+    "DNS name",
+    "IP address",
+    "authentication",
+    "file system"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC7151",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    959
+  ],
+  "updated_by": []
+}

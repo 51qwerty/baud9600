@@ -1,0 +1,30 @@
+{
+  "num": 5004,
+  "title": "Avoid BGP Best Path Transitions from One External to Another",
+  "authors": [
+    "E. Chen",
+    "S. Sangli"
+  ],
+  "date": "September 2007",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This RFC proposes an extension to the BGP route selection algorithm to avoid unnecessary best path transitions between external paths when certain conditions are met. The motivation is to improve network stability and eliminate specific BGP route oscillations caused by interactions between route reflection and MED attributes, particularly in scenarios involving multiple external peers and route reflectors. Key Concepts: The algorithm modifies the final step of BGP route selection (BGP identifier comparison) by preserving the existing best path when switching between two external paths would otherwise occur due to random BGP identifier comparisons. It is designed to be applied only in specific cases: when both paths are from external peers, neither is eliminated prior to the BGP identifier step, and no parallel BGP sessions exist between the peers. The algorithm is not applied to BGP Confederation peers or in cases of identical BGP identifiers. Technical Details: The proposed rule states that if two external paths (A and B) survive all prior BGP route selection steps and are only differentiated by BGP identifier comparison, the existing best path (A) should be retained instead of switching to B. This prevents oscillations that arise when route reflection causes repeated updates and withdrawals of external paths. The algorithm is backward-compatible and can be deployed incrementally on individual BGP speakers. Updates or Improvements: The RFC improves upon the existing BGP route selection process by reducing unnecessary churn and stabilizing routing decisions in complex topologies involving route reflectors and multiple external peers. It offers a simple, immediate solution without requiring changes to existing BGP implementations or introducing backward compatibility issues. Practical Implications: The algorithm is especially beneficial for BGP speakers with multiple external peers, such as those at Internet exchange points (IXPs). It helps prevent route oscillations that can degrade network performance and increase control plane load. While it introduces a small degree of non-determinism, this is considered acceptable and can be overridden using standard mechanisms like LOCAL_PREF or MED if deterministic behavior is required.",
+  "abstract": "Purpose and Motivation: This RFC proposes an extension to the BGP route selection algorithm to avoid unnecessary best path transitions between external paths when certain conditions are met. The motivation is to improve network stability and eliminate specific BGP route oscillations caused by intera...",
+  "keywords": [
+    "BGP",
+    "route selection",
+    "best path",
+    "route oscillation",
+    "route reflection",
+    "MED",
+    "network stability",
+    "BGP identifier",
+    "external path"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC5004",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

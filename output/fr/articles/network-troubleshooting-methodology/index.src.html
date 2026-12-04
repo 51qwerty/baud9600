@@ -1,0 +1,794 @@
+
+
+.. titre : Méthodologie de dépannage réseau - L'approche systématique
+.. slug : méthodologie de dépannage réseau
+..date: 2026-02-02 18:00:00 UTC
+.. tags : mise en réseau, dépannage, méthodologie, diagnostic
+.. catégorie : articles
+.. lien :
+.. description : Une approche systématique et scientifique du dépannage du réseau qui évite les pertes de temps et les correctifs incorrects
+.. tapez : texte
+<style>
+.article-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.8;
+    color: #333;
+}
+
+h1 {
+    color: #2c3e50;
+    border-bottom: 3px solid #3498db;
+    padding-bottom: 15px;
+    margin-bottom: 30px;
+}
+
+h2 {
+    color: #2c3e50;
+    margin-top: 40px;
+    margin-bottom: 20px;
+    border-left: 5px solid #3498db;
+    padding-left: 15px;
+}
+
+h3 {
+    color: #34495e;
+    margin-top: 30px;
+    margin-bottom: 15px;
+}
+
+.intro-box {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+}
+
+.intro-box h2 {
+    color: white;
+    border: none;
+    margin-top: 0;
+}
+
+.warning-box {
+    background: #fff3cd;
+    border-left: 5px solid #ffc107;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.info-box {
+    background: #d1ecf1;
+    border-left: 5px solid #17a2b8;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.success-box {
+    background: #d4edda;
+    border-left: 5px solid #28a745;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.danger-box {
+    background: #f8d7da;
+    border-left: 5px solid #dc3545;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.flowchart {
+    background: #f8f9fa;
+    padding: 30px;
+    border-radius: 12px;
+    margin: 30px 0;
+    border: 2px solid #dee2e6;
+}
+
+.flowchart-step {
+    background: white;
+    border: 2px solid #3498db;
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 8px;
+    position: relative;
+}
+
+.flowchart-step.decision {
+    border-color: #e74c3c;
+    background: #fee;
+}
+
+.flowchart-step.success {
+    border-color: #27ae60;
+    background: #efe;
+}
+
+.flowchart-arrow {
+    text-align: center;
+    font-size: 24px;
+    color: #3498db;
+    margin: 10px 0;
+}
+
+.command-box {
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    overflow-x: auto;
+    margin: 20px 0;
+}
+
+.command-box code {
+    color: #f8f8f2;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 25px 0;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #dee2e6;
+}
+
+th {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-weight: 600;
+}
+
+tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+.case-study {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 25px;
+    margin: 30px 0;
+    border-left: 5px solid #3498db;
+}
+
+.case-study h3 {
+    color: #3498db;
+    margin-top: 0;
+}
+
+.checklist {
+    list-style: none;
+    padding: 0;
+}
+
+.checklist li {
+    padding: 10px 10px 10px 35px;
+    margin: 8px 0;
+    background: #f8f9fa;
+    border-radius: 6px;
+    position: relative;
+}
+
+.checklist li:before {
+    content: '✓';
+    position: absolute;
+    left: 10px;
+    color: #28a745;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.tip-box {
+    background: #e7f3ff;
+    border-left: 5px solid #2196F3;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.tip-box strong {
+    color: #2196F3;
+}
+</style>
+<div class="article-container">
+<h1>Méthodologie de dépannage réseau : l'approche systématique</h1>
+<div class="intro-box">
+<h2>Pourquoi la méthodologie est importante</h2>
+<p><strong>Le problème :</strong>Une application de base de données est « lente ». L'équipe réseau accuse l'équipe serveur. L'équipe du serveur accuse le réseau. Pendant ce temps, les utilisateurs sont frustrés et des heures sont perdues en débogage circulaire.</p>
+<p><strong>La solution :</strong>Une approche systématique et scientifique du dépannage qui utilise des preuves, et non des hypothèses, pour identifier les causes profondes.</p>
+<p><strong>Le coût d’un dépannage aléatoire :</strong>Temps perdu, correctifs incorrects qui masquent de vrais problèmes, pointage du doigt entre les équipes et expérience utilisateur dégradée.</p>
+</div>
+<h2>Introduction : La méthode scientifique appliquée au réseautage</h2>
+<p>Le dépannage réseau est fondamentalement un exercice de méthode scientifique :</p>
+<ol>
+<li><strong>Observer</strong>les symptômes et recueillir des données</li>
+<li><strong>Formuler une hypothèse</strong>sur la cause profonde</li>
+<li><strong>Tester l'hypothèse</strong>avec des outils de diagnostic</li>
+<li><strong>Analyser les résultats</strong>et confirmer ou rejeter l'hypothèse</li>
+<li><strong>Implémenter un correctif</strong>basé sur la cause première confirmée</li>
+<li><strong>Vérifier</strong>le problème est résolu</li>
+</ol>
+<p>Cet article fournit un cadre structuré pour le dépannage du réseau qui évite les pièges courants tels que :</p>
+<ul>
+<li>Biais de confirmation (recherche uniquement des preuves qui soutiennent votre supposition initiale)</li>
+<li>Changements aléatoires sans diagnostic (l'approche « pulvériser et prier »)</li>
+<li>Corriger les symptômes plutôt que les causes profondes</li>
+<li>Débogage circulaire sans documenter ce qui a été essayé</li>
+</ul>
+<h2>Les cinq questions clés</h2>
+<p>Avant de vous lancer dans les diagnostics techniques, répondez à ces cinq questions essentielles pour affiner la portée de votre enquête :</p>
+<div class="flowchart">
+<div class="flowchart-step decision">
+<strong>Question 1 : Qu'est-ce qui a changé récemment ?</strong>
+<p>Des changements de configuration ? Nouveau matériel ? Mises à jour logicielles ? Modifications de topologie ?</p>
+<ul>
+<li>Vérifier les journaux de gestion des modifications</li>
+<li>Examiner les commits récents dans les systèmes de gestion de configuration</li>
+<li>Demandez : "Est-ce que ça a fonctionné hier ?"</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step decision">
+<strong>Question 2 : Qui est concerné ?</strong>
+<p>Un utilisateur ? Un bâtiment ? Tout le monde? Application spécifique uniquement ?</p>
+<ul>
+<li><strong>Un appareil :</strong>Probablement un problème local (NIC, câble, configuration)</li>
+<li><strong>Un sous-réseau :</strong>Problème de passerelle, DHCP ou commutateur</li>
+<li><strong>Tout le monde:</strong>Infrastructure de base, FAI ou problème généralisé</li>
+<li><strong>Application spécifique :</strong>Serveur d'applications, règle de pare-feu ou DNS</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step decision">
+<strong>Question 3 : Est-ce constant ou intermittent ?</strong>
+<p>Cela arrive tout le temps ? Seulement à certaines heures ? Des événements aléatoires ?</p>
+<ul>
+<li><strong>Constante:</strong>Panne grave (câble coupé, mauvaise configuration, service en panne)</li>
+<li><strong>Basé sur le temps :</strong>Congestion pendant les heures de bureau, processus planifiés</li>
+<li><strong>Intermittent/Aléatoire :</strong>Incompatibilité duplex, matériel défaillant, liaison intermittente</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step decision">
+<strong>Question 4 : Pouvez-vous le reproduire ?</strong>
+<p>Pouvez-vous déclencher le problème à la demande ?</p>
+<ul>
+<li><strong>Oui:</strong>Beaucoup plus facile à diagnostiquer (peut tester des hypothèses)</li>
+<li><strong>Non:</strong>Configurer la surveillance/la journalisation et attendre la récurrence</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step decision">
+<strong>Question 5 : Que voit l’autre côté ?</strong>
+<p>Vérifiez les deux extrémités de la connexion</p>
+<ul>
+<li>Point de vue client vs point de vue serveur</li>
+<li>Capture de paquets à la source ou à la destination</li>
+<li>Routage asymétrique ? Différents chemins pour l'envoi et la réception ?</li>
+</ul>
+</div>
+</div>
+<h2>L'approche diagnostique basée sur le modèle OSI</h2>
+<p>Le modèle OSI fournit un cadre structuré pour le dépannage. Travaillez à partir de la couche 1 (physique) vers le haut ou à partir de la couche 7 (application) vers le bas, en fonction des symptômes.</p>
+<h3>Approche ascendante (Couche 1 → Couche 7)</h3>
+<p><strong>Quand utiliser :</strong>Perte complète de connectivité, aucun voyant de liaison ou symptômes de couche physique</p>
+<div class="flowchart">
+<div class="flowchart-step">
+<strong>Couche 1 : Physique</strong>
+<ul>
+<li>Vérifier : Câble connecté ? Les voyants du lien sont allumés ? Fibre propre ?</li>
+<li>Commandes :<code>show interfaces</code>, <code>ethtool eth0</code></li>
+<li>Recherchez : les erreurs CRC, les collisions, les collisions tardives, les avortons, les géants</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step">
+<strong>Couche 2 : liaison de données</strong>
+<ul>
+<li>Vérifiez : VLAN correct ? Port activé ? Blocage STP ?</li>
+<li>Commandes :<code>show mac address-table</code>, <code>show spanning-tree</code></li>
+<li>Recherchez : le battement du MAC, les changements de topologie STP, les incompatibilités de VLAN</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step">
+<strong>Couche 3 : Réseau</strong>
+<ul>
+<li>Vérifier : Peut-on envoyer une requête ping à la passerelle par défaut ? La table de routage est correcte ?</li>
+<li>Commandes :<code>ping</code>, <code>traceroute</code>, <code>show ip route</code></li>
+<li>Rechercher : itinéraires manquants, prochain saut incorrect, boucles de routage</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step">
+<strong>Couche 4 : Transports</strong>
+<ul>
+<li>Vérifier : Peut-il établir une connexion TCP ? Le pare-feu bloque le port ?</li>
+<li>Commandes :<code>telnet host port</code>, <code>netstat -an</code>, capture de paquets</li>
+<li>Recherchez : les retransmissions TCP, zéro fenêtre, les paquets RST</li>
+</ul>
+</div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step">
+<strong>Couche 5-7 : Session/Présentation/Application</strong>
+<ul>
+<li>Vérifiez : Résolution DNS ? L'application répond ? L'authentification fonctionne-t-elle ?</li>
+<li>Commandes :<code>nslookup</code>, <code>dig</code>, <code>curl -v</code></li>
+<li>Recherchez : les échecs DNS, les erreurs d'application, les problèmes de délai d'attente</li>
+</ul>
+</div>
+</div>
+<h3>Approche descendante (couche 7 → couche 1)</h3>
+<p><strong>Quand utiliser :</strong>Problèmes spécifiques à l'application où une connectivité de base existe</p>
+<div class="info-box">
+<strong>Exemple:</strong>"Je peux naviguer sur Internet, mais je ne peux pas accéder au site SharePoint de l'entreprise."<p>Commencez à la couche 7 (le service SharePoint est-il en cours d'exécution ? Le DNS est-il résolu pour corriger l'adresse IP ?) et n'intervenez que si nécessaire.</p>
+</div>
+<h2>L'arbre de décision : s'agit-il de la couche 1, 2 ou 3 ?</h2>
+<p>Utilisez cette arborescence de diagnostic rapide pour identifier la couche défaillante :</p>
+<div class="flowchart">
+<div class="flowchart-step decision">
+<strong>Pouvez-vous cingler localhost (127.0.0.1) ?</strong>
+</div>
+<div class="flowchart-arrow">↓ NON</div>
+<div class="flowchart-step danger">
+<strong>Problème : problème de système d'exploitation/logiciel</strong>
+<p>La pile TCP/IP ne fonctionne pas. Vérifiez les services du système d'exploitation, réinstallez les pilotes réseau.</p>
+</div>
+<div class="flowchart-arrow">↓ OUI</div>
+<div class="flowchart-step decision">
+<strong>Pouvez-vous cingler votre propre adresse IP ?</strong>
+</div>
+<div class="flowchart-arrow">↓ NON</div>
+<div class="flowchart-step danger">
+<strong>Problème : Couche 1/2 – Interface réseau locale</strong>
+<p>Carte réseau désactivée, mauvais pilote, câble débranché. Vérifier:<code>ip link show</code>ou Gestionnaire de périphériques</p>
+</div>
+<div class="flowchart-arrow">↓ OUI</div>
+<div class="flowchart-step decision">
+<strong>Pouvez-vous envoyer une requête ping à la passerelle par défaut ?</strong>
+</div>
+<div class="flowchart-arrow">↓ NON</div>
+<div class="flowchart-step danger">
+<strong>Problème : Couche 1/2 – Réseau local</strong>
+<p>Vérifiez : câble physique, état du port du commutateur, affectation du VLAN, table ARP</p>
+</div>
+<div class="flowchart-arrow">↓ OUI</div>
+<div class="flowchart-step decision">
+<strong>Pouvez-vous envoyer une requête ping à un hôte distant par adresse IP ?</strong>
+</div>
+<div class="flowchart-arrow">↓ NON</div>
+<div class="flowchart-step danger">
+<strong>Problème : Couche 3 – Routage</strong>
+<p>Vérifiez : table de routage, règles de pare-feu, ACL. Utiliser<code>traceroute</code>pour trouver où s'arrêtent les paquets</p>
+</div>
+<div class="flowchart-arrow">↓ OUI</div>
+<div class="flowchart-step decision">
+<strong>Pouvez-vous résoudre le DNS (nom d'hôte nslookup) ?</strong>
+</div>
+<div class="flowchart-arrow">↓ NON</div>
+<div class="flowchart-step danger">
+<strong>Problème : configuration DNS</strong>
+<p>Vérifiez : paramètres du serveur DNS, disponibilité du serveur DNS, pare-feu bloquant le port 53</p>
+</div>
+<div class="flowchart-arrow">↓ OUI</div>
+<div class="flowchart-step decision">
+<strong>Pouvez-vous atteindre le port d'application (port hôte telnet) ?</strong>
+</div>
+<div class="flowchart-arrow">↓ NON</div>
+<div class="flowchart-step danger">
+<strong>Problème : blocage de pare-feu/port</strong>
+<p>Vérifier : règles de pare-feu, groupes de sécurité, écoute du service sur le port</p>
+</div>
+<div class="flowchart-arrow">↓ OUI</div>
+<div class="flowchart-step success">
+<strong>Le réseau fonctionne correctement - Problème de couche d'application</strong>
+<p>Le problème vient de l'application elle-même, de l'authentification ou de la configuration de l'application.</p>
+</div>
+</div>
+<h2>Techniques d'isolement</h2>
+<p>Lorsque vous avez une hypothèse sur la cause profonde, utilisez ces techniques d’isolement pour la confirmer ou la rejeter :</p>
+<h3>1. Remplacer systématiquement les composants</h3>
+<div class="tip-box">
+<strong>Conseil:</strong>Changez UNE variable à la fois. Si vous échangez à la fois le câble ET le port du commutateur, vous ne saurez pas lequel l'a réparé.</div>
+<ul class="checklist">
+<li>Remplacez le câble de raccordement par un câble en bon état</li>
+<li>Test sur différents ports de commutateur</li>
+<li>Essayez une autre carte réseau (ou un adaptateur réseau USB)</li>
+<li>Test à partir d'un autre appareil client</li>
+<li>Déplacer vers un autre VLAN/sous-réseau</li>
+</ul>
+<h3>2. Captures de paquets à plusieurs points</h3>
+<p>Capturez le trafic à la source, aux points intermédiaires et à la destination pour identifier où les paquets sont abandonnés ou modifiés :</p>
+<div class="command-box">
+<code># Capture on client
+tcpdump -i eth0 -w client.pcap host server.example.com
+
+# Capture on server
+tcpdump -i eth0 -w server.pcap host client.example.com
+
+# Compare:
+# - Do packets leave client? (check client.pcap)
+# - Do packets arrive at server? (check server.pcap)
+# - If yes/no: problem is in the path between
+# - If yes/yes but server doesn't respond: server-side issue
+</code>
+</div>
+<h3>3. Test de bouclage</h3>
+<p>Éliminez les variables externes en testant la connectivité au sein d'un seul appareil :</p>
+<div class="command-box">
+<code># Test TCP stack without network
+ping 127.0.0.1
+
+# Test application listening locally
+telnet localhost 80
+
+# Test loopback on network interface (if supported)
+# Some NICs support physical loopback for Layer 1 testing
+</code>
+</div>
+<h3>4. Comparaisons de référence connues et bonnes</h3>
+<p>Comparez la configuration et le comportement avec un système fonctionnel :</p>
+<div class="command-box">
+<code># Compare interface settings
+diff &lt;(ssh working-switch "show run int gi1/0/1") \
+     &lt;(ssh broken-switch "show run int gi1/0/1")
+
+# Compare routing tables
+diff &lt;(ssh router1 "show ip route") \
+     &lt;(ssh router2 "show ip route")
+</code>
+</div>
+<h2>Documentation pendant le dépannage</h2>
+<p>Une documentation appropriée empêche le débogage circulaire dans lequel vous essayez plusieurs fois la même chose sans vous en rendre compte.</p>
+<h3>Modèle de dépannage</h3>
+<div class="command-box">
+<code><strong>ID du problème :</strong> TICKET-12345
+<strong>Date/Heure :</strong> 2026-02-02 14:30 UTC
+<strong>Rapporté par :</strong> Jane Smith (jane.smith@company.com)
+<strong>Utilisateurs concernés :</strong> ~50 users in Building A, 3rd floor
+<strong>Symptôme:</strong> Cannot access file server \\fileserver01
+
+<strong>Observations initiales :</strong>
+- Issue started around 14:00 UTC
+- Only affects Building A, 3rd floor
+- Other buildings can access fileserver01
+- Ping to fileserver01 (10.1.50.10) times out from affected users
+- Ping to default gateway (10.1.30.1) succeeds
+
+<strong>Tests effectués :</strong>
+1. [14:35] Checked switch port status: gi1/0/15 is UP/UP
+2. [14:38] Checked VLAN assignment: Port is in VLAN 30 (correct)
+3. [14:42] Checked interface errors: 1,234 CRC errors on gi1/0/15
+4. [14:45] Replaced patch cable - still seeing CRC errors
+5. [14:50] Moved uplink to different port (gi1/0/16) - errors persist
+6. [14:55] Checked fiber cleanliness - dirty connector found
+
+<strong>Cause première:</strong>
+Dirty fiber connector on uplink between Building A floor switch
+and distribution switch causing CRC errors and packet loss
+
+<strong>Résolution:</strong>
+Cleaned fiber connector with proper cleaning kit. CRC errors
+dropped to zero. File server access restored.
+
+<strong>Vérification:</strong>
+Users confirmed file server accessible. Monitored for 15 minutes
+with no errors.
+
+<strong>Temps de résolution :</strong> 25 minutes
+</code>
+</div>
+<div class="warning-box">
+<strong>Pourquoi la documentation est importante :</strong>Sans cet enregistrement, la prochaine fois qu'une personne verra des erreurs CRC sur ce commutateur, elle risque de perdre du temps à remplacer les câbles et à tester les ports au lieu de vérifier immédiatement la propreté de la fibre.</div>
+<h2>Études de cas réels</h2>
+<h3>Étude de cas 1 : « Le réseau est lent » (en fait : épuisement de la fenêtre TCP)</h3>
+<div class="case-study">
+<h3>Symptôme</h3>
+<p>Temps de réponse des applications de base de données dégradés de &lt;100 ms à plus de 5 secondes. L'équipe d'application a blâmé la « latence du réseau ».</p>
+<h3>Hypothèses initiales (fausses)</h3>
+<ul>
+<li>Encombrement du réseau</li>
+<li>Liaison WAN saturée</li>
+<li>Goulot d'étranglement du pare-feu</li>
+</ul>
+<h3>Processus de diagnostic</h3>
+<ol>
+<li><strong>Test de ping :</strong>RTT = 2 ms (excellent, exclut la latence de couche 3)</li>
+<li><strong>Test de bande passante (iperf) :</strong>950 Mbps sur liaison 1 Gbps (pas de congestion)</li>
+<li><strong>Capture de paquets :</strong>Révélation des paquets TCP Zero Window du serveur de base de données</li>
+<li><strong>Inspection du serveur :</strong>Tampons de réception du serveur de base de données = 64 Ko (minuscule !)</li>
+</ol>
+<h3>Cause première</h3>
+<p>Les tampons du système d'exploitation du serveur de base de données étaient trop petits pour un produit à bande passante élevée × délai. La fenêtre TCP se remplirait, obligeant l'expéditeur à attendre.</p>
+<h3>Résolution</h3>
+<div class="command-box">
+<code># Increased TCP receive buffers on Linux database server
+sysctl -w net.ipv4.tcp_rmem="4096 87380 16777216"
+sysctl -w net.core.rmem_max=16777216
+</code>
+</div>
+<h3>Leçon apprise</h3>
+<p><strong>Ne présumez pas :</strong>« Lent » ne signifie pas toujours « latence du réseau ». Rassemblez toujours des preuves (ping pour la latence, capture de paquets pour le comportement) avant de tirer des conclusions hâtives.</p>
+</div>
+<h3>Étude de cas 2 : Connectivité intermittente (en fait : incompatibilité duplex)</h3>
+<div class="case-study">
+<h3>Symptôme</h3>
+<p>La connexion au serveur s'interromprait de manière aléatoire, notamment en cas de charge. Parfois cela fonctionnait bien, parfois complètement insensible.</p>
+<h3>Hypothèses initiales (fausses)</h3>
+<ul>
+<li>Carte réseau défaillante</li>
+<li>Mauvais câble</li>
+<li>Problème matériel de commutation</li>
+</ul>
+<h3>Processus de diagnostic</h3>
+<ol>
+<li><strong>Contrôle des interfaces :</strong>Carte réseau du serveur = 1 000/Complet, port du commutateur = 1 000/Moitié (incompatibilité !)</li>
+<li><strong>Compteurs d'erreurs :</strong>Nombre massif de collisions sur le port du commutateur</li>
+<li><strong>Collisions tardives :</strong>Indicateur de non-concordance duplex</li>
+</ol>
+<h3>Cause première</h3>
+<p>La négociation automatique a échoué. Le serveur a négocié le full-duplex, le commutateur est revenu au semi-duplex. Les collisions ne se produisaient sous charge que lorsque les deux côtés tentaient de transmettre simultanément.</p>
+<h3>Résolution</h3>
+<div class="command-box">
+<code>! Cisco switch - force full duplex
+interface GigabitEthernet1/0/10
+ speed 1000
+ duplex full
+</code>
+</div>
+<h3>Leçon apprise</h3>
+<p><strong>Vérifiez les deux extrémités :</strong>L'état de l'interface affiche les paramètres négociés. Une inadéquation signifie l’échec de la négociation automatique. Codez toujours en dur la vitesse/duplex pour les serveurs.</p>
+</div>
+<h3>Étude de cas 3 : « Impossible d'accéder à certains sites Web » (en fait : MTU/PMTUD Black Hole)</h3>
+<div class="case-study">
+<h3>Symptôme</h3>
+<p>Les utilisateurs pouvaient parcourir certains sites Web (Google, Yahoo) mais pas d'autres (site Web d'une banque, portail d'une entreprise). Les petites requêtes HTTP ont fonctionné, les grandes pages ont expiré.</p>
+<h3>Hypothèses initiales (fausses)</h3>
+<ul>
+<li>Problème DNS</li>
+<li>Pare-feu bloquant des sites spécifiques</li>
+<li>Problème de routage du FAI</li>
+</ul>
+<h3>Processus de diagnostic</h3>
+<ol>
+<li><strong>Résolution DNS :</strong>Fonctionne bien pour tous les sites</li>
+<li><strong>Test de ping :</strong>Peut cingler les sites « inaccessibles »</li>
+<li><strong>Petite requête HTTP (curl) :</strong>Fonctionne pour les petites pages</li>
+<li><strong>Téléchargement volumineux :</strong>Se bloque après la poignée de main TCP</li>
+<li><strong>Test MTU :</strong> <code>ping -M do -s 1472</code>réussit,<code>ping -M do -s 1473</code>échoue</li>
+<li><strong>Surveillance ICMP :</strong>Aucun message « Fragmentation nécessaire » (Type 3 Code 4) reçu</li>
+</ol>
+<h3>Cause première</h3>
+<p>Le tunnel VPN réduisait le MTU à 1 400, mais le pare-feu bloquait les messages ICMP « Fragmentation nécessaire ». Path MTU Discovery (PMTUD) n'a pas pu fonctionner, créant un trou noir MTU. Les petits paquets s'adaptaient, les gros paquets avec le bit DF défini étaient supprimés silencieusement.</p>
+<h3>Résolution</h3>
+<div class="command-box">
+<code>! Implemented TCP MSS clamping on router
+interface Tunnel0
+ ip tcp adjust-mss 1360
+
+! Alternative: Allow ICMP Type 3 Code 4 through firewall
+access-list 101 permit icmp any any packet-too-big
+</code>
+</div>
+<h3>Leçon apprise</h3>
+<p><strong>La taille compte :</strong>Si de petites requêtes fonctionnent mais que des transferts importants échouent, suspectez des problèmes de MTU/fragmentation. Utilisez ping avec le bit DF pour tester le MTU du chemin.</p>
+</div>
+<h3>Étude de cas 4 : Problèmes de qualité VoIP (en fait : mauvaise configuration de la QoS)</h3>
+<div class="case-study">
+<h3>Symptôme</h3>
+<p>Les appels vocaux avaient un son saccadé et des interruptions intermittentes. Cela s'est produit uniquement pendant les heures de bureau (9h-17h).</p>
+<h3>Hypothèses initiales (fausses)</h3>
+<ul>
+<li>Bande passante insuffisante</li>
+<li>Serveur VoIP surchargé</li>
+<li>Qualité de la connexion FAI</li>
+</ul>
+<h3>Processus de diagnostic</h3>
+<ol>
+<li><strong>Test de bande passante :</strong>Lien utilisé à seulement 40 % pendant les heures de pointe</li>
+<li><strong>Contrôle de la qualité de service :</strong>Le trafic vocal marqué correctement avec DSCP EF (46)</li>
+<li><strong>Inspection de la file d'attente :</strong>La file d'attente vocale n'avait que 5 % d'allocation de bande passante (devrait être de 33 %)</li>
+<li><strong>Capture de paquets :</strong>Paquets vocaux abandonnés en cas de congestion</li>
+</ol>
+<h3>Cause première</h3>
+<p>Une politique de QoS existait, mais l'allocation de bande passante était inversée : le meilleur effort obtenait 60 %, la voix 5 %. Pendant les heures de bureau, lorsque le trafic de données augmentait, les paquets vocaux étaient abandonnés en raison d'un débordement de file d'attente.</p>
+<h3>Résolution</h3>
+<div class="command-box">
+<code>! Corrected QoS policy
+policy-map WAN-QOS
+ class VOICE
+  priority percent 33
+ class VIDEO
+  bandwidth percent 25
+ class CRITICAL-DATA
+  bandwidth percent 20
+ class class-default
+  bandwidth percent 22
+</code>
+</div>
+<h3>Leçon apprise</h3>
+<p><strong>Problèmes temporels = capacité :</strong>Si les problèmes surviennent uniquement pendant les heures de pointe, il ne s'agit pas d'une panne grave mais d'un problème de capacité/QoS. Vérifiez les statistiques de file d'attente, pas seulement la bande passante totale.</p>
+</div>
+<h2>Référence des commandes par symptôme</h2>
+<table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Couche</th>
+<th>Commandes à exécuter</th>
+<th>Que rechercher</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pas de voyant de lien</td>
+<td>Couche 1</td>
+<td><code>show interfaces<br/>ethtool eth0</code></td>
+<td>Statut : en panne, pas de support, câble débranché</td>
+</tr>
+<tr>
+<td>Perte de paquets</td>
+<td>Couche 1/2</td>
+<td><code>show interfaces<br/>show interfaces counters errors</code></td>
+<td>Erreurs CRC, runts, géants, collisions, collisions tardives</td>
+</tr>
+<tr>
+<td>Impossible de cingler la passerelle</td>
+<td>Couche 2</td>
+<td><code>arp -a<br/>show mac address-table<br/>show spanning-tree</code></td>
+<td>Aucune entrée ARP, MAC non appris, blocage STP</td>
+</tr>
+<tr>
+<td>Impossible d'accéder au sous-réseau distant</td>
+<td>Couche 3</td>
+<td><code>traceroute<br/>show ip route<br/>show ip route summary</code></td>
+<td>Itinéraire manquant, prochain saut incorrect, boucle de routage</td>
+</tr>
+<tr>
+<td>Connexion rejetée</td>
+<td>Couche 4</td>
+<td><code>telnet host port<br/>netstat -an<br/>tcpdump</code></td>
+<td>Service n'écoutant pas, blocage du pare-feu, TCP RST</td>
+</tr>
+<tr>
+<td>Performances lentes</td>
+<td>Couche 4+</td>
+<td><code>ping (RTT)<br/>iperf3<br/>tcpdump<br/>show interfaces</code></td>
+<td>Latence élevée, limite de bande passante, retransmissions TCP, zéro fenêtre</td>
+</tr>
+<tr>
+<td>Impossible de résoudre le nom d'hôte</td>
+<td>Couche 7</td>
+<td><code>nslookup<br/>dig<br/>cat /etc/resolv.conf</code></td>
+<td>Serveur DNS inaccessible, mauvaise configuration DNS, NXDOMAIN</td>
+</tr>
+<tr>
+<td>Gouttes intermittentes</td>
+<td>Couche 1/2</td>
+<td><code>ping -f (flood)<br/>show logging<br/>show interfaces</code></td>
+<td>Incompatibilité duplex, câble défaillant, reconvergence STP</td>
+</tr>
+<tr>
+<td>Fonctionne parfois, pas d'autres</td>
+<td>Multiple</td>
+<td><code>Extended ping<br/>Packet capture<br/>Interface statistics</code></td>
+<td>Problème d'équilibrage de charge, asymétrie ECMP, débordement de table d'état</td>
+</tr>
+</tbody>
+</table>
+<h2>Quand escalader</h2>
+<p>Sachez quand contacter le TAC du fournisseur ou les ingénieurs seniors. Escalader lorsque :</p>
+<ul class="checklist">
+<li>Vous avez épuisé toutes les étapes de dépannage de votre base de connaissances</li>
+<li>Le problème nécessite un accès/des autorisations que vous n'avez pas</li>
+<li>Le problème implique un bug logiciel du fournisseur ou un défaut matériel</li>
+<li>L’impact commercial est critique et sensible au temps</li>
+<li>Plusieurs équipes doivent collaborer (application + réseau + serveur)</li>
+</ul>
+<div class="tip-box">
+<strong>Avant d'escalader :</strong>Documentez tout ce que vous avez essayé. Les ingénieurs TAC ont besoin de ces informations pour éviter de répéter vos étapes. Inclure:<ul>
+<li>Description complète des symptômes</li>
+<li>Chronologie du début du problème</li>
+<li>Commandes de diagnostic exécutées et leur sortie</li>
+<li>Sauvegardes de configuration</li>
+<li>Captures de paquets (le cas échéant)</li>
+<li>Ce que vous avez déjà essayé</li>
+</ul>
+</div>
+<h2>Construire votre base de connaissances personnelle</h2>
+<p>Chaque séance de dépannage est une opportunité d’apprentissage. Construire une base de connaissances personnelle :</p>
+<h3>1. Créez un journal de dépannage</h3>
+<div class="command-box">
+<code># Example structure
+~/troubleshooting-journal/
+├── 2026-01-15-duplex-mismatch.md
+├── 2026-01-22-mtu-black-hole.md
+├── 2026-02-02-tcp-window-exhaustion.md
+└── README.md  # Index of all issues
+
+# Each file contains:
+# - Symptom
+# - Diagnostic steps
+# - Root cause
+# - Resolution
+# - Lessons learned
+# - Related tickets/documentation
+</code>
+</div>
+<h3>2. Créez une feuille de triche de commande</h3>
+<p>Organisez les commandes fréquemment utilisées par scénario pour une référence rapide lors du dépannage.</p>
+<h3>3. Documentez votre réseau</h3>
+<ul>
+<li>Diagrammes de topologie (couche 2 et couche 3)</li>
+<li>Documentation sur le schéma d'adresse IP</li>
+<li>Attributions de VLAN</li>
+<li>Configurations standards (modèles)</li>
+<li>Bases de référence connues (statistiques d'interface avant problèmes)</li>
+</ul>
+<h2>Anti-modèles courants à éviter</h2>
+<div class="danger-box">
+<h3>❌ À NE PAS FAIRE : effectuer des modifications aléatoires sans diagnostic</h3>
+<p>Changer les configurations sans comprendre le problème aggrave souvent les choses ou masque le véritable problème.</p>
+</div>
+<div class="danger-box">
+<h3>❌ À NE PAS FAIRE : supposer que le réseau est toujours en faute</h3>
+<p>Les « problèmes de réseau » sont souvent des problèmes d’application, de serveur ou côté client. Rassemblez des preuves avant d’accepter le blâme.</p>
+</div>
+<div class="danger-box">
+<h3>❌ À NE PAS FAIRE : ignorez la documentation de vos étapes de dépannage</h3>
+<p>Vous perdrez du temps à répéter les tests que vous avez déjà effectués ou serez incapable d'expliquer à vos collègues ce que vous avez essayé.</p>
+</div>
+<div class="danger-box">
+<h3>❌ À NE PAS FAIRE : ignorer les problèmes intermittents</h3>
+<p>Les problèmes intermittents sont souvent des signes avant-coureurs d’une défaillance imminente. Enquêtez-les avant qu’ils ne deviennent critiques.</p>
+</div>
+<div class="danger-box">
+<h3>❌ À NE PAS FAIRE : Corriger les symptômes plutôt que les causes profondes</h3>
+<p>Le redémarrage d'un appareil peut restaurer le service, mais si vous ne savez pas POURQUOI il avait besoin d'être redémarré, le problème se reproduira.</p>
+</div>
+<h2>Résumé : la liste de contrôle de dépannage systématique</h2>
+<div class="success-box">
+<h3>✓ Avant de commencer</h3>
+<ul class="checklist">
+<li>Répondez aux cinq questions clés (Qu'est-ce qui a changé ? Qui est affecté ? Constant ou intermittent ? Reproductible ? Que voit l'autre partie ?)</li>
+<li>Recueillir les premiers symptômes et les rapports des utilisateurs</li>
+<li>Vérifier les modifications ou la maintenance récentes</li>
+</ul>
+<h3>✓ Pendant le dépannage</h3>
+<ul class="checklist">
+<li>Travailler méthodiquement à travers les couches OSI (de bas en haut ou de haut en bas)</li>
+<li>Changer UNE variable à la fois lors du test</li>
+<li>Documentez chaque test et son résultat</li>
+<li>Utilisez les captures de paquets pour voir le comportement réel du trafic</li>
+<li>Comparez avec des références connues</li>
+</ul>
+<h3>✓ Après résolution</h3>
+<ul class="checklist">
+<li>Vérifiez que le correctif a réellement résolu le problème</li>
+<li>Documenter la cause première et la résolution</li>
+<li>Mettez à jour votre base de connaissances</li>
+<li>Si la configuration a changé, mettez à jour la documentation</li>
+<li>Considérez : la surveillance aurait-elle pu détecter cela plus tôt ?</li>
+</ul>
+</div>
+<h2>Conclusion</h2>
+<p>Le dépannage réseau est à la fois une science et un art. La science suit une méthodologie systématique, utilise correctement les outils de diagnostic et comprend les protocoles. L’art consiste à savoir quels tests exécuter en premier en fonction des symptômes, à reconnaître les modèles tirés de l’expérience et à savoir quand les intensifier.</p>
+<p>En suivant l'approche systématique décrite dans cet article (en posant les bonnes questions, en travaillant méthodiquement sur le modèle OSI, en documentant vos étapes et en apprenant de chaque problème), vous deviendrez plus efficace dans le dépannage et éviterez les pièges courants qui entraînent une perte de temps et des correctifs incorrects.</p>
+<p><strong>Souviens-toi:</strong>L'objectif n'est pas seulement de restaurer le service, mais de comprendre POURQUOI l'échec a eu lieu afin d'éviter que cela ne se reproduise.</p>
+<hr style="margin-top: 40px;"/>
+<p style="text-align: center; color: #6c757d;">
+<em>Dernière mise à jour : 2 février 2026 | Auteur : Équipe technique Baud9600</em>
+</p>
+</div>

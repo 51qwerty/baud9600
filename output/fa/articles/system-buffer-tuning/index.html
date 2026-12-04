@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Buffer Tuning - TCP and Network Performance Optimization | Baud 9600</title>
+<meta name="description" content="Understanding and optimizing system buffers to resolve TCP performance issues often misdiagnosed as network problems">
+<link rel="canonical" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="en" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="ar" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="de" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="es" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="fr" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="hi" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="id" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="it" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="ja" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="ko" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="nl" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="pt" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="ru" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="tr" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="zh_cn" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="az" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="bg" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="ca" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="cs" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="da" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="el" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="eo" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="et" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="eu" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="fa" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="fi" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="gl" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="he" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="hu" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="lt" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="nb" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="pl" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="sk" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="sl" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="sq" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="sv" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="th" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="uk" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="ur" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="vi" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="alternate" hreflang="zh_tw" href="https://www.baud9600.com/fa/articles/system-buffer-tuning/">
+<link rel="stylesheet" href="../../../assets/css/bootstrap.min.css">
+<link rel="stylesheet" href="../../../assets/css/baud9600-layout.css">
+</head>
+<body class="">
+
+<header class="site-topbar" role="banner"><button class="sidebar-hamburger" id="sidebarHamburger" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">
+        <span class="hamburger-icon">☰</span>
+    </button>
+
+    <button class="sidebar-collapser" id="sidebarCollapser" aria-label="Collapse sidebar" title="Collapse sidebar">
+        <span class="collapser-icon">‹</span>
+    </button>
+
+    <a class="site-title" href="../../../">Baud 9600</a>
+
+    <div class="topbar-actions">
+        <div class="lang-selector dropdown">
+            <span class="lang-current">فارسی ▾</span>
+            <ul class="lang-dropdown">
+<li><a href="../../../ar/">العربية</a></li>
+                <li><a href="../../../az/">Azərbaycan</a></li>
+                <li><a href="../../../bg/">Български</a></li>
+                <li><a href="../../../ca/">Català</a></li>
+                <li><a href="../../../cs/">Čeština</a></li>
+                <li><a href="../../../da/">Dansk</a></li>
+                <li><a href="../../../de/">Deutsch</a></li>
+                <li><a href="../../../el/">Ελληνικά</a></li>
+                <li><a href="../../../">English</a></li>
+                <li><a href="../../../eo/">Esperanto</a></li>
+                <li><a href="../../../es/">Español</a></li>
+                <li><a href="../../../et/">Eesti</a></li>
+                <li><a href="../../../eu/">Euskara</a></li>
+                <li><a href="../../../fi/">Suomi</a></li>
+                <li><a href="../../../fr/">Français</a></li>
+                <li><a href="../../../gl/">Galego</a></li>
+                <li><a href="../../../he/">עברית</a></li>
+                <li><a href="../../../hi/">हिन्दी</a></li>
+                <li><a href="../../../hu/">Magyar</a></li>
+                <li><a href="../../../id/">Bahasa Indonesia</a></li>
+                <li><a href="../../../it/">Italiano</a></li>
+                <li><a href="../../../ja/">日本語</a></li>
+                <li><a href="../../../ko/">한국어</a></li>
+                <li><a href="../../../lt/">Lietuvių</a></li>
+                <li><a href="../../../nb/">Norsk bokmål</a></li>
+                <li><a href="../../../nl/">Nederlands</a></li>
+                <li><a href="../../../pl/">Polski</a></li>
+                <li><a href="../../../pt/">Português</a></li>
+                <li><a href="../../../ru/">Русский</a></li>
+                <li><a href="../../../sk/">Slovenčina</a></li>
+                <li><a href="../../../sl/">Slovenščina</a></li>
+                <li><a href="../../../sq/">Shqip</a></li>
+                <li><a href="../../../sv/">Svenska</a></li>
+                <li><a href="../../../th/">ไทย</a></li>
+                <li><a href="../../../tr/">Türkçe</a></li>
+                <li><a href="../../../uk/">Українська</a></li>
+                <li><a href="../../../ur/">اردو</a></li>
+                <li><a href="../../../vi/">Tiếng Việt</a></li>
+                <li><a href="../../../zh/">简体中文</a></li>
+                <li><a href="../../../zh_tw/">繁體中文</a></li>
+            </ul>
+</div>
+
+    </div>
+</header><div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+
+<div class="layout-wrapper">
+
+    <nav class="site-sidebar" id="sidebar" role="navigation" aria-label="Tool categories"><div class="sidebar-search-wrap">
+            <div id="search"></div>
+        </div>
+
+        <ul class="sidebar-nav-list" role="list">
+<li class="nav-cat">
+
+                <a href="../../../ethernet-ip/" class="nav-cat-label" data-toggle="nav-sub-1" aria-expanded="false" aria-controls="nav-sub-1">
+                    <span class="nav-cat-name">Ethernet &amp; IP Tools</span>
+                    <span class="nav-cat-count" aria-label="25 tools">25</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-1" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">IP Addressing</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/network-calc/">
+                                    IPv4 Subnet Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ipv6-calc/">
+                                    IPv6 Subnet Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/subnet-planning-tool/">
+                                    Subnet Planning Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/mac-oui-lookup/">
+                                    MAC OUI Lookup
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Ethernet &amp; Fiber</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/poe-budgeter/">
+                                    PoE Budgeter
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/lacp-hash-distribution/">
+                                    LACP Hash Distribution
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/mtu-fragmentation-analyzer/">
+                                    MTU Fragmentation Analyzer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Switching &amp; VLANs</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/vlan-trunking-analyzer/">
+                                    VLAN Trunking Analyzer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/stp-convergence-simulator/">
+                                    STP/RSTP Convergence Simulator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/spanning-tree-visualizer/">
+                                    Spanning Tree Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ecmp-flow-hash-calculator/">
+                                    ECMP Flow Hash Calculator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Routing Protocols</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-planning/">
+                                    BGP Network Planner
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-whois-lookup/">
+                                    BGP WHOIS
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-decision-debugger/">
+                                    BGP Decision Debugger
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bgp-route-viewer/">
+                                    BGP Route Viewer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ospf-lsa-analyzer/">
+                                    OSPF LSA Analyzer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/ospf-spf-walkthrough/">
+                                    OSPF SPF Walkthrough
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/mpls-label-stack-visualizer/">
+                                    MPLS Label Stack Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/bfd-ip-sla-calculator/">
+                                    BFD &amp; IP SLA Calculator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">QoS &amp; Packet Inspection</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../ethernet-ip/qos-dscp-calculator/">
+                                    QOS DSCP Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/packet-visualizer/">
+                                    Packet Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/tcpdump-visualizer/">
+                                    TCPDump Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/traceroute-visualizer/">
+                                    Traceroute Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/tcp-state-machine/">
+                                    TCP State Machine Diagram
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../ethernet-ip/nat-pat-visualizer/">
+                                    NAT/PAT Table Visualizer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../performance/" class="nav-cat-label" data-toggle="nav-sub-2" aria-expanded="false" aria-controls="nav-sub-2">
+                    <span class="nav-cat-name">Performance Tools</span>
+                    <span class="nav-cat-count" aria-label="10 tools">10</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-2" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Throughput &amp; Latency</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../performance/tcp-throughput-calculator/">
+                                    TCP Throughput Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/tcp-optimal-window-size-calculator/">
+                                    TCP Optimal Window Calc
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/maximum-ethernet-tcp-throughput/">
+                                    Maximum Ethernet TCP Throughput
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/file-transfer-speed-calculator/">
+                                    File Transfer Speed
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/http2-http3-latency-modeler/">
+                                    HTTP/2 vs HTTP/3 Modeler
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">TCP Tuning</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../performance/buffer-bloat-bdp-tool/">
+                                    Buffer Bloat &amp; BDP Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/linux-tcp-sysctl-reference/">
+                                    Linux TCP Sysctl Reference
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/nic-ring-buffer-calculator/">
+                                    NIC Ring Buffer Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../performance/tcp-congestion-control-comparison/">
+                                    TCP Congestion Control Comparison
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Load Distribution</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../performance/load-balancer-pool-distribution-analyzer/">
+                                    Load Balancer Pool Analyzer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../services-utilities/" class="nav-cat-label" data-toggle="nav-sub-3" aria-expanded="false" aria-controls="nav-sub-3">
+                    <span class="nav-cat-name">Services &amp; Utilities</span>
+                    <span class="nav-cat-count" aria-label="6 tools">6</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-3" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Network Services</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../services-utilities/dns-query-tracer-visualizer/">
+                                    DNS Query Tracer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/ntp-stratum-visualizer/">
+                                    NTP Stratum Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/dhcp-option43/">
+                                    DHCP Option 43
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Converters &amp; Utilities</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../services-utilities/decimal-to-hex-to-binary/">
+                                    Decimal to Hex to Binary
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/celsius-to-fahrenheit/">
+                                    Celsius to Fahrenheit
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../services-utilities/cli-output-parser/">
+                                    CLI Output Analyzer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../wireless/" class="nav-cat-label" data-toggle="nav-sub-4" aria-expanded="false" aria-controls="nav-sub-4">
+                    <span class="nav-cat-name">Wireless Tools</span>
+                    <span class="nav-cat-count" aria-label="11 tools">11</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-4" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">RF Survey &amp; Modeling</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../wireless/predictive-rf-modeling-tool/">
+                                    Predictive RF Modeling Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/wifi-survey-tool/">
+                                    Active WiFi Survey Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/mobile-wifi-survey-tool/">
+                                    Mobile WiFi Survey Tool
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-ap-deployment-estimator/">
+                                    AP Deployment Estimator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Path Loss &amp; RF Math</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../wireless/rf-rss-path-loss-estimator/">
+                                    RF RSS Path Loss
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-freespacepathloss/">
+                                    Free Space Path Loss
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-friis-transmission-equation/">
+                                    Friis Transmission Equation
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-fresnel-zone/">
+                                    Fresnel Zone
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-milliwatt-to-dbm/">
+                                    Milliwatt to dBm
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../wireless/rf-signaltonoiseratio/">
+                                    Signal to Noise Ratio
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Modulation</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../wireless/modulation-visualizer/">
+                                    Modulation Visualizer
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../hardware/" class="nav-cat-label" data-toggle="nav-sub-5" aria-expanded="false" aria-controls="nav-sub-5">
+                    <span class="nav-cat-name">Hardware Planning</span>
+                    <span class="nav-cat-count" aria-label="5 tools">5</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-5" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Topology &amp; BOM</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../hardware/dynamic-network-mapping/">
+                                    Dynamic Network Diagrams
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../hardware/bom-assistant/">
+                                    BOM Assistant
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Power &amp; Optical</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../hardware/volt-watt-amp-converter/">
+                                    Volt to Watt to Amp
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../hardware/btu-heatload-calculator/">
+                                    BTU Heatload Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../hardware/optical-link-budget-calculator/">
+                                    Optical Link Budget Calculator
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../security/" class="nav-cat-label" data-toggle="nav-sub-6" aria-expanded="false" aria-controls="nav-sub-6">
+                    <span class="nav-cat-name">Security Tools</span>
+                    <span class="nav-cat-count" aria-label="4 tools">4</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-6" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Policy &amp; Audit</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../security/firewall-policy-analyzer/">
+                                    Firewall Policy Analyzer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../security/acl-conflict-detector/">
+                                    ACL Conflict Detector
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../security/rpki-roa-validator/">
+                                    RPKI ROA Validator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../security/cisco-type7-password-decoder/">
+                                    Cisco Type 7 Password Decoder
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../sys-admin/" class="nav-cat-label" data-toggle="nav-sub-7" aria-expanded="false" aria-controls="nav-sub-7">
+                    <span class="nav-cat-name">Sys Admin</span>
+                    <span class="nav-cat-count" aria-label="4 tools">4</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-7" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Logging &amp; Scheduling</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../sys-admin/syslog-priority-calculator/">
+                                    Syslog Priority Calculator
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../sys-admin/cron-expression-builder/">
+                                    Cron Expression Builder
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Linux &amp; TLS</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../sys-admin/linux-namespace-visualizer/">
+                                    Network Namespace Visualizer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../sys-admin/ssl-certificate-decoder/">
+                                    SSL/TLS Certificate Decoder
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+            <li class="nav-cat">
+
+                <a href="../../../articles/" class="nav-cat-label" data-toggle="nav-sub-8" aria-expanded="false" aria-controls="nav-sub-8">
+                    <span class="nav-cat-name">Articles</span>
+                    <span class="nav-cat-count" aria-label="17 tools">17</span>
+                    <span class="nav-cat-arrow" aria-hidden="true">▾</span>
+                </a>
+
+                <ul class="nav-sub-list" id="nav-sub-8" role="list">
+<li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Networking Fundamentals</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../articles/network-troubleshooting-methodology/">
+                                    Network Troubleshooting Methodology
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/network-acronyms/">
+                                    Network Acronyms
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/network-vendor-comparison/">
+                                    Network Vendor CLI Comparison
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/linux-commands/">
+                                    Linux Commands
+                                </a>
+                            </li>
+                            <li class="nav-tool active">
+                                <a href="../../../articles/system-buffer-tuning/" aria-current="page">
+                                    System Buffer Tuning
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/whats-my-ip/">
+                                    What's My IP
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Physical Layer</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../articles/copper-cable-terminations/">
+                                    Copper Cable Terminations
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/fiber-optics-sfp-guide/">
+                                    Fiber Optic and SFP Guide
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/power-outlets-and-plugs/">
+                                    Power Outlets and Plugs
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">Advanced Topics</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../articles/ebpf-xdp-networking/">
+                                    eBPF &amp; XDP Networking Primer
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/evpn-vxlan-architecture/">
+                                    EVPN/VXLAN Architecture Deep Dive
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/ipv6-transition-mechanisms/">
+                                    IPv6 Transition Mechanisms
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/segment-routing-primer/">
+                                    Segment Routing Primer (SR-MPLS + SRv6)
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/rpki-bgp-route-origin-validation/">
+                                    RPKI &amp; BGP Route Origin Validation
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                    <li class="nav-subgroup">
+                        <span class="nav-subgroup-label">IETF RFC Summaries</span>
+                        <ul class="nav-tool-list" role="list">
+<li class="nav-tool">
+                                <a href="../../../articles/ietf-summaries/">
+                                    IETF RFC Summaries (index)
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/rfc791-internet-protocol/">
+                                    RFC 791 — Internet Protocol
+                                </a>
+                            </li>
+                            <li class="nav-tool">
+                                <a href="../../../articles/rfc1918-ip4-privateaddress/">
+                                    RFC 1918 — IPv4 Private Address
+                                </a>
+                            </li>
+                        </ul>
+</li>
+                </ul>
+</li>
+        </ul></nav><main class="content-area" id="main-content" role="main" data-pagefind-body><nav class="breadcrumb-bar" aria-label="Breadcrumb"><a href="../../../">Home</a>
+    <span class="breadcrumb-sep">/</span>
+                <a href="../../../articles/">Articles</a>
+                <span class="breadcrumb-sep">/</span>
+                <span>System Buffer Tuning - TCP and Network Performance Optimization</span>
+</nav><div class="tool-page">
+
+    <h1>System Buffer Tuning - TCP and Network Performance Optimization</h1>
+
+    <details class="translation-bar"><summary>Also available in 40 other languages</summary><div class="translation-links">
+            <a href="https://www.baud9600.com/en/articles/system-buffer-tuning/"></a>
+            <a href="https://www.baud9600.com/ar/articles/system-buffer-tuning/">./ar</a>
+            <a href="https://www.baud9600.com/de/articles/system-buffer-tuning/">./de</a>
+            <a href="https://www.baud9600.com/es/articles/system-buffer-tuning/">./es</a>
+            <a href="https://www.baud9600.com/fr/articles/system-buffer-tuning/">./fr</a>
+            <a href="https://www.baud9600.com/hi/articles/system-buffer-tuning/">./hi</a>
+            <a href="https://www.baud9600.com/id/articles/system-buffer-tuning/">./id</a>
+            <a href="https://www.baud9600.com/it/articles/system-buffer-tuning/">./it</a>
+            <a href="https://www.baud9600.com/ja/articles/system-buffer-tuning/">./ja</a>
+            <a href="https://www.baud9600.com/ko/articles/system-buffer-tuning/">./ko</a>
+            <a href="https://www.baud9600.com/nl/articles/system-buffer-tuning/">./nl</a>
+            <a href="https://www.baud9600.com/pt/articles/system-buffer-tuning/">./pt</a>
+            <a href="https://www.baud9600.com/ru/articles/system-buffer-tuning/">./ru</a>
+            <a href="https://www.baud9600.com/tr/articles/system-buffer-tuning/">./tr</a>
+            <a href="https://www.baud9600.com/zh_cn/articles/system-buffer-tuning/">./zh</a>
+            <a href="https://www.baud9600.com/az/articles/system-buffer-tuning/">./az</a>
+            <a href="https://www.baud9600.com/bg/articles/system-buffer-tuning/">./bg</a>
+            <a href="https://www.baud9600.com/ca/articles/system-buffer-tuning/">./ca</a>
+            <a href="https://www.baud9600.com/cs/articles/system-buffer-tuning/">./cs</a>
+            <a href="https://www.baud9600.com/da/articles/system-buffer-tuning/">./da</a>
+            <a href="https://www.baud9600.com/el/articles/system-buffer-tuning/">./el</a>
+            <a href="https://www.baud9600.com/eo/articles/system-buffer-tuning/">./eo</a>
+            <a href="https://www.baud9600.com/et/articles/system-buffer-tuning/">./et</a>
+            <a href="https://www.baud9600.com/eu/articles/system-buffer-tuning/">./eu</a>
+            <a href="https://www.baud9600.com/fi/articles/system-buffer-tuning/">./fi</a>
+            <a href="https://www.baud9600.com/gl/articles/system-buffer-tuning/">./gl</a>
+            <a href="https://www.baud9600.com/he/articles/system-buffer-tuning/">./he</a>
+            <a href="https://www.baud9600.com/hu/articles/system-buffer-tuning/">./hu</a>
+            <a href="https://www.baud9600.com/lt/articles/system-buffer-tuning/">./lt</a>
+            <a href="https://www.baud9600.com/nb/articles/system-buffer-tuning/">./nb</a>
+            <a href="https://www.baud9600.com/pl/articles/system-buffer-tuning/">./pl</a>
+            <a href="https://www.baud9600.com/sk/articles/system-buffer-tuning/">./sk</a>
+            <a href="https://www.baud9600.com/sl/articles/system-buffer-tuning/">./sl</a>
+            <a href="https://www.baud9600.com/sq/articles/system-buffer-tuning/">./sq</a>
+            <a href="https://www.baud9600.com/sv/articles/system-buffer-tuning/">./sv</a>
+            <a href="https://www.baud9600.com/th/articles/system-buffer-tuning/">./th</a>
+            <a href="https://www.baud9600.com/uk/articles/system-buffer-tuning/">./uk</a>
+            <a href="https://www.baud9600.com/ur/articles/system-buffer-tuning/">./ur</a>
+            <a href="https://www.baud9600.com/vi/articles/system-buffer-tuning/">./vi</a>
+            <a href="https://www.baud9600.com/zh_tw/articles/system-buffer-tuning/">./zh_tw</a>
+        </div>
+    </details><div class="tool-content">
+        <style>
+.buffer-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+}
+.buffer-table th, .buffer-table td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: left;
+}
+.buffer-table th {
+    background-color: #4CAF50;
+    color: white;
+}
+.buffer-table tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
+.os-section {
+    margin: 30px 0;
+    padding: 20px;
+    border-left: 4px solid #4CAF50;
+    background-color: #f9f9f9;
+}
+.warning-box {
+    background-color: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    margin: 20px 0;
+}
+.diagnostic-box {
+    background-color: #e7f3ff;
+    border-left: 4px solid #2196F3;
+    padding: 15px;
+    margin: 20px 0;
+}
+code {
+    background-color: #f4f4f4;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+}
+pre {
+    background-color: #f4f4f4;
+    padding: 15px;
+    border-radius: 5px;
+    overflow-x: auto;
+}
+</style>
+<h1>System Buffer Tuning: The Hidden Culprit در پشت “مشکلات شبکه”</h1>
+<h2>خلاصه اجرایی</h2>
+<p>مهندسان شبکه اغلب با شرایطی مواجه می شوند که در آن عملکرد پنجره یا برنامه TCP در زیرساخت های شبکه مقصر است. پس از انجام ضبط بسته گسترده، tcpdumps و تجزیه و تحلیل شبکه، تنگنا واقعی اغلب کشف می شود: NIC خسته (Network Card) یا بافرهای سطح سیستم عامل در سیستم های مشتری یا سرور.</p>
+<p>این مقاله هر دو میراث (circa 2009) و تنظیمات بافر فعلی (2025-2026) را برای لینوکس، ویندوز و macOS فراهم می کند، همراه با تکنیک های تشخیصی برای شناسایی خستگی بافر قبل از تبدیل شدن به یک مسئله بحرانی.</p>
+<div class="diagnostic-box">
+<h3>نشانه های معمول خستگی بافر</h3>
+<ul>
+<li>رویدادهای TCP Zero Window در بسته</li>
+<li>نرخ انتقال سریع علی رغم تاخیر شبکه پایین</li>
+<li>درخواست از طریقput به طور قابل توجهی در زیر پهنای باند موجود</li>
+<li>تخریب عملکرد تحت بار که در هنگام کاهش بار بهبود می یابد</li>
+<li>عملکرد احتمالی در سراسر تنظیمات سخت افزاری مشابه</li>
+<li>خطای سوکت یا پیام های "منابع موقت در دسترس"</li>
+</ul>
+</div>
+<h2>درک مشکل</h2>
+<h3>مکانیسم اندازه گیری پنجره TCP</h3>
+<p>TCP از یک مکانیسم کنترل جریان استفاده می کند که در آن گیرنده یک "اندازه پنجره" را تبلیغ می کند که نشان می دهد چه مقدار داده می تواند بپذیرد. هنگامی که بافر سیستم پر می شود، این پنجره به صفر کاهش می یابد و فرستنده را مجبور می کند منتظر بماند. این به عنوان یک مشکل شبکه به نظر می رسد اما در واقع یک مسئله منبع میزبان است.</p>
+<h3>جایی که Buffer Matter</h3>
+<ul>
+<li><strong>سوکت بافر (SO SNDBUF/SO RCVBUF):</strong></li>
+<li><strong>پنجره TCP بافر:</strong></li>
+<li><strong>دستگاه شبکه بافر:</strong></li>
+<li><strong>حافظه گسترده سیستم:</strong></li>
+</ul>
+<h2>دستورالعمل های تشخیصی</h2>
+<div class="diagnostic-box">
+<h3>تشخیص لینوکس</h3>
+<pre>
+# Check current TCP buffer settings
+sysctl net.ipv4.tcp_rmem
+sysctl net.ipv4.tcp_wmem
+sysctl net.core.rmem_max
+sysctl net.core.wmem_max
+
+# Check NIC ring buffer sizes
+ethtool -g eth0
+
+# Monitor socket buffer usage
+ss -tm
+
+# Check for TCP zero window events
+tcpdump -i any 'tcp[tcpflags] &amp; tcp-push != 0' -vv
+
+# Check network statistics for buffer issues
+netstat -s | grep -i "buffer\|queue\|drop"
+</pre>
+<h3>Windows Diagnostics</h3>
+<pre>
+# Check TCP parameters
+netsh interface tcp show global
+
+# View network adapter buffer settings
+Get-NetAdapterAdvancedProperty -Name "Ethernet" | Where-Object {$_.DisplayName -like "*buffer*"}
+
+# Monitor TCP statistics
+netstat -s -p tcp
+
+# Check receive window auto-tuning
+netsh interface tcp show global | findstr "Receive Window"
+</pre>
+<h3>تشخیص macOS</h3>
+<pre>
+# Check current buffer settings
+sysctl kern.ipc.maxsockbuf
+sysctl net.inet.tcp.sendspace
+sysctl net.inet.tcp.recvspace
+
+# View network statistics
+netstat -s -p tcp
+
+# Monitor socket buffers
+netstat -an -p tcp
+</pre>
+</div>
+<h2>لینوکس بافر</h2>
+<div class="os-section">
+<h3>تنظیمات لینوکس میراث (Circa 2009)</h3>
+<table class="buffer-table">
+<tr>
+<th>پارامتر</th>
+<th>ارزش میراث (2009)</th>
+<th>توضیحات</th>
+</tr>
+<tr>
+<td>Net.core.rmem default</td>
+<td>124928 (122KB)</td>
+<td>پیش بینی اندازه سوکت</td>
+</tr>
+<tr>
+<td>Net.core.rmem max</td>
+<td>131071 (128KB)</td>
+<td>حداکثر اندازه سوکت را دریافت کنید</td>
+</tr>
+<tr>
+<td>Net.core.wmem default</td>
+<td>124928 (122KB)</td>
+<td>پیش فرض ارسال سوکت</td>
+</tr>
+<tr>
+<td>Net.core.wmem max</td>
+<td>131071 (128KB)</td>
+<td>حداکثر اندازه سوکت را ارسال کنید</td>
+</tr>
+<tr>
+<td>Net.ipv4.tcp rmem</td>
+<td>4096 87380 174760</td>
+<td>TCP بافر دریافت می کند: من، به طور پیش فرض، حداکثر (در بایت)</td>
+</tr>
+<tr>
+<td>Net.ipv4.tcp wmem</td>
+<td>4096 16384 131072</td>
+<td>TCP بافر ارسال می کند: من، به طور پیش فرض، حداکثر (در بایت)</td>
+</tr>
+<tr>
+<td>Net.ipv4.tcp mem</td>
+<td>196608 26144 393216</td>
+<td>صفحات حافظه TCP: پایین، فشار، بالا</td>
+</tr>
+<tr>
+<td>Net.core.netdev max backlog</td>
+<td>1000</td>
+<td>حداکثر بسته ها در صف ورودی</td>
+</tr>
+<tr>
+<td>Net.core.optm max</td>
+<td>10240 (10KB)</td>
+<td>حداکثر اندازه acillary در هر سوکت</td>
+</tr>
+</table>
+<h3>تنظیمات فعلی لینوکس (2025-2026)</h3>
+<table class="buffer-table">
+<tr>
+<th>Parameter</th>
+<th>ارزش پیشنهادی فعلی</th>
+<th>Description</th>
+</tr>
+<tr>
+<td>net.core.rmem_default</td>
+<td>16777216 (16MB)</td>
+<td>Default receive socket buffer size</td>
+</tr>
+<tr>
+<td>net.core.rmem_max</td>
+<td>134217728 (128MB)</td>
+<td>Maximum receive socket buffer size</td>
+</tr>
+<tr>
+<td>net.core.wmem_default</td>
+<td>16777216 (16MB)</td>
+<td>Default send socket buffer size</td>
+</tr>
+<tr>
+<td>net.core.wmem_max</td>
+<td>134217728 (128MB)</td>
+<td>Maximum send socket buffer size</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_rmem</td>
+<td>4096 87380 134217728</td>
+<td>TCP بافر دریافت می کند: من، پیش فرض، حداکثر (128MB max)</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_wmem</td>
+<td>4096 65536 134217728</td>
+<td>TCP بافر ارسال می کند: من، به طور پیش فرض، حداکثر (128MB max)</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_mem</td>
+<td>38308 12582912 16777216</td>
+<td>صفحات حافظه TCP: سیستم حافظه پایین، فشار، بالا (64 گیگابایت)</td>
+</tr>
+<tr>
+<td>net.core.netdev_max_backlog</td>
+<td>250000</td>
+<td>حداکثر بسته ها در صف ورودی (10GbE+)</td>
+</tr>
+<tr>
+<td>net.core.optmem_max</td>
+<td>65536 (64KB)</td>
+<td>Maximum ancillary buffer size per socket</td>
+</tr>
+<tr>
+<td>Net.ipv4.tcp congestion کنترل</td>
+<td>bbr</td>
+<td>استفاده از کنترل ترافیک BBR ( الگوریتم Google)</td>
+</tr>
+<tr>
+<td>Net.ipv4.tcp Windows scaling</td>
+<td>1 1</td>
+<td>فعال کردن اندازه گیری پنجره TCP (RFC 1323)</td>
+</tr>
+<tr>
+<td>Net.ipv4.tcp timestamps</td>
+<td>1</td>
+<td>گزینه های TCP برای برآورد بهتر RTT</td>
+</tr>
+<tr>
+<td>Net.ipv4.tcp sack</td>
+<td>1</td>
+<td>امکان پذیرش انتخابی</td>
+</tr>
+<tr>
+<td>Net.ipv4.tcp nometrics save</td>
+<td>1</td>
+<td>کاهش اندازه های TCP</td>
+</tr>
+</table>
+<h3>لینوکس Configuration Application</h3>
+<p>این تنظیمات را اضافه کنید  یا یک فایل جدید ایجاد کنید :</p>
+<pre>
+# Network Buffer Tuning for High-Performance Applications
+# Optimized for 10GbE+ networks with RTT up to 300ms
+
+# Core socket buffer settings
+net.core.rmem_default = 16777216
+net.core.rmem_max = 134217728
+net.core.wmem_default = 16777216
+net.core.wmem_max = 134217728
+
+# TCP buffer settings
+net.ipv4.tcp_rmem = 4096 87380 134217728
+net.ipv4.tcp_wmem = 4096 65536 134217728
+net.ipv4.tcp_mem = 8388608 12582912 16777216
+
+# Device buffer settings
+net.core.netdev_max_backlog = 250000
+net.core.netdev_budget = 50000
+net.core.netdev_budget_usecs = 5000
+net.core.optmem_max = 65536
+
+# TCP optimizations
+net.ipv4.tcp_congestion_control = bbr
+net.ipv4.tcp_window_scaling = 1
+net.ipv4.tcp_timestamps = 1
+net.ipv4.tcp_sack = 1
+net.ipv4.tcp_no_metrics_save = 1
+net.ipv4.tcp_moderate_rcvbuf = 1
+
+# Apply with: sysctl -p /etc/sysctl.d/99-network-tuning.conf
+</pre>
+<h3>NIC Ring بافر</h3>
+<pre>
+# Check current ring buffer sizes
+ethtool -g eth0
+
+# Set maximum ring buffer sizes (adjust based on NIC capabilities)
+ethtool -G eth0 rx 4096 tx 4096
+
+# Make persistent by adding to /etc/network/interfaces or systemd service
+</pre>
+<div class="warning-box">
+<strong>هشدار انتقادی - مصرف حافظه:</strong><ul>
+<li>
+<strong>حافظه اتصال:</strong> هر اتصال می تواند تا rm max + wmem max (256MB با 128 مگابایت) استفاده کند.</li>
+<li>
+<strong>تاثیر کلی سیستم:</strong> 1000 اتصال × 256MB = 256GB استفاده بالقوه</li>
+<li>
+<strong>برآورد ایمن:</strong> اتصالات همزمان با مکس × 256MB نباید بیش از 50 درصد از سیستم RAM باشد</li>
+<li>
+<strong>مثال:</strong> یک سرور 64 گیگابایتی باید حداکثر اتصالات را محدود کند - 125 اتصال همزمان با 128 مگابایت</li>
+<li>
+<strong>توصیه برای سرورهای با &lt;16GB RAM:</strong> کاهش بافر به 16-32MB max و تنظیم tcp mem متناسب</li>
+</ul>
+</div>
+</div>
+<h2>Windows Buffer Tuning</h2>
+<div class="os-section">
+<h3>تنظیمات ویندوز (Circa 2009 – Windows Vista/7/Server 2008)</h3>
+<table class="buffer-table">
+<tr>
+<th>Parameter</th>
+<th>Legacy Value (2009)</th>
+<th>موقعیت مکانی</th>
+</tr>
+<tr>
+<td>TcpWindowsize</td>
+<td>65:35 (64KB)</td>
+<td>بایگانی برچسب ها: HKLM\system\CurrentControlSet\Tcpip\Parameters</td>
+</tr>
+<tr>
+<td>Tcp1323Opts</td>
+<td>0 (disabled)</td>
+<td>اندازه گیری پنجره توسط پیش فرض</td>
+</tr>
+<tr>
+<td>دانلود بازی ReceiveWindow</td>
+<td>8192 (8KB)</td>
+<td>شکست پنجره</td>
+</tr>
+<tr>
+<td>دانلود بازی TheendWindow</td>
+<td>8192 (8KB)</td>
+<td>ارسال پنجره</td>
+</tr>
+<tr>
+<td>GlobalMaxTcpWindowsize</td>
+<td>65535 (64KB)</td>
+<td>حداکثر اندازه پنجره TCP</td>
+</tr>
+<tr>
+<td>اتصال TcpNumConnections</td>
+<td>۱۶۷۵</td>
+<td>حداکثر اتصالات TCP</td>
+</tr>
+</table>
+<h3>تنظیمات فعلی ویندوز (Windows 10/11/Server 2019-2025)</h3>
+<p>ویندوز مدرن از  ویژگی، که به طور پویا تنظیم بافر بر اساس شرایط شبکه دریافت می کند.</p>
+<table class="buffer-table">
+<tr>
+<th>ویژگی های</th>
+<th>تنظیمات پیشنهادی فعلی</th>
+<th>Description</th>
+</tr>
+<tr>
+<td>دانلود بازی Auto-Tuning Level</td>
+<td>طبیعی (یا بسیار تجربی برای 10GbE+)</td>
+<td>Dynamic دریافت تنظیمات پنجره</td>
+</tr>
+<tr>
+<td>مقیاس پذیری (RSS)</td>
+<td>فعال کردن</td>
+<td>توزیع پردازش شبکه در سراسر CPU</td>
+</tr>
+<tr>
+<td>دانلود فیلم Chimney Offload</td>
+<td>خودکار (یا معلول در NIC های مدرن)</td>
+<td>ارسال TCP به سخت افزار NIC</td>
+</tr>
+<tr>
+<td>NetDMA</td>
+<td>معلول معلول</td>
+<td>دسترسی مستقیم حافظه (deprecated)</td>
+</tr>
+<tr>
+<td>پارامترهای جهانی TCP</td>
+<td>مشاهده دستورات زیر</td>
+<td>تنظیمات TCP در سراسر سیستم</td>
+</tr>
+<tr>
+<td>ارائه دهنده Congestion</td>
+<td>CUBIC (یا NewReno Fallback)</td>
+<td>الگوریتم کنترل ترافیک TCP</td>
+</tr>
+</table>
+<h3>Windows Configuration Commands</h3>
+<pre>
+# Check current auto-tuning level
+netsh interface tcp show global
+
+# Enable auto-tuning (normal mode - default for most scenarios)
+netsh interface tcp set global autotuninglevel=normal
+
+# For high-bandwidth, high-latency networks (10GbE+, data center environments)
+netsh interface tcp set global autotuninglevel=experimental
+
+# For conservative tuning (if experimental causes issues)
+netsh interface tcp set global autotuninglevel=restricted
+
+# For very conservative tuning (not recommended for high-performance networks)
+netsh interface tcp set global autotuninglevel=highlyrestricted
+
+# Enable CUBIC congestion provider (Windows Server 2022/Windows 11+ only)
+netsh interface tcp set supplemental template=Internet congestionprovider=cubic
+
+# Note: Windows 10 and Server 2019 use Compound TCP or NewReno by default
+# CUBIC is not available on these older versions
+
+# Enable Receive-Side Scaling (RSS)
+netsh interface tcp set global rss=enabled
+
+# Set chimney offload (automatic is recommended)
+netsh interface tcp set global chimney=automatic
+
+# Disable NetDMA (recommended for modern systems)
+netsh interface tcp set global netdma=disabled
+
+# Enable Direct Cache Access (if supported)
+netsh interface tcp set global dca=enabled
+
+# Enable ECN (Explicit Congestion Notification)
+netsh interface tcp set global ecncapability=enabled
+
+# Set initial congestion window to 10 (RFC 6928)
+netsh interface tcp set global initialRto=3000
+</pre>
+<h3>تنظیمات پیشرفته NIC Buffer (از طریق Device Manager یا PowerShell)</h3>
+<pre>
+# View current adapter settings
+Get-NetAdapterAdvancedProperty -Name "Ethernet"
+
+# Increase receive buffers (adjust based on NIC)
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Receive Buffers" -DisplayValue 2048
+
+# Increase transmit buffers
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Transmit Buffers" -DisplayValue 2048
+
+# Enable Jumbo Frames (if network supports it)
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Jumbo Packet" -DisplayValue 9014
+
+# Enable Large Send Offload (LSO)
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload V2 (IPv4)" -DisplayValue Enabled
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload V2 (IPv6)" -DisplayValue Enabled
+</pre>
+<h3>بایگانی برچسب ها (Advanced – Use with Caution)</h3>
+<pre>
+# These settings are typically NOT needed on Windows 10/11 due to auto-tuning
+# Only modify if auto-tuning is disabled or problematic
+
+# Registry path: HKLM\System\CurrentControlSet\Services\Tcpip\Parameters
+
+# Maximum TCP window size (if auto-tuning disabled)
+# TcpWindowSize = 16777216 (16MB) - REG_DWORD
+
+# Enable window scaling (enabled by default on modern Windows)
+# Tcp1323Opts = 3 - REG_DWORD
+
+# Number of TCP Timed Wait Delay
+# TcpTimedWaitDelay = 30 - REG_DWORD (default 240)
+</pre>
+<div class="warning-box"><strong>هشدار:</strong></div>
+</div>
+<h2>macOS Buffer Tuning</h2>
+<div class="os-section">
+<h3>تنظیمات macOS (Circa 2009 - Mac OS X 10.5/10.6)</h3>
+<table class="buffer-table">
+<tr>
+<th>Parameter</th>
+<th>Legacy Value (2009)</th>
+<th>Description</th>
+</tr>
+<tr>
+<td>kern.ipc.maxsockbuf</td>
+<td>26144 (256KB)</td>
+<td>حداکثر اندازه سوکت</td>
+</tr>
+<tr>
+<td>Net.inet.tcp</td>
+<td>32768 (32KB)</td>
+<td>پیش فرض TCP</td>
+</tr>
+<tr>
+<td>Net.inet.tcp.recvspace</td>
+<td>32768 (32KB)</td>
+<td>پیش فرض TCP</td>
+</tr>
+<tr>
+<td>Net.inet.tcp.autorcvbufmax</td>
+<td>131072 (128KB)</td>
+<td>حداکثر بهره برداری خودکار</td>
+</tr>
+<tr>
+<td>Net.inet.tcp.autosndbufmax</td>
+<td>131072 (128KB)</td>
+<td>حداکثر قابلیت ارسال بافر</td>
+</tr>
+<tr>
+<td>Net.inet.tcp.rc1323</td>
+<td>0 (disabled)</td>
+<td>پنجره TCP</td>
+</tr>
+</table>
+<h3>تنظیمات فعلی macOS (Mac 12-15 Monterey از طریق Sequoia)</h3>
+<table class="buffer-table">
+<tr>
+<th>Parameter</th>
+<th>Current Recommended Value</th>
+<th>Description</th>
+</tr>
+<tr>
+<td>kern.ipc.maxsockbuf</td>
+<td>808 (8MB)</td>
+<td>Maximum socket buffer size</td>
+</tr>
+<tr>
+<td>net.inet.tcp.sendspace</td>
+<td>131072 (128KB)</td>
+<td>Default TCP send buffer</td>
+</tr>
+<tr>
+<td>net.inet.tcp.recvspace</td>
+<td>131072 (128KB)</td>
+<td>Default TCP receive buffer</td>
+</tr>
+<tr>
+<td>net.inet.tcp.autorcvbufmax</td>
+<td>16777216 (16MB)</td>
+<td>Maximum auto-tuned receive buffer</td>
+</tr>
+<tr>
+<td>net.inet.tcp.autosndbufmax</td>
+<td>16777216 (16MB)</td>
+<td>Maximum auto-tuned send buffer</td>
+</tr>
+<tr>
+<td>net.inet.tcp.rfc1323</td>
+<td>1 ( فعال)</td>
+<td>فعال کردن اندازه گیری پنجره TCP</td>
+</tr>
+<tr>
+<td>Net.inet.tcp</td>
+<td>1 (enabled)</td>
+<td>Enable Selective Acknowledgment</td>
+</tr>
+<tr>
+<td>Net.inet.tcp.ms pdflt</td>
+<td>۱۴</td>
+<td>پیش بینی حداکثر اندازه TCP</td>
+</tr>
+<tr>
+<td>Net.inet.tcp.delayed ack</td>
+<td>3</td>
+<td>تاخیر در رفتار</td>
+</tr>
+</table>
+<h3>Mac Configuration Application</h3>
+<pre>
+# Check current settings
+sysctl kern.ipc.maxsockbuf
+sysctl net.inet.tcp.sendspace
+sysctl net.inet.tcp.recvspace
+sysctl net.inet.tcp.autorcvbufmax
+sysctl net.inet.tcp.autosndbufmax
+
+# Apply settings temporarily (until reboot)
+sudo sysctl -w kern.ipc.maxsockbuf=8388608
+sudo sysctl -w net.inet.tcp.sendspace=131072
+sudo sysctl -w net.inet.tcp.recvspace=131072
+sudo sysctl -w net.inet.tcp.autorcvbufmax=16777216
+sudo sysctl -w net.inet.tcp.autosndbufmax=16777216
+sudo sysctl -w net.inet.tcp.rfc1323=1
+sudo sysctl -w net.inet.tcp.sack=1
+
+# Make settings persistent (create /etc/sysctl.conf)
+sudo tee /etc/sysctl.conf &lt;<eof kern.ipc.maxsockbuf="8388608" net.inet.tcp.sendspace="131072" net.inet.tcp.recvspace="131072" net.inet.tcp.autorcvbufmax="16777216" net.inet.tcp.autosndbufmax="16777216" net.inet.tcp.rfc1323="1" net.inet.tcp.sack="1" net.inet.tcp.mssdflt="1440" net.inet.tcp.delayed_ack="3" eof # note: on recent macos versions, etc sysctl.conf may not be read automatically use a launchdaemon to apply settings at boot < pre><h3>ایجاد یک LaunchDaemon برای تنظیمات مداوم</h3>
+<pre>
+# Create /Library/LaunchDaemons/com.local.sysctl.plist
+sudo tee /Library/LaunchDaemons/com.local.sysctl.plist &lt;<eof <?xml version="1.0" encoding="UTF-8" ?><plist version="1.0"><dict><key>Label</key><string>com.local.sysctl</string><key>ProgramArguments</key><array><string>/usr/sbin/sysctl</string><string>-w</string><string>kern.ipc.maxsockbuf=8388608</string></array><key>RunAtLoad</key><true></true></dict></plist>
+EOF
+
+sudo chmod 644 /Library/LaunchDaemons/com.local.sysctl.plist
+sudo launchctl load /Library/LaunchDaemons/com.local.sysctl.plist
+</eof></pre>
+<div class="warning-box"><strong>هشدار:</strong></div>
+</eof></pre>
+</div>
+<h2>تست عملکرد و اعتبار</h2>
+<h3>ابزارهای تست Buffer Performance</h3>
+<div class="diagnostic-box">
+<h4>iperf3 - تست عملکرد شبکه</h4>
+<pre>
+# Server side
+iperf3 -s
+
+# Client side - test TCP throughput
+iperf3 -c server_ip -t 60 -i 5 -w 16M
+
+# Test with multiple parallel streams
+iperf3 -c server_ip -P 10 -t 60
+
+# Test UDP performance
+iperf3 -c server_ip -u -b 1000M -t 60
+</pre>
+<h4>tcpdump – ثبت اندازه پنجره TCP</h4>
+<pre>
+# Capture and display TCP window sizes
+tcpdump -i any -n 'tcp' -vv | grep -i window
+
+# Save capture for Wireshark analysis
+tcpdump -i any -w /tmp/capture.pcap 'tcp port 443'
+</pre>
+<h4>تحلیل Wireshark Analysis</h4>
+<p>به دنبال این شاخص های مسائل بافر باشید:</p>
+<ul>
+<li>پیام های TCP Zero Window</li>
+<li>TCP Window Update بسته</li>
+<li>پنجره TCP Full notification</li>
+<li>نرخ انتقال بالا با RTT پایین</li>
+</ul>
+<h4>سیستم نظارت</h4>
+<pre>
+# Linux - Monitor network buffer statistics
+watch -n 1 'cat /proc/net/sockstat'
+watch -n 1 'ss -tm | grep -i mem'
+
+# Check for drops
+netstat -s | grep -i drop
+
+# Windows - Monitor TCP statistics
+netstat -e 1
+
+# macOS - Monitor network statistics
+netstat -s -p tcp
+</pre>
+</div>
+<h2>محصول پهنای باند (BDP) Calculation</h2>
+<p>برای تعیین اندازه های بافر مطلوب برای شبکه خود، محصول Bandwidth-Delay را محاسبه کنید:</p>
+<pre>
+BDP = Bandwidth (bits/sec) × RTT (seconds)
+
+Example for 10 Gigabit Ethernet with 50ms RTT:
+BDP = 10,000,000,000 × 0.050 = 500,000,000 bits = 62.5 MB
+
+Buffer Size = BDP × 2 (for bidirectional traffic and headroom)
+Buffer Size = 62.5 MB × 2 = 125 MB
+
+This is why modern settings recommend 128MB maximum buffers.
+</pre>
+<h2>توصیه های شغلی-Specifications</h2>
+<table class="buffer-table">
+<tr>
+<th>دانلود بازی Workload Type</th>
+<th>توصیه شده بافر</th>
+<th>پارامترهای کلیدی</th>
+</tr>
+<tr>
+<td>Web Server (Low Delay)</td>
+<td>4-16 MB</td>
+<td>بافرهای پایین تر، اتصالات بیشتر، پاسخ سریع</td>
+</tr>
+<tr>
+<td>پایگاه داده Server</td>
+<td>16-32 MB</td>
+<td>بافرهای متوسط، ثابت از طریقput</td>
+</tr>
+<tr>
+<td>انتقال فایل / Backup</td>
+<td>64128 MB</td>
+<td>حداکثر بافرها، اولویت بالا از طریقput</td>
+</tr>
+<tr>
+<td>جریان ویدئو</td>
+<td>32-64 MB</td>
+<td>بافرهای بزرگ، نرخ تحویل ثابت</td>
+</tr>
+<tr>
+<td>HPC / Data Center</td>
+<td>128-256 MB</td>
+<td>حداکثر بافر، کنترل تراکم تخصصی</td>
+</tr>
+<tr>
+<td>Wireless / Mobile</td>
+<td>2-8 MB</td>
+<td>بافرهای محافظه کار، مدیریت تاخیر متغیر</td>
+</tr>
+</table>
+<h2>اشتباهات رایج و سقوط</h2>
+<div class="warning-box">
+<h3>اشتباهات برای اجتناب از</h3>
+<ul>
+<li><strong>بیش از حد:</strong></li>
+<li><strong>تشخیص محدودیت های حافظه:</strong></li>
+<li><strong>تعمیر خودکار بدون دلیل:</strong></li>
+<li><strong>تست نکردن پس از تغییرات:</strong></li>
+<li><strong>فراموش کردن بافرهای NIC:</strong></li>
+<li><strong>تنظیمات احتمالی:</strong></li>
+<li><strong>تشخیص کنترل ترافیک:</strong></li>
+</ul>
+</div>
+<h2>عیب یابی گردش کار</h2>
+<ol>
+<li><strong>ایجاد پایه:</strong></li>
+<li><strong>بسته های ضبط:</strong></li>
+<li><strong>بررسی آمار سیستم:</strong></li>
+<li><strong>محاسبه BDP:</strong></li>
+<li><strong>اعمال تغییرات افزایشی:</strong></li>
+<li><strong>آزمون و اعتبار:</strong></li>
+<li><strong>نظارت بر زمان:</strong></li>
+</ol>
+<h2>ارجاعات و خواندن بیشتر</h2>
+<ul>
+<li>RFC 1323 - افزونه های TCP برای عملکرد بالا (Window Scaling)</li>
+<li>RFC 2018 - گزینه های تایید انتخاب TCP</li>
+<li>RFC 6928 - افزایش پنجره اولیه TCP</li>
+<li>RFC 8312 - الگوریتم کنترل دوپینگ</li>
+<li>BBR Congestion Control (Google) – HTTPS://Research.google/pubs/pub45646/46</li>
+<li>مستند سازی هسته لینوکس – Network/ip-sysctl.txt</li>
+<li>Windows TCP/IP Performance Tuning Guide (Microsoft)</li>
+<li>ESnet Network Tuning Guide – HTTPS://fasterdata.es.net//</li>
+</ul>
+<h2>نتیجه گیری</h2>
+<p>خستگی بافر یک علت ریشه مشترک از مسائل عملکردی است که به نظر می رسد مربوط به شبکه است. با درک تکامل بافر از محدودیت های 128KB 2009 تا توانایی های 128MB امروز، مهندسان شبکه می توانند به سرعت این مسائل را شناسایی و حل کنند.</p>
+<p>نکات کلیدی:</p>
+<ul>
+<li>سیستم های مدرن نیاز به بافرهای بسیار بزرگتر از پیکربندی میراث (2009) دارند.</li>
+<li>همیشه BDP را برای شرایط خاص شبکه خود محاسبه کنید</li>
+<li>استفاده از ویژگی های auto-tuning سیستم عامل در دسترس (Windows, Modern Linux)</li>
+<li>نظارت و آزمایش برای تایید تغییرات</li>
+<li>در نظر گرفتن شرایط کاری خاص هنگام تنظیم</li>
+</ul>
+<p>به یاد داشته باشید: یک "مشکل شبکه" که توسط تجزیه و تحلیل بسته نشان می دهد پنجره های TCP صفر در واقع یک مشکل منبع سیستم میزبان است. با تنظیم مناسب بافر، می توانید این تشخیص های نادرست را از بین ببرید و به عملکرد بهینه دست یابید.</p>
+<hr>
+<p><em>آخرین به روز رسانی: 2، 2026</em></p>
+<p><em>Baud9600 تیم فنی</em></p>
+    </div>
+
+
+    <div class="related-tools">
+        <h3 class="related-tools-title">Related tools</h3>
+        <div class="related-tools-links">
+            <a href="../../../articles/network-troubleshooting-methodology/" class="related-tool-link">Network Troubleshooting Methodology</a>
+            <a href="../../../articles/network-acronyms/" class="related-tool-link">Network Acronyms</a>
+            <a href="../../../articles/network-vendor-comparison/" class="related-tool-link">Network Vendor CLI Comparison</a>
+            <a href="../../../articles/linux-commands/" class="related-tool-link">Linux Commands</a>
+            <a href="../../../articles/whats-my-ip/" class="related-tool-link">What's My IP</a>
+            <a href="../../../articles/copper-cable-terminations/" class="related-tool-link">Copper Cable Terminations</a>
+        </div>
+    </div>
+
+</div>
+
+
+    </main><aside class="ad-column" aria-label="Advertisements"><div class="ad-unit ad-300x250">
+            <ins class="adsbygoogle" style="display:block;width:300px;height:250px" data-ad-client="ca-pub-5672027502338700" data-ad-slot="" data-ad-format="rectangle"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+        <div class="ad-unit ad-300x600-sticky">
+            <ins class="adsbygoogle" style="display:block;width:300px;height:600px" data-ad-client="ca-pub-5672027502338700" data-ad-slot="" data-ad-format="rectangle"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+    </aside>
+</div>
+
+
+<footer class="site-footer" role="contentinfo"><p>Contents © 2026 — All contents of this site are provided as is and without warranty, support. All results are best effort.</p>
+</footer><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" data-ad-client="ca-pub-5672027502338700" crossorigin="anonymous"></script><script src="../../../assets/js/sidebar.js"></script><link rel="stylesheet" href="../../../pagefind/pagefind-ui.css">
+<script src="../../../pagefind/pagefind-ui.js"></script><script>
+    window.addEventListener('DOMContentLoaded', function () {
+        if (typeof PagefindUI !== 'undefined') {
+            new PagefindUI({ element: "#search", showSubResults: true });
+        }
+    });
+</script>
+</body>
+</html>

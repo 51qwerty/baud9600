@@ -1,0 +1,121 @@
+.. заголовок: Учебник по маршрутизации сегментов — SR-MPLS и SRv6
+.. пуля: сегмент-маршрутизация-праймер
+.. дата: 07.04.2026 12:00:00 UTC
+.. теги: сегментная маршрутизация, sr-mpls, srv6, mpls, организация трафика, сеть
+.. категория: Статьи
+.. ссылка:
+.. описание: Практическое руководство по архитектуре сегментной маршрутизации, стекам меток SR-MPLS, SID SRv6 и заголовку сегментной маршрутизации, организации трафика SR-TE и сравнению с RSVP-TE.
+.. тип: текст
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Руководство по маршрутизации сегментов — SR-MPLS и SRv6</h2>
+<p>Маршрутизация источника без состояния каждого потока: как SR заменяет RSVP-TE, что делают Node-SID и Adj-SID, как SRv6 кодирует инструкции в адресах IPv6 и где SR-TE подходит для управления трафиком.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="rsvp-problem">1. Проблема с RSVP-TE</h3>
+<p>RSVP-TE (Протокол резервирования ресурсов — Управление трафиком,<a href="https://www.rfc-editor.org/rfc/rfc3209" target="_blank">RFC 3209</a>) включил явное управление маршрутом в сетях MPLS, но внес значительную сложность в эксплуатацию:</p>
+<ul>
+<li><strong>Состояние каждого потока:</strong>Каждому LSP требуется состояние каждого маршрутизатора на пути (сообщения RSVP PATH и RESV). В сети с тысячами LSP транзитные маршрутизаторы поддерживают огромные таблицы мягкого состояния, которые необходимо постоянно обновлять.</li>
+<li><strong>Головная сигнализация:</strong>Входной (головной) маршрутизатор сигнализирует о пути через RSVP. Любое изменение топологии требует повторной сигнализации, что приводит к издержкам конвергенции.</li>
+<li><strong>Масштабируемость:</strong>Число LSP растет с O(N²) для полносвязной сети, и каждый LSP использует записи LFIB на каждом транзитном маршрутизаторе.</li>
+<li><strong>Сложность быстрого перенаправления:</strong>RSVP-FRR (RFC 4090) защищает LSP с помощью заранее рассчитанных обходных путей или туннелей обхода объектов — функция, которая работает, но добавляет еще один уровень состояния.</li>
+</ul>
+<p>Маршрутизация сегментов (<a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>) полностью исключает состояние каждого потока в транзитных узлах. Исходный маршрутизатор кодирует весь путь пересылки в виде упорядоченного списка<em>сегменты</em>в самом заголовке пакета. Транзитные маршрутизаторы обрабатывают только активный сегмент и не нуждаются в состоянии LSP.</p>
+<h3 id="sr-architecture">2. Архитектура SR (RFC 8402).</h3>
+<p>A <em>сегмент</em>— это инструкция, которая сообщает маршрутизатору, как пересылать пакет — это может означать «перейти к этому узлу», «выйти на этом конкретном соседстве» или «применить этот поиск VPN». Сегменты идентифицируются идентификаторами сегментов (SID). Упорядоченный список SID — это<em>список сегментов</em>(или SID-список). Активный сегмент обрабатывается на каждом прыжке; когда обработка завершена, сегмент удаляется и становится активным следующий.</p>
+<p>Существуют два экземпляра плоскости данных:</p>
+<ul>
+<li><strong>СР-МПЛС</strong>: SID — это метки MPLS. Список сегментов представляет собой стек меток. Обратная совместимость с существующим оборудованием MPLS.</li>
+<li><strong>СРв6</strong>: SID — это 128-битные адреса IPv6. Список сегментов содержится в заголовке маршрутизации сегмента (SRH, заголовок расширения IPv6). IPv6-родной; MPLS не требуется.</li>
+</ul>
+<h3 id="sr-mpls">3. SR-MPLS: Node-SID, Adj-SID и SRGB.</h3>
+<p>СР-МПЛС (<a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>) определяет два фундаментальных типа SID, объявленных IS-IS (<a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>) или OSPF (<a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>) как расширения TLV:</p>
+<table>
+<tr><th>Тип SID</th><th>Объем</th><th>Стабильность</th><th>Значение</th></tr>
+<tr><td><strong>Node-SID</strong></td><td>Глобальный (SRGB)</td><td>Настойчивый</td><td>«Доставить на этот узел, используя кратчайший путь IGP». Каждый маршрутизатор имеет один Node-SID для каждого шлейфа/идентификатора маршрутизатора. Все маршрутизаторы в домене SR должны запрограммировать эту метку.</td></tr>
+<tr><td><strong>Смежность-SID</strong>(Adj-SID)</td><td>Локальный (SRLB или динамический)</td><td>Эфемерный (за сеанс)</td><td>«Переслать этот конкретный интерфейс этому конкретному соседу». Используется для принудительной передачи пакета по определенному каналу независимо от кратчайшего пути.</td></tr>
+<tr><td><strong>Anycast-SID</strong></td><td>Глобальный</td><td>Настойчивый</td><td>Совместно используется набором узлов (например, группой произвольной рассылки отражателей маршрутов или точками доступа центра обработки данных). Пакеты доставляются ближайшему участнику.</td></tr>
+</table>
+<p>The <strong>СРГБ</strong>(Глобальный блок сегментной маршрутизации) — это диапазон меток, зарезервированный для глобально значимых идентификаторов SID. Обычное значение по умолчанию — 16000–23999 (Cisco, Juniper), хотя его можно настроить. Node-SID кодируются как<em>значения индекса</em>(например, индекс 100) и преобразуется в метку путем добавления индекса к базе SRGB (например, 16000 + 100 = метка 16100). Все маршрутизаторы должны использовать один и тот же SRGB для обеспечения согласованности глобальных SID — несовпадение SGRB между поставщиками или конфигурациями приводит к неправильной маркировке.</p>
+<div class="callout warn">
+<strong>Adj-SID являются локальными и нестабильными при перезагрузках или изменениях соединения.</strong>Никогда не используйте Adj-SID в статической политике SR и не сохраняйте его в рабочих сценариях. Используйте Node-SID для стабильных путей и Adj-SID только в пределах динамически вычисляемых путей SR-TE, где контроллер отслеживает текущие значения.</div>
+<p><strong>Пример стека меток SR-MPLS</strong>— отправка трафика от R1 к R5 через R3 (явная путевая точка), избегая прямого пути R1→R5:</p>
+<pre>Ingress R1 pushes: [Node-SID(R3)] [Node-SID(R5)]
+  R1→R2: outer label = SID(R3), inner = SID(R5)
+  R2→R3: pops SID(R3) (PHP or explicit-null)
+  R3 sees top label = SID(R5); forwards on shortest path to R5
+  R5 pops SID(R5); delivers to local application</pre>
+<h3 id="srv6">4. SRv6: SID как адреса IPv6</h3>
+<p>СРв6 (<a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>) кодирует SID как 128-битные адреса IPv6, имеющие следующую структуру:</p>
+<pre>| Locator (e.g., /48) | Function (operator-defined, typically 16 bits) | Argument (remaining bits) |</pre>
+<ul>
+<li><strong>Локатор</strong>: маршрутизируемый префикс IPv6, назначенный узлу. Транзитные маршрутизаторы обычно направляются к этому префиксу. Локатор объявляется в IGP.</li>
+<li><strong>Функция</strong>: определяет конкретную операцию, которую необходимо выполнить в конечной точке SID. Примеры: End (пересылка к следующему SID), End.X (пересылка определенной смежности), End.DT4 (декапирование и поиск в таблице IPv4 — используется для VPN IPv4), End.DX2 (декапирование и кросс-соединение L2).</li>
+<li><strong>Аргумент</strong>: Необязательный дополнительный контекст для функции (например, идентификатор потока для энтропии).</li>
+</ul>
+<p>Список сегментов содержится в<strong>СРЗ</strong>(Заголовок маршрутизации сегмента,<a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>) — заголовок расширения IPv6 с Next Header = 43 (заголовок маршрутизации), тип маршрутизации = 4. SRH содержит:</p>
+<ul>
+<li>Левый сегмент (SL): индекс в списке сегментов, указывающий на активный SID.</li>
+<li>Тег: подсказка по классификации потоков</li>
+<li>Список сегментов[0..n]: упорядоченные идентификаторы SID (последний SID — это пункт назначения).</li>
+</ul>
+<p>На каждом узле, поддерживающем SR, если пункт назначения IPv6 соответствует локальному SID, узел выполняет функцию SID, уменьшает значение левого сегмента и копирует список сегментов [слева сегмента] в DA IPv6 перед пересылкой.</p>
+<h3 id="sr-te">5. Организация дорожного движения с помощью SR-TE</h3>
+<p>СР-ТЕ (<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>— Архитектура политики SR) заменяет LSP RSVP-TE на<em>Политика СР</em>, каждый из которых определяется:</p>
+<ul>
+<li><strong>Головная станция</strong>: входной узел, который реализует политику.</li>
+<li><strong>Цвет</strong>: 32-битный идентификатор, используемый для связывания трафика (через расширенное сообщество BGP Color) с политикой.</li>
+<li><strong>Конечная точка</strong>: Узел назначения</li>
+<li>Один или несколько<strong>пути-кандидаты</strong>, каждый со взвешенным списком сегментов</li>
+</ul>
+<p>Пути-кандидаты вычисляются головной станцией (с использованием локального CSPF/PCE) или распределяются централизованным SR-PCE/контроллером через PCEP (<a href="https://www.rfc-editor.org/rfc/rfc5440" target="_blank">RFC 5440</a>) или Политику BGP SR (см.<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>§8). Это полностью исключает плоскость сигнализации RSVP, сохраняя при этом явное управление маршрутом.</p>
+<p><strong>Следующий переход по требованию (ODN)</strong>— это функция SR-TE, при которой головная станция автоматически создает экземпляр политики SR, когда маршрут BGP поступает с определенным цветовым сообществом, без предварительной подготовки, что обеспечивает автоматическое управление трафиком для префиксов VPN и CDN.</p>
+<h3 id="comparison">6. SR-MPLS против SRv6 против RSVP-TE</h3>
+<table>
+<tr><th></th><th>СР-МПЛС</th><th>СРв6</th><th>RSVP-TE</th></tr>
+<tr><td>Плоскость данных</td><td>Стек меток MPLS</td><td>Заголовок расширения IPv6 + SRH</td><td>Стек меток MPLS</td></tr>
+<tr><td>Состояние каждого потока при транзите</td><td>Никто</td><td>Никто</td><td>Да (мягкое состояние RSVP)</td></tr>
+<tr><td>Протокол сигнализации</td><td>Расширения IGP (IS-IS/OSPF)</td><td>IGP-расширения</td><td>RSVP-TE (ПУТЬ/RESV)</td></tr>
+<tr><td>Аппаратная совместимость</td><td>Любое аппаратное обеспечение MPLS</td><td>Требуется ASIC с поддержкой SRv6.</td><td>Любое аппаратное обеспечение MPLS</td></tr>
+<tr><td>Накладные расходы на пакет</td><td>4 Б на этикетку</td><td>8 + 16n B (SRH с n SID)</td><td>0 (метка MPLS уже в стеке)</td></tr>
+<tr><td>Поддержка VPN</td><td>Через метки MPLS VPN</td><td>End.DT4/DT6/DX2 функции SID</td><td>Через метки MPLS VPN</td></tr>
+<tr><td>Быстрое перенаправление</td><td>TI-LFA (независимо от топологии, без предварительной настройки)</td><td>ТИ-ЛФА</td><td>RSVP-FRR (предварительно предусмотренный обход)</td></tr>
+<tr><td>Зрелость развертывания</td><td>Широко распространено в SP/DC.</td><td>Растущий; Поддержка ASIC все еще развивается</td><td>Зрелый, но падающий</td></tr>
+</table>
+<h3 id="references">Ссылки</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>— Архитектура сегментной маршрутизации</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>— Сегментная маршрутизация с использованием плоскости данных MPLS.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>— Расширения OSPF для сегментной маршрутизации</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>— Расширения IS-IS для сегментной маршрутизации</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8669" target="_blank">RFC 8669</a>— Расширения SID префикса маршрутизации сегмента для BGP.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>— Заголовок маршрутизации сегмента IPv6 (SRH)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>— Сегментная маршрутизация через IPv6 (SRv6) Сетевое программирование</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9252" target="_blank">RFC 9252</a>— Службы наложения BGP на основе сегментной маршрутизации через IPv6 (SRv6)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>— Архитектура политики сегментной маршрутизации</li>
+<li><a href="https://datatracker.ietf.org/wg/spring/documents/" target="_blank">Рабочая группа IETF SPRING</a>— Маршрутизация исходных пакетов в NetworkingG (активные проекты SR)</li>
+</ul>
+</div>
+</div>
+</div>

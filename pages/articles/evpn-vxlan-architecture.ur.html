@@ -1,0 +1,106 @@
+
+
+.. عنوان: EVPN/VXLAN آرکیٹیکچر ڈیپ ڈائیو
+.. slug: evpn-vxlan-architecture
+.. تاریخ: 2026-04-07 12:00:00 UTC
+.. ٹیگز: evpn، vxlan، bgp، ڈیٹا سینٹر، اوورلے، نیٹ ورکنگ
+.. زمرہ: مضامین
+.. لنک:
+.. تفصیل: BGP EVPN روٹ کی اقسام RT-1 سے RT-5 تک، VTEP دریافت، ہم آہنگی اور غیر متناسب IRB، ARP دبانے، اور ESI کے ساتھ ملٹی ہومنگ — وینڈر CLI مثالوں کے ساتھ۔
+.. قسم: متن
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>EVPN/VXLAN آرکیٹیکچر ڈیپ ڈائیو</h2>
+<p>BGP EVPN روٹ کی اقسام، VTEP دریافت، ہم آہنگ بمقابلہ غیر متناسب IRB، ARP دبانے، اور ملٹی ہومنگ — Cisco NX-OS، Arista EOS، اور Junos CLI مثالوں کے ساتھ۔</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="why-vxlan">1. VXLAN کیوں؟</h3>
+<p>IEEE 802.1Q VLANs فی براڈکاسٹ ڈومین 4,094 IDs پر محدود ہیں - کثیر کرایہ دار ڈیٹا سینٹرز میں ایک سخت رکاوٹ جہاں صارفین کے ہزاروں حصوں کو مشترکہ انفراسٹرکچر پر ایک ساتھ رہنا چاہیے۔ VXLAN (ورچوئل ایکسٹینسیبل LAN،<a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">آر ایف سی 7348</a>) 16.7 ملین منطقی حصوں کو سپورٹ کرنے کے لیے 24 بٹ VNI (VXLAN نیٹ ورک آئیڈینٹیفائر) کا استعمال کرتے ہوئے، UDP/IP کے اندر ایتھرنیٹ فریموں کو سمیٹ کر اسے حل کرتا ہے۔</p>
+<p>VXLAN ورچوئل لیئر 2 ٹوپولوجی کو فزیکل لیئر 3 انڈرلے سے ڈی جوپل کرتا ہے، VXLAN ٹنل اینڈ پوائنٹس (VTEPs) کے درمیان VLANs کو کھینچے بغیر معیاری IP روٹنگ (ECMP، OSPF، BGP) کی اجازت دیتا ہے۔ بیرونی UDP ہیڈر منزل پورٹ کا استعمال کرتا ہے۔<strong>4789</strong>(IANA- تفویض کردہ؛ ابتدائی تعیناتیوں نے 8472 استعمال کیا)۔ کل انکیپسولیشن اوور ہیڈ IPv4 پر ~50 بائٹس، IPv6 پر ~70 بائٹس ہے۔</p>
+<div class="callout">
+<strong>انکیپسولیشن اسٹیک (RFC 7348):</strong>بیرونی ایتھرنیٹ (14 B) + بیرونی IPv4 ہیڈر (20 B) + بیرونی UDP ہیڈر (8 B، dst پورٹ 4789) + VXLAN ہیڈر (8 B، بٹس 32–55 میں 24 بٹ VNI شامل ہے) + اصل اندرونی ایتھرنیٹ فریم۔</div>
+<h3 id="vtep-discovery">2. VTEP دریافت کرنے کے طریقے</h3>
+<p>VTEPs کو سرنگیں ترتیب دینے اور BUM (براڈکاسٹ، نامعلوم یونی کاسٹ، ملٹی کاسٹ) ٹریفک کو تقسیم کرنے کے لیے ہم مرتبہ VTEPs کو دریافت کرنا چاہیے۔ عملی طور پر تین میکانزم تعینات ہیں:</p>
+<table>
+<tr><th>طریقہ</th><th>یہ کیسے کام کرتا ہے۔</th><th>پیشہ</th><th>Cons</th></tr>
+<tr><td><strong>ملٹی کاسٹ</strong></td><td>ہر VNI انڈرلے میں PIM ملٹی کاسٹ گروپ کو نقشہ بناتا ہے۔ BUM ٹریفک اس گروپ میں بھر گیا ہے۔</td><td>سادہ؛ خودکار ہم مرتبہ کی دریافت</td><td>انڈرلے میں PIM ملٹی کاسٹ کی ضرورت ہے۔ بہت سے آپریٹرز ملٹی کاسٹ کو غیر فعال کرتے ہیں۔</td></tr>
+<tr><td><strong>اندراج نقل</strong></td><td>ہر VTEP ریموٹ VTEPs کی ایک واضح یونی کاسٹ فہرست فی VNI برقرار رکھتا ہے۔ BUM ٹریفک کو ہر ایک کے ساتھ نقل کیا جاتا ہے۔</td><td>کوئی ملٹی کاسٹ کی ضرورت نہیں ہے۔</td><td>ہیڈ اینڈ O(N) کی نقل فی BUM پیکٹ کرتا ہے۔ جامد ہم مرتبہ کی فہرستوں کو دستی دیکھ بھال کی ضرورت ہوتی ہے۔</td></tr>
+<tr><td><strong>BGP EVPN</strong></td><td>RT-3 IMET روٹس VTEP ممبرشپ کی تشہیر کرتے ہیں۔ RT-2 روٹس MAC+IP بائنڈنگز تقسیم کرتے ہیں۔ کوئی سیلاب اور سیکھنا نہیں</td><td>کنٹرول پلین میک لرننگ؛ اے آر پی دبانے؛ ہزاروں VTEPs تک پیمانہ؛ معیاری</td><td>تمام VTEPs یا روٹ ریفلیکٹرز پر BGP اسٹیک درکار ہے۔</td></tr>
+</table>
+<p>جدید گرین فیلڈ ڈیٹا سینٹرز خصوصی طور پر BGP EVPN استعمال کرتے ہیں۔ ملٹی کاسٹ اور انگریس ریپلیکیشن میراثی نقطہ نظر ہیں جو اب بھی براؤن فیلڈ ماحول میں پائے جاتے ہیں۔</p>
+<h3 id="bgp-evpn">3. BGP EVPN روٹ کی اقسام</h3>
+<p>BGP EVPN (<a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">آر ایف سی 7432</a>) AFI 25 (L2VPN) / SAFI 70 (EVPN) پانچ روٹ کی اقسام کو تقسیم کرنے کے لیے استعمال کرتا ہے۔ میں RT-5 کی الگ سے تعریف کی گئی تھی۔<a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">آر ایف سی 9136</a>(اکتوبر 2021)۔</p>
+<table>
+<tr><th>RT</th><th>نام</th><th>مقصد</th><th>کلیدی NLRI فیلڈز</th></tr>
+<tr><td><strong>1</strong></td><td>ایتھرنیٹ آٹو ڈسکوری</td><td>لنک کی ناکامی پر فی-ES اور فی-EVI بڑے پیمانے پر واپسی؛ آل ایکٹو ملٹی ہومنگ لوڈ بیلنسنگ کے لیے الیاسنگ</td><td>RD، ESI، ایتھرنیٹ ٹیگ ID، MPLS لیبل</td></tr>
+<tr><td><strong>2</strong></td><td>MAC/IP اشتہار</td><td>ARP دبانے کو فعال کرنے اور سیلاب اور سیکھنے کو ختم کرنے کے لیے MAC پتے (اور اختیاری طور پر پابند IP) تقسیم کریں۔</td><td>RD، ESI، VLAN ٹیگ، MAC ایڈریس، IP ایڈریس (اختیاری)، L2VNI + L3VNI لیبلز</td></tr>
+<tr><td><strong>3</strong></td><td>جامع ملٹی کاسٹ ایتھرنیٹ ٹیگ (IMET)</td><td>VTEP تک رسائی کی تشہیر فی VNI؛ داخلے کی نقل کی فہرستیں بنانے اور BUM فارورڈنگ کو متحرک کرنے کے لیے استعمال کیا جاتا ہے۔</td><td>آر ڈی، ایتھرنیٹ ٹیگ آئی ڈی، اوریجنٹنگ راؤٹر کا آئی پی (VTEP ایڈریس)؛ PMSI ٹنل وصف میں VNI اور سرنگ کی قسم ہوتی ہے۔</td></tr>
+<tr><td><strong>4</strong></td><td>ایتھرنیٹ سیگمنٹ روٹ</td><td>ایتھرنیٹ سیگمنٹ کا اشتراک کرنے والے PEs کے درمیان نامزد فارورڈر (DF) انتخابات؛ CE سیگمنٹ میں صرف ایک PE فارورڈ BUM کو یقینی بناتا ہے۔</td><td>آر ڈی، ای ایس آئی، اوریجنٹنگ راؤٹر آئی پی</td></tr>
+<tr><td><strong>5</strong></td><td>آئی پی پریفکس روٹ<em>(RFC 9136)</em></td><td>انٹر سب نیٹ روٹنگ کے لیے EVPN اوورلے میں IP سابقے کی تشہیر کریں؛ ایک وقف شدہ L3VNI (ٹرانزٹ VNI) کی ضرورت ہے</td><td>RD، ایتھرنیٹ ٹیگ ID، IP سابقہ ​​لمبائی، IP سابقہ، GW IP پتہ، L3VNI لیبل</td></tr>
+</table>
+<div class="callout warn">
+<strong>عام دستاویزات کی خرابی:</strong>بہت سے وینڈر گائیڈ تمام پانچ روٹ اقسام کے لیے RFC 7432 کا حوالہ دیتے ہیں۔ RT-5 (IP Prefix) اصل RFC 7432 میں نہیں تھا — اسے RFC 9136 (اکتوبر 2021) میں شامل کیا گیا تھا۔ اگر آپ کے آلے کا سافٹ ویئر اس اشاعت سے پہلے ہے، تو RT-5 کا رویہ حتمی RFC سے مختلف ہو سکتا ہے۔</div>
+<h3 id="irb">4. ہم آہنگ بمقابلہ غیر متناسب IRB</h3>
+<p>انٹیگریٹڈ روٹنگ اینڈ بریجنگ (IRB) بتاتا ہے کہ VTEPs کس طرح اوورلے سب نیٹ کے درمیان ٹریفک کو روٹ کرتا ہے۔ دو ماڈلز کی وضاحت کی گئی ہے۔<a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">آر ایف سی 9135</a>:</p>
+<p><strong>غیر متناسب IRB:</strong>انگریس VTEP L3 روٹنگ (TTL decrement، Next-hop rewrite) کو<em>منزل</em>L2VNI encapsulating اور بھیجنے سے پہلے۔ Egress VTEP صرف پل بناتا ہے - یہ اندرونی فریم کو پہلے سے ہی حتمی MAC سے مخاطب ہوتا دیکھتا ہے۔ ہر VTEP کے پاس مقامی طور پر ہر VNI (سب نیٹ) کا پروگرام ہونا ضروری ہے، یہاں تک کہ وہ لوگ جو مقامی میزبان نہیں ہیں، جو پیمانے کو محدود کرتے ہیں۔</p>
+<p><strong>ہم آہنگی IRB:</strong>ماخذ L2VNI سے VTEP روٹس مشترکہ میں داخل ہوتا ہے۔<em>L3VNI</em>(ٹرانزٹ VNI، ایک فی VRF)۔ Egress VTEP L3VNI سے نکل کر مقامی منزل L2VNI تک جاتی ہے۔ دونوں اینڈ پوائنٹس روٹنگ انجام دیتے ہیں۔ ہر VTEP کو صرف اپنے مقامی L2VNIs کی ضرورت ہوتی ہے۔ واحد L3VNI عالمگیر ہے۔ یہ بڑے کپڑوں کے لیے تجویز کردہ ماڈل ہے۔</p>
+<table>
+<tr><th></th><th>غیر متناسب IRB</th><th>ہم آہنگی IRB</th></tr>
+<tr><td>L2VNIs فی VTEP کی ضرورت ہے۔</td><td>تانے بانے میں تمام VNIs</td><td>صرف مقامی طور پر منسلک ذیلی نیٹ</td></tr>
+<tr><td>L3VNI (ٹرانزٹ VNI)</td><td>ضرورت نہیں ہے۔</td><td>درکار ہے — ایک فی VRF</td></tr>
+<tr><td>روٹنگ ہاپس</td><td>صرف VTEP داخل کریں۔</td><td>VTEPs میں داخل ہونا اور نکلنا</td></tr>
+<tr><td>پیمانہ</td><td>غریب (ہر جگہ تمام VNIs)</td><td>اچھا (صرف مقامی ذیلی نیٹ)</td></tr>
+<tr><td>RT-5 سابقے</td><td>تعاون یافتہ نہیں۔</td><td>تعاون یافتہ (L3VNI استعمال کرتا ہے)</td></tr>
+</table>
+<h3 id="arp-suppression">5. اے آر پی دبانا</h3>
+<p>EVPN کے بغیر، میزبان کی جانب سے ARP کی درخواست اس کے VNI میں نشر کی جاتی ہے اور فیبرک میں موجود ہر VTEP تک پہنچ جاتی ہے۔ BGP EVPN کے ساتھ، RT-2 روٹس میزبانوں کے سیکھتے ہی تمام VTEPs کو MAC+IP بائنڈنگز تقسیم کر دیتے ہیں۔ جب ایک میزبان ریموٹ IP کے لیے ARPs کرتا ہے، تو مقامی VTEP براہ راست اپنے BGP-آباد ٹیبل سے جواب دیتا ہے — کوئی ARP پیکٹ VXLAN فیبرک کو عبور نہیں کرتا ہے۔ یہ معروف میزبانوں کے لیے BUM سیلاب کو ختم کرتا ہے اور خاص طور پر ہزاروں VMs فی VTEP والے کپڑوں میں اثر انداز ہوتا ہے۔</p>
+<p>ND (نیبر ڈسکوری) دبانے IPv6 کے لیے یکساں طور پر کام کرتا ہے — RT-2 روٹس NLRI کے IP فیلڈ میں IPv6 ایڈریس لے جاتے ہیں، اور VTEP NS پیغامات کا مقامی طور پر جواب دیتا ہے۔</p>
+<h3 id="multihoming">6. ملٹی ہومنگ اور ای ایس آئی</h3>
+<p>ایتھرنیٹ سیگمنٹ آئیڈینٹیفائر (ESI) ایک 10 بائٹ شناخت کنندہ ہے جو ایک CE ڈیوائس کو متعدد PE VTEPs سے جوڑنے والے منطقی بنڈل کو تفویض کیا گیا ہے۔ فارورڈنگ کے دو طریقے موجود ہیں:</p>
+<ul>
+<li><strong>سنگل ایکٹیو</strong>: ایک وقت میں ایک PE آگے۔ ڈی ایف الیکشن (RT-4 روٹس کا استعمال کرتے ہوئے) ہر ایتھرنیٹ ٹیگ کے لیے نامزد فارورڈر چنتا ہے۔ نان ڈی ایف پی ای سیگمنٹ میں BUM فارورڈنگ کو روکتا ہے لیکن پھر بھی یونی کاسٹ وصول کر سکتا ہے۔</li>
+<li><strong>ہمہ گیر</strong>: تمام PEs ایک ساتھ آگے بڑھتے ہیں، پورے بنڈل میں ECMP کو فعال کرتے ہوئے (جیسے دور دراز ٹانگوں کے ساتھ پورٹ چینل)۔ RT-1 "علامتی" راستے ریموٹ VTEPs کو تمام منسلک PEs میں ESI کی طرف ٹریفک کو لوڈ بیلنس کرنے کی اجازت دیتے ہیں۔ MAC موبلٹی کو RT-2 میں MAC موبلٹی توسیعی کمیونٹی کے ذریعے ہینڈل کیا جاتا ہے۔</li>
+</ul>
+<h3 id="vendor-cli">7. وینڈر CLI فوری حوالہ</h3>
+<table>
+<tr><th>کام</th><th>سسکو NX-OS</th><th>اریسٹا ای او ایس</th><th>جونیپر جونوس</th></tr>
+<tr><td>ای وی پی این کے راستے دکھائیں۔</td><td><code>show bgp l2vpn evpn</code></td><td><code>show bgp evpn</code></td><td><code>show route table bgp.evpn.0</code></td></tr>
+<tr><td>VTEP ساتھیوں کو دکھائیں۔</td><td><code>show nve peers</code></td><td><code>show vxlan vtep</code></td><td><code>show evpn instance</code></td></tr>
+<tr><td>اوورلے MACs دکھائیں۔</td><td><code>show mac address-table</code></td><td><code>show vxlan address-table</code></td><td><code>show evpn mac-ip-table</code></td></tr>
+<tr><td>ARP دبانے والے کیشے دکھائیں۔</td><td><code>show ip arp suppression-cache detail</code></td><td><code>show vxlan address-table detail</code></td><td><code>show evpn mac-ip-table extensive</code></td></tr>
+<tr><td>VNI-to-VRF میپنگ دکھائیں۔</td><td><code>show nve vni</code></td><td><code>show vxlan vni</code></td><td><code>show evpn instance extensive</code></td></tr>
+<tr><td>ESI ملٹی ہومنگ دکھائیں۔</td><td><code>show nve ethernet-segment</code></td><td><code>show bgp evpn instance</code></td><td><code>show evpn instance extensive</code></td></tr>
+</table>
+<h3 id="references">حوالہ جات</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">آر ایف سی 7348</a>— VXLAN: پرت 3 نیٹ ورکس پر ورچوئلائزڈ لیئر 2 نیٹ ورکس کو اوورلے کرنے کا ایک فریم ورک (2014)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">آر ایف سی 7432</a>— BGP MPLS پر مبنی ایتھرنیٹ VPN (BGP EVPN) (2015)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8365" target="_blank">آر ایف سی 8365</a>— ایتھرنیٹ VPN (EVPN) (2018) کا استعمال کرتے ہوئے ایک نیٹ ورک ورچوئلائزیشن اوورلے حل</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">آر ایف سی 9135</a>- ایتھرنیٹ VPN (EVPN) (2021) میں مربوط روٹنگ اور برجنگ</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">آر ایف سی 9136</a>- ایتھرنیٹ وی پی این (ای وی پی این) (2021) میں آئی پی پریفکس اشتہار</li>
+<li><a href="https://datatracker.ietf.org/wg/bess/documents/" target="_blank">IETF BESS ورکنگ گروپ</a>- BGP فعال خدمات (فعال ای وی پی این ڈرافٹ)</li>
+</ul>
+</div>
+</div>
+</div>

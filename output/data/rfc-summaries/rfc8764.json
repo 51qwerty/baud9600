@@ -1,0 +1,27 @@
+{
+  "num": 8764,
+  "title": "Apple's DNS Long-Lived Queries Protocol",
+  "authors": [
+    "Stuart Cheshire",
+    "Marc Krochmal"
+  ],
+  "date": "06 2020",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation: Apple's DNS Long-Lived Queries (LLQ) protocol was developed to enable efficient, real-time change notification for DNS data without the inefficiencies of polling. It was used in Apple products from 2005 to 2020 to support dynamic service discovery, allowing clients to detect service additions, removals, and status changes promptly. The protocol was designed to extend unicast DNS using EDNS(0) OPT pseudo-RRs, enabling scalable and low-overhead notification mechanisms.\n\nKey Concepts: LLQ operates via long-lived DNS queries using UDP and relies on a four-way handshake to establish a persistent session. It uses OPT RR options to signal long-lived query intent. Changes to DNS records are communicated via event notifications (add, remove) and acknowledgments. Clients manage lease lifetimes through refresh requests, and security considerations include protection against DoS, packet storms, and spoofing.\n\nTechnical Details: The LLQ protocol uses standard DNS message format with a custom EDNS(0) OPTION-CODE in the OPT pseudo-RR. The setup involves a four-way handshake: Setup Request, Setup Challenge, Challenge Response, and ACK + Answers. Event responses are sent asynchronously to notify clients of changes. TTLs for resource records are managed during setup and refresh. The protocol is UDP-based and requires external mechanisms like NAT-PMP or PCP to maintain NAT/firewall mappings.\n\nUpdates or Improvements: The LLQ protocol has been superseded by DNS Push Notifications (RFC 8765), which addresses several shortcomings, including inconsistent result delivery, UDP session instability due to NAT/firewall timeouts, and reliance on additional protocols for NAT traversal. DNS Push Notifications uses TCP for more reliable session persistence and provides a single, consistent delivery mechanism.\n\nPractical Implications: LLQ was widely deployed in Apple ecosystems for service discovery but is now deprecated. The transition to DNS Push Notifications is recommended for all clients and servers. Clients should prefer DNS Push Notifications by querying for the _dns-push-tls._tcp.<zone> SRV record first, falling back to LLQ only if necessary. Servers should support both protocols during the transition. New implementations should support only DNS Push Notifications.",
+  "abstract": "Purpose and Motivation: Apple's DNS Long-Lived Queries (LLQ) protocol was developed to enable efficient, real-time change notification for DNS data without the inefficiencies of polling. It was used in Apple products from 2005 to 2020 to support dynamic service discovery, allowing clients to detect ...",
+  "keywords": [
+    "async",
+    "asynchronous",
+    "change notification",
+    "push notification"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC8764",
+  "obsoletes": [
+    8765
+  ],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

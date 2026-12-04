@@ -1,0 +1,203 @@
+
+
+.. titolo: Prodictive RF Modeling Tool
+.. slug: prognoza-rf-modeliga-ilo
+.. dato: 2025-12-29 16:00:00 UTC
+.. etikedoj: retigado, kalkulilo, ilo, wifi, rf, sendrata
+.. kategorio:
+.. ligo:
+.. priskribo: Profesia WiFi-RF-modeligado kaj ejo-enketa ilo por planado de sendrataj retaj deplojoj
+.. tajpu: tekston
+<link href="/assets/css/rf-modeling-tool.css" rel="stylesheet"/>
+EKSTER TABLO: Flankbaro | Kanvasa Areo
+<table class="rf-outer-table">
+<tr>
+Maldekstra FLANKABETO (250px fiksa larĝo)
+<td class="rf-sidebar-cell">
+<div class="rf-sidebar-title">RF Modeliga Ilo</div>
+<div class="rf-sidebar-subtitle">Prognoza WiFi-Kovrado</div>
+Alŝuta Sekcio
+<div class="rf-section" id="uploadSection">
+<div class="rf-section-title">Alŝuto de Plano</div>
+<div class="rf-upload-area" id="uploadArea">
+<div class="rf-upload-icon">📁</div>
+<div class="rf-upload-text">Klaku por alŝuti etaĝan mapon</div>
+<div class="rf-upload-hint">(PNG, JPG aŭ PDF)</div>
+</div>
+<input accept="image/*,.pdf" id="floorPlanInput" style="display: none;" type="file"/>
+</div>
+Sekcio de Kalibrado
+<div class="rf-section" id="calibrationSection">
+<div class="rf-section-title">Skala Kalibrado</div>
+<div class="rf-form-group">
+<label class="rf-label" for="calibrationDistance">Konata Distanco</label>
+<input class="rf-input" id="calibrationDistance" min="0" placeholder="Enter distance" step="0.1" type="number"/>
+</div>
+<div class="rf-form-group">
+<label class="rf-label" for="calibrationUnit">Unuo</label>
+<select class="rf-select" id="calibrationUnit">
+<option value="feet">Piedoj</option>
+<option value="meters">Metroj</option>
+</select>
+</div>
+<button class="rf-btn rf-btn-primary" disabled="" id="startCalibrationBtn">Komencu Kalibradon</button>
+<span class="rf-hint">Alklaku du punktojn sur la etaĝomapo por agordi skalon</span>
+</div>
+Sekcio de Propraĵoj de AP
+<div class="rf-section" id="apPropertiesSection" style="display: none;">
+<div class="rf-section-title">Propraĵoj de Alirpunkto</div>
+<div class="rf-form-group">
+<label class="rf-label">Nomo</label>
+<input class="rf-input" id="apName" placeholder="AP Name" type="text"/>
+</div>
+<div class="rf-slider-group">
+<label class="rf-slider-label">TX Potenco<span class="rf-slider-value" id="txPowerValue">20</span>dBm</label>
+<input class="rf-slider" id="txPower" max="30" min="0" step="1" type="range" value="20"/>
+</div>
+<div class="rf-slider-group">
+<label class="rf-slider-label">Gajno<span class="rf-slider-value" id="gainValue">4</span>dBi</label>
+<input class="rf-slider" id="gain" max="20" min="0" step="0.5" type="range" value="4"/>
+</div>
+<div class="rf-form-group">
+<label class="rf-label">Ofteco</label>
+<select class="rf-select" id="frequency">
+<option value="2400">2.4 GHz</option>
+<option selected="" value="5000">5 GHz</option>
+<option value="6000">6 GHz</option>
+</select>
+</div>
+<div class="rf-slider-group" id="orientationGroup" style="display: none;">
+<label class="rf-slider-label">Orientiĝo<span class="rf-slider-value" id="orientationValue">0</span>°
+          </label>
+<input class="rf-slider" id="orientation" max="360" min="0" step="5" type="range" value="0"/>
+</div>
+<div class="rf-slider-group" id="beamwidthGroup" style="display: none;">
+<label class="rf-slider-label">Faskolarĝo<span class="rf-slider-value" id="beamwidthValue">360</span>°
+          </label>
+<input class="rf-slider" id="beamwidth" max="360" min="30" step="5" type="range" value="360"/>
+</div>
+<button class="rf-btn rf-btn-primary" id="applyAPBtn">Apliki Ŝanĝojn</button>
+<button class="rf-btn rf-btn-danger" id="deleteAPBtn">Forigu AP</button>
+</div>
+Sekcio de Simulado
+<div class="rf-section" id="simulationSection">
+<div class="rf-section-title">RF Simulado</div>
+<div style="margin-bottom: 10px;">
+<label style="display: block; margin-bottom: 5px;">
+<input id="showHeatmap" style="margin-right: 5px;" type="checkbox"/>Montri Kovradon Varmomapon</label>
+</div>
+<button class="rf-btn rf-btn-primary" id="regenerateHeatmapBtn" style="margin-bottom: 10px; width: 100%;">🔄 Regeneri Varmomapon</button>
+<div class="rf-slider-group">
+<label class="rf-slider-label">Krada Rezolucio<span class="rf-slider-value" id="gridResValue">20</span>px</label>
+<input class="rf-slider" id="gridResolution" max="50" min="10" step="5" type="range" value="20"/>
+</div>
+<div class="rf-slider-group">
+<label class="rf-slider-label">Min Signalo<span class="rf-slider-value" id="minSignalValue">-85</span>dBm</label>
+<input class="rf-slider" id="minSignal" max="-60" min="-100" step="5" type="range" value="-85"/>
+</div>
+<div style="margin-top: 10px; font-size: 11px; color: #6c757d;">
+<div><strong>Legendo:</strong></div>
+<div style="display: flex; align-items: center; margin-top: 3px;">
+<span style="display: inline-block; width: 40px; height: 12px; background: linear-gradient(to right, #ff0000, #ffff00, #00ff00); border: 1px solid #ccc;"></span>
+<span style="margin-left: 5px;">Malforta → Forta</span>
+</div>
+</div>
+</div>
+Rigardu Sekcion pri Kontroloj
+<div class="rf-section" id="viewControlsSection">
+<div class="rf-section-title">Vidi Kontrolojn</div>
+<div style="display: flex; gap: 5px; margin-bottom: 10px;">
+<button class="rf-btn rf-btn-secondary" id="zoomInBtn" style="flex: 1;">➕ Zomi</button>
+<button class="rf-btn rf-btn-secondary" id="zoomOutBtn" style="flex: 1;">➖ Malgrandigi</button>
+</div>
+<button class="rf-btn rf-btn-secondary" id="resetViewBtn" style="width: 100%; margin-bottom: 10px;">🔄 Restarigi Vidon</button>
+<div style="font-size: 11px; color: #6c757d;">
+<div><strong>Zomi:</strong> <span id="zoomLevel">100%</span></div>
+<div style="margin-top: 5px;">
+<strong>Kontroloj:</strong><br/>• Musa rado por zomi<br/>• Spaco + trenu al pano<br/>• Meza muso al pano</div>
+</div>
+</div>
+</td>
+DEKSTRA TOLOA AREO
+<td class="rf-canvas-cell">
+NESTA TABLO: 3x3 krado por regantoj kaj kanvaso
+<table class="rf-ruler-table">
+<tr>
+Supra maldekstra angulo
+<td class="rf-ruler-corner"></td>
+Plej alta reganto
+<td class="rf-ruler-top" id="rulerTop"></td>
+Supra dekstra angulo
+<td class="rf-ruler-corner"></td>
+</tr>
+<tr>
+Maldekstra reganto
+<td class="rf-ruler-left" id="rulerLeft"></td>
+TOLO en la centro
+<td class="rf-canvas-container">
+<canvas height="600" id="rfCanvas" width="800"></canvas>
+</td>
+Ĝusta reganto
+<td class="rf-ruler-right" id="rulerRight"></td>
+</tr>
+<tr>
+Malsupra-maldekstra angulo
+<td class="rf-ruler-corner"></td>
+Malsupra reganto
+<td class="rf-ruler-bottom" id="rulerBottom"></td>
+Malsupra dekstra angulo
+<td class="rf-ruler-corner"></td>
+</tr>
+</table>
+Statusbreto sub la nestata tabelo
+<div class="rf-status-bar">
+<span class="rf-status-left">
+<span id="statusText">Preta - Alŝutu etaĝmapon por komenci</span>
+<span class="rf-mode-indicator inactive" id="wallModeIndicator">Mura Reĝimo: OFF (Premu W)</span>
+</span>
+<span class="rf-status-right" id="cursorPosition">X: 0, Y: 0</span>
+</div>
+</td>
+DEKSTRA FLANKABETO (250px fiksa larĝo)
+<td class="rf-right-sidebar-cell">
+<div class="rf-sidebar-title">Iloj kaj Materialoj</div>
+Sekcio de Aparataro
+<div class="rf-section" id="hardwareSection" style="display: none;">
+<div class="rf-section-title">Alirpunktoj</div>
+<select class="rf-select" id="vendorFilter">
+<option value="all">Ĉiuj Vendistoj</option>
+</select>
+<div id="hardwareList" style="max-height: 400px; overflow-y: auto;">
+<div style="color: #6c757d; font-size: 12px;">Ŝarĝante aparataron...</div>
+</div>
+<span class="rf-hint">Trenu kaj faligi AP sur kanvason</span>
+</div>
+Sekcio de Muraj Materialoj
+<div class="rf-section" id="materialsSection">
+<div class="rf-section-title">Muraj Materialoj</div>
+<div id="materialList">
+<div style="color: #6c757d; font-size: 12px;">Ŝarĝante materialojn...</div>
+</div>
+<div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #dee2e6;">
+<label style="display: block; margin-bottom: 5px; font-size: 12px;">
+<input id="continuousDrawing" style="margin-right: 5px;" type="checkbox"/>Kontinua Mura Desegnaĵo</label>
+<label style="display: block; margin-bottom: 5px; font-size: 12px;">
+<input checked="" id="snapToEndpoints" style="margin-right: 5px;" type="checkbox"/>Alklaku al Muraj Finpunktoj</label>
+<label style="display: block; margin-bottom: 5px; font-size: 12px;">
+<input id="wallSelectionMode" style="margin-right: 5px;" type="checkbox"/>Elekta Reĝimo (Alklaku por Elekti)</label>
+<div id="wallSelectionControls" style="margin-top: 10px;">
+<button class="rf-btn rf-btn-secondary" disabled="" id="copyWallsBtn" style="margin-bottom: 5px;">📋 Kopio Elektita (<span id="selectedWallCount">0</span>)
+            </button>
+<button class="rf-btn rf-btn-secondary" disabled="" id="pasteWallsBtn" style="margin-bottom: 5px;">📄 Algluu Murojn</button>
+<button class="rf-btn rf-btn-danger" disabled="" id="deleteWallsBtn" style="margin-bottom: 5px;">🗑️ Forigi Elektitajn</button>
+</div>
+<div style="font-size: 10px; color: #6c757d; margin-top: 5px;">
+<strong>Mura Reĝimo:</strong>Premu W<br/>
+<strong>Elekto:</strong>Ctrl+Klako por plur-elekto<br/>
+<strong>Ŝparvojoj:</strong>Ctrl+C (kopii), Ctrl+V (alglui), Del (forigi)</div>
+</div>
+</div>
+</td>
+</tr>
+</table>
+<script src="/assets/js/rf-modeling-tool.js"></script>

@@ -1,0 +1,24 @@
+{
+  "num": 1191,
+  "title": "Path MTU Discovery",
+  "authors": [
+    "J. Mogul",
+    "S. Deering",
+    "Stanford University",
+    "U Discovery"
+  ],
+  "date": "November 1990",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC introduces a standardized mechanism for dynamically discovering the Path Maximum Transmission Unit (PMTU) in IP networks, addressing the inefficiency of the previous practice that defaulted to a conservative PMTU of 576 bytes. By enabling hosts to adaptively determine the largest datagram size that can traverse a path without fragmentation, it improves network resource utilization and performance, particularly on paths with larger MTUs.\n\nKey Concepts:  \nThe core concept is the use of the IP header's Don't Fragment (DF) bit in conjunction with ICMP \"Datagram Too Big\" messages. When a router along a path cannot forward a datagram due to size constraints and the DF bit is set, it sends an ICMP error message indicating the need for fragmentation. The source host uses this feedback to iteratively reduce its assumed PMTU until packets are successfully delivered without fragmentation.\n\nTechnical Details:  \nThe process begins with the source host setting the DF bit and sending datagrams at the size of its first-hop MTU. If a router along the path cannot forward the packet without fragmentation, it discards the packet and sends an ICMP Destination Unreachable message with code 4, indicating \"fragmentation needed and DF set.\" The source host then reduces its PMTU estimate to the value specified in the ICMP message and retries. This continues until successful delivery occurs without fragmentation.\n\nUpdates and Improvements:  \nRFC 1191 obsoletes RFC 1063 by refining the PMTU discovery mechanism with a clearer specification of ICMP message handling and introducing a standardized approach that works across diverse network environments. It improves reliability and accuracy compared to prior practices, particularly in scenarios where paths include links with MTUs larger than 576 bytes.\n\nPractical Implications:  \nThis mechanism enables hosts to optimize data transmission by avoiding unnecessary fragmentation, enhancing throughput and reducing overhead. It is especially beneficial for high-speed or heterogeneous networks where the default PMTU assumption leads to suboptimal performance, and it forms the foundation for modern PMTU discovery implementations in TCP/IP stacks.",
+  "abstract": "Purpose and Motivation:  \nThis RFC introduces a standardized mechanism for dynamically discovering the Path Maximum Transmission Unit (PMTU) in IP networks, addressing the inefficiency of the previous practice that defaulted to a conservative PMTU of 576 bytes. By enabling hosts to adaptively determ...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC1191",
+  "obsoletes": [
+    1063
+  ],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

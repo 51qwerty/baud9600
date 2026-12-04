@@ -1,0 +1,32 @@
+{
+  "num": 8586,
+  "title": "Loop Detection in Content Delivery Networks (CDNs)",
+  "authors": [
+    "S. Ludin",
+    "M. Nottingham",
+    "N. Sullivan"
+  ],
+  "date": "April 2019",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document introduces the CDN-Loop request header field for HTTP to detect and prevent non-terminating loops that can occur when HTTP requests are unintentionally or maliciously rerouted between multiple Content Delivery Networks (CDNs). Such loops can cause operational issues or be exploited as attack vectors, particularly when CDNs strip or fail to preserve loop detection mechanisms. The header provides a standardized way for CDNs to track their own involvement in request chains, enabling loop detection and termination.\n\nKey Concepts: The CDN-Loop header field is designed to be preserved across CDN hops and contains identifiers (either hostnames or pseudonyms) for each CDN that processes a request. It supports optional parameters for additional metadata. The header is intended to be added by CDNs when forwarding requests and checked upon receipt to detect if the current CDN has already processed the request.\n\nTechnical Details: The header uses ABNF syntax to define a list of cdn-info entries, each containing a CDN identifier (hostname or pseudonym) and optional semicolon-separated parameters. CDNs should add this header to all requests they forward, and they must not modify it. The header is designed to be preserved by compliant intermediaries, unlike the Via header, which may be altered or removed due to compatibility concerns.\n\nUpdates or Improvements: This specification improves upon existing loop detection mechanisms by providing a dedicated, standardized header field that avoids the pitfalls of using the Via header (e.g., feature disabling due to its presence). It also enhances security and operational visibility in multi-CDN environments.\n\nPractical Implications: Implementing the CDN-Loop header allows CDNs to detect and break loops, improving system reliability and security. It supports operational debugging, facilitates safe inter-CDN routing, and mitigates potential attack vectors like forwarding-loop attacks. Adoption of this header is recommended for any organization using multiple CDNs or interconnecting CDNs in complex configurations.",
+  "abstract": "Purpose and Motivation: This document introduces the CDN-Loop request header field for HTTP to detect and prevent non-terminating loops that can occur when HTTP requests are unintentionally or maliciously rerouted between multiple Content Delivery Networks (CDNs). Such loops can cause operational is...",
+  "keywords": [
+    "CDN",
+    "Content Delivery Network",
+    "loop detection",
+    "HTTP",
+    "request header",
+    "security",
+    "intermediary",
+    "forwarding",
+    "Via header",
+    "RFC 8586"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC8586",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

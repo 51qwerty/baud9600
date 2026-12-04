@@ -1,0 +1,23 @@
+{
+  "num": 8904,
+  "title": "DNS Whitelist (DNSWL) Email Authentication Method Extension",
+  "authors": [
+    "Alessandro Vesely"
+  ],
+  "date": "09 2020",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation: This document introduces the DNS Whitelist (DNSWL) email authentication method, compliant with RFC 8601, which validates email senders by checking their IP address against a DNS-based whitelist. It aims to provide a standardized way to record and use DNSWL lookup results in email authentication, particularly through the Authentication-Results header field. The method supports early SMTP validation and enables downstream agents to assess trustworthiness based on whitelist data.\n\nKey Concepts: The method relies on DNS queries using the sender's IP address (IPv4 or IPv6) to retrieve A records (typically in the 127.0.0.0/8 range) and optional TXT records. Results are categorized into four outcomes: pass, none, temperror, and permerror. The method defines properties like dns.zone and policy.ip to store context and policy data. It distinguishes whitelists from blacklists and supports integration with existing email authentication frameworks.\n\nTechnical Details: The DNSWL method uses DNS A and TXT records to return whitelisting information. A successful lookup returns A records in the 127.0.0.0/8 range, with the 4th octet indicating trustworthiness. TXT records may carry domain names for alignment checks. Results are stored using the 'dns' ptype in the Authentication-Results header. The method registers keywords for IANA consideration and defines behavior for error conditions, including quota exhaustion signaled via specific codes like 127.0.0.255.\n\nUpdates or Improvements: This document standardizes the use of DNSWL in email authentication, filling a gap in how whitelist results are reported. It extends the Authentication-Results framework to include DNS-based properties, enabling consistent downstream processing. It also suggests best practices for implementation and highlights integration with existing systems like SPF and DKIM.\n\nPractical Implications: Mail servers can use DNSWL checks early in SMTP transactions to influence acceptance decisions. Downstream filters and MUAs can use the stored results to assess message trustworthiness, reduce false positives, and improve spam detection. The method supports outsourced policy enforcement, allowing organizations to adopt external whitelists while maintaining control. Implementation is demonstrated in Courier-MTA, with potential for broader adoption and future extensions to other DNS-based properties.",
+  "abstract": "Purpose and Motivation: This document introduces the DNS Whitelist (DNSWL) email authentication method, compliant with RFC 8601, which validates email senders by checking their IP address against a DNS-based whitelist. It aims to provide a standardized way to record and use DNSWL lookup results in e...",
+  "keywords": [
+    "dnswl",
+    "email",
+    "authentication-results"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC8904",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

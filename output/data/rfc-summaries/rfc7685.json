@@ -1,0 +1,23 @@
+{
+  "num": 7685,
+  "title": "can be used to pad ClientHello messages to a desired size.",
+  "authors": [
+    "A. Langley",
+    "Google Inc"
+  ],
+  "date": "October 2015",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC introduces a TLS extension to allow padding of ClientHello messages to a specific size, primarily to mitigate implementation bugs that arise due to the varying sizes of ClientHello messages. As TLS has evolved, the inclusion of new cipher suites and extensions has increased the size of ClientHello, exposing edge cases in some implementations. This padding mechanism helps avoid such bugs by ensuring the ClientHello reaches a size that is known to be safe across all compliant implementations, particularly in environments where patching is impractical.\n\nKey Concepts:  \nThe core concept is the introduction of a new TLS extension called the \"Padding Extension\" that enables a client to explicitly add padding bytes to the ClientHello message. The extension carries a length field indicating the desired total size of the ClientHello, allowing the client to adjust the message size to avoid problematic thresholds. The extension is designed to be ignored by servers that do not support it, ensuring backward compatibility.\n\nTechnical Details:  \nThe extension is included in the ClientHello's extensions field and specifies the target size of the entire ClientHello message. If the actual size is less than the target, the client adds padding bytes after the extensions. The server, upon receiving the ClientHello, can either process the extension or ignore it, as it is not required for protocol operation. The padding is inserted in a way that does not affect the semantic content of the message.\n\nRelationships and Updates:  \nThis RFC updates RFC 5246 (TLS 1.2) and RFC 2015 (TLS 1.0) by defining a new extension that can be used in TLS 1.0 and later versions. It does not change the core TLS handshake logic but provides a mechanism to work around known implementation issues by controlling message size. The update is backward compatible, as servers that do not recognize the extension simply skip it during processing.",
+  "abstract": "Purpose and Motivation:  \nThis RFC introduces a TLS extension to allow padding of ClientHello messages to a specific size, primarily to mitigate implementation bugs that arise due to the varying sizes of ClientHello messages. As TLS has evolved, the inclusion of new cipher suites and extensions has ...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC7685",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    5246,
+    2015
+  ],
+  "updated_by": []
+}

@@ -1,0 +1,35 @@
+{
+  "num": 6311,
+  "title": "This document defines an extension to the IKEv2 protocol to solve the main issues of \"IPsec Cluster Problem Statement\" in the commonly deployed hot standby cluster, and provides implementation advice for other issues. The main issues solved are the synchronization of IKEv2 Message ID counters, and of IPsec replay counters.",
+  "authors": [
+    "R. Singh",
+    "G. Kalyani",
+    "Y. Nir",
+    "Check Point",
+    "Y. Sheffer",
+    "D. Zhang"
+  ],
+  "date": "July 2011",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document addresses the challenges of achieving high availability (HA) in IKEv2/IPsec deployments, particularly in hot standby cluster configurations. It resolves critical issues such as IKEv2 Message ID and IPsec replay counter desynchronization during failover, which can lead to message rejection or security vulnerabilities. The goal is to enable seamless failover with minimal protocol modifications, ensuring continuous secure communication without data loss or replay attacks.\n\nKey Concepts: The core concepts include state synchronization between active and standby cluster members, counter synchronization for IKE Message IDs and IPsec replay counters, and the use of new notification payloads to exchange synchronization information. The solution leverages the existing IKEv2 windowing mechanism and introduces extensions to maintain consistency across cluster nodes.\n\nTechnical Details: The document defines two new notification payloads: IKEV2_MESSAGE_ID_SYNC_SUPPORTED and IPSEC_REPLAY_COUNTER_SYNC_SUPPORTED for capability advertisement, and IKEV2_MESSAGE_ID_SYNC and IPSEC_REPLAY_COUNTER_SYNC for actual synchronization. These payloads are used during rekeying or failover to exchange the current send/receive counter values. The processing rules ensure that the newly active member adopts the higher counter values to avoid message rejection and maintain sequence integrity.\n\nUpdates or Improvements: This document improves upon the problem statement in RFC 5089 by providing a concrete solution for counter synchronization in HA clusters. It reduces the risk of message loss and replay attacks during failover, enhances scalability of IPsec HA clusters, and provides implementation guidance for handling pending messages and SA inconsistencies.\n\nPractical Implications: Deployments using IKEv2/IPsec HA clusters can now achieve more reliable failover with reduced risk of connection disruption. Network administrators gain a standardized method to synchronize critical counters, improving the resilience of enterprise and service provider VPNs. The solution requires minimal changes to existing IKEv2 implementations and can be incrementally adopted.",
+  "abstract": "Purpose and Motivation: This document addresses the challenges of achieving high availability (HA) in IKEv2/IPsec deployments, particularly in hot standby cluster configurations. It resolves critical issues such as IKEv2 Message ID and IPsec replay counter desynchronization during failover, which ca...",
+  "keywords": [
+    "IKEv2",
+    "IPsec",
+    "High Availability",
+    "Failover",
+    "Message ID Synchronization",
+    "Replay Counter",
+    "SA State Synchronization",
+    "Hot Standby",
+    "Cluster",
+    "Security Association"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC6311",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

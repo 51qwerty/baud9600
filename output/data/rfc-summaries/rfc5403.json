@@ -1,0 +1,35 @@
+{
+  "num": 5403,
+  "title": "RPCSEC_GSS Version 2",
+  "authors": [
+    "M. Eisler"
+  ],
+  "date": "February 2009",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This document introduces RPCSEC_GSS Version 2, which enhances the original RPCSEC_GSS protocol (defined in RFC 2203) by adding support for channel bindings. The primary goal is to enable secure use of lower-layer encryption (e.g., IPsec) and eliminate redundant security processing at the RPCSEC_GSS layer when a secure end-to-end channel already exists. Secondary motivation includes reducing computational overhead by skipping MIC and privacy operations when the underlying channel provides equivalent security.\n\nKey Concepts: Channel bindings allow two parties to prove they share the same secure channel by verifying shared channel-specific information. RPCSEC_GSSv2 introduces a new procedure (RPCSEC_GSS_BIND_CHANNEL) and a new security service (rpc_gss_svc_channel_prot) to support this. The protocol maintains backward compatibility with RPCSEC_GSSv1 while enabling the use of native GSS channel bindings independently of the underlying GSS mechanism's capabilities.\n\nTechnical Details: RPCSEC_GSSv2 adds a new version number and a new round-trip procedure for channel binding verification. The initiator computes a GSS MIC on the shared channel binding data and sends it to the target. The target validates the MIC and confirms channel integrity. The protocol uses XDR for data representation, with a script provided to extract the XDR specification from the document. The solution avoids relying on GSS mechanism support for channel bindings, ensuring broader compatibility.\n\nUpdates or Improvements: This version improves upon RPCSEC_GSSv1 by enabling secure integration with lower-layer encryption mechanisms. It reduces overhead by allowing the elimination of redundant MIC and privacy operations when a secure channel is in place. The protocol supports both native GSS channel bindings and a protocol-level mechanism that does not depend on the GSS mechanism's capabilities.\n\nPractical Implications: Deploying RPCSEC_GSSv2 allows systems to leverage hardware-assisted or lower-layer encryption (e.g., IPsec) without duplicating security functions. This leads to improved performance and reduced latency. It is particularly beneficial in environments where end-to-end channel security is already established. The protocol's backward compatibility ensures smooth migration from RPCSEC_GSSv1.",
+  "abstract": "Purpose and Motivation: This document introduces RPCSEC_GSS Version 2, which enhances the original RPCSEC_GSS protocol (defined in RFC 2203) by adding support for channel bindings. The primary goal is to enable secure use of lower-layer encryption (e.g., IPsec) and eliminate redundant security proce...",
+  "keywords": [
+    "RPCSEC_GSS",
+    "channel bindings",
+    "GSS-API",
+    "IPsec",
+    "security protocol",
+    "remote procedure call",
+    "end-to-end security",
+    "XDR",
+    "RFC 2203",
+    "RFC 5056"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC5403",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    2203,
+    2009
+  ],
+  "updated_by": [
+    7861
+  ]
+}

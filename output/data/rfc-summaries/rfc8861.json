@@ -1,0 +1,28 @@
+{
+  "num": 8861,
+  "title": "Sending Multiple RTP Streams in a Single RTP Session: Grouping RTP Control Protocol (RTCP) Reception Statistics and Other Feedback",
+  "authors": [
+    "Jonathan Lennox",
+    "Magnus Westerlund",
+    "Qin Wu",
+    "Colin Perkins"
+  ],
+  "date": "01 2021",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: This memo addresses the inefficiency in RTCP reporting when multiple RTP streams are sent within a single RTP session. In such scenarios, each Synchronization Source (SSRC) must send reception reports for every other SSRC, leading to excessive RTCP overhead. Since SSRCs from the same endpoint typically experience identical network conditions, reporting redundant reception data is unnecessary. The motivation is to reduce this overhead by introducing RTCP Reporting Groups, which allow a single representative SSRC to report on behalf of a group of co-located SSRCs, thereby optimizing bandwidth usage without loss of information.\n\nKey Concepts: The core concept is the RTCP Reporting Group—a logical grouping of SSRCs originating from the same endpoint and experiencing identical network conditions. The extension introduces two mechanisms: the RTCP RGRP SDES item to identify group membership and the RTCP RGRS packet to signal group reporting behavior. These mechanisms enable endpoints to suppress redundant RTCP reception reports, improving efficiency in multi-stream RTP sessions.\n\nTechnical Details: The RTCP Reporting Group extension defines new RTCP packet types (RGRS) and SDES items (RGRP). The RGRP SDES item is used to associate SSRCs with a reporting group, while the RGRS packet indicates which SSRCs are reporting on behalf of the group. The reporting source sends reception reports (RRs) for all SSRCs in the group, eliminating the need for individual reports from other members. The extension is compatible with RTP/AVPF and RTCP XR, and includes considerations for middleboxes and SDP signaling.\n\nUpdates or Improvements: This memo improves upon the base RTP/RTCP model described in RFC 3550 by reducing RTCP bandwidth consumption in multi-stream scenarios. It introduces a scalable solution that maintains full feedback information while minimizing redundancy. It also enhances compatibility with existing RTP profiles and provides clear signaling mechanisms via SDP.\n\nPractical Implications: The implementation of RTCP Reporting Groups leads to significant bandwidth savings in applications involving multiple media streams per endpoint (e.g., multi-camera video conferencing, simulcast, or multiplexed audio/video). This enables more efficient use of network resources, supports higher participant counts in real-time sessions, and improves scalability of WebRTC and other real-time communication systems. The extension is backward compatible and can be deployed incrementally.",
+  "abstract": "Purpose and Motivation: This memo addresses the inefficiency in RTCP reporting when multiple RTP streams are sent within a single RTP session. In such scenarios, each Synchronization Source (SSRC) must send reception reports for every other SSRC, leading to excessive RTCP overhead. Since SSRCs from ...",
+  "keywords": [
+    "rgrp",
+    "sdes",
+    "xr",
+    "reporting",
+    "group"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC8861",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

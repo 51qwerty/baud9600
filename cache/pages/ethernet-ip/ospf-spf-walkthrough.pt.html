@@ -1,0 +1,493 @@
+<style>
+/* ── CANONICAL DESIGN SYSTEM ──────────────────────────────────────────────── */
+.calc-container { max-width: 900px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-top: 20px; }
+.input-group { display: flex; flex-direction: column; }
+.input-group label { margin-bottom: 8px; font-weight: 600; color: rgba(255,255,255,0.95); font-size: 14px; }
+.input-group input, .input-group select, .input-group textarea { padding: 14px; font-size: 14px; border: 2px solid rgba(255,255,255,0.3); border-radius: 6px; background: rgba(255,255,255,0.95); transition: all 0.3s ease; box-sizing: border-box; font-family: inherit; }
+.input-group input:focus, .input-group select:focus, .input-group textarea:focus { outline: none; border-color: #4CAF50; background: white; box-shadow: 0 0 0 3px rgba(76,175,80,0.1); }
+.button-container { margin-top: 20px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.calc-button { padding: 14px 35px; font-size: 16px; background: #4CAF50; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: all 0.3s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+.calc-button:hover  { background: #45a049; transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0,0,0,0.3); }
+.calc-button:active { background: #3d8b40; transform: translateY(0); }
+.calc-button.secondary { background: rgba(255,255,255,0.2); }
+.calc-button.secondary:hover { background: rgba(255,255,255,0.3); transform: translateY(-1px); }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); transition: all 0.3s ease; }
+.result-section:hover { box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+.section-header { background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); color: white; padding: 15px 20px; font-size: 18px; font-weight: bold; }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .input-grid { grid-template-columns: 1fr; } .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+
+/* Page-specific */
+.control-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+#cy { width: 100%; height: 480px; background: #f8faff; border-radius: 4px; }
+.step-log { max-height: 300px; overflow-y: auto; }
+.step-entry { padding: 8px 10px; border-bottom: 1px solid #eee; font-size: 13px; font-family: 'Courier New', monospace; }
+.step-entry.active { background: #e8f5e9; border-left: 3px solid #4CAF50; }
+.step-entry.visited { color: #888; }
+@media (max-width: 600px) { #cy { height: 320px; } }
+
+/* Candidate table - retain existing styling */
+#candidateTable { width: 100%; border-collapse: collapse; font-size: 13px; }
+#candidateTable th {
+    background: #4CAF50; color: white;
+    padding: 7px 10px; text-align: left;
+}
+#candidateTable td { padding: 6px 10px; border-bottom: 1px solid #eef0f3; }
+#candidateTable tr:last-child td { border-bottom: none; }
+#candidateTable tr.settled-row td { background: #e8f8ed; color: #155724; font-weight: 600; }
+#candidateTable tr.current-row td { background: #fff3cd; color: #856404; font-weight: 600; }
+
+/* Step log */
+.log-entry { padding: 8px 10px; border-bottom: 1px solid #f0f0f0; font-size: 12.5px; font-family: 'Courier New', monospace; color: #2c3e50; line-height: 1.6; }
+.log-entry:last-child { border-bottom: none; }
+.log-settle  { color: #155724; font-weight: 600; }
+.log-relax   { color: #004085; }
+.log-done    { color: #721c24; font-weight: 600; }
+.log-initial { color: #856404; }
+
+/* Legend */
+.legend {
+    display: flex; flex-wrap: wrap; gap: 14px;
+    margin-bottom: 12px; font-size: 13px; padding: 12px;
+}
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-dot  { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+.legend-line { width: 28px; height: 4px; border-radius: 2px; flex-shrink: 0; }
+
+/* Two-column layout for tables and logs */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+@media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>OSPF SPF / Dijkstra Walkthrough</h2>
+<p>Passo através do algoritmo de Dijkstra mais curto-caminho-primeiro em uma amostra de topologia OSPF. Assista à lista de candidatos do SPF e à construção da árvore de caminhos mais curtos em tempo real.</p>
+<div class="input-grid">
+<div class="input-group"><label for="sourceSelect">Roteador de Código</label></div>
+</div>
+<div class="button-container"><button class="calc-button" id="btnStep">Passo →</button><button class="calc-button secondary" id="btnReset">Reiniciar</button></div>
+</div>
+<div class="result-section">
+<div class="section-header">Legenda</div>
+<div class="section-content" style="padding:12px">
+<div class="legend">
+<div class="legend-item"><div class="legend-dot" style="background:#28a745"></div></div>
+<div class="legend-item"><div class="legend-dot" style="background:#ffc107"></div></div>
+<div class="legend-item"><div class="legend-dot" style="background:#adb5bd"></div></div>
+<div class="legend-item"><div class="legend-line" style="background:#007bff"></div></div>
+<div class="legend-item"><div class="legend-line" style="background:#999; height:2px"></div></div>
+</div>
+</div>
+</div>
+<div class="result-section">
+<div class="section-header">Gráfico Topológico</div>
+<div class="section-content" style="padding:12px">
+<div id="cy"></div>
+</div>
+</div>
+<div class="two-col">
+<div class="result-section">
+<div class="section-header">Lista de Candidatos / Detalhe do Passo</div>
+<div class="section-content">
+<table id="candidateTable">
+<thead>
+<tr>
+<th>Nó</th>
+<th>Dist Tentativo</th>
+<th>Via</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody id="candidateBody">
+<tr><td colspan="4" style="color:#999; font-style:italic">Pressione Passo ou Executar Tudo para começar.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="result-section">
+<div class="section-header">Registo de Passos</div>
+<div class="section-content" style="padding:12px">
+<div class="step-log" id="stepLog">
+<div class="log-entry log-initial">Pronto. Selecione um roteador de origem e pressione Passo ou Executar Tudo.</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.26.0/cytoscape.min.js"></script>
+<script>
+// ─── Topology definition ────────────────────────────────────────────────────
+
+const TOPO_NODES = [
+    { id: 'R1', label: 'R1' },
+    { id: 'R2', label: 'R2' },
+    { id: 'R3', label: 'R3' },
+    { id: 'R4', label: 'R4' },
+    { id: 'R5', label: 'R5' },
+];
+
+const TOPO_EDGES = [
+    { from: 'R1', to: 'R2', cost: 10 },
+    { from: 'R1', to: 'R3', cost: 30 },
+    { from: 'R2', to: 'R3', cost: 20 },
+    { from: 'R2', to: 'R4', cost: 40 },
+    { from: 'R3', to: 'R4', cost: 10 },
+    { from: 'R3', to: 'R5', cost: 50 },
+    { from: 'R4', to: 'R5', cost: 20 },
+];
+
+const POSITIONS = {
+    R1: { x: 100, y: 200 },
+    R2: { x: 280, y: 100 },
+    R3: { x: 280, y: 300 },
+    R4: { x: 460, y: 200 },
+    R5: { x: 460, y: 350 },
+};
+
+// ─── Dijkstra implementation ─────────────────────────────────────────────────
+
+function dijkstraSteps(nodes, edges, sourceId) {
+    if (!nodes.some(n => n.id === sourceId)) return [];
+    const INF = Infinity;
+    const dist = {}, prev = {}, settled = new Set();
+    const steps = [];
+
+    nodes.forEach(n => { dist[n.id] = INF; prev[n.id] = null; });
+    dist[sourceId] = 0;
+
+    while (settled.size < nodes.length) {
+        // Find unsettled node with smallest tentative distance
+        let u = null, minDist = INF;
+        nodes.forEach(n => {
+            if (!settled.has(n.id) && dist[n.id] < minDist) {
+                minDist = dist[n.id]; u = n.id;
+            }
+        });
+        if (u === null) break;
+
+        settled.add(u);
+
+        // Relax neighbors
+        const relaxed = [];
+        edges.filter(e => e.from === u || e.to === u).forEach(e => {
+            const v = e.from === u ? e.to : e.from;
+            if (settled.has(v)) return;
+            const alt = dist[u] + e.cost;
+            if (alt < dist[v]) {
+                dist[v] = alt;
+                prev[v] = u;
+                relaxed.push({ node: v, newDist: alt, via: u });
+            }
+        });
+
+        // Record step
+        steps.push({
+            settling: u,
+            dist: {...dist},
+            prev: {...prev},
+            candidate: nodes.filter(n => !settled.has(n.id)).map(n => ({ id: n.id, dist: dist[n.id] })),
+            relaxed,
+            settled: new Set(settled),
+        });
+    }
+
+    return steps;
+}
+
+function buildSPTEdges(nodes, prev) {
+    return nodes
+        .filter(n => prev[n.id] !== null)
+        .map(n => ({ from: prev[n.id], to: n.id }));
+}
+
+// ─── Cytoscape setup ─────────────────────────────────────────────────────────
+
+const cyElements = [
+    ...TOPO_NODES.map(n => ({
+        data: { id: n.id, label: n.label },
+        position: POSITIONS[n.id],
+    })),
+    ...TOPO_EDGES.map(e => ({
+        data: {
+            id: e.from + '-' + e.to,
+            source: e.from,
+            target: e.to,
+            label: String(e.cost),
+            cost: e.cost,
+        },
+    })),
+];
+
+const cy = cytoscape({
+    container: document.getElementById('cy'),
+    elements: cyElements,
+    layout: { name: 'preset' },
+    style: [
+        {
+            selector: 'node',
+            style: {
+                'background-color': '#adb5bd',
+                'label': 'data(label)',
+                'color': '#1a1a2e',
+                'font-size': '14px',
+                'font-weight': 'bold',
+                'text-valign': 'center',
+                'text-halign': 'center',
+                'width': 48,
+                'height': 48,
+                'border-width': 2,
+                'border-color': '#6c757d',
+            }
+        },
+        {
+            selector: 'edge',
+            style: {
+                'width': 2,
+                'line-color': '#999',
+                'label': 'data(label)',
+                'font-size': '12px',
+                'color': '#555',
+                'text-background-color': '#f8faff',
+                'text-background-opacity': 1,
+                'text-background-padding': '2px',
+                'curve-style': 'bezier',
+                'target-arrow-shape': 'none',
+            }
+        },
+    ],
+    userZoomingEnabled: true,
+    userPanningEnabled: true,
+    boxSelectionEnabled: false,
+    autoungrabify: false,
+});
+
+// ─── State ────────────────────────────────────────────────────────────────────
+
+let steps = [];
+let currentStep = -1;
+let sourceId = 'R1';
+
+// ─── Visual update ────────────────────────────────────────────────────────────
+
+function resetVisuals() {
+    cy.batch(() => {
+        cy.nodes().forEach(n => {
+            n.style({
+                'background-color': '#adb5bd',
+                'border-color': '#6c757d',
+                'border-width': 2,
+            });
+        });
+        cy.edges().forEach(e => {
+            e.style({
+                'line-color': '#999',
+                'width': 2,
+            });
+        });
+    });
+}
+
+function applyStep(stepIdx) {
+    if (stepIdx < 0 || stepIdx >= steps.length) return;
+    const step = steps[stepIdx];
+
+    cy.batch(() => {
+        // Reset all
+        cy.nodes().forEach(n => {
+            n.style({ 'background-color': '#adb5bd', 'border-color': '#6c757d', 'border-width': 2 });
+        });
+        cy.edges().forEach(e => {
+            e.style({ 'line-color': '#999', 'width': 2 });
+        });
+
+        // Settled nodes (all settled so far, excluding currently settling)
+        step.settled.forEach(id => {
+            if (id !== step.settling) {
+                const n = cy.getElementById(id);
+                if (n) n.style({ 'background-color': '#28a745', 'border-color': '#1e7e34', 'border-width': 3 });
+            }
+        });
+
+        // Currently settling node
+        const settlingNode = cy.getElementById(step.settling);
+        if (settlingNode) {
+            settlingNode.style({ 'background-color': '#ffc107', 'border-color': '#d39e00', 'border-width': 3 });
+        }
+
+        // SPT edges
+        const sptEdges = buildSPTEdges(TOPO_NODES, step.prev);
+        sptEdges.forEach(se => {
+            // Try both directions for the edge ID
+            const fwdId = se.from + '-' + se.to;
+            const revId = se.to + '-' + se.from;
+            let edge = cy.getElementById(fwdId);
+            if (!edge || edge.length === 0) edge = cy.getElementById(revId);
+            if (edge && edge.length > 0) {
+                edge.style({ 'line-color': '#007bff', 'width': 4 });
+            }
+        });
+    });
+}
+
+// ─── Candidate table update ───────────────────────────────────────────────────
+
+function updateCandidateTable(stepIdx) {
+    const tbody = document.getElementById('candidateBody');
+    if (stepIdx < 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color:#999; font-style:italic">Press Step or Run All to begin.</td></tr>';
+        return;
+    }
+
+    const step = steps[stepIdx];
+    const INF = Infinity;
+
+    // Build a full picture: all nodes with their dist/prev/status
+    const rows = TOPO_NODES.map(n => {
+        let status;
+        if (n.id === step.settling) {
+            status = 'Settling';
+        } else if (step.settled.has(n.id)) {
+            status = 'Settled';
+        } else {
+            status = step.dist[n.id] === INF ? 'Unreachable' : 'Candidate';
+        }
+        return {
+            id: n.id,
+            dist: step.dist[n.id],
+            via: step.prev[n.id] || '—',
+            status,
+        };
+    });
+
+    tbody.innerHTML = rows.map(r => {
+        const distStr = r.dist === INF ? '∞' : r.dist;
+        let rowClass = '';
+        if (r.status === 'Settling') rowClass = 'current-row';
+        else if (r.status === 'Settled') rowClass = 'settled-row';
+        return `<tr class="${rowClass}">
+            <td>${r.id}</td>
+            <td>${distStr}</td>
+            <td>${r.via}</td>
+            <td>${r.status}</td>
+        </tr>`;
+    }).join('');
+}
+
+// ─── Step log ─────────────────────────────────────────────────────────────────
+
+function appendLog(html, cssClass) {
+    const log = document.getElementById('stepLog');
+    const div = document.createElement('div');
+    div.className = 'log-entry ' + (cssClass || '');
+    div.innerHTML = html;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+}
+
+function rebuildLog(upToStep) {
+    const log = document.getElementById('stepLog');
+    log.innerHTML = '';
+    appendLog('Source: <strong>' + sourceId + '</strong> &mdash; distance to self = 0', 'log-initial');
+    for (let i = 0; i <= upToStep; i++) {
+        const s = steps[i];
+        appendLog('Step ' + (i + 1) + ': Settling <strong>' + s.settling + '</strong> (dist=' + s.dist[s.settling] + ')', 'log-settle');
+        if (s.relaxed.length > 0) {
+            s.relaxed.forEach(r => {
+                appendLog('&nbsp;&nbsp;&nbsp;&rarr; Relaxed <strong>' + r.node + '</strong>: new dist=' + r.newDist + ' via ' + r.via, 'log-relax');
+            });
+        } else {
+            appendLog('&nbsp;&nbsp;&nbsp;(no neighbors relaxed this step)', 'log-relax');
+        }
+    }
+    if (upToStep === steps.length - 1) {
+        appendLog('SPF complete. Shortest-path tree built from ' + sourceId + '.', 'log-done');
+    }
+}
+
+// ─── Counter ──────────────────────────────────────────────────────────────────
+
+function updateCounter() {
+    document.getElementById('stepCounter').textContent =
+        'Step ' + (currentStep + 1) + ' / ' + steps.length;
+}
+
+// ─── Main actions ─────────────────────────────────────────────────────────────
+
+function initRun() {
+    sourceId = document.getElementById('sourceSelect').value;
+    steps = dijkstraSteps(TOPO_NODES, TOPO_EDGES, sourceId);
+    currentStep = -1;
+    resetVisuals();
+
+    // Highlight source node
+    const srcNode = cy.getElementById(sourceId);
+    if (srcNode && srcNode.length > 0) srcNode.style({ 'background-color': '#ffc107', 'border-color': '#d39e00', 'border-width': 3 });
+
+    document.getElementById('candidateBody').innerHTML =
+        '<tr><td colspan="4" style="color:#999; font-style:italic">Press Step or Run All to begin.</td></tr>';
+
+    const log = document.getElementById('stepLog');
+    log.innerHTML = '';
+    appendLog('Source: <strong>' + sourceId + '</strong> &mdash; distance to self = 0', 'log-initial');
+
+    updateCounter();
+}
+
+function doStep() {
+    if (steps.length === 0) initRun();
+    if (currentStep >= steps.length - 1) return; // already done
+    currentStep++;
+    applyStep(currentStep);
+    updateCandidateTable(currentStep);
+    rebuildLog(currentStep);
+    updateCounter();
+}
+
+function doRunAll() {
+    if (steps.length === 0) initRun();
+    currentStep = steps.length - 1;
+    applyStep(currentStep);
+    updateCandidateTable(currentStep);
+    rebuildLog(currentStep);
+    updateCounter();
+}
+
+function doReset() {
+    steps = [];
+    currentStep = -1;
+    sourceId = document.getElementById('sourceSelect').value;
+    resetVisuals();
+
+    document.getElementById('candidateBody').innerHTML =
+        '<tr><td colspan="4" style="color:#999; font-style:italic">Press Step or Run All to begin.</td></tr>';
+
+    const log = document.getElementById('stepLog');
+    log.innerHTML = '';
+    appendLog('Ready. Select a source router and press Step or Run All.', 'log-initial');
+
+    document.getElementById('stepCounter').textContent = 'Step 0 / 0';
+}
+
+// ─── Wire up buttons ──────────────────────────────────────────────────────────
+
+document.getElementById('btnStep').addEventListener('click', function () {
+    if (steps.length === 0) initRun();
+    doStep();
+});
+
+document.getElementById('btnRunAll').addEventListener('click', function () {
+    if (steps.length === 0) initRun();
+    doRunAll();
+});
+
+document.getElementById('btnReset').addEventListener('click', doReset);
+
+document.getElementById('sourceSelect').addEventListener('change', doReset);
+
+// Initialize on load
+doReset();
+</script>

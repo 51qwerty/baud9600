@@ -1,0 +1,94 @@
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>אדריכלות: VPN/VXLAN Deep Dive</h2>
+<p>BGP EVPN, VTEP גילוי, סימטרי לעומת IRB סימטרי, ARP דיכוי, ו multi-homing - עם סיסקו NX-OS, Arista EOS ו Joos CLI דוגמאות.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="why-vxlan">למה VXLAN?</h3>
+<p>IEEE 802.1Q VLANs יושקו ב-4,094 תעודות זהות לדומיינים משודרים - מגבילה קשה במרכזי נתונים רב-גבוהים שבהם אלפי מגזרי לקוחות חייבים לפעול יחד על תשתיות משותפות. VXLAN (Virtual eXtensible LAN) ) פותר את זה על ידי encapsulating מסגרות Ethernet בתוך UDP / IP, באמצעות 24bit VNI (VXLAN Network Identifier) כדי לתמוך עד 16.7 מיליון פלחות לוגיות.</p>
+<p>VXLAN מבטלת את הטופולוגיה הווירטואלית של שכבה 2 מהשכבות הפיזיות, ומאפשרת קידוד IP סטנדרטי (ECMP, OSPF, BGP) בין נקודות מנהרה VXLAN (VTEPs) ללא מתיחה VLAN. מנהל ה-UDP החיצוני משתמש בנמל היעד  (סינית: פריסות מוקדמות השתמשו 8472) Total encapsulation Overhead - 50 Bytes Over IPv4 - 70 Bytes מעל IPv6.</p>
+<div class="callout"><strong>ערימה (RFC 7348):</strong></div>
+<h3 id="vtep-discovery">שיטות גילוי VTEP</h3>
+<p>VTEPs חייב לגלות שותפים VTEPs להקים מנהרות ולהפיץ BUM (Broadcast, Unknown unicast, Multicast). שלושה מנגנונים נפרסם בפועל:</p>
+<table>
+<tr><th>שיטות</th><th>איך זה עובד</th><th>Pros</th><th>Cons</th></tr>
+<tr><td><strong>Multicast</strong></td><td>כל VNI ממפה לקבוצת PIM multicast ב underlay; תעבורת BUM מוצפת לקבוצה זו</td><td>גילוי עמיתים אוטומטי</td><td>דורש PIM multicast in underlay; מפעילים רבים discast</td></tr>
+<tr><td><strong>Replication</strong></td><td>כל VTEP שומרת על רשימה מפורשת של VTEPs מרחוק עבור VNI; תעבורת BUM משוכפלת לכל עמית</td><td>אין צורך ב- Multicast</td><td>ראשי התיבות של O(N) שכפול עבור חבילת BUM; רשימות עמיתים סטטיות דורשות תחזוקה ידנית</td></tr>
+<tr><td><strong>BGP EVPN</strong></td><td>קווי RT-3 IMET מפרסמים חברות VTEP; RT-2 נתיבים להפיץ Mac+IP מחייבות; ללא שיטפון ולמידה</td><td>בקרת מטוסים MAC למידה; ARP דיכוי; קשקשים של אלפי VTEPs; סטנדרטי</td><td>ערימה BGP הנדרשת על כל VTEPs או נתבים</td></tr>
+</table>
+<p>מרכזי נתונים ירוקה מודרניים משתמשים ב- BGP EVPN באופן בלעדי. Multicast ו ingress-replication הם גישות מורשת עדיין נמצא בסביבות חומים.</p>
+<h3 id="bgp-evpn">BGP EVPN</h3>
+<p>BGP EVPNAFI 25 (L2VPN) / SAFI 70 (EVPN) כדי להפיץ חמישה סוגי מסלולים. RT-5 הוגדר בנפרד  (אוקטובר 2021).</p>
+<table>
+<tr><th>RT</th><th>שם השם</th><th>מטרה</th><th>שדות Key NLRI</th></tr>
+<tr><td><strong>1 1</strong></td><td>Ethernet Auto-Discovery</td><td>Per-ES ו- per-EVI המוניות נסוגות על אי ספיקת קישורים; כינוי ל- Multi-homing-balancing</td><td>RD, ESI, Ethernet Tag ID, MPLS</td></tr>
+<tr><td><strong>2</strong></td><td>Mac/IP פרסום</td><td>כתובות MAC (ובאופן אופציונלי ה- IP המקושר) כדי לאפשר דיכוי ARP ולסלק שיטפון-and-learne</td><td>RD, ESI, VLAN תג, כתובת MAC, כתובת IP (אופציונלי), L2VNI + L3VNI</td></tr>
+<tr><td><strong>3</strong></td><td>Inclusive Multicast Ethernet Tag (IMET)</td><td>הפרסומות VTEP מגיעות ל-VNI; השתמשו בהם כדי לבנות רשימות של תגמול וגורמים ל- BUM לקדם</td><td>RD, Ethernet Tag מזהה, Origining IP של נתב (כתובת VTEP); תכונת מנהרה PMSI נושאת VNI ומנהרה</td></tr>
+<tr><td><strong>4</strong></td><td>אתר Ethernet Segment</td><td>בחירות מתוכננות קדימה (DF) בין PEs שיתוף Ethernet Segment; מבטיח רק אחד PE מקדם BUM לתוך פלח CE</td><td>RD, ESI, Origining Router IP</td></tr>
+<tr><td><strong>5</strong></td><td>כתובת IP </td><td>ה- IP של ה-AVPN עובר ל-EVPN על חסימה בין-סובנט; דורש L3VNI ייעודי (transit VNI)</td><td>RD, Ethernet Tag מזהה, אורך תיקון IP, כתובת IP GW, L3VNI</td></tr>
+</table>
+<div class="callout warn"><strong>טעות נפוצה בתיעוד:</strong></div>
+<h3 id="irb">סימטריה נגד Aסימטרי IRB</h3>
+<p>Integrated Roting ו- Bridging (IRB) מתאר כיצד תעבורת ה-VTEP בין subnets overlay. שני דגמים מוגדרים :</p>
+<p><strong>Aסימטרי IRB:</strong><em>יעד היעד</em></p>
+<p><strong>סימפמטרי IRB:</strong><em>L3VNI</em></p>
+<table>
+<tr><th></th><th>IRB</th><th>סימפמטרי IRB</th></tr>
+<tr><td>L2VNIs דרושים ל-VTEP</td><td>כל ה-VNIs במרק</td><td>רק רשתות</td></tr>
+<tr><td>L3VNI (transit VNI)</td><td>לא נדרש</td><td>דרושים אחד ל- VRF</td></tr>
+<tr><td>נסיים</td><td>Ingress VTEP בלבד</td><td>תוקפנות ו-VTEPs</td></tr>
+<tr><td>סולם</td><td>עניים (כל VNIs בכל מקום)</td><td>טוב (מקומיים בלבד)</td></tr>
+<tr><td>RT-5</td><td>לא נתמך</td><td>L3VNI</td></tr>
+</table>
+<h3 id="arp-suppression">ARP Suppression</h3>
+<p>ללא VPN, בקשת ARP ממארחת משודרת ל-VNI שלה ומוצפנת לכל VTEP במרקם. עם BGP EVPN, RT-2 מסלולים להפיץ Mac+IP מחייב את כל VTEPs ברגע שהמארחים לומדים. כאשר מארח ARPs עבור IP מרוחק, VTEP המקומי תשובות ישירות מהשולחן BGP-populated שלה - שום חבילת ARP חוצה את הבד VXLAN. הדבר מבטל את הצפה BUM עבור מארחים ידועים והוא משפיע במיוחד על בדים עם אלפי VMs ל VTEP.</p>
+<p>דיכוי ND (Neighbor Discovery) פועל זהה עבור IPv6 - RT-2 מסלולים לשאת כתובות IPv6 בתחום ה- IP של NLRI, ו- VTEP תשובות NS הודעות באופן מקומי.</p>
+<h3 id="multihoming">6. Multi-Homing and ESI</h3>
+<p>Ethernet Segment Identifier (ESI) הוא מזהה 10byte שהוקצה לחבילה ההגיונית המחברת מכשיר CE למספר PE VTEPs. קיימים שני מצבי קידום:</p>
+<ul>
+<li><strong>יחיד-Active</strong></li>
+<li><strong>All-Active</strong></li>
+</ul>
+<h3 id="vendor-cli">תגית: Vendor CLI Quick Reference</h3>
+<table>
+<tr><th>משימות</th><th>סיסקו NX- OS</th><th>Arista EOS</th><th>Joiper Joos</th></tr>
+<tr><td>המונחים: EVPN</td><td><code>show bgp l2vpn evpn</code></td><td><code>show bgp evpn</code></td><td><code>show route table bgp.evpn.0</code></td></tr>
+<tr><td>תגית: VTEP</td><td><code>show nve peers</code></td><td><code>show vxlan vtep</code></td><td><code>show evpn instance</code></td></tr>
+<tr><td>עקבו אחרי MACS</td><td><code>show mac address-table</code></td><td><code>show vxlan address-table</code></td><td><code>show evpn mac-ip-table</code></td></tr>
+<tr><td>ARP דיכוי cache</td><td><code>show ip arp suppression-cache detail</code></td><td><code>show vxlan address-table detail</code></td><td><code>show evpn mac-ip-table extensive</code></td></tr>
+<tr><td>מיפוי VNI-to-VRF</td><td><code>show nve vni</code></td><td><code>show vxlan vni</code></td><td><code>show evpn instance extensive</code></td></tr>
+<tr><td>תגית: ESI Multi-homing</td><td><code>show nve ethernet-segment</code></td><td><code>show bgp evpn instance</code></td><td><code>show evpn instance extensive</code></td></tr>
+</table>
+<h3 id="references">הפניות</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8365" target="_blank">RFC 8365</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9 136</a></li>
+<li><a href="https://datatracker.ietf.org/wg/bess/documents/" target="_blank">קבוצת העבודה IETF BESS</a></li>
+</ul>
+</div>
+</div>
+</div>

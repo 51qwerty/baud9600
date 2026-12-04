@@ -1,0 +1,105 @@
+<!--
+.. title: EVPN/VXLAN Architecture Deep Dive
+.. slug: evpn-vxlan-architecture
+.. date: 2026-04-07 12:00:00 UTC
+.. tags: evpn, vxlan, bgp, datacenter, overlay, networking
+.. category: Articles
+.. link:
+.. description: BGP EVPN route types RT-1 through RT-5, VTEP discovery, symmetric and asymmetric IRB, ARP suppression, and multi-homing with ESI — with vendor CLI examples.
+.. type: text
+-->
+
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>EVPN / VXLAN építészet mélymerülés</h2>
+<p>BGP EVPN útvonaltípusok, VTEP felfedezés, szimmetrikus vs aszimmetrikus IRB, ARP szuppresszió és multi- homing - Cisco NX- OS, Arista EOS és Junos CLI példák.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="why-vxlan">1. Miért VXLAN?</h3>
+<p>Az IEEE 802.1Q VLAN-ok sugárzási tartományonként 4,094 ID-re korlátozódnak, ami a többbérlős adatközpontokban, ahol több ezer ügyfélszegmensnek kell együtt léteznie a megosztott infrastruktúrán. VXLAN (virtuális eXtenzibilis LAN, ) megoldja ezt azáltal, hogy bezárja az Ethernet kereteket az UDP / IP-n belül, egy 24- bites VNI (VXLAN Network Identifier) segítségével, legfeljebb 16,7 millió logikai szegmens támogatására.</p>
+<p>A VXLAN leválasztja a virtuális Layer 2 topológiát a fizikai Layer 3-as alátétről, lehetővé téve a VXLAN alagút végpontjai (VTEPs) közötti szabványos IP-útvonalat (ECMP, OSPF, BGP) a VLANs megnyúlása nélkül. A külső UDP fejléc rendeltetési kikötőt használ  (IANA-hozzárendelt; a korai telepítések 8472-et használtak). A teljes burkolat ~ 50 bájt az IPv4 felett, ~ 70 bájt az IPv6 felett.</p>
+<div class="callout"><strong>Szénhidrogének (RFC 7348):</strong></div>
+<h3 id="vtep-discovery">2. VTEP felderítési módszerek</h3>
+<p>A VTEPs-eknek ki kell deríteniük az egyes VTEP-ket a BUM (Broadcast, Unknown unicast, Multicast) forgalom létrehozásához és elosztásához. A gyakorlatban három mechanizmust alkalmaznak:</p>
+<table>
+<tr><th>Módszer</th><th>Hogyan működik?</th><th>Prof</th><th>Álcák</th></tr>
+<tr><td><strong>Multicast</strong></td><td>Minden VNI térképek egy PIM multicast csoport az underlay; BUM forgalom elárasztja a csoport</td><td>Egyszerű; automatikus peer felfedezés</td><td>Szükséges PIM multicast az alátét; sok operátor letiltja a multicast</td></tr>
+<tr><td><strong>Gyengeség</strong></td><td>Minden egyes VTEP külön listát tart fenn a VNI-n belüli távoli VTEP-kről; a BUM-forgalom minden egyes partner számára ismétlődik</td><td>Nem szükséges multicast</td><td>Head- end does O (N) replikation per BUM package; static peer lists required manual maintary</td></tr>
+<tr><td><strong>BGP EVPN</strong></td><td>RTaz IMET-útvonalak hirdetik a VTEP-tagságot; RT-2 útvonalak forgalmazzák a MAC + IP kötéseket; nincs árbevétel és tanulás</td><td>Control-sík MAC tanulás; ARP szuppresszió; VTEP-k ezreinek skálája; standard</td><td>BGP köteg szükséges minden VTEP-re vagy routereflektor</td></tr>
+</table>
+<p>A modern zöldmezős adatközpontok kizárólag BGP EVPN-t használnak. Multicast és ingress- replikáció örökletes megközelítések még mindig megtalálható a brownfield környezetben.</p>
+<h3 id="bgp-evpn">3. BGP EVPN útvonaltípusok</h3>
+<p>BGP EVPN () AFI 25-öt (L2VPN) / SAFI 70-et (EVPN) használ öt útvonaltípus elosztásához. Az RT- 5 definíciója külön:  (October 2021).</p>
+<table>
+<tr><th>RT</th><th>Név</th><th>Cél</th><th>Kulcsfontosságú NLRI mezők</th></tr>
+<tr><td><strong>1</strong></td><td>Ethernet Auto-Discovery</td><td>Per- ES és per- EVI masszázs visszavonás a kapcsolat meghibásodásakor; az összes aktív többhoming betöltés kiegyenlítése</td><td>RD, ESI, Ethernet Tag ID, MPLS címke</td></tr>
+<tr><td><strong>2</strong></td><td>MAC / IP reklám</td><td>Osszon MAC-címeket (és opcionálisan a kötött IP-t), hogy lehetővé tegye az ARP elnyomását és megszüntesse az ár- és tanulást</td><td>RD, ESI, VLAN tag, MAC cím, IP-cím (nem kötelező), L2VNI + L3VNI címkék</td></tr>
+<tr><td><strong>3</strong></td><td>Inkluzív multicast Ethernet címke (IMET)</td><td>A VTEP elérhetőségének reklámozása VNI-nként; az ingress- replikációs listák összeállításához és a BUM továbbításához</td><td>RD, Ethernet Tag ID, Eredeti router IP (VTEP cím); PMSI alagút attribútum hordozza VNI és alagút típus</td></tr>
+<tr><td><strong>4</strong></td><td>Ethernet szegmens útvonal</td><td>Kijelölt szállítmányozó (DF) választás az Ethernet szegmensen osztozó PO-k között; a CE szegmensben csak egy PE előremeneti BUM-ot biztosít</td><td>RD, ESI, Eredeti Router IP</td></tr>
+<tr><td><strong>5</strong></td><td>IP előtag útvonal </td><td>Advertize IP előtagok az EVPN overlay inter- subnet útvonal; igényel egy külön L3VNI (tranzit VNI)</td><td>RD, Ethernet Tag ID, IP előtag hossza, IP előtag, GW IP cím, L3VNI címke</td></tr>
+</table>
+<div class="callout warn"><strong>Közös dokumentációs hiba:</strong></div>
+<h3 id="irb">4. Szimmetrikus vs Aszimmetrikus IRB</h3>
+<p>Az integrált út- és hídhálózat (IRB) leírja, hogy a VTEP-k hogyan irányítják a forgalmat az átfedési alhálók között. Két modellt definiálnak: :</p>
+<p><strong>Aszimmetrikus IRB:</strong><em>rendeltetési hely</em></p>
+<p><strong>Szimmetrikus IRB:</strong><em>L3VNI</em></p>
+<table>
+<tr><th></th><th>Aszimmetrikus IRB</th><th>Szimmetrikus IRB</th></tr>
+<tr><td>VTEP-enként szükséges L2VNI-k</td><td>Minden VNI a szövetben</td><td>Csak helyi csatlakozású alhálók</td></tr>
+<tr><td>L3VNI (tranzit VNI)</td><td>Nem szükséges</td><td>Szükséges - egy VRF</td></tr>
+<tr><td>Komló rojtozása</td><td>Kizárólag intolerancia VTEP</td><td>Intress and extress VTEP</td></tr>
+<tr><td>Méret</td><td>Szegények (az összes VNI mindenhol)</td><td>Jó (csak helyi alhálók)</td></tr>
+<tr><td>RT - 5 előtagok</td><td>Nem támogatott</td><td>Támogatott (használja L3VNI)</td></tr>
+</table>
+<h3 id="arp-suppression">5. ARP elnyomás</h3>
+<p>EVPN nélkül, egy ARP kérés egy házigazda sugározza a VNI és elárasztotta minden VTEP a szövet. A BGP EVPN-rel az RT-2 útvonalak a MAC + IP kötéseket az összes VTEP-nek kiosztják, amint a gazdatesteket megtanulják. Amikor egy távoli IP-hez tartozó ARP-k, a helyi VTEP közvetlenül a BGP-lakott táblázatából válaszol - nincs ARP csomag, amely keresztezné a VXLAN szövetet. Ez kiküszöböli a BUM elárasztását az ismert gazdatestek számára, és különösen hatással van azokra a szövetekre, amelyekben több ezer VM / VTEP van.</p>
+<p>ND (Szomszédos Discovery) elnyomása működik azonos módon IPv6 - RT-2 útvonalakon IPv6 címek az IP területén az NLRI, és a VTEP válaszol NS üzenetek helyben.</p>
+<h3 id="multihoming">6. Multi- Homing és ESI</h3>
+<p>Az Ethernet Segment Identifier (ESI) egy 10- byte azonosító, amely a CE eszközt több PE VTEPs-hez összekötő logikai csomaghoz van hozzárendelve. Két továbbítási mód létezik:</p>
+<ul>
+<li><strong>Single-Active</strong></li>
+<li><strong>All- Aktív</strong></li>
+</ul>
+<h3 id="vendor-cli">7. Vendor CLI gyors hivatkozás</h3>
+<table>
+<tr><th>Feladat</th><th>Cisco NX... OS</th><th>Arista EOS</th><th>Junos Juniper</th></tr>
+<tr><td>EVPN útvonalak megjelenítése</td><td><code>show bgp l2vpn evpn</code></td><td><code>show bgp evpn</code></td><td><code>show route table bgp.evpn.0</code></td></tr>
+<tr><td>A VTEP partnereinek megjelenítése</td><td><code>show nve peers</code></td><td><code>show vxlan vtep</code></td><td><code>show evpn instance</code></td></tr>
+<tr><td>Overlay MACS megjelenítése</td><td><code>show mac address-table</code></td><td><code>show vxlan address-table</code></td><td><code>show evpn mac-ip-table</code></td></tr>
+<tr><td>ARP szuppressziós gyorsítótár megjelenítése</td><td><code>show ip arp suppression-cache detail</code></td><td><code>show vxlan address-table detail</code></td><td><code>show evpn mac-ip-table extensive</code></td></tr>
+<tr><td>A VNI- to- VRF térképezés megjelenítése</td><td><code>show nve vni</code></td><td><code>show vxlan vni</code></td><td><code>show evpn instance extensive</code></td></tr>
+<tr><td>Az ESI multi- homing megjelenítése</td><td><code>show nve ethernet-segment</code></td><td><code>show bgp evpn instance</code></td><td><code>show evpn instance extensive</code></td></tr>
+</table>
+<h3 id="references">Hivatkozás</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8365" target="_blank">RFC 8365</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136</a></li>
+<li><a href="https://datatracker.ietf.org/wg/bess/documents/" target="_blank">IETF BESS munkacsoport</a></li>
+</ul>
+</div>
+</div>
+</div>

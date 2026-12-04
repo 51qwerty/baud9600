@@ -1,0 +1,36 @@
+{
+  "num": 8768,
+  "title": "Constrained Application Protocol (CoAP) Hop-Limit Option",
+  "authors": [
+    "Mohamed Boucadair",
+    "Tirumaleswar Reddy.K",
+    "Jon Shallow"
+  ],
+  "date": "03 2020",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation: The Constrained Application Protocol (CoAP) is increasingly used in constrained environments, including scenarios involving proxies. However, the presence of multiple proxies can lead to infinite forwarding loops due to misconfigurations or policy conflicts. To prevent and detect such loops, this document introduces the Hop-Limit CoAP option, which limits the number of hops a CoAP request can traverse. This mechanism enhances network reliability and troubleshooting capabilities by enabling early detection of loops.\n\nKey Concepts: The Hop-Limit option is a non-critical, safe-to-forward, and cache-key-inclusive option that is inserted by CoAP proxies. It is an unsigned 1-byte integer (1–255) that is decremented by each proxy. If the value reaches zero, the request is dropped, preventing infinite loops. The option is designed to be interoperable with existing CoAP infrastructure, even when some proxies do not understand it.\n\nTechnical Details: The Hop-Limit option is defined with Option Number 16, Format 'uint', Length 1, and Default value 16. It is not repeatable and must be between 1 and 255. Requests with invalid values (0 or >255) must be rejected with a 4.00 (Bad Request) response. Proxies that understand the option must decrement it before forwarding. Proxies that do not understand it must forward it unchanged and follow caching rules from RFC 7252. The option is intended to be enabled by default in new proxies.\n\nUpdates or Improvements: This document introduces a new CoAP option and a new response code (defined in Section 6.1) for loop detection, improving upon existing loop prevention mechanisms. It enhances CoAP's resilience in complex proxy topologies and supports better diagnostics in DDoS mitigation systems like DOTS.\n\nPractical Implications: The Hop-Limit option improves network stability and troubleshooting in CoAP-based systems, especially in large-scale IoT deployments. It enables efficient loop detection without requiring changes to the core CoAP protocol. Proxies should be configured to insert the option by default, and administrators should carefully set initial values based on network topology. The option also affects caching behavior, requiring careful implementation to avoid inconsistencies.",
+  "abstract": "Purpose and Motivation: The Constrained Application Protocol (CoAP) is increasingly used in constrained environments, including scenarios involving proxies. However, the presence of multiple proxies can lead to infinite forwarding loops due to misconfigurations or policy conflicts. To prevent and de...",
+  "keywords": [
+    "security",
+    "mitigation",
+    "service delivery",
+    "connectivity",
+    "anti-ddos",
+    "automation",
+    "cooperation",
+    "resilience",
+    "filtering",
+    "security center",
+    "mitigator",
+    "scrubbing",
+    "dynamic service protection",
+    "dynamic mitigation"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC8768",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

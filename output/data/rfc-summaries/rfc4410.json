@@ -1,0 +1,23 @@
+{
+  "num": 4410,
+  "title": "Selectively Reliable Multicast Protocol (SRMP)",
+  "authors": [
+    "M. Pullen",
+    "F. Zhao",
+    "George Mason Univ",
+    "D. Cohen",
+    "Sun Microsystems"
+  ],
+  "date": "February 2006",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation:  \nThe Selectively Reliable Multicast Protocol (SRMP) was created to address the challenge of providing reliable transport over multicast networks in environments where reliable and best-effort traffic coexist, with best-effort traffic dominating in volume. It targets applications like distributed simulation and real-time multimedia conferencing, where only the most recent value of certain data needs reliable delivery, while frequent updates can be transmitted best-effort. The protocol aims to minimize the overhead of reliability by leveraging the high-volume best-effort stream to carry sequence numbers for loss detection, avoiding the need for separate retransmission mechanisms.\n\nKey Concepts:  \nSRMP introduces a two-layer architecture consisting of a bundling sublayer using TCP-Friendly Multicast Congestion Control (TFMCC) and a Selectively Reliable Transport (SRT) sublayer. It defines three message modes: Mode 0 for best-effort delivery, Mode 1 for reliable delivery with retransmission upon loss, and Mode 2 for reliable delivery where only the latest message is needed. The protocol relies on piggybacking sequence numbers of the most recently sent reliable message onto best-effort bundles, enabling loss detection without additional overhead.\n\nTechnical Details:  \nSRMP operates by having senders buffer the latest reliable message and embed its sequence number in every best-effort message bundle. Receivers use these embedded sequence numbers to detect loss of reliable messages and trigger retransmission requests. The bundling sublayer manages congestion control via TFMCC, ensuring fair bandwidth sharing with other TCP flows. Only the most recent reliable message is considered valid, so retransmissions are limited to correcting losses of the current version, reducing protocol complexity and resource consumption.\n\nUpdates or Obsoletes:  \nThis RFC does not obsolete or update any previous RFCs. It builds upon the RMT framework defined in RFCs 2357, 2887, and 3450–3453, particularly integrating TFMCC for congestion control. It extends the RMT principles to support selective reliability in mixed traffic scenarios, offering a practical approach tailored to distributed simulation and real-time applications where reliability is needed only for infrequent updates.\n\nPractical Implications and Use Cases:  \nSRMP is ideal for distributed simulations where vehicle states or static object properties require reliable delivery, while position and orientation updates are transmitted best-effort. It reduces network overhead compared to full reliability protocols by reusing best-effort traffic for sequence tracking. This makes it suitable for large-scale, scalable multicast environments where efficient bandwidth usage and timely delivery are critical.",
+  "abstract": "Purpose and Motivation:  \nThe Selectively Reliable Multicast Protocol (SRMP) was created to address the challenge of providing reliable transport over multicast networks in environments where reliable and best-effort traffic coexist, with best-effort traffic dominating in volume. It targets applicat...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC4410",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

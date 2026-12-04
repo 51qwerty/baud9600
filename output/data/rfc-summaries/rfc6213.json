@@ -1,0 +1,22 @@
+{
+  "num": 6213,
+  "title": "This document describes a type-length-value (TLV) for use in the IS- IS routing protocol that allows for the proper use of the Bidirectional Forwarding Detection (BFD) protocol. There exist certain scenarios in which IS-IS will not react appropriately to a BFD-detected forwarding plane failure without use of either this TLV or some other method.",
+  "authors": [
+    "C. Hopps",
+    "L. Ginsberg",
+    "Cisco Systems",
+    "S BFD-Enabled TLV"
+  ],
+  "date": "April 2011",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC was created to address limitations in how the IS-IS routing protocol responds to forwarding plane failures detected by Bidirectional Forwarding Detection (BFD). Without this TLV, IS-IS may fail to react promptly or correctly to certain BFD-triggered failure events, particularly in scenarios involving link or adjacency failures where the control plane remains operational but the data plane has failed. The primary goal is to ensure IS-IS can reliably and immediately converge upon BFD detection of such failures, improving network resilience and reducing service disruption.\n\nKey Concepts:  \nThe core concept is the introduction of a new Type-Length-Value (TLV) in IS-IS that carries BFD session status information. This TLV enables IS-IS to explicitly communicate the state of BFD sessions between adjacent routers. It allows IS-IS to detect and respond to forwarding plane failures even when the BFD session is still up at the control plane level, ensuring timely routing convergence.\n\nTechnical Details:  \nThe TLV is inserted into IS-IS Hello packets and contains information about the BFD session status, including whether the session is up, down, or in a transitional state. When a router detects a BFD session failure, it signals this via the TLV, prompting IS-IS to immediately withdraw the affected adjacency and trigger fast rerouting or alternate path computation. This enables IS-IS to react to forwarding failures without waiting for traditional Hello timeout mechanisms.\n\nUpdates/Improvements:  \nRFC 6213 updates and supersedes the method described in RFC 5882, which lacked sufficient mechanisms to handle all failure scenarios involving BFD and IS-IS. It improves upon previous approaches by providing a standardized, interoperable way to convey BFD status within IS-IS, ensuring consistent and reliable failure detection across vendor implementations. This enables more predictable and faster convergence in production networks.\n\nPractical Implications:  \nNetwork operators can now deploy BFD with IS-IS with confidence that forwarding plane failures will be detected and acted upon immediately, reducing downtime and improving overall network stability. This is especially critical in high-availability environments such as service provider backbones and data center fabrics where rapid failure detection and recovery are essential.",
+  "abstract": "Purpose and Motivation:  \nThis RFC was created to address limitations in how the IS-IS routing protocol responds to forwarding plane failures detected by Bidirectional Forwarding Detection (BFD). Without this TLV, IS-IS may fail to react promptly or correctly to certain BFD-triggered failure events,...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC6213",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

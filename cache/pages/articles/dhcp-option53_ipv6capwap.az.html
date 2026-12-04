@@ -1,0 +1,59 @@
+<h3>Detaylı Yapılandırma</h3>
+<p>Lütfen aşağıdaki yapılandırmanın, sistemlerin zaten satıcı dağıtım belgelerine uygun olarak yapılandırıldığını varsaydığını unutmayın.</p>
+<h4>Cisco IOS Switch: DHCP Sunucusu</h4>
+<div class="code"><pre class="code literal-block">configure<span class="w"> </span>terminal
+
+ipv6<span class="w"> </span>dhcp<span class="w"> </span>pool<span class="w"> </span><span class="o">[</span>pool<span class="w"> </span>name<span class="o">]</span>
+
+address<span class="w"> </span>prefix<span class="w"> </span><span class="o">[</span>IPv6-prefix<span class="o">]</span><span class="w"> </span>lifetime<span class="w"> </span><span class="o">[</span>TTL<span class="w"> </span><span class="k">in</span><span class="w"> </span>seconds<span class="w"> </span><span class="m">5</span><span class="w"> </span>to<span class="w"> </span><span class="m">4294967295</span><span class="w"> </span>OR<span class="w"> </span>infinite<span class="o">]</span>
+
+link-address<span class="w"> </span><span class="o">[</span>IPv6-prefix<span class="o">]</span>
+
+vendor-specific<span class="w"> </span><span class="o">[</span>Vendor<span class="w"> </span>ID<span class="o">]</span>
+
+suboption<span class="w"> </span><span class="o">[</span>number<span class="w"> </span><span class="m">1</span>-65535<span class="o">]</span><span class="w"> </span><span class="o">[</span>IPv6<span class="w"> </span>Adresi<span class="w"> </span>veya<span class="w"> </span>ASCII<span class="w"> </span>metin<span class="w"> </span>veya<span class="w"> </span>HEX<span class="w"> </span>dizisi<span class="w"> </span>*kullanılan<span class="w"> </span>seçeneğe<span class="w"> </span>bağlı*<span class="o">]</span>
+
+<span class="w">  </span>*<span class="w"> </span>Seçenek<span class="w"> </span><span class="m">52</span><span class="w"> </span>için
+<span class="w">  </span>*<span class="w"> </span>suboption<span class="w"> </span><span class="m">52</span><span class="w"> </span><span class="o">[</span>virgül<span class="w"> </span>veya<span class="w"> </span><span class="p">;</span><span class="w"> </span>ile<span class="w"> </span>ayrılmış<span class="w"> </span>IPv6<span class="w"> </span>Denetleyici<span class="w"> </span>Adresleri<span class="w"> </span>dizisi<span class="w"> </span><span class="o">]</span>
+
+end
+</pre></div>
+
+<p>Yukarıdaki yapılandırma, bir arayüzün DHCP isteklerine yanıt vermek üzere zaten yapılandırıldığını varsaymaktadır.</p>
+<h4>Windows Server 2008 - 2012: DHCP Sunucusu</h4>
+<p>DHCP Yöneticisini Açın</p>
+<p>IPv6'ya Sağ Tıklayın</p>
+<p>"Ön Tanımlı Seçenekler Belirle"yi Seçin</p>
+<p>"Seçenek Sınıfı"ndan "DHCP Standart Seçenekleri"ni seçin ve "Ekle"ye tıklayın</p>
+<p>"Seçenek Türü" penceresinde</p>
+<ul>
+<li>Yeni bir Seçenek için bir Ad girin (örneğin: capwap-ac-v6)</li>
+<li>Veri Türünü "IPv6 Adresi" olarak ayarlayın</li>
+<li>"52" Kodunu girin</li>
+<li>"Tamam" ve "Tamam"a tıklayın</li>
+</ul>
+<p>Yeni seçeneği bir kapsam'a atamak için</p>
+<ul>
+<li>IPv6 Kapsamını Genişletin</li>
+<li>"Kapsam Seçenekleri"ne Sağ Tıklayın</li>
+<li>"Seçenekleri Yapılandır"ı Seçin<ul>
+<li>Kapsam Seçenekleri Penceresinde</li>
+<li>Mevcut Seçenekler listesi - "00052 capwap-ac-v6" seçeneğini seçin</li>
+<li>"Yeni IPv6 adresi" alanına birincil, ikincil, üçüncül denetleyiciler için MGMT IPv6 Adreslerini girin.</li>
+<li>Ekle'ye tıklayın</li>
+</ul>
+</li>
+</ul>
+<h4>Linux ISC (BIND'nin üreticisi) DHCP Sunucusu</h4>
+<p>"dhcpd6.conf" dosyasını Açın</p>
+<p>Yeni seçeneği tanımlayın</p>
+<div class="code"><pre class="code literal-block">option<span class="w"> </span>dhcp6.capwap-ac-v6<span class="w"> </span>code<span class="w"> </span><span class="nv">52</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span>virgül<span class="w"> </span>ile<span class="w"> </span>ayrılmış<span class="w"> </span>ve<span class="w"> </span><span class="p">;</span><span class="w"> </span>ile<span class="w"> </span>satırı<span class="w"> </span>sonlandırılmış<span class="w"> </span>bir<span class="w"> </span>dizide<span class="w"> </span>Denetleyici<span class="w"> </span>IPv6<span class="w"> </span>Adresleri<span class="o">]</span>
+</pre></div>
+
+<p>IPv6 Kapsamını Bulun</p>
+<div class="code"><pre class="code literal-block">option<span class="w"> </span>dhcp6.capwap-ac-v6<span class="w"> </span>code<span class="w"> </span><span class="nv">52</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span>virgül<span class="w"> </span>ile<span class="w"> </span>ayrılmış<span class="w"> </span>ve<span class="w"> </span><span class="p">;</span><span class="w"> </span>ile<span class="w"> </span>satırı<span class="w"> </span>sonlandırılmış<span class="w"> </span>bir<span class="w"> </span>dizide<span class="w"> </span>Denetleyici<span class="w"> </span>IPv6<span class="w"> </span>Adresleri<span class="o">]</span>
+</pre></div>
+
+<p>DHCPv6 Hizmetini Yeniden Başlatın</p>
+<p>```sh
+service isc-dhcp-server6 restart</p>

@@ -1,0 +1,22 @@
+{
+  "num": 8167,
+  "title": "Minor versions of Network File System (NFS) version 4 newer than minor version 0 work best when Remote Procedure Call (RPC) transports can send RPC transactions in both directions on the same connection. This document describes how RPC transport endpoints capable of Remote Direct Memory Access (RDMA) convey RPCs in both directions on a single connection.",
+  "authors": [
+    "C. Lever",
+    "A Transports"
+  ],
+  "date": "June 2017",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nThis RFC addresses the need for bidirectional RPC communication on a single connection in RPC-over-RDMA transports, which is essential for the proper operation of NFS version 4.1 and later, particularly for features like pNFS and callback mechanisms. Without native support for reverse-direction transactions in earlier RPC-over-RDMA versions, such as version 1, bidirectional communication required multiple connections or complex workarounds. The motivation is to enable efficient, concurrent two-way RPC data flow on a single RDMA connection without modifying the underlying protocol, improving performance and scalability.\n\nKey Concepts:  \nThe key concept is the use of a single RPC-over-RDMA connection for both forward and reverse RPC transactions, leveraging RDMA's ability to support independent data transfer in both directions. It introduces a mechanism where each direction uses separate RDMA queues and associated control information, allowing concurrent operation without protocol changes. The approach relies on the existing RPC-over-RDMA infrastructure defined in RFC 8166, specifically utilizing separate send and receive queues for bidirectional communication.\n\nTechnical Details:  \nRPC-over-RDMA version 1 connections are enhanced to support bidirectional communication by assigning distinct RDMA send and receive queues for each direction. Forward RPCs are transmitted via the send queue, while reverse RPCs, such as callbacks, use the receive queue. The transport endpoint manages these queues independently, enabling concurrent data flow in both directions without requiring additional connections or protocol modifications. This ensures compatibility with NFS 4.1 and higher, where callback operations are critical.\n\nRelationships:  \nThis document updates RFC 8166 by specifying how RPC-over-RDMA version 1 can support bidirectional RPC transactions on a single connection, a capability not explicitly defined in the original specification. It does not change the core protocol but adds operational guidance for using existing RDMA transport features to enable concurrent two-way communication. This enhancement improves support for NFS 4.1 and pNFS without requiring new protocol versions.\n\nPractical Implications:  \nThe solution enables more efficient use of RDMA connections in high-performance storage environments, reducing connection overhead and improving scalability. It is particularly beneficial in distributed file systems where frequent callbacks and parallel data access are common. Developers and system architects can implement this bidirectional model in existing RPC-over-RDMA deployments without upgrading the protocol stack.",
+  "abstract": "Purpose and Motivation:  \nThis RFC addresses the need for bidirectional RPC communication on a single connection in RPC-over-RDMA transports, which is essential for the proper operation of NFS version 4.1 and later, particularly for features like pNFS and callback mechanisms. Without native support ...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC8167",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    8166
+  ],
+  "updated_by": []
+}

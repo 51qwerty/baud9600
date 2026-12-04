@@ -1,0 +1,31 @@
+{
+  "num": 1047,
+  "title": "Duplicate Messages And Smtp",
+  "authors": [
+    "Craig Partridge",
+    "N Labs"
+  ],
+  "date": "February 1988",
+  "status": "UNKNOWN",
+  "category": "Unknown",
+  "summary": "Purpose and Motivation: This RFC identifies and addresses a synchronization problem in the Simple Mail Transfer Protocol (SMTP) that can lead to duplicate message delivery. The issue arises when the sending mailer does not receive a confirmation (250 reply) after the receiving mailer has accepted the message, causing the sender to retransmit the message if the connection fails during the gap. The motivation is to prevent unnecessary duplication, which impacts reliability and user experience.\n\nKey Concepts: The core concept is the 'synchronization gap'—the time between the receiving mailer accepting the message (after the final dot) and the sending mailer receiving the 250 confirmation. During this interval, both mailers treat the message as active, leading to duplication if the connection fails. The RFC emphasizes that fast acceptance of the message, even before full processing, is compliant with RFC-821 and reduces this risk.\n\nTechnical Details: The problem occurs at the end of SMTP message transfer, specifically after the sender transmits a line containing only a dot. The receiver must respond with a 250 status code to confirm receipt. However, if the receiver delays this response—due to time-consuming processing like mailing list expansion or mailbox writing—the sender may time out and retry. The RFC recommends that receivers acknowledge the dot immediately upon safely queuing the message to disk, deferring complex processing to a later stage.\n\nUpdates or Improvements: This RFC improves message delivery reliability by proposing a best practice: minimize the synchronization gap through early acknowledgment. It also suggests increasing the timeout period for final dot responses to at least 5 minutes (up to 10) to accommodate longer Internet round-trip times and processing delays.\n\nPractical Implications: Implementing early acknowledgment and extended timeouts can significantly reduce duplicate messages in real-world email systems. This change requires minimal modification to existing SMTP implementations and aligns with RFC-821. It also encourages mailer administrators to reconfigure their systems to prioritize quick acceptance over immediate full processing, enhancing robustness in unreliable network conditions.",
+  "abstract": "Purpose and Motivation: This RFC identifies and addresses a synchronization problem in the Simple Mail Transfer Protocol (SMTP) that can lead to duplicate message delivery. The issue arises when the sending mailer does not receive a confirmation (250 reply) after the receiving mailer has accepted th...",
+  "keywords": [
+    "SMTP",
+    "duplicate messages",
+    "synchronization problem",
+    "message delivery",
+    "RFC-821",
+    "250 reply",
+    "final dot",
+    "message queue",
+    "timeout",
+    "email reliability"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC1047",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

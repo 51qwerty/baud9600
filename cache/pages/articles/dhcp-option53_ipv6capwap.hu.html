@@ -1,0 +1,59 @@
+<h3>Részletes konfiguráció</h3>
+<p>Kérjük, vegye figyelembe, hogy az alábbi konfiguráció feltételezi, hogy a rendszerek már megfelelően vannak beállítva a gyártó kiépítési dokumentációja szerint.</p>
+<h4>Cisco IOS Switch: DHCP Szerver</h4>
+<div class="code"><pre class="code literal-block">configure<span class="w"> </span>terminal
+
+ipv6<span class="w"> </span>dhcp<span class="w"> </span>pool<span class="w"> </span><span class="o">[</span>pool<span class="w"> </span>name<span class="o">]</span>
+
+address<span class="w"> </span>prefix<span class="w"> </span><span class="o">[</span>IPv6-prefix<span class="o">]</span><span class="w"> </span>lifetime<span class="w"> </span><span class="o">[</span>TTL<span class="w"> </span><span class="k">in</span><span class="w"> </span>seconds<span class="w"> </span><span class="m">5</span><span class="w"> </span>to<span class="w"> </span><span class="m">4294967295</span><span class="w"> </span>OR<span class="w"> </span>infinite<span class="o">]</span>
+
+link-address<span class="w"> </span><span class="o">[</span>IPv6-prefix<span class="o">]</span>
+
+vendor-specific<span class="w"> </span><span class="o">[</span>Vendor<span class="w"> </span>ID<span class="o">]</span>
+
+suboption<span class="w"> </span><span class="o">[</span>number<span class="w"> </span><span class="m">1</span>-65535<span class="o">]</span><span class="w"> </span><span class="o">[</span>IPv6<span class="w"> </span>Address<span class="w"> </span>or<span class="w"> </span>ASCII<span class="w"> </span>text<span class="w"> </span>or<span class="w"> </span>HEX<span class="w"> </span>string<span class="w"> </span>*dependant<span class="w"> </span>on<span class="w"> </span>option<span class="w"> </span>used*<span class="o">]</span>
+
+<span class="w">  </span>*<span class="w"> </span>For<span class="w"> </span>option<span class="w"> </span><span class="m">52</span>
+<span class="w">  </span>*<span class="w"> </span>suboption<span class="w"> </span><span class="m">52</span><span class="w"> </span><span class="o">[</span>array<span class="w"> </span>of<span class="w"> </span>IPv6<span class="w"> </span>Controller<span class="w"> </span>Addresses<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>or<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+
+end
+</pre></div>
+
+<p>Az fent leírt konfiguráció feltételezi, hogy az alaplap már beállítva lett DHCP kérésekre válaszolni.</p>
+<h4>Windows Server 2008 - 2012: DHCP Szerver</h4>
+<p>Nyissa meg a DHCP menedzsort</p>
+<p>Jobbklikkeljen az IPv6-en</p>
+<p>Válassza ki „Előre definiált opciók beállítása</p>
+<p>Az „Opciók osztálya” menüből válassza ki az „DHCP Standard Options”-t, és kattintson az „Hozzáadás” gombra</p>
+<p>Az „Opció típusa” ablakban</p>
+<ul>
+<li>Adjon nevet az új opcióhoz (pl.: capwap-ac-v6)</li>
+<li>Állítsa az Adat típust „IPv6 Address”-re</li>
+<li>Adja meg a „52” kódot</li>
+<li>kattintson az „OK” és „OK” gombokra</li>
+</ul>
+<p>Az új opció hozzárendeléséhez egy tartományhoz</p>
+<ul>
+<li>Kibontás az IPv6 Tartományon</li>
+<li>Jobbklikkeljen az „Tartomány opciók”-ra</li>
+<li>Válassza ki „Opciók konfigurálása”<ul>
+<li>A Tartomány opciók ablakában</li>
+<li>Az „Elérhető opciók” listájából válassza ki az „00052 capwap-ac-v6” opciót</li>
+<li>Az „Új IPv6 címe” mezőbe írja a fő-, más-, harmadok vezérlők MGMT IPv6 címét.</li>
+<li>Kattintson a Hozzáadás gombra</li>
+</ul>
+</li>
+</ul>
+<h4>Linux ISC (BIND gyártói) DHCP Szerver</h4>
+<p>Nyissa meg a „dhcpd6.conf</p>
+<p>fogalja meg az új opciót</p>
+<div class="code"><pre class="code literal-block">option<span class="w"> </span>dhcp6.capwap-ac-v6<span class="w"> </span>code<span class="w"> </span><span class="nv">52</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span>Controller<span class="w"> </span>IPv6<span class="w"> </span>Addresses<span class="w"> </span><span class="k">in</span><span class="w"> </span>an<span class="w"> </span>array<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>and<span class="w"> </span>line<span class="w"> </span>terminated<span class="w"> </span>by<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+</pre></div>
+
+<p>Helyezze meg az IPv6 Tartományt</p>
+<div class="code"><pre class="code literal-block">option<span class="w"> </span>dhcp6.capwap-ac-v6<span class="w"> </span>code<span class="w"> </span><span class="nv">52</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">[</span>Controller<span class="w"> </span>IPv6<span class="w"> </span>Addresses<span class="w"> </span><span class="k">in</span><span class="w"> </span>an<span class="w"> </span>array<span class="w"> </span>seperated<span class="w"> </span>by<span class="w"> </span>,<span class="w"> </span>and<span class="w"> </span>line<span class="w"> </span>terminated<span class="w"> </span>by<span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="o">]</span>
+</pre></div>
+
+<p>Újíthassa újra a DHCPv6 szolgáltatást</p>
+<p>```sh
+service isc-dhcp-server6 restart</p>

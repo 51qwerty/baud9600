@@ -1,0 +1,21 @@
+{
+  "num": 7910,
+  "title": "This document introduces VRRP-aware PIM, a redundancy mechanism for the Protocol Independent Multicast (PIM) to interoperate with the Virtual Router Redundancy Protocol (VRRP). It allows PIM to track VRRP state and to preserve multicast traffic upon failover in a redundant network with virtual routing groups enabled. The mechanism described in this document is based on Cisco IOS software implementation.",
+  "authors": [
+    "W. Zhou",
+    "Cisco Systems",
+    "Independent Submission"
+  ],
+  "date": "June 2016",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation:  \nThis RFC addresses the lack of coordination between Protocol Independent Multicast (PIM) and Virtual Router Redundancy Protocol (VRRP) in redundant network environments. Without integration, the PIM Designated Router (DR) and VRRP Master Router (MR) may differ, leading to multicast traffic black holes or forwarding inconsistencies during failover. The goal is to ensure that multicast traffic continues to be forwarded reliably by the VRRP master router, maintaining service continuity and avoiding duplicate or lost traffic in fault-tolerant network designs.\n\nKey Concepts:  \nThe core concept is VRRP-aware PIM, which enables PIM to track the state of VRRP groups and dynamically adjust the PIM DR election process. When VRRP-aware PIM is enabled, the router that becomes the VRRP master is also designated as the PIM DR for the interface. This alignment ensures that multicast routing and forwarding occur on the same device responsible for the virtual IP address, preserving multicast state and enabling seamless failover.\n\nTechnical Details:  \nVRRP-aware PIM monitors VRRP state changes and adjusts the PIM DR priority accordingly. If the VRRP master changes due to a failover, the new master router automatically assumes the role of PIM DR, ensuring that multicast joins and prunes are processed by the correct router. This mechanism maintains mroute states on the new master, allowing uninterrupted multicast traffic forwarding. The behavior is transparent to non-participating routers and does not alter standard PIM or VRRP operation.\n\nUpdates or Obsoletes:  \nThis document does not obsolete or update any prior RFCs. It is an informational specification that describes a vendor-specific implementation (Cisco IOS) for interoperability between PIM and VRRP. It provides guidance for network operators on integrating PIM with VRRP redundancy without requiring changes to the underlying protocols.\n\nPractical Implications and Use Cases:  \nThis mechanism is ideal for enterprise and service provider networks requiring high availability for multicast applications such as video streaming, live broadcasts, or IP-based conferencing. It ensures that multicast traffic remains routed through the active VRRP master, eliminating the risk of traffic loss during failover and simplifying network design in redundant LAN environments.",
+  "abstract": "Purpose and Motivation:  \nThis RFC addresses the lack of coordination between Protocol Independent Multicast (PIM) and Virtual Router Redundancy Protocol (VRRP) in redundant network environments. Without integration, the PIM Designated Router (DR) and VRRP Master Router (MR) may differ, leading to m...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC7910",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

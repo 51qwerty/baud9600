@@ -1,0 +1,219 @@
+<!--
+.. title: Linux eBPF & XDP Networking Primer
+.. slug: ebpf-xdp-networking
+.. date: 2026-03-27 12:00:00 UTC
+.. tags: linux, ebpf, xdp, kernel, networking, advanced
+.. category: Articles
+.. link:
+.. description: In-depth guide to eBPF and XDP: hook points, AF_XDP kernel-bypass, tc BPF traffic shaping, bpftool/bpftrace introspection, and real-world examples with annotated C code.
+.. type: text
+-->
+
+<style>
+/* ── CANONICAL DESIGN SYSTEM ──────────────────────────────────────────────── */
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+/* Article content */
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Linux eBPF & XDP Networking Primer</h2>
+<p>A gyakorlati útmutató a BPF programok, XDP kampók, és kernel- bypass csomagfeldolgozás hálózati mérnökök.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="what-is-ebpf">1. Milyen típusú gyógyszer az eBPF?</h3>
+<p>Az eBPF (kibővített Berkeley Packet Filter) egy Linux kernel alrendszer, amely lehetővé teszi, hogy a kernel belsejében szandoxizált programokat futtass anélkül, hogy módosítanád a kernel forráskódját vagy a rendszermag moduljait. A programokat egy kernel bytecode hitelesítő ellenőrzi a végrehajtás előtt, biztosítva a biztonságot.</p>
+<p>Hálózatépítéshez az eBPF programok  a kernel hálózati stack, és meg tudja vizsgálni, módosítani, átirányítani, vagy csepp csomagok. A legfontosabb előny  vagy kernel modulok teljesítmény és programozhatóság: eBPF programok JIT- konfigurált anyanyelvi kód, és megoszthatja az állam keresztül  (a kernel és a userspace között megosztott kulcsértékboltok).</p>
+<table>
+<tr><th>Hook</th><th>Hely</th><th>Láthatóság</th><th>Az eset használata</th></tr>
+<tr><td>XDP</td><td>NIC driver, a sk _ buff hozzárendelés előtt</td><td>Legkisebb</td><td>DDOS leesés, terheléskiegyenlítés</td></tr>
+<tr><td>tc be- és kilépés</td><td>A sk _ buff hozzárendelés után</td><td>Alacsony</td><td>Forgalmi alakítás, jelölés, átirányítás</td></tr>
+<tr><td>aljzatszűrő</td><td>Socket kap útvonal</td><td>Közepes</td><td>tcpdump- style szűrés</td></tr>
+<tr><td>kszonda / jelpont</td><td>Kernel funkció be- és kilépése</td><td>Változások</td><td>Megfigyelhetőség, nyomon követés</td></tr>
+</table>
+<h3 id="xdp-hooks">2. XDP hook pontok</h3>
+<p>XDP (eXpress Data Path) programok fut a lehető legkorábbi ponton a hálózati stack - belül a NIC meghajtó, mielőtt a kernel hozzárendeli a . Ez azt jelenti:</p>
+<ul>
+<li><strong>Native XDP</strong></li>
+<li><strong>Általános XDP</strong><code>sk_buff</code></li>
+<li><strong>Offlocked XDP</strong></li>
+</ul>
+<p>Az XDP program az öt ítélet egyikét adja vissza:</p>
+<table>
+<tr><th>Visszatérési kód</th><th>Intézkedés</th></tr>
+<tr><td><code>XDP_DROP</code></td><td>Drop csomag azonnal - a legalacsonyabb késleltetés eldobása</td></tr>
+<tr><td><code>XDP_PASS</code></td><td>Áttérés a normál hálózati készletre</td></tr>
+<tr><td><code>XDP_TX</code></td><td>Visszaküldeni ugyanazt az interfészt (pattogó)</td></tr>
+<tr><td><code>XDP_REDIRECT</code></td><td>Átirányítani egy másik interfész vagy AF _ XDP aljzat</td></tr>
+<tr><td><code>XDP_ABORTED</code></td><td>Hibaút - csepp nyomkövetővel</td></tr>
+</table>
+<h3 id="xdp-example">3. XDP csomag csepp példa</h3>
+<p>A következő program leejti az összes UDP csomagot az eBPF térképen tárolt IP-forrásból, így a felhasználói tér vezérlősíkja futáskor frissítheti a bloklistát.</p>
+<pre><code>// xdp_drop_udp.c — Drop UDP from IPs in a BPF map
+#include <linux/bpf.h>
+#include <linux/if_ether.h>
+#include <linux/ip.h>
+#include <linux/udp.h>
+#include <bpf/bpf_helpers.h>
+
+// BPF map: src IP → drop flag (1 = drop)
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 1024);
+    __type(key, __u32);    // source IPv4 address
+    __type(value, __u32);  // 1 = block
+} blocklist SEC(".maps");
+
+SEC("xdp")
+int xdp_drop_udp(struct xdp_md *ctx) {
+    void *data     = (void *)(long)ctx->data;
+    void *data_end = (void *)(long)ctx->data_end;
+
+    // Parse Ethernet header
+    struct ethhdr *eth = data;
+    if ((void *)(eth + 1) > data_end) return XDP_PASS;
+    if (eth->h_proto != __constant_htons(ETH_P_IP)) return XDP_PASS;
+
+    // Parse IPv4 header
+    struct iphdr *ip = (void *)(eth + 1);
+    if ((void *)(ip + 1) > data_end) return XDP_PASS;
+    if (ip->protocol != IPPROTO_UDP) return XDP_PASS;
+
+    // Check blocklist map
+    __u32 src = ip->saddr;
+    __u32 *val = bpf_map_lookup_elem(&blocklist, &src);
+    if (val && *val == 1) return XDP_DROP;
+
+    return XDP_PASS;
+}
+
+char _license[] SEC("license") = "GPL";</code></pre>
+<div class="callout"><strong>A kutyák ellenőrzése kötelező.</strong><code>data_end</code></div>
+<p>Töltés és csatlakoztatás :</p>
+<pre><code># Compile
+clang -O2 -target bpf -c xdp_drop_udp.c -o xdp_drop_udp.o
+
+# Attach to interface (native XDP)
+ip link set eth0 xdp obj xdp_drop_udp.o sec xdp
+
+# Add an IP to the blocklist via bpftool
+bpftool map update name blocklist key 0x01 0x02 0x03 0x04 value 0x01 0x00 0x00 0x00
+
+# Remove XDP program
+ip link set eth0 xdp off</code></pre>
+<h3 id="af-xdp">4. AF _ XDP: Kernel- Bypass</h3>
+<p><code>AF_XDP</code><code>XDP_REDIRECT</code></p>
+<p>Főbb alkotóelemek:</p>
+<ul>
+<li><strong>UMEM</strong></li>
+<li><strong>Gyűrűk</strong></li>
+<li><strong>Zero- másolási mód</strong></li>
+</ul>
+<p>AF _ XDP ideális egyedi csomag feldolgozása vonali sebességgel anélkül, hogy a működési komplexitás DPDK (nincs ölelés, nincs CPU rögzítés szükséges alapvető használat).</p>
+<h3 id="tc-bpf">5. tc BPF: Forgalomalakítás és -szűrés</h3>
+<p><code>tc</code><code>clsact</code><code>sk_buff</code></p>
+<pre><code>// tc_mark.c — Mark packets with DSCP EF (46) for VoIP traffic on port 5060
+#include <linux/bpf.h>
+#include <linux/if_ether.h>
+#include <linux/ip.h>
+#include <linux/udp.h>
+#include <bpf/bpf_helpers.h>
+
+SEC("classifier")
+int tc_mark_voip(struct __sk_buff *skb) {
+    void *data     = (void *)(long)skb->data;
+    void *data_end = (void *)(long)skb->data_end;
+
+    struct ethhdr *eth = data;
+    if ((void *)(eth + 1) > data_end) return TC_ACT_OK;
+    if (eth->h_proto != __constant_htons(ETH_P_IP)) return TC_ACT_OK;
+
+    struct iphdr *ip = (void *)(eth + 1);
+    if ((void *)(ip + 1) > data_end) return TC_ACT_OK;
+    if (ip->protocol != IPPROTO_UDP) return TC_ACT_OK;
+
+    struct udphdr *udp = (void *)(ip + 1);
+    if ((void *)(udp + 1) > data_end) return TC_ACT_OK;
+
+    // Mark SIP traffic (port 5060) with DSCP EF (46 = 0xB8 in TOS byte)
+    if (udp->dest == __constant_htons(5060) || udp->source == __constant_htons(5060)) {
+        // DSCP EF = 46, shifted left 2 bits in TOS field = 184 (0xB8)
+        bpf_skb_store_bytes(skb, offsetof(struct iphdr, tos) + sizeof(struct ethhdr),
+                            &((__u8){184}), 1, BPF_F_RECOMPUTE_CSUM);
+    }
+    return TC_ACT_OK;
+}
+
+char _license[] SEC("license") = "GPL";</code></pre>
+<pre><code># Attach tc BPF program
+tc qdisc add dev eth0 clsact
+tc filter add dev eth0 egress bpf da obj tc_mark.o sec classifier</code></pre>
+<h3 id="rate-limiting">6. Áránykorlátozás eBPF Térképek</h3>
+<p>Az eBPF térképek nagyvonalú feldolgozást tesznek lehetővé. A következő minta végrehajtja persource- IP sebesség korlátozó segítségével egy token vödör tárolt :</p>
+<pre><code>// Conceptual token bucket per source IP — checks tokens, drops if exceeded
+struct ratelimit_entry {
+    __u64 tokens;        // current token count
+    __u64 last_update;   // nanoseconds timestamp
+};
+
+struct {
+    __uint(type, BPF_MAP_TYPE_LRU_HASH);
+    __uint(max_entries, 65536);
+    __type(key, __u32);                     // source IP
+    __type(value, struct ratelimit_entry);
+} rate_map SEC(".maps");
+
+// In XDP program:
+// 1. bpf_ktime_get_ns() — get current time
+// 2. Lookup entry for src IP
+// 3. Refill tokens: tokens += (elapsed_ns / 1e9) * rate_pps
+// 4. If tokens >= 1: decrement and XDP_PASS
+// 5. Else: XDP_DROP</code></pre>
+<h3 id="introspection">7. bpftool & bpftrace</h3>
+<p>Két alapvető eszköz az élő eBPF programokkal való munkához:</p>
+<pre><code># bpftool — inspect loaded programs and maps
+bpftool prog list                         # list all loaded eBPF programs
+bpftool prog show id 42                   # details for program ID 42
+bpftool prog dump xlated id 42            # disassemble to eBPF bytecode
+bpftool prog dump jited id 42            # dump JIT-compiled native code
+bpftool map list                          # list all BPF maps
+bpftool map dump name blocklist           # dump all entries in map "blocklist"
+bpftool map update name blocklist \
+    key 192 168 1 100 value 1 0 0 0       # add entry (network byte order)</code></pre>
+<pre><code># bpftrace — DTrace-style one-liners for kernel tracing
+# Count XDP drops per second
+bpftrace -e 'tracepoint:xdp:xdp_exception { @drops[args->action] = count(); } interval:s:1 { print(@drops); clear(@drops); }'
+
+# Trace tcp_retransmit_skb — show retransmit events with comm name
+bpftrace -e 'kprobe:tcp_retransmit_skb { printf("%s retransmit\n", comm); }'
+
+# Histogram of packet sizes on eth0
+bpftrace -e 'tracepoint:net:netif_receive_skb /args->name == "eth0"/ { @size = hist(args->len); }'</code></pre>
+<h3 id="vs-dpdk">8. Összehasonlítás: eBPF / XDP vs DPDK vs RDMA</h3>
+<table>
+<tr><th>Jellemzők</th><th>eBPF / XDP</th><th>DPDK</th><th>RDMA</th></tr>
+<tr><td>Kernel érintettség</td><td>Minimális (XDP járművezetői)</td><td>Nincs (teljes bypass)</td><td>Nincs (RDMA NIC)</td></tr>
+<tr><td>Memóriamodell</td><td>Standard + AF _ XDP UMEM</td><td>Kötelező felszakadások</td><td>Regisztrált memóriarégiók</td></tr>
+<tr><td>Max. áthaladás</td><td>~ 100 Gbps natív XDP</td><td>> 100 Gbps</td><td>200 + Gbps (InfiniBand)</td></tr>
+<tr><td>CPU-használat</td><td>Alacsony (eseményvezérelt)</td><td>Magas (busy- poll magok)</td><td>Közel nulla (kirakodott)</td></tr>
+<tr><td>Műveleti összetettség</td><td>Alacsony - szabványos szerszámok</td><td>Magas - dedikált magok, ölelések</td><td>Magas - szövet kezelése</td></tr>
+<tr><td>Használati eset</td><td>DDoS mérséklés, LB, megfigyelhetőség</td><td>Virtuális routerek, NFV, csomag gen</td><td>Tárolás (NVMeoF), HPC MPI</td></tr>
+<tr><td>Nyelv</td><td>Korlátozott C / rozsda</td><td>C / Rozs</td><td>API (C) igék</td></tr>
+</table>
+<div class="callout"><strong>A hüvelykujj szabálya:</strong></div>
+</div>
+</div>
+</div>

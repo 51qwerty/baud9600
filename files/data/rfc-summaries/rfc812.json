@@ -1,0 +1,35 @@
+{
+  "num": 812,
+  "title": "NICNAME/WHOIS",
+  "authors": [
+    "K. Harrenstien",
+    "V. White"
+  ],
+  "date": "March 1982",
+  "status": "UNKNOWN",
+  "category": "Network Layer",
+  "summary": "Purpose and Motivation: This document describes a vendor-specific mechanism for OSPF routers to signal their restart process to neighbors, preventing unnecessary adjacency resets. The mechanism is particularly useful during graceful restarts when a router may not yet know its previous neighbors. The goal is to maintain topology stability and avoid routing disruptions. Key Concepts: The mechanism introduces an RS (restart signal) bit in the Extended Options TLV of the Link-Local Signaling (LLS) block within OSPF Hello packets. When set, the RS-bit informs neighbors that the sending router may not list all neighbors in its Hello packet, and thus, the absence of certain router IDs should be ignored. This avoids triggering a 1-WayReceived event and adjacency reset. Technical Details: The RS-bit must be set only when a router is restarting and does not know all neighbors. It must be cleared after RouterDeadInterval seconds. Neighbors receiving a Hello with the RS-bit set skip the two-way connectivity check if their FSM is in Full state. They also send a unicast Hello reply (with RS-bit clear) to speed up neighbor discovery. A RestartState flag and ResyncTimeout timer are used to track the restart process and ensure timely LSDB resynchronization via RFC 4811. If the resynchronization completes, the flag is cleared; otherwise, the timer expires, and a 1-WayReceived event is generated. In cases of multiple routers restarting simultaneously, the mechanism ensures only one router can signal at a time. Updates or Improvements: This mechanism predates RFC 3623's Graceful OSPF Restart and provides a pre-standard approach to restart signaling. It improves upon basic restart handling by allowing routers to maintain adjacencies during restart, reducing convergence time and potential loops. Practical Implications: The mechanism enables smoother router restarts in production networks, minimizing service disruption. It is implemented and deployed by at least one major vendor. However, it requires support from neighboring routers and is not an IETF standard. Its use is limited to environments where such cooperation is guaranteed.",
+  "abstract": "Purpose and Motivation: This document describes a vendor-specific mechanism for OSPF routers to signal their restart process to neighbors, preventing unnecessary adjacency resets. The mechanism is particularly useful during graceful restarts when a router may not yet know its previous neighbors. The...",
+  "keywords": [
+    "TCP",
+    "NCP",
+    "protocol",
+    "network",
+    "internet",
+    "host",
+    "mail",
+    "service"
+  ],
+  "pages": 2,
+  "doi": "10.17487/RFC0812",
+  "obsoletes": [],
+  "obsoleted_by": [
+    954,
+    3912,
+    954
+  ],
+  "updates": [],
+  "updated_by": [
+    954
+  ]
+}

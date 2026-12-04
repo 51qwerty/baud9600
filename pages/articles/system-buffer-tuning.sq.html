@@ -1,0 +1,771 @@
+<!--
+.. title: System Buffer Tuning - TCP and Network Performance Optimization
+.. slug: system-buffer-tuning
+.. date: 2026-02-02 10:00:00 UTC
+.. tags: networking, performance, tuning, tcp, buffers
+.. category: articles
+.. link:
+.. description: Understanding and optimizing system buffers to resolve TCP performance issues often misdiagnosed as network problems
+.. type: text
+-->
+
+<style>
+.buffer-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+}
+.buffer-table th, .buffer-table td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: left;
+}
+.buffer-table th {
+    background-color: #4CAF50;
+    color: white;
+}
+.buffer-table tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
+.os-section {
+    margin: 30px 0;
+    padding: 20px;
+    border-left: 4px solid #4CAF50;
+    background-color: #f9f9f9;
+}
+.warning-box {
+    background-color: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    margin: 20px 0;
+}
+.diagnostic-box {
+    background-color: #e7f3ff;
+    border-left: 4px solid #2196F3;
+    padding: 15px;
+    margin: 20px 0;
+}
+code {
+    background-color: #f4f4f4;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+}
+pre {
+    background-color: #f4f4f4;
+    padding: 15px;
+    border-radius: 5px;
+    overflow-x: auto;
+}
+</style>
+<h1>Sistemi Buffer Tuning: Kulteri i fshehur pas "problemeve të rrjetit"</h1>
+<h2>Përmbledhja ekzekutive</h2>
+<p>Inxhinierët e rrjetit ndeshin shpesh situata ku përformanca e hapjes së TCP apo aplikimit është fajësuar në infrastrukturën e rrjetit. Pas kryerjes së kopjeve të mëdha të paketave, tcpdumps, dhe analizës së rrjetit, ngushtimi i vërtetë shpesh është zbuluar: NIC (Karta e InterfaqeveNetwork) ose bufferët e nivelit të OS në sistemet e klientit apo server-it të shteruar.</p>
+<p>Ky artikull siguron si trashëgimi (circa 2009) ashtu edhe konfigurimet aktuale (2025-2026) për Linux, Dritaret dhe machos, së bashku me teknikat e diagnostikimit për të identifikuar lodhjen tampon para se të bëhet një çështje kritike.</p>
+<div class="diagnostic-box">
+<h3>Simptomat e zakonshme të përjashtimit të Buffer</h3>
+<ul>
+<li>TCP Zero dritare</li>
+<li>Normat e larta të ritransmetimit pavarësisht nga mungesa e ulët e rrjetit</li>
+<li>Aplikativi</li>
+<li>Përformanca e degradimit nën peshë, përmirësohet kur ngarkesa pakësohet</li>
+<li>Përformancë e papërputhshme nëpër konfigurime të ngjashme të hardware</li>
+<li>Gabimet e socket ose mesazhet "Resource përkohësisht jo në dispozicion"</li>
+</ul>
+</div>
+<h2>Të kuptojmë problemin</h2>
+<h3>Mekanizmi i Skanimimit të dritares TCP</h3>
+<p>TCP përdor mekanizmin e kontrollit të fluksit ku marrësi reklamon një "masa të zezë" që tregon se sa të dhëna mund të pranojnë. Kur sistemi përmban, kjo dritare tkurret në zero, duke e detyruar dërguesin të presë. Kjo duket si një problem në rrjet por në fakt është një çështje e burimeve pritëse.</p>
+<h3>Ku ka rëndësi biffers</h3>
+<ul>
+<li><strong>Socket Buffers (SO SNDBUF/SO RCVBUF):</strong></li>
+<li><strong>TCP Dritarja Buffers:</strong></li>
+<li><strong>Rrjeti</strong></li>
+<li><strong>Kujtesa në të gjithë sistemin:</strong></li>
+</ul>
+<h2>Komanda diagnostikuese</h2>
+<div class="diagnostic-box">
+<h3>Diagnoza Linux</h3>
+<pre>
+# Check current TCP buffer settings
+sysctl net.ipv4.tcp_rmem
+sysctl net.ipv4.tcp_wmem
+sysctl net.core.rmem_max
+sysctl net.core.wmem_max
+
+# Check NIC ring buffer sizes
+ethtool -g eth0
+
+# Monitor socket buffer usage
+ss -tm
+
+# Check for TCP zero window events
+tcpdump -i any 'tcp[tcpflags] & tcp-push != 0' -vv
+
+# Check network statistics for buffer issues
+netstat -s | grep -i "buffer\|queue\|drop"
+</pre>
+<h3>Diagnoza Windows</h3>
+<pre>
+# Check TCP parameters
+netsh interface tcp show global
+
+# View network adapter buffer settings
+Get-NetAdapterAdvancedProperty -Name "Ethernet" | Where-Object {$_.DisplayName -like "*buffer*"}
+
+# Monitor TCP statistics
+netstat -s -p tcp
+
+# Check receive window auto-tuning
+netsh interface tcp show global | findstr "Receive Window"
+</pre>
+<h3>Diagnoza makrone</h3>
+<pre>
+# Check current buffer settings
+sysctl kern.ipc.maxsockbuf
+sysctl net.inet.tcp.sendspace
+sysctl net.inet.tcp.recvspace
+
+# View network statistics
+netstat -s -p tcp
+
+# Monitor socket buffers
+netstat -an -p tcp
+</pre>
+</div>
+<h2>Linux Buffer Tuning</h2>
+<div class="os-section">
+<h3>Organizata e Rregullimet Linux (Circa 2009)</h3>
+<table class="buffer-table">
+<tr>
+<th>Parametrat</th>
+<th>Vlera e trashëgimisë (2009)</th>
+<th>Përshkrimi</th>
+</tr>
+<tr>
+<td>paracaktuar</td>
+<td>124928 (122KB)</td>
+<td>E prezgjedhur</td>
+</tr>
+<tr>
+<td>Rrjeti</td>
+<td>131071 (128KB)</td>
+<td>Madhësia maksimum e socket</td>
+</tr>
+<tr>
+<td>paracaktuar</td>
+<td>124928 (122KB)</td>
+<td>E prezgjedhur</td>
+</tr>
+<tr>
+<td>Rrjeti</td>
+<td>131071 (128KB)</td>
+<td>Madhësia maksimum e socket së dërgimit</td>
+</tr>
+<tr>
+<td>to</td>
+<td>4096 87380 174760</td>
+<td>TCP merr buffer: minuta, paracaktuar, maksimumi (në bytes)</td>
+</tr>
+<tr>
+<td>to</td>
+<td>4096 16384 131072</td>
+<td>TCP dërgo</td>
+</tr>
+<tr>
+<td>to</td>
+<td>196608 262144 393216</td>
+<td>Faqet e kujtesës TCP: e ulët, presioni, e lartë</td>
+</tr>
+<tr>
+<td>Netdev max backlog</td>
+<td>1000</td>
+<td>Paketat maksimume në rreshtin e input</td>
+</tr>
+<tr>
+<td>Rrjeti</td>
+<td>10240 (10KB)</td>
+<td>Madhësia maksimum e buffer për socket</td>
+</tr>
+</table>
+<h3>Aktual Linux Rregullimet (2025-2026)</h3>
+<table class="buffer-table">
+<tr>
+<th>Parameter</th>
+<th>Vlera aktuale e rekomanduar</th>
+<th>Description</th>
+</tr>
+<tr>
+<td>net.core.rmem_default</td>
+<td>16777216 (16MB)</td>
+<td>Default receive socket buffer size</td>
+</tr>
+<tr>
+<td>net.core.rmem_max</td>
+<td>1342728 (128MB)</td>
+<td>Maximum receive socket buffer size</td>
+</tr>
+<tr>
+<td>net.core.wmem_default</td>
+<td>16777216 (16MB)</td>
+<td>Default send socket buffer size</td>
+</tr>
+<tr>
+<td>net.core.wmem_max</td>
+<td>134217728 (128MB)</td>
+<td>Maximum send socket buffer size</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_rmem</td>
+<td>4096 87380 134217728</td>
+<td>TCP merr</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_wmem</td>
+<td>4096 65536 134217728</td>
+<td>TCP dërgon</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_mem</td>
+<td>8388608 12582912 16777216</td>
+<td>Faqet e kujtesës TCP: e ulët, presioni, e lartë (64-GB sistem)</td>
+</tr>
+<tr>
+<td>net.core.netdev_max_backlog</td>
+<td>25000</td>
+<td>Paketat maksimume në rreshtin e input (10GBE+)</td>
+</tr>
+<tr>
+<td>net.core.optmem_max</td>
+<td>64KB</td>
+<td>Maximum ancillary buffer size per socket</td>
+</tr>
+<tr>
+<td>neto.ipv4.tcp congestion kontroll</td>
+<td>bbr</td>
+<td>kontrolli</td>
+</tr>
+<tr>
+<td>Rrjeti</td>
+<td>1</td>
+<td>Aktivo shkallëzimin e dritareve TCP (RFC 1323)</td>
+</tr>
+<tr>
+<td>web.ipv4.tcp timestamps</td>
+<td>1</td>
+<td>Aktivo TCP</td>
+</tr>
+<tr>
+<td>rrjetë.ipv4.tcp sack</td>
+<td>1</td>
+<td>Zgjidh</td>
+</tr>
+<tr>
+<td>to</td>
+<td>1</td>
+<td>Ç'aktivo krijimin e metrikës TCP</td>
+</tr>
+</table>
+<h3>Program Konfigurimi Linux</h3>
+<p>Shto këto rregullime  ose a i ri :</p>
+<pre>
+# Network Buffer Tuning for High-Performance Applications
+# Optimized for 10GbE+ networks with RTT up to 300ms
+
+# Core socket buffer settings
+net.core.rmem_default = 16777216
+net.core.rmem_max = 134217728
+net.core.wmem_default = 16777216
+net.core.wmem_max = 134217728
+
+# TCP buffer settings
+net.ipv4.tcp_rmem = 4096 87380 134217728
+net.ipv4.tcp_wmem = 4096 65536 134217728
+net.ipv4.tcp_mem = 8388608 12582912 16777216
+
+# Device buffer settings
+net.core.netdev_max_backlog = 250000
+net.core.netdev_budget = 50000
+net.core.netdev_budget_usecs = 5000
+net.core.optmem_max = 65536
+
+# TCP optimizations
+net.ipv4.tcp_congestion_control = bbr
+net.ipv4.tcp_window_scaling = 1
+net.ipv4.tcp_timestamps = 1
+net.ipv4.tcp_sack = 1
+net.ipv4.tcp_no_metrics_save = 1
+net.ipv4.tcp_moderate_rcvbuf = 1
+
+# Apply with: sysctl -p /etc/sysctl.d/99-network-tuning.conf
+</pre>
+<h3>NIC Ring Buffer Tuning</h3>
+<pre>
+# Check current ring buffer sizes
+ethtool -g eth0
+
+# Set maximum ring buffer sizes (adjust based on NIC capabilities)
+ethtool -G eth0 rx 4096 tx 4096
+
+# Make persistent by adding to /etc/network/interfaces or systemd service
+</pre>
+<div class="warning-box"><strong>Paralajmërim kritik: Konsumi i kujtesës:</strong><ul><li><strong>Kujtesa e lidhjes:</strong> Çdo lidhje mund të përdoret në rmm max + wmm max (256MB me 128MB buffers)</li><li><strong>Ndikimi total i sistemit:</strong> 1,000 lidhje</li><li><strong>Vlerësim i sigurt:</strong> Max concurrent lidhje x 256MB nuk duhet të kalojë 50% të sistemit RAM</li><li><strong>Shembull:</strong> A server me</li><li><strong>Rekomandimi për serverët me <16GB RAM:</strong> buffer</li></ul></div>
+</div>
+<h2>Dritaret Buffer Tuning</h2>
+<div class="os-section">
+<h3>Rregullimet e trashëgimisë Windows (Circa 2009 - Windows Vista/7/ Serveri 2008)</h3>
+<table class="buffer-table">
+<tr>
+<th>Parameter</th>
+<th>Legacy Value (2009)</th>
+<th>Vendodhja</th>
+</tr>
+<tr>
+<td>Tcp Dritarja Size</td>
+<td>65535 (64KB)</td>
+<td>Regjistri: HKLM\System\CurrentControtion\Services\Tcpip\Parameters</td>
+</tr>
+<tr>
+<td>Tcp1323opts</td>
+<td>0 (disibled)</td>
+<td>Dritarja</td>
+</tr>
+<tr>
+<td>E prezgjedhur</td>
+<td>8192 (8KB)</td>
+<td>Dritarja e paracaktuar e marrjes</td>
+</tr>
+<tr>
+<td>E prezgjedhur Dritarja</td>
+<td>8192 (8KB)</td>
+<td>Dritarja e paracaktuar e dërgimit</td>
+</tr>
+<tr>
+<td>GlobalMaxTcp Dritarja Size</td>
+<td>65535 (64KB)</td>
+<td>Madhësia maksimum e dritares TCP</td>
+</tr>
+<tr>
+<td>Lidhjet TcpNum</td>
+<td>16777214</td>
+<td>Lidhjet maksimum TCP</td>
+</tr>
+</table>
+<h3>Aktual Dritaret Rregullimet Dritaret Dritaret (Windows 10/11/ Serveri 2019-2025)</h3>
+<p>Dritaret moderne përdorin  Karakteristikat, të cilat përshtaten në mënyrë dinamike marrin buffera bazuar në kushtet e rrjetit.</p>
+<table class="buffer-table">
+<tr>
+<th>pikë</th>
+<th>Rregullimi aktual</th>
+<th>Description</th>
+</tr>
+<tr>
+<td>Niveli i lidhjes automatike</td>
+<td>normale për</td>
+<td>Dinamik merr rregullimet e dritares</td>
+</tr>
+<tr>
+<td>Merr</td>
+<td>aktivizuar</td>
+<td>Përpunimi i rrjetit të shpërndarë nëpër CPU</td>
+</tr>
+<tr>
+<td>Çimni Ofload</td>
+<td>asnjë në</td>
+<td>TCP offload to NIC hardware</td>
+</tr>
+<tr>
+<td>NetDMA</td>
+<td>çaktivuar</td>
+<td>Hyrje direkt në kujtesë (nuk përdoret më)</td>
+</tr>
+<tr>
+<td>Parametrat globale TCP</td>
+<td>Shiko komandat poshtë</td>
+<td>Rregullimet TCP në të gjithë sistemin</td>
+</tr>
+<tr>
+<td>Sigurues i Progesave</td>
+<td>CUBIC (ose NjuReno fallback)</td>
+<td>Algoritmi i kontrollit të bllokimit TCP</td>
+</tr>
+</table>
+<h3>Komandat e Konfigurimit Windows</h3>
+<pre>
+# Check current auto-tuning level
+netsh interface tcp show global
+
+# Enable auto-tuning (normal mode - default for most scenarios)
+netsh interface tcp set global autotuninglevel=normal
+
+# For high-bandwidth, high-latency networks (10GbE+, data center environments)
+netsh interface tcp set global autotuninglevel=experimental
+
+# For conservative tuning (if experimental causes issues)
+netsh interface tcp set global autotuninglevel=restricted
+
+# For very conservative tuning (not recommended for high-performance networks)
+netsh interface tcp set global autotuninglevel=highlyrestricted
+
+# Enable CUBIC congestion provider (Windows Server 2022/Windows 11+ only)
+netsh interface tcp set supplemental template=Internet congestionprovider=cubic
+
+# Note: Windows 10 and Server 2019 use Compound TCP or NewReno by default
+# CUBIC is not available on these older versions
+
+# Enable Receive-Side Scaling (RSS)
+netsh interface tcp set global rss=enabled
+
+# Set chimney offload (automatic is recommended)
+netsh interface tcp set global chimney=automatic
+
+# Disable NetDMA (recommended for modern systems)
+netsh interface tcp set global netdma=disabled
+
+# Enable Direct Cache Access (if supported)
+netsh interface tcp set global dca=enabled
+
+# Enable ECN (Explicit Congestion Notification)
+netsh interface tcp set global ecncapability=enabled
+
+# Set initial congestion window to 10 (RFC 6928)
+netsh interface tcp set global initialRto=3000
+</pre>
+<h3>Rregullimet e detajuara NIC Buffer (vija Menaxhues i Pajisjeve ose PowerShell)</h3>
+<pre>
+# View current adapter settings
+Get-NetAdapterAdvancedProperty -Name "Ethernet"
+
+# Increase receive buffers (adjust based on NIC)
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Receive Buffers" -DisplayValue 2048
+
+# Increase transmit buffers
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Transmit Buffers" -DisplayValue 2048
+
+# Enable Jumbo Frames (if network supports it)
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Jumbo Packet" -DisplayValue 9014
+
+# Enable Large Send Offload (LSO)
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload V2 (IPv4)" -DisplayValue Enabled
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload V2 (IPv6)" -DisplayValue Enabled
+</pre>
+<h3>Rregjistrimi: Përdoreni me kujdes</h3>
+<pre>
+# These settings are typically NOT needed on Windows 10/11 due to auto-tuning
+# Only modify if auto-tuning is disabled or problematic
+
+# Registry path: HKLM\System\CurrentControlSet\Services\Tcpip\Parameters
+
+# Maximum TCP window size (if auto-tuning disabled)
+# TcpWindowSize = 16777216 (16MB) - REG_DWORD
+
+# Enable window scaling (enabled by default on modern Windows)
+# Tcp1323Opts = 3 - REG_DWORD
+
+# Number of TCP Timed Wait Delay
+# TcpTimedWaitDelay = 30 - REG_DWORD (default 240)
+</pre>
+<div class="warning-box"><strong>Kujdes:</strong></div>
+</div>
+<h2>MakOS Buffer Tuning</h2>
+<div class="os-section">
+<h3>Rregullimet e trashëgimisë machos (Circa 2009 - Mac OS X 10.5/10.6)</h3>
+<table class="buffer-table">
+<tr>
+<th>Parameter</th>
+<th>Legacy Value (2009)</th>
+<th>Description</th>
+</tr>
+<tr>
+<td>kern.ipc.maxsockbuf</td>
+<td>262144 (256KB)</td>
+<td>Madhësia maksimum e socket</td>
+</tr>
+<tr>
+<td>internet</td>
+<td>32768 (32KB)</td>
+<td>E prezgjedhur</td>
+</tr>
+<tr>
+<td>internet</td>
+<td>32768 (32KB)</td>
+<td>E prezgjedhur</td>
+</tr>
+<tr>
+<td>internet</td>
+<td>131072 (128KB)</td>
+<td>nga</td>
+</tr>
+<tr>
+<td>rrjetë.inet.tcp.autosndbufmax</td>
+<td>131072 (128KB)</td>
+<td>Buffer maksimum i postës auto-tuned</td>
+</tr>
+<tr>
+<td>neto.inet.tcp.rfc1323</td>
+<td>0 (disabled)</td>
+<td>j</td>
+</tr>
+</table>
+<h3>Parametrat aktuale</h3>
+<table class="buffer-table">
+<tr>
+<th>Parameter</th>
+<th>Current Recommended Value</th>
+<th>Description</th>
+</tr>
+<tr>
+<td>kern.ipc.maxsockbuf</td>
+<td>8388608 (8MB)</td>
+<td>Maximum socket buffer size</td>
+</tr>
+<tr>
+<td>net.inet.tcp.sendspace</td>
+<td>131072 (128KB)</td>
+<td>Default TCP send buffer</td>
+</tr>
+<tr>
+<td>net.inet.tcp.recvspace</td>
+<td>131072 (128KB)</td>
+<td>Default TCP receive buffer</td>
+</tr>
+<tr>
+<td>net.inet.tcp.autorcvbufmax</td>
+<td>16777216 (16MB)</td>
+<td>Maximum auto-tuned receive buffer</td>
+</tr>
+<tr>
+<td>net.inet.tcp.autosndbufmax</td>
+<td>16777216 (16MB)</td>
+<td>Maximum auto-tuned send buffer</td>
+</tr>
+<tr>
+<td>net.inet.tcp.rfc1323</td>
+<td>1 (i dukshëm)</td>
+<td>Aktivo shkallëzimin e dritareve TCP</td>
+</tr>
+<tr>
+<td>rrjetë.inet.tcp.sack</td>
+<td>1 (enabled)</td>
+<td>Enable Selective Acknowledgment</td>
+</tr>
+<tr>
+<td>rrjetë.inet.tcp.msdflat</td>
+<td>1440</td>
+<td>Dimensioni i prezgjedhur TCP</td>
+</tr>
+<tr>
+<td>at</td>
+<td>3</td>
+<td>Sjellja e vonuar</td>
+</tr>
+</table>
+<h3>Aplikativi i konfigurimit të macons</h3>
+<pre>
+# Check current settings
+sysctl kern.ipc.maxsockbuf
+sysctl net.inet.tcp.sendspace
+sysctl net.inet.tcp.recvspace
+sysctl net.inet.tcp.autorcvbufmax
+sysctl net.inet.tcp.autosndbufmax
+
+# Apply settings temporarily (until reboot)
+sudo sysctl -w kern.ipc.maxsockbuf=8388608
+sudo sysctl -w net.inet.tcp.sendspace=131072
+sudo sysctl -w net.inet.tcp.recvspace=131072
+sudo sysctl -w net.inet.tcp.autorcvbufmax=16777216
+sudo sysctl -w net.inet.tcp.autosndbufmax=16777216
+sudo sysctl -w net.inet.tcp.rfc1323=1
+sudo sysctl -w net.inet.tcp.sack=1
+
+# Make settings persistent (create /etc/sysctl.conf)
+sudo tee /etc/sysctl.conf <<EOF
+kern.ipc.maxsockbuf=8388608
+net.inet.tcp.sendspace=131072
+net.inet.tcp.recvspace=131072
+net.inet.tcp.autorcvbufmax=16777216
+net.inet.tcp.autosndbufmax=16777216
+net.inet.tcp.rfc1323=1
+net.inet.tcp.sack=1
+net.inet.tcp.mssdflt=1440
+net.inet.tcp.delayed_ack=3
+EOF
+
+# Note: On recent macOS versions, /etc/sysctl.conf may not be read automatically
+# Use a LaunchDaemon to apply settings at boot
+</pre>
+<h3>Krijon një Daemon lançimi për rregullimet e vazhdueshme</h3>
+<pre>
+# Create /Library/LaunchDaemons/com.local.sysctl.plist
+sudo tee /Library/LaunchDaemons/com.local.sysctl.plist <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.local.sysctl</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/sbin/sysctl</string>
+        <string>-w</string>
+        <string>kern.ipc.maxsockbuf=8388608</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+</dict>
+</plist>
+EOF
+
+sudo chmod 644 /Library/LaunchDaemons/com.local.sysctl.plist
+sudo launchctl load /Library/LaunchDaemons/com.local.sysctl.plist
+</pre>
+<div class="warning-box"><strong>Kujdes:</strong></div>
+</div>
+<h2>Provat dhe vlefshmëria</h2>
+<h3>Mjete për testimin e performancës së Buffer</h3>
+<div class="diagnostic-box">
+<h4>iperf3 - Testimi i performancës së rrjetit</h4>
+<pre>
+# Server side
+iperf3 -s
+
+# Client side - test TCP throughput
+iperf3 -c server_ip -t 60 -i 5 -w 16M
+
+# Test with multiple parallel streams
+iperf3 -c server_ip -P 10 -t 60
+
+# Test UDP performance
+iperf3 -c server_ip -u -b 1000M -t 60
+</pre>
+<h4>j</h4>
+<pre>
+# Capture and display TCP window sizes
+tcpdump -i any -n 'tcp' -vv | grep -i window
+
+# Save capture for Wireshark analysis
+tcpdump -i any -w /tmp/capture.pcap 'tcp port 443'
+</pre>
+<h4>Analizë Wireshark</h4>
+<p>Kërko për këta tregues të çështjeve tampon:</p>
+<ul>
+<li>TCP Zero dritare</li>
+<li>Paketat e rifreskimit të dritares TCP</li>
+<li>Njoftimet e plota të dritares TCP</li>
+<li>Normat e larta të ritransmetimit me RTT të ulët</li>
+</ul>
+<h4>Monitorimi i Sistemit</h4>
+<pre>
+# Linux - Monitor network buffer statistics
+watch -n 1 'cat /proc/net/sockstat'
+watch -n 1 'ss -tm | grep -i mem'
+
+# Check for drops
+netstat -s | grep -i drop
+
+# Windows - Monitor TCP statistics
+netstat -e 1
+
+# macOS - Monitor network statistics
+netstat -s -p tcp
+</pre>
+</div>
+<h2>Kalkulimi i Fangwidth-Delay</h2>
+<p>Për të përcaktuar madhësinë optimale tampon për rrjetin tuaj, llogarit prodhimin Bandwidth-Delay:</p>
+<pre>
+BDP = Bandwidth (bits/sec) × RTT (seconds)
+
+Example for 10 Gigabit Ethernet with 50ms RTT:
+BDP = 10,000,000,000 × 0.050 = 500,000,000 bits = 62.5 MB
+
+Buffer Size = BDP × 2 (for bidirectional traffic and headroom)
+Buffer Size = 62.5 MB × 2 = 125 MB
+
+This is why modern settings recommend 128MB maximum buffers.
+</pre>
+<h2>Rekomandimet e ngarkesës së punës</h2>
+<table class="buffer-table">
+<tr>
+<th>Lloji i ngarkesës së punës</th>
+<th>Madhësia e rekomanduar e Buffer</th>
+<th>Parametrat e kyçit</th>
+</tr>
+<tr>
+<td>Serveri web (Low hincy)</td>
+<td>4-16 MB</td>
+<td>poshtë</td>
+</tr>
+<tr>
+<td>Serveri Databaza</td>
+<td>16-32 MB</td>
+<td>korniza</td>
+</tr>
+<tr>
+<td>File Transferim / backup</td>
+<td>64-128 MB</td>
+<td>maksimum</td>
+</tr>
+<tr>
+<td>Video:</td>
+<td>32-64 MB</td>
+<td>E madhe</td>
+</tr>
+<tr>
+<td>HPC / Qendra e të Dhënave</td>
+<td>128-256 MB</td>
+<td>Buffer maksimum, kontrolli i specializuar i bllokimit</td>
+</tr>
+<tr>
+<td>Wireless / Mobile</td>
+<td>2-8 MB</td>
+<td>për</td>
+</tr>
+</table>
+<h2>Gabimet e zakonshme dhe grackat</h2>
+<div class="warning-box">
+<h3>Gabime që duhen shmangur</h3>
+<ul>
+<li><strong>Mbi-buffering:</strong></li>
+<li><strong>Shpërfill kufizimet e kujtesës:</strong></li>
+<li><strong>Zhgënjimi i makinave pa arsye:</strong></li>
+<li><strong>Jo pas ndryshimeve:</strong></li>
+<li><strong>Harimi i bufferëve NIC:</strong></li>
+<li><strong>Rregullimet e papajtueshme:</strong></li>
+<li><strong>Duke injoruar kontrollin e bllokimit:</strong></li>
+</ul>
+</div>
+<h2>Shpërthim në punë</h2>
+<ol>
+<li><strong>Krijo:</strong></li>
+<li><strong>Paketa:</strong></li>
+<li><strong>Kontrollo statistikat e sistemit:</strong></li>
+<li><strong>Llogarit BDP:</strong></li>
+<li><strong>Apliko:</strong></li>
+<li><strong>Testi dhe i vlefshëm:</strong></li>
+<li><strong>Ekrani me kalimin e kohës:</strong></li>
+</ol>
+<h2>Referimet dhe leximi i mëtejshëm</h2>
+<ul>
+<li>RFC 1323 - TCP Shtesat për performancën e Lartë (Shkëlqimi në dritare)</li>
+<li>FC 2018 - TCP Mundësitë e pranimit të zgjedhjes</li>
+<li>RFC 6928 - Dritarja fillestare TCP</li>
+<li>RFC 8312 - Algoritmi i Kontrollit të Konsultimit CUBIC</li>
+<li>Kontrolli i Falimentimit të BBR (Google) - https://research.google/pubs/pub45646/</li>
+<li>Linux Kernel Dokumentation - Network/ip-syskttl.txt</li>
+<li>Windows TCP/IP Reformance Tuning Guide (Microsoft)</li>
+<li>ESnet Tuning Guide - https://fterdata.es.net/</li>
+</ul>
+<h2>Përfundo</h2>
+<p>rraskapitja e Buferit është një shkak bazë i përbashkët i çështjeve të ecurisë që duket të jenë të lidhura me rrjetin. Duke kuptuar evolucionin e pompimit nga 128KB limitet e 2009 në 128MB aftësitë e sotme, inxhinierët e rrjetit mund t'i identifikojnë dhe t'i zgjidhin shpejt këto çështje.</p>
+<p>Çelësi:</p>
+<ul>
+<li>Sistemet moderne kanë nevojë për bufferë më të mëdhenj se trashëgimia (2009) për konfigurime</li>
+<li>Gjithmonë llogarit BDP për kushtet e rrjetit tuaj specifik</li>
+<li>Përdor karakteristikat auto-trajtuese OS kur është në dispozicion (Windows, modern Linux)</li>
+<li>Ekrani dhe testi për ndryshime të vlefshme</li>
+<li>Shqyrto kërkesat specifike për ngarkesën e punës gjatë sinkronizimit</li>
+</ul>
+<p>Mos harroni: Një "problem neto" i zbuluar nga analiza e paketave për të treguar dritaret TCP zero është në fakt një problem i burimeve të sistemit pritës. Me sinkronizimin e duhur tampon, ju mund të eliminoni këto diagnoza të rreme dhe të arrini një performancë optimale.</p>
+<hr/>
+<p><em>U rifreskua e fundit: 2 shkurt 2026</em></p>
+<p><em>Autori: Grupi Teknik Baud9600</em></p>

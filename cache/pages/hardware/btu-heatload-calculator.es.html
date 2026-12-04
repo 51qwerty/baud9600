@@ -1,0 +1,365 @@
+    .calc-header {
+        margin-bottom: 30px;
+        padding: 25px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        color: white;
+    }
+
+    .calc-header h2 {
+        margin-top: 0;
+        color: white;
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    .calc-header p {
+        margin: 10px 0;
+        opacity: 0.95;
+        font-size: 15px;
+    }
+
+    .input-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .input-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .input-group label {
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: white;
+        font-size: 14px;
+    }
+
+    .input-group input {
+        padding: 12px;
+        font-size: 16px;
+        border: 2px solid rgba(255,255,255,0.3);
+        border-radius: 6px;
+        font-family: 'Courier New', monospace;
+        background: rgba(255,255,255,0.95);
+        transition: all 0.3s ease;
+    }
+
+    .input-group input:focus {
+        outline: none;
+        border-color: #4CAF50;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+    }
+
+    .button-container {
+        margin-top: 20px;
+        display: flex;
+        gap: 10px;
+    }
+
+    .calc-button {
+        padding: 14px 35px;
+        font-size: 16px;
+        background: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .calc-button:hover {
+        background: #45a049;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    .calc-button:active {
+        background: #3d8b40;
+        transform: translateY(0);
+    }
+
+    .help-text {
+        margin-top: 15px;
+        font-size: 14px;
+        color: rgba(255,255,255,0.9);
+        background: rgba(0,0,0,0.1);
+        padding: 10px 15px;
+        border-radius: 4px;
+    }
+
+    .help-text strong {
+        color: white;
+    }
+
+    .results {
+        margin-top: 30px;
+        display: none;
+    }
+
+    .results.show {
+        display: block;
+    }
+
+    .result-section {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+    }
+
+    .result-section:hover {
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .section-header {
+        background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+        color: white;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        user-select: none;
+    }
+
+    .section-header h3 {
+        margin: 0;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .section-header .icon {
+        font-size: 20px;
+    }
+
+    .section-content {
+        padding: 20px;
+        background: #fafafa;
+    }
+
+    .data-row {
+        display: flex;
+        margin: 12px 0;
+        padding: 10px;
+        background: white;
+        border-radius: 4px;
+        border-left: 3px solid #4CAF50;
+    }
+
+    .data-label {
+        font-weight: bold;
+        color: #555;
+        min-width: 220px;
+        flex-shrink: 0;
+    }
+
+    .data-value {
+        color: #333;
+        font-family: 'Courier New', monospace;
+        word-break: break-word;
+    }
+
+    .data-value.highlight {
+        color: #4CAF50;
+        font-weight: bold;
+        font-size: 18px;
+    }
+
+    .info-box {
+        background: #e3f2fd;
+        color: #1565c0;
+        padding: 15px 20px;
+        border-radius: 8px;
+        border-left: 4px solid #2196F3;
+        margin: 20px 0;
+        font-size: 14px;
+    }
+
+    .info-box strong {
+        color: #0d47a1;
+    }
+
+    .warning {
+        background: #fff3e0;
+        color: #e65100;
+        padding: 15px 20px;
+        border-radius: 8px;
+        border-left: 4px solid #ff9800;
+        margin: 20px 0;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .input-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .button-container {
+            flex-direction: column;
+        }
+
+        .calc-button {
+            width: 100%;
+        }
+
+        .data-row {
+            flex-direction: column;
+        }
+
+        .data-label {
+            margin-bottom: 5px;
+            min-width: auto;
+        }
+    }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Calculadora de carga de calor BTU</h2>
+<p>Calcule el aumento de temperatura en una habitación en función de la producción de BTU de equipos, servidores o sistemas HVAC.</p>
+<div class="input-grid">
+<div class="input-group">
+<label for="width">Ancho de la habitación (pies):</label>
+<input id="width" min="1" step="0.1" type="number" value="10"/>
+</div>
+<div class="input-group">
+<label for="length">Longitud de la habitación (pies):</label>
+<input id="length" min="1" step="0.1" type="number" value="20"/>
+</div>
+<div class="input-group">
+<label for="height">Altura de la habitación (pies):</label>
+<input id="height" min="1" step="0.1" type="number" value="10"/>
+</div>
+<div class="input-group">
+<label for="btuload">Carga total de BTU (BTU/h):</label>
+<input id="btuload" min="0" step="100" type="number" value="20000"/>
+</div>
+</div>
+<div class="button-container">
+<button class="calc-button" onclick="btu()">Calcular</button>
+</div>
+<div class="help-text">
+<strong>¿Qué son los BTU?</strong>La Unidad Térmica Británica (BTU) mide la energía térmica. Un BTU es la energía necesaria para elevar una libra de agua en 1 °F. Utilice esta calculadora para determinar cómo la producción de calor del equipo afecta la temperatura ambiente.</div>
+</div>
+<div class="results" id="results">
+<div class="result-section">
+<div class="section-header">
+<h3><span class="icon">📊</span>Información de la habitación</h3>
+</div>
+<div class="section-content">
+<div class="data-row">
+<div class="data-label">Volumen de la habitación:</div>
+<div class="data-value highlight" id="cubicFeet"></div>
+</div>
+</div>
+</div>
+<div class="result-section">
+<div class="section-header">
+<h3><span class="icon">🌡️</span>Análisis de carga de calor</h3>
+</div>
+<div class="section-content">
+<div class="data-row">
+<div class="data-label">BTU para aumentar 1°F:</div>
+<div class="data-value" id="tempRise"></div>
+</div>
+<div class="data-row">
+<div class="data-label">Aumento de temperatura:</div>
+<div class="data-value highlight" id="totalPotentialHeatIncrease"></div>
+</div>
+</div>
+</div>
+<div class="info-box">
+<strong>Notas importantes:</strong><br/>• Este cálculo asume que no hay sistema de ventilación o enfriamiento.<br/>• Densidad del aire: condiciones atmosféricas estándar al nivel del mar.<br/>• Capacidad calorífica del aire: 0,24 BTU por pie cúbico por grado Fahrenheit<br/>• Para los centros de datos, garantice una refrigeración adecuada para evitar el aumento de temperatura.<br/>• La carga de calor continua causará un aumento de temperatura acumulativo sin enfriamiento</div>
+</div>
+</div>
+<script>
+/**
+ * BTU Heat Load Calculator
+ * Calculates room temperature rise based on BTU heat output
+ *
+ * Formula:
+ * - Room Volume (cubic feet) = Width × Length × Height
+ * - BTU per 1°F = Volume × 0.24 (heat capacity of air)
+ * - Temperature Rise (°F) = Total BTU Load / BTU per 1°F
+ * - Temperature Rise (°C) = (°F - 32) × 0.5556
+ */
+
+function btu() {
+    // Set variables from input
+    var height = Number(document.getElementById("height").value);
+    var width = Number(document.getElementById("width").value);
+    var length = Number(document.getElementById("length").value);
+    var btuload = Number(document.getElementById("btuload").value);
+
+    // Validate inputs
+    if (isNaN(height) || isNaN(width) || isNaN(length) || isNaN(btuload)) {
+        alert("Please enter valid numbers for all fields.");
+        return;
+    }
+
+    if (height <= 0 || width <= 0 || length <= 0) {
+        alert("Room dimensions must be greater than zero.");
+        return;
+    }
+
+    if (btuload < 0) {
+        alert("BTU load cannot be negative.");
+        return;
+    }
+
+    // Calculate room volume in cubic feet
+    var cubicFeet = width * length * height;
+
+    // Calculate BTU needed to raise temperature by 1°F
+    // Air has a heat capacity of approximately 0.24 BTU per cubic foot per degree Fahrenheit
+    var btuOneDegree = cubicFeet * 0.24;
+
+    // Calculate temperature rise in Fahrenheit
+    var tempChange = btuload / btuOneDegree;
+
+    // Convert to Celsius
+    // Note: This converts a temperature difference, not an absolute temperature
+    // For temperature differences: ΔC = ΔF × (5/9) or ΔF × 0.5556
+    var celtemp = tempChange * 0.5556;
+
+    // Format and display results
+    document.getElementById("cubicFeet").innerHTML = cubicFeet.toFixed(2) + " cubic feet";
+    document.getElementById("tempRise").innerHTML = btuOneDegree.toFixed(2) + " BTU/hr per °F";
+    document.getElementById("totalPotentialHeatIncrease").innerHTML =
+        tempChange.toFixed(2) + " °F (" + celtemp.toFixed(2) + " °C)";
+
+    // Show results section
+    document.getElementById("results").classList.add("show");
+
+    // Scroll to results
+    document.getElementById("results").scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Add enter key support for all input fields
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('BTU Heat Load Calculator v2.0 - Modern UI');
+
+    const inputs = ['width', 'length', 'height', 'btuload'];
+    inputs.forEach(function(id) {
+        document.getElementById(id).addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                btu();
+            }
+        });
+    });
+
+    // Auto-focus first input field
+    document.getElementById('width').focus();
+});
+</script>

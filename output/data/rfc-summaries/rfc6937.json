@@ -1,0 +1,35 @@
+{
+  "num": 6937,
+  "title": "Proportional Rate Reduction for TCP",
+  "authors": [
+    "M. Mathis",
+    "N. Dukkipati",
+    "Y. Cheng"
+  ],
+  "date": "May 2013",
+  "status": "EXPERIMENTAL",
+  "category": "Experimental",
+  "summary": "Purpose and Motivation: This document introduces Proportional Rate Reduction (PRR), an experimental TCP loss recovery algorithm designed to improve the accuracy of data transmission during congestion recovery. It aims to minimize excessive window adjustments and ensure the final window size at the end of recovery closely matches the slow-start threshold (ssthresh) determined by the underlying congestion control algorithm. The motivation stems from the limitations of existing algorithms like Fast Recovery and Rate-Halving, which either fail to compensate for implicit window reductions due to losses or assume a fixed 50% window reduction, which is suboptimal for modern congestion control algorithms like CUBIC.\n\nKey Concepts: PRR is based on the principle of packet conservation, where the number of data segments delivered to the receiver is used as a clock to determine how many new segments can be sent. It uses a proportional approach to adjust the transmission rate according to the target window size set by the congestion control algorithm. Two Reduction Bound variants are defined: Conservative Reduction Bound (CRB), which strictly enforces packet conservation, and Slow Start Reduction Bound (SSRB), which allows up to one additional segment per ACK for improved performance. The algorithm ensures that the actual window size at recovery completion is as close as possible to ssthresh.\n\nTechnical Details: PRR operates during the loss recovery phase, tracking the number of data segments delivered (DeliveredData) and using this to control how much data is sent. The algorithm limits the total window reduction to account for both losses and transient application stalls. The Strong Packet Conservation Bound, described in Appendix A, ensures that the number of segments sent does not exceed the number delivered, preventing forced queue overflows in drop-tail networks. SSRB relaxes this bound slightly to improve performance in real-world scenarios, while still avoiding excessive loss.\n\nUpdates or Improvements: PRR improves upon Fast Recovery and Rate-Halving by providing a more accurate and adaptive window adjustment mechanism. It avoids the step discontinuities caused by SACK-based estimations in RFC 6675 and reduces the risk of timeouts by preventing over-reduction of the congestion window. The use of a proportional reduction factor tailored to the target window size (ssthresh) makes PRR more compatible with modern congestion control algorithms that reduce the window by less than 50%.\n\nPractical Implications: PRR leads to more stable and efficient TCP recovery, reducing the likelihood of timeouts and improving overall throughput, especially in high-loss or high-latency environments. The SSRB variant outperforms RFC 6675 in real networks due to reduced loss probability during recovery, even though it is less aggressive. The algorithm is suitable for deployment in modern TCP implementations, particularly in environments where accurate congestion control and efficient recovery are critical.",
+  "abstract": "Purpose and Motivation: This document introduces Proportional Rate Reduction (PRR), an experimental TCP loss recovery algorithm designed to improve the accuracy of data transmission during congestion recovery. It aims to minimize excessive window adjustments and ensure the final window size at the e...",
+  "keywords": [
+    "TCP",
+    "loss recovery",
+    "congestion control",
+    "Proportional Rate Reduction",
+    "PRR",
+    "Fast Recovery",
+    "Rate-Halving",
+    "packet conservation",
+    "ssthresh",
+    "RFC 6675",
+    "CUBIC"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC6937",
+  "obsoletes": [],
+  "obsoleted_by": [
+    9937
+  ],
+  "updates": [],
+  "updated_by": []
+}

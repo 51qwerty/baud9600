@@ -1,0 +1,34 @@
+{
+  "num": 2923,
+  "title": "TCP Problems with Path MTU Discovery",
+  "authors": [
+    "K. Lahey",
+    "U Discovery"
+  ],
+  "date": "September 2000",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation: This memo identifies and catalogs known TCP implementation problems related to Path MTU Discovery (PMTUD), aiming to improve the quality and interoperability of TCP/IP implementations across the Internet. The primary focus is on issues that arise when ICMP messages required for PMTUD are not properly handled, leading to connectivity failures and performance degradation.\n\nKey Concepts: Path MTU Discovery (PMTUD) is a mechanism used by TCP to determine the maximum transmission unit size along a path. The document highlights critical issues such as the black hole problem (where ICMP messages are lost or suppressed), confusion between MSS and segment size leading to stretch ACKs, and incorrect MSS advertisement based on PMTU. These issues can cause TCP connections to fail silently during bulk data transfers, despite successful small-packet communication.\n\nTechnical Details: PMTUD relies on ICMP Destination Unreachable (Fragmentation Needed) messages to adjust packet sizes when a router cannot forward a packet due to size constraints. If these ICMP messages are not received—due to misconfigured routers, firewalls, or IPsec tunnels—the sender continues sending large packets that are silently dropped, resulting in a 'black hole.' The trace files demonstrate this behavior: SYN and small packets succeed, but large data packets (DF set) are repeatedly sent without acknowledgment until a reset (R) is received. The document also discusses how some implementations incorrectly use MSS values derived from PMTU, which can lead to suboptimal performance or failure.\n\nUpdates or Improvements: This document does not introduce new protocols or standards but serves as a reference for developers and network administrators to identify, diagnose, and fix flawed TCP implementations. It updates awareness of existing issues in RFC 1191 and RFC 1435, emphasizing the need for robust PMTUD handling in TCP stacks.\n\nPractical Implications: Implementations that fail to handle PMTUD correctly suffer from intermittent connectivity issues, especially during large data transfers. This undermines reliability and can discourage deployment of PMTUD-enabled TCP stacks. The document urges vendors to fix these issues to ensure interoperability and better performance across diverse network environments.",
+  "abstract": "Purpose and Motivation: This memo identifies and catalogs known TCP implementation problems related to Path MTU Discovery (PMTUD), aiming to improve the quality and interoperability of TCP/IP implementations across the Internet. The primary focus is on issues that arise when ICMP messages required f...",
+  "keywords": [
+    "TCP",
+    "Path MTU Discovery",
+    "PMTUD",
+    "black hole",
+    "ICMP",
+    "MSS",
+    "segment size",
+    "DF bit",
+    "connectivity failure",
+    "reliability"
+  ],
+  "pages": null,
+  "doi": "10.17487/RFC2923",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    1191,
+    1435
+  ],
+  "updated_by": []
+}

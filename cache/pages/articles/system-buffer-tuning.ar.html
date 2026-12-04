@@ -1,0 +1,686 @@
+# Check NIC ring buffer sizes
+ethtool -g eth0
+
+# Monitor socket buffer usage
+ss -tm
+
+# Check for TCP zero window events
+tcpdump -i any 'tcp[tcpflags] &amp; tcp-push != 0' -vv
+
+# Check network statistics for buffer issues
+netstat -s | grep -i "buffer\|queue\|drop"
+</pre>
+<h3>تشخيصات ويندوز</h3>
+<pre>
+# Check TCP parameters
+netsh interface tcp show global
+
+# View network adapter buffer settings
+Get-NetAdapterAdvancedProperty -Name "Ethernet" | Where-Object {$_.DisplayName -like "*buffer*"}
+
+# Monitor TCP statistics
+netstat -s -p tcp
+
+# Check receive window auto-tuning
+netsh interface tcp show global | findstr "Receive Window"
+</pre>
+<h3>تشخيصات نظام التشغيل MacOS</h3>
+<pre>
+# Check current buffer settings
+sysctl kern.ipc.maxsockbuf
+sysctl net.inet.tcp.sendspace
+sysctl net.inet.tcp.recvspace
+
+# View network statistics
+netstat -s -p tcp
+
+# Monitor socket buffers
+netstat -an -p tcp
+</pre>
+</div>
+<h2>ضبط المخزن المؤقت لينكس</h2>
+<div class="os-section">
+<h3>إعدادات Linux القديمة (حوالي 2009)</h3>
+<table class="buffer-table">
+<tr>
+<th>المعلمة</th>
+<th>القيمة التراثية (2009)</th>
+<th>وصف</th>
+</tr>
+<tr>
+<td>net.core.rmem_default</td>
+<td>124928 (122 كيلو بايت)</td>
+<td>حجم المخزن المؤقت لمأخذ التوصيل الافتراضي</td>
+</tr>
+<tr>
+<td>net.core.rmem_max</td>
+<td>131071 (128 كيلو بايت)</td>
+<td>الحد الأقصى لحجم المخزن المؤقت لمأخذ التوصيل</td>
+</tr>
+<tr>
+<td>net.core.wmem_default</td>
+<td>124928 (122 كيلو بايت)</td>
+<td>حجم المخزن المؤقت لمأخذ الإرسال الافتراضي</td>
+</tr>
+<tr>
+<td>net.core.wmem_max</td>
+<td>131071 (128 كيلو بايت)</td>
+<td>الحد الأقصى لحجم المخزن المؤقت لمأخذ الإرسال</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_rmem</td>
+<td>4096 87380 174760</td>
+<td>المخزن المؤقت لاستقبال TCP: الحد الأدنى، الافتراضي، الحد الأقصى (بالبايت)</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_wmem</td>
+<td>4096 16384 131072</td>
+<td>المخزن المؤقت لإرسال TCP: الحد الأدنى، الافتراضي، الحد الأقصى (بالبايت)</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_mem</td>
+<td>196608 262144 393216</td>
+<td>صفحات ذاكرة TCP: منخفض، ضغط، مرتفع</td>
+</tr>
+<tr>
+<td>net.core.netdev_max_backlog</td>
+<td>1000</td>
+<td>الحد الأقصى للحزم في قائمة انتظار الإدخال</td>
+</tr>
+<tr>
+<td>net.core.optmem_max</td>
+<td>10240 (10 كيلو بايت)</td>
+<td>الحد الأقصى لحجم المخزن المؤقت الإضافي لكل مقبس</td>
+</tr>
+</table>
+<h3>إعدادات Linux الحالية (2025-2026)</h3>
+<table class="buffer-table">
+<tr>
+<th>المعلمة</th>
+<th>القيمة الموصى بها الحالية</th>
+<th>وصف</th>
+</tr>
+<tr>
+<td>net.core.rmem_default</td>
+<td>16777216 (16 ميجابايت)</td>
+<td>حجم المخزن المؤقت لمأخذ التوصيل الافتراضي</td>
+</tr>
+<tr>
+<td>net.core.rmem_max</td>
+<td>134217728 (128 ميجابايت)</td>
+<td>الحد الأقصى لحجم المخزن المؤقت لمأخذ التوصيل</td>
+</tr>
+<tr>
+<td>net.core.wmem_default</td>
+<td>16777216 (16 ميجابايت)</td>
+<td>حجم المخزن المؤقت لمأخذ الإرسال الافتراضي</td>
+</tr>
+<tr>
+<td>net.core.wmem_max</td>
+<td>134217728 (128 ميجابايت)</td>
+<td>الحد الأقصى لحجم المخزن المؤقت لمأخذ الإرسال</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_rmem</td>
+<td>4096 87380 134217728</td>
+<td>المخزن المؤقت لاستقبال TCP: الحد الأدنى، الافتراضي، الحد الأقصى (128 ميجابايت كحد أقصى)</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_wmem</td>
+<td>4096 65536 134217728</td>
+<td>المخزن المؤقت لإرسال TCP: الحد الأدنى، الافتراضي، الحد الأقصى (128 ميجابايت كحد أقصى)</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_mem</td>
+<td>8388608 12582912 16777216</td>
+<td>صفحات ذاكرة TCP: منخفض، ضغط، مرتفع (نظام 64 جيجابايت)</td>
+</tr>
+<tr>
+<td>net.core.netdev_max_backlog</td>
+<td>250000</td>
+<td>الحد الأقصى للحزم في قائمة انتظار الإدخال (10 جيجابت +)</td>
+</tr>
+<tr>
+<td>net.core.optmem_max</td>
+<td>65536 (64 كيلو بايت)</td>
+<td>الحد الأقصى لحجم المخزن المؤقت الإضافي لكل مقبس</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_congestion_control</td>
+<td>bbr</td>
+<td>استخدم التحكم في ازدحام BBR (خوارزمية Google)</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_window_scaling</td>
+<td>1</td>
+<td>تمكين تحجيم نافذة TCP (RFC 1323)</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_timestamps</td>
+<td>1</td>
+<td>تمكين الطوابع الزمنية لـ TCP للحصول على تقدير RTT أفضل</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_sack</td>
+<td>1</td>
+<td>تمكين الإقرار الانتقائي</td>
+</tr>
+<tr>
+<td>net.ipv4.tcp_no_metrics_save</td>
+<td>1</td>
+<td>تعطيل التخزين المؤقت لمقاييس TCP</td>
+</tr>
+</table>
+<h3>تطبيق تكوين لينكس</h3>
+<p>أضف هذه الإعدادات إلى<code>/etc/sysctl.conf</code>أو إنشاء ملف جديد<code>/etc/sysctl.d/99-network-tuning.conf</code>:</p>
+<pre>
+# Network Buffer Tuning for High-Performance Applications
+# Optimized for 10GbE+ networks with RTT up to 300ms
+
+# Core socket buffer settings
+net.core.rmem_default = 16777216
+net.core.rmem_max = 134217728
+net.core.wmem_default = 16777216
+net.core.wmem_max = 134217728
+
+# TCP buffer settings
+net.ipv4.tcp_rmem = 4096 87380 134217728
+net.ipv4.tcp_wmem = 4096 65536 134217728
+net.ipv4.tcp_mem = 8388608 12582912 16777216
+
+# Device buffer settings
+net.core.netdev_max_backlog = 250000
+net.core.netdev_budget = 50000
+net.core.netdev_budget_usecs = 5000
+net.core.optmem_max = 65536
+
+# TCP optimizations
+net.ipv4.tcp_congestion_control = bbr
+net.ipv4.tcp_window_scaling = 1
+net.ipv4.tcp_timestamps = 1
+net.ipv4.tcp_sack = 1
+net.ipv4.tcp_no_metrics_save = 1
+net.ipv4.tcp_moderate_rcvbuf = 1
+
+# Apply with: sysctl -p /etc/sysctl.d/99-network-tuning.conf
+</pre>
+<h3>ضبط المخزن المؤقت الدائري لـ NIC</h3>
+<pre>
+# Check current ring buffer sizes
+ethtool -g eth0
+
+# Set maximum ring buffer sizes (adjust based on NIC capabilities)
+ethtool -G eth0 rx 4096 tx 4096
+
+# Make persistent by adding to /etc/network/interfaces or systemd service
+</pre>
+<div class="warning-box">
+<strong>تحذير بالغ الأهمية - استهلاك الذاكرة:</strong>توجد قيم tcp_mem في صفحات الذاكرة (عادةً 4 كيلو بايت). يمكن أن تسبب أحجام المخزن المؤقت الكبيرة ضغطًا شديدًا على الذاكرة:<ul>
+<li><strong>الذاكرة لكل اتصال:</strong>يمكن لكل اتصال استخدام ما يصل إلى rmem_max + wmem_max (256 ميجا بايت مع مخازن مؤقتة 128 ميجا بايت)</li>
+<li><strong>إجمالي تأثير النظام:</strong>1000 اتصال × 256 ميجا بايت = 256 جيجا بايت استخدام محتمل</li>
+<li><strong>تقدير آمن:</strong>يجب ألا يتجاوز الحد الأقصى للاتصالات المتزامنة × 256 ميجابايت 50% من ذاكرة الوصول العشوائي للنظام</li>
+<li><strong>مثال:</strong>يجب أن يحد الخادم سعة 64 جيجابايت من الحد الأقصى للاتصالات إلى 125 اتصالًا متزامنًا عالي الإنتاجية مع مخازن مؤقتة تبلغ سعتها 128 ميجابايت</li>
+<li><strong>توصية للخوادم ذات ذاكرة الوصول العشوائي (RAM) التي تقل عن 16 جيجابايت:</strong>قم بتقليل المخازن المؤقتة إلى 16-32 ميجابايت كحد أقصى واضبط tcp_mem بشكل متناسب</li>
+</ul>
+</div>
+</div>
+<h2>ضبط المخزن المؤقت ويندوز</h2>
+<div class="os-section">
+<h3>إعدادات Windows القديمة (حوالي 2009 - Windows Vista/7/Server 2008)</h3>
+<table class="buffer-table">
+<tr>
+<th>المعلمة</th>
+<th>القيمة التراثية (2009)</th>
+<th>موقع</th>
+</tr>
+<tr>
+<td>TcpWindowSize</td>
+<td>65535 (64 كيلو بايت)</td>
+<td>التسجيل: HKLM\System\CurrentControlSet\Services\Tcpip\Parameters</td>
+</tr>
+<tr>
+<td>Tcp1323أوبتس</td>
+<td>0 (معطل)</td>
+<td>تم تعطيل تحجيم النافذة بشكل افتراضي</td>
+</tr>
+<tr>
+<td>DefaultReceiveWindow</td>
+<td>8192 (8 كيلو بايت)</td>
+<td>نافذة الاستلام الافتراضية</td>
+</tr>
+<tr>
+<td>DefaultSendWindow</td>
+<td>8192 (8 كيلو بايت)</td>
+<td>نافذة الإرسال الافتراضية</td>
+</tr>
+<tr>
+<td>GlobalMaxTcpWindowSize</td>
+<td>65535 (64 كيلو بايت)</td>
+<td>الحد الأقصى لحجم نافذة TCP</td>
+</tr>
+<tr>
+<td>TcpNumConnections</td>
+<td>16777214</td>
+<td>الحد الأقصى لاتصالات TCP</td>
+</tr>
+</table>
+<h3>إعدادات Windows الحالية (Windows 10/11/Server 2019-2025)</h3>
+<p>يستخدم نظام Windows الحديث<strong>تلقي الضبط التلقائي للنافذة</strong>الميزة، التي تقوم بضبط المخازن المؤقتة للتلقي ديناميكيًا بناءً على ظروف الشبكة.</p>
+<table class="buffer-table">
+<tr>
+<th>ميزة</th>
+<th>الإعداد الموصى به الحالي</th>
+<th>وصف</th>
+</tr>
+<tr>
+<td>مستوى الضبط التلقائي</td>
+<td>عادي (أو تجريبي للغاية لـ 10GbE+)</td>
+<td>تعديل نافذة الاستلام الديناميكي</td>
+</tr>
+<tr>
+<td>تحجيم جانب الاستقبال (RSS)</td>
+<td>ممكن</td>
+<td>توزيع معالجة الشبكة عبر وحدات المعالجة المركزية (CPUs).</td>
+</tr>
+<tr>
+<td>تفريغ المدخنة</td>
+<td>تلقائي (أو معطل في بطاقات NIC الحديثة)</td>
+<td>إلغاء تحميل TCP إلى أجهزة NIC</td>
+</tr>
+<tr>
+<td>NetDMA</td>
+<td>عاجز</td>
+<td>الوصول المباشر إلى الذاكرة (مهمل)</td>
+</tr>
+<tr>
+<td>معلمات TCP العالمية</td>
+<td>انظر الأوامر أدناه</td>
+<td>إعدادات TCP على مستوى النظام</td>
+</tr>
+<tr>
+<td>مزود الازدحام</td>
+<td>مكعب (أو احتياطي NewReno)</td>
+<td>خوارزمية التحكم في ازدحام TCP</td>
+</tr>
+</table>
+<h3>أوامر تكوين ويندوز</h3>
+<pre>
+# Check current auto-tuning level
+netsh interface tcp show global
+
+# Enable auto-tuning (normal mode - default for most scenarios)
+netsh interface tcp set global autotuninglevel=normal
+
+# For high-bandwidth, high-latency networks (10GbE+, data center environments)
+netsh interface tcp set global autotuninglevel=experimental
+
+# For conservative tuning (if experimental causes issues)
+netsh interface tcp set global autotuninglevel=restricted
+
+# For very conservative tuning (not recommended for high-performance networks)
+netsh interface tcp set global autotuninglevel=highlyrestricted
+
+# Enable CUBIC congestion provider (Windows Server 2022/Windows 11+ only)
+netsh interface tcp set supplemental template=Internet congestionprovider=cubic
+
+# Note: Windows 10 and Server 2019 use Compound TCP or NewReno by default
+# CUBIC is not available on these older versions
+
+# Enable Receive-Side Scaling (RSS)
+netsh interface tcp set global rss=enabled
+
+# Set chimney offload (automatic is recommended)
+netsh interface tcp set global chimney=automatic
+
+# Disable NetDMA (recommended for modern systems)
+netsh interface tcp set global netdma=disabled
+
+# Enable Direct Cache Access (if supported)
+netsh interface tcp set global dca=enabled
+
+# Enable ECN (Explicit Congestion Notification)
+netsh interface tcp set global ecncapability=enabled
+
+# Set initial congestion window to 10 (RFC 6928)
+netsh interface tcp set global initialRto=3000
+</pre>
+<h3>إعدادات المخزن المؤقت لـ NIC المتقدمة (عبر إدارة الأجهزة أو PowerShell)</h3>
+<pre>
+# View current adapter settings
+Get-NetAdapterAdvancedProperty -Name "Ethernet"
+
+# Increase receive buffers (adjust based on NIC)
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Receive Buffers" -DisplayValue 2048
+
+# Increase transmit buffers
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Transmit Buffers" -DisplayValue 2048
+
+# Enable Jumbo Frames (if network supports it)
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Jumbo Packet" -DisplayValue 9014
+
+# Enable Large Send Offload (LSO)
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload V2 (IPv4)" -DisplayValue Enabled
+Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload V2 (IPv6)" -DisplayValue Enabled
+</pre>
+<h3>تعديلات التسجيل (متقدمة - استخدمها بحذر)</h3>
+<pre>
+# These settings are typically NOT needed on Windows 10/11 due to auto-tuning
+# Only modify if auto-tuning is disabled or problematic
+
+# Registry path: HKLM\System\CurrentControlSet\Services\Tcpip\Parameters
+
+# Maximum TCP window size (if auto-tuning disabled)
+# TcpWindowSize = 16777216 (16MB) - REG_DWORD
+
+# Enable window scaling (enabled by default on modern Windows)
+# Tcp1323Opts = 3 - REG_DWORD
+
+# Number of TCP Timed Wait Delay
+# TcpTimedWaitDelay = 30 - REG_DWORD (default 240)
+</pre>
+<div class="warning-box">
+<strong>تحذير:</strong>في نظام التشغيل Windows الحديث (10/11/Server 2019+)، تجنب تعديلات التسجيل اليدوية ما لم يتسبب الضبط التلقائي في حدوث مشكلات. تتفوق خوارزميات الضبط التلقائي عمومًا على الإعدادات الثابتة.</div>
+</div>
+<h2>ضبط المخزن المؤقت لنظام التشغيل MacOS</h2>
+<div class="os-section">
+<h3>إعدادات macOS القديمة (حوالي 2009 - Mac OS X 10.5/10.6)</h3>
+<table class="buffer-table">
+<tr>
+<th>المعلمة</th>
+<th>القيمة التراثية (2009)</th>
+<th>وصف</th>
+</tr>
+<tr>
+<td>kern.ipc.maxsockbuf</td>
+<td>262144 (256 كيلو بايت)</td>
+<td>الحد الأقصى لحجم المخزن المؤقت للمأخذ</td>
+</tr>
+<tr>
+<td>net.inet.tcp.sendspace</td>
+<td>32768 (32 كيلو بايت)</td>
+<td>المخزن المؤقت الافتراضي لإرسال TCP</td>
+</tr>
+<tr>
+<td>net.inet.tcp.recvspace</td>
+<td>32768 (32 كيلو بايت)</td>
+<td>المخزن المؤقت لتلقي TCP الافتراضي</td>
+</tr>
+<tr>
+<td>net.inet.tcp.autorcvbufmax</td>
+<td>131072 (128 كيلو بايت)</td>
+<td>الحد الأقصى لمخزن الاستقبال المؤقت الذي تم ضبطه تلقائيًا</td>
+</tr>
+<tr>
+<td>net.inet.tcp.autosndbufmax</td>
+<td>131072 (128 كيلو بايت)</td>
+<td>الحد الأقصى لمخزن الإرسال المؤقت المضبوط تلقائيًا</td>
+</tr>
+<tr>
+<td>net.inet.tcp.rfc1323</td>
+<td>0 (معطل)</td>
+<td>تحجيم نافذة TCP</td>
+</tr>
+</table>
+<h3>إعدادات macOS الحالية (macOS 12-15 Monterey حتى Sequoia)</h3>
+<table class="buffer-table">
+<tr>
+<th>المعلمة</th>
+<th>القيمة الموصى بها الحالية</th>
+<th>وصف</th>
+</tr>
+<tr>
+<td>kern.ipc.maxsockbuf</td>
+<td>8388608 (8 ميجابايت)</td>
+<td>الحد الأقصى لحجم المخزن المؤقت للمأخذ</td>
+</tr>
+<tr>
+<td>net.inet.tcp.sendspace</td>
+<td>131072 (128 كيلو بايت)</td>
+<td>المخزن المؤقت الافتراضي لإرسال TCP</td>
+</tr>
+<tr>
+<td>net.inet.tcp.recvspace</td>
+<td>131072 (128 كيلو بايت)</td>
+<td>المخزن المؤقت لتلقي TCP الافتراضي</td>
+</tr>
+<tr>
+<td>net.inet.tcp.autorcvbufmax</td>
+<td>16777216 (16 ميجابايت)</td>
+<td>الحد الأقصى لمخزن الاستقبال المؤقت الذي تم ضبطه تلقائيًا</td>
+</tr>
+<tr>
+<td>net.inet.tcp.autosndbufmax</td>
+<td>16777216 (16 ميجابايت)</td>
+<td>الحد الأقصى لمخزن الإرسال المؤقت المضبوط تلقائيًا</td>
+</tr>
+<tr>
+<td>net.inet.tcp.rfc1323</td>
+<td>1 (ممكّن)</td>
+<td>تمكين تحجيم نافذة TCP</td>
+</tr>
+<tr>
+<td>net.inet.tcp.sack</td>
+<td>1 (ممكّن)</td>
+<td>تمكين الإقرار الانتقائي</td>
+</tr>
+<tr>
+<td>net.inet.tcp.mssdflt</td>
+<td>1440</td>
+<td>الحد الأقصى لحجم مقطع TCP الافتراضي</td>
+</tr>
+<tr>
+<td>net.inet.tcp.delayed_ack</td>
+<td>3</td>
+<td>تأخر سلوك ACK</td>
+</tr>
+</table>
+<h3>تطبيق تكوين ماك</h3>
+<pre>
+# Check current settings
+sysctl kern.ipc.maxsockbuf
+sysctl net.inet.tcp.sendspace
+sysctl net.inet.tcp.recvspace
+sysctl net.inet.tcp.autorcvbufmax
+sysctl net.inet.tcp.autosndbufmax
+
+# Apply settings temporarily (until reboot)
+sudo sysctl -w kern.ipc.maxsockbuf=8388608
+sudo sysctl -w net.inet.tcp.sendspace=131072
+sudo sysctl -w net.inet.tcp.recvspace=131072
+sudo sysctl -w net.inet.tcp.autorcvbufmax=16777216
+sudo sysctl -w net.inet.tcp.autosndbufmax=16777216
+sudo sysctl -w net.inet.tcp.rfc1323=1
+sudo sysctl -w net.inet.tcp.sack=1
+
+# Make settings persistent (create /etc/sysctl.conf)
+sudo tee /etc/sysctl.conf &lt;&lt;EOF
+kern.ipc.maxsockbuf=8388608
+net.inet.tcp.sendspace=131072
+net.inet.tcp.recvspace=131072
+net.inet.tcp.autorcvbufmax=16777216
+net.inet.tcp.autosndbufmax=16777216
+net.inet.tcp.rfc1323=1
+net.inet.tcp.sack=1
+net.inet.tcp.mssdflt=1440
+net.inet.tcp.delayed_ack=3
+EOF
+
+# Note: On recent macOS versions, /etc/sysctl.conf may not be read automatically
+# Use a LaunchDaemon to apply settings at boot
+</pre>
+<h3>إنشاء LaunchDaemon للإعدادات المستمرة</h3>
+<pre>
+# Create /Library/LaunchDaemons/com.local.sysctl.plist
+sudo tee /Library/LaunchDaemons/com.local.sysctl.plist &lt;&lt;EOF
+&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"&gt;
+&lt;plist version="1.0"&gt;
+&lt;dict&gt;
+    &lt;key&gt;Label&lt;/key&gt;
+    &lt;string&gt;com.local.sysctl&lt;/string&gt;
+    &lt;key&gt;ProgramArguments&lt;/key&gt;
+    &lt;array&gt;
+        &lt;string&gt;/usr/sbin/sysctl&lt;/string&gt;
+        &lt;string&gt;-w&lt;/string&gt;
+        &lt;string&gt;kern.ipc.maxsockbuf=8388608&lt;/string&gt;
+    &lt;/array&gt;
+    &lt;key&gt;RunAtLoad&lt;/key&gt;
+    &lt;true/&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;
+EOF
+
+sudo chmod 644 /Library/LaunchDaemons/com.local.sysctl.plist
+sudo launchctl load /Library/LaunchDaemons/com.local.sysctl.plist
+</pre>
+<div class="warning-box">
+<strong>تحذير:</strong>يخضع نظام التشغيل macOS Ventura (13) والإصدارات الأحدث لقيود حماية تكامل النظام (SIP). قد لا تكون بعض معلمات النواة قابلة للتعديل حتى باستخدام sudo. إعدادات الاختبار في بيئتك المحددة.</div>
+</div>
+<h2>اختبار الأداء والتحقق من صحته</h2>
+<h3>أدوات لاختبار أداء المخزن المؤقت</h3>
+<div class="diagnostic-box">
+<h4>iperf3 - اختبار أداء الشبكة</h4>
+<pre>
+# Server side
+iperf3 -s
+
+# Client side - test TCP throughput
+iperf3 -c server_ip -t 60 -i 5 -w 16M
+
+# Test with multiple parallel streams
+iperf3 -c server_ip -P 10 -t 60
+
+# Test UDP performance
+iperf3 -c server_ip -u -b 1000M -t 60
+</pre>
+<h4>tcpdump - التقاط أحجام نوافذ TCP</h4>
+<pre>
+# Capture and display TCP window sizes
+tcpdump -i any -n 'tcp' -vv | grep -i window
+
+# Save capture for Wireshark analysis
+tcpdump -i any -w /tmp/capture.pcap 'tcp port 443'
+</pre>
+<h4>تحليل ويرشارك</h4>
+<p>ابحث عن مؤشرات مشكلات المخزن المؤقت هذه:</p>
+<ul>
+<li>رسائل نافذة TCP صفر</li>
+<li>حزم تحديث نافذة TCP</li>
+<li>نافذة TCP الإخطارات الكاملة</li>
+<li>معدلات إعادة إرسال عالية مع RTT منخفضة</li>
+</ul>
+<h4>مراقبة النظام</h4>
+<pre>
+# Linux - Monitor network buffer statistics
+watch -n 1 'cat /proc/net/sockstat'
+watch -n 1 'ss -tm | grep -i mem'
+
+# Check for drops
+netstat -s | grep -i drop
+
+# Windows - Monitor TCP statistics
+netstat -e 1
+
+# macOS - Monitor network statistics
+netstat -s -p tcp
+</pre>
+</div>
+<h2>حساب منتج تأخير عرض النطاق الترددي (BDP).</h2>
+<p>لتحديد أحجام المخزن المؤقت الأمثل لشبكتك، قم بحساب منتج تأخير عرض النطاق الترددي:</p>
+<pre>
+BDP = Bandwidth (bits/sec) × RTT (seconds)
+
+Example for 10 Gigabit Ethernet with 50ms RTT:
+BDP = 10,000,000,000 × 0.050 = 500,000,000 bits = 62.5 MB
+
+Buffer Size = BDP × 2 (for bidirectional traffic and headroom)
+Buffer Size = 62.5 MB × 2 = 125 MB
+
+This is why modern settings recommend 128MB maximum buffers.
+</pre>
+<h2>توصيات خاصة بعبء العمل</h2>
+<table class="buffer-table">
+<tr>
+<th>نوع عبء العمل</th>
+<th>حجم المخزن المؤقت الموصى به</th>
+<th>المعلمات الرئيسية</th>
+</tr>
+<tr>
+<td>خادم الويب (زمن الوصول المنخفض)</td>
+<td>4-16 ميجابايت</td>
+<td>مخازن مؤقتة أقل، اتصالات أكثر، استجابة سريعة</td>
+</tr>
+<tr>
+<td>خادم قاعدة البيانات</td>
+<td>16-32 ميجابايت</td>
+<td>مخازن مؤقتة معتدلة، وإنتاجية متسقة</td>
+</tr>
+<tr>
+<td>نقل الملفات / النسخ الاحتياطي</td>
+<td>64-128 ميجابايت</td>
+<td>الحد الأقصى للمخازن المؤقتة، وأولوية الإنتاجية العالية</td>
+</tr>
+<tr>
+<td>بث الفيديو</td>
+<td>32-64 ميجابايت</td>
+<td>مخازن كبيرة، ومعدل تسليم ثابت</td>
+</tr>
+<tr>
+<td>HPC / مركز البيانات</td>
+<td>128-256 ميجابايت</td>
+<td>الحد الأقصى من المخازن المؤقتة، والتحكم المتخصص في الازدحام</td>
+</tr>
+<tr>
+<td>لاسلكي / موبايل</td>
+<td>2-8 ميجا بايت</td>
+<td>المخازن المؤقتة المحافظة، ومعالجة الكمون المتغير</td>
+</tr>
+</table>
+<h2>الأخطاء والمزالق الشائعة</h2>
+<div class="warning-box">
+<h3>أخطاء يجب تجنبها</h3>
+<ul>
+<li><strong>الإفراط في التخزين المؤقت:</strong>قد تؤدي المخازن المؤقتة الكبيرة جدًا إلى حدوث تضخم في المخزن المؤقت، مما يؤدي إلى زيادة زمن الوصول</li>
+<li><strong>تجاهل قيود الذاكرة:</strong>تتضاعف المخازن المؤقتة الكبيرة بعدد الاتصالات؛ يحتاج الخادم الذي يحتوي على 10000 اتصال ومخازن مؤقتة تبلغ 128 ميجابايت إلى 1.25 تيرابايت من ذاكرة الوصول العشوائي</li>
+<li><strong>تعطيل الضبط التلقائي بدون سبب:</strong>عادةً ما يكون الضبط التلقائي لنظام التشغيل الحديث أفضل من الإعدادات الثابتة</li>
+<li><strong>عدم الاختبار بعد التغييرات:</strong>تحقق دائمًا من صحة تحسينات الأداء من خلال أعباء العمل الحقيقية</li>
+<li><strong>نسيان المخازن المؤقتة لبطاقة NIC:</strong>يمكن أن يحدث استنفاد المخزن المؤقت الحلقي بشكل مستقل عن المخازن المؤقتة للمأخذ</li>
+<li><strong>إعدادات غير متناسقة:</strong>يجب أن يكون لدى العميل والخادم تكوينات مخزن مؤقت متوافقة</li>
+<li><strong>تجاهل السيطرة على الازدحام:</strong>تعد BBR و CUBIC أفضل بكثير من الخوارزميات القديمة</li>
+</ul>
+</div>
+<h2>استكشاف أخطاء سير العمل وإصلاحها</h2>
+<ol>
+<li><strong>تحديد خط الأساس:</strong>قم بقياس الأداء الحالي باستخدام iperf3 أو أدوات مشابهة</li>
+<li><strong>التقاط الحزم:</strong>استخدم tcpdump/Wireshark لتحديد سلوك نافذة TCP</li>
+<li><strong>التحقق من إحصائيات النظام:</strong>ابحث عن قطرات، واستنفاد المخزن المؤقت، وإعادة الإرسال</li>
+<li><strong>حساب BDP:</strong>تحديد أحجام المخزن المؤقت الأمثل من الناحية النظرية</li>
+<li><strong>تطبيق التغييرات المتزايدة:</strong>لا تغير كل شيء دفعة واحدة</li>
+<li><strong>الاختبار والتحقق من صحة:</strong>قياس التحسن الفعلي في الأداء</li>
+<li><strong>مراقبة مع مرور الوقت:</strong>تأكد من أن الإعدادات تظل مثالية في ظل أحمال مختلفة</li>
+</ol>
+<h2>المراجع ومزيد من القراءة</h2>
+<ul>
+<li>RFC 1323 - ملحقات TCP للأداء العالي (تحجيم النافذة)</li>
+<li>RFC 2018 - خيارات الإقرار الانتقائي لـ TCP</li>
+<li>RFC 6928 - زيادة النافذة الأولية لـ TCP</li>
+<li>RFC 8312 - خوارزمية التحكم في الازدحام المكعب</li>
+<li>التحكم في ازدحام BBR (جوجل) - https://research.google/pubs/pub45646/</li>
+<li>وثائق Linux Kernel - شبكة الاتصال/ip-sysctl.txt</li>
+<li>دليل ضبط أداء Windows TCP/IP (مايكروسوفت)</li>
+<li>دليل ضبط شبكة ESnet - https://fasterdata.es.net/</li>
+</ul>
+<h2>خاتمة</h2>
+<p>يعد استنفاد المخزن المؤقت سببًا أساسيًا شائعًا لمشكلات الأداء التي يبدو أنها مرتبطة بالشبكة. ومن خلال فهم تطور حجم المخزن المؤقت من حدود 128 كيلو بايت في عام 2009 إلى إمكانيات اليوم البالغة 128 ميجابايت، يستطيع مهندسو الشبكات التعرف على هذه المشكلات وحلها بسرعة.</p>
+<p>الوجبات الرئيسية:</p>
+<ul>
+<li>تحتاج الأنظمة الحديثة إلى مخازن مؤقتة أكبر بكثير من التكوينات القديمة (2009).</li>
+<li>قم دائمًا بحساب BDP لظروف الشبكة المحددة الخاصة بك</li>
+<li>استخدم ميزات الضبط التلقائي لنظام التشغيل عند توفرها (Windows وLinux الحديث)</li>
+<li>مراقبة واختبار للتحقق من صحة التغييرات</li>
+<li>ضع في اعتبارك المتطلبات الخاصة بعبء العمل عند الضبط</li>
+</ul>
+<p>تذكر: "مشكلة الشبكة" التي كشف عنها تحليل الحزمة لإظهار عدم وجود نوافذ لـ TCP هي في الواقع مشكلة في موارد النظام المضيف. ومن خلال ضبط المخزن المؤقت المناسب، يمكنك التخلص من هذه التشخيصات الخاطئة وتحقيق الأداء الأمثل.</p>
+<hr/>
+<p><em>آخر تحديث: 2 فبراير 2026</em></p>
+<p><em>المؤلف: الفريق الفني Baud9600</em></p>

@@ -1,0 +1,19 @@
+{
+  "num": 8558,
+  "title": "are visible to network elements on the path between the two nodes setting up the transport connection, they are often used as signals by those network elements. In transports that do not exchange these messages in the clear, on-path network elements lack those signals. Often, the removal of those signals is intended by those moving the messages to confidential channels. Where the endpoints desire that network elements along the path receive these signals, this document recommends explicit signals be used.",
+  "authors": [
+    "T. Hardie"
+  ],
+  "date": "April 2019",
+  "status": "INFORMATIONAL",
+  "category": "Informational",
+  "summary": "Purpose and Motivation:  \nThis RFC addresses the challenge of signal visibility in transport protocols, particularly when end-to-end encryption removes the cleartext handshake messages that on-path network elements rely on for operational decisions. It was created to highlight the trade-off between security and network functionability, where confidential transport protocols may inadvertently deprive network devices of essential signals needed for functions like firewall rule management, load balancing, and traffic shaping. The motivation is to guide protocol designers and network operators in preserving necessary visibility when required, without compromising end-to-end security.\n\nKey Concepts:  \nThe document introduces the distinction between implicit signals—cleartext protocol messages that on-path elements interpret for operational purposes, such as TCP's SYN, SYN-ACK, FIN, and RST—and explicit signals—deliberate, out-of-band messages designed to convey intent to network elements. It emphasizes that while encryption enhances privacy, it can disrupt network functions that depend on observable transport behavior. The core recommendation is to use explicit signaling mechanisms when endpoints need network elements to act on transport state changes.\n\nTechnical Details:  \nOn-path network elements monitor cleartext transport messages, such as TCP handshake exchanges, to infer connection lifecycle events and trigger functions like creating or deleting firewall pinhole rules. In encrypted transports, these messages are obscured, depriving network elements of critical signals. This RFC recommends adding explicit signals—such as dedicated control messages or metadata—to convey transport state changes (e.g., connection setup or teardown) to network elements, enabling them to perform their functions while maintaining end-to-end confidentiality.\n\nUpdates or Obsoletes:  \nRFC 8558 does not obsolete or update any prior RFCs. It is an informational document that provides guidance based on existing practices and architectural principles. It complements earlier works like RFC 1958 on end-to-end design and RFC 3234 on NAT behavior by addressing the practical implications of signal visibility in encrypted transport environments.\n\nPractical Implications:  \nNetwork operators and protocol designers should consider explicit signaling when deploying encrypted transports in environments where on-path functions are essential. This approach enables secure communication while allowing firewalls, NATs, and traffic managers to operate effectively. Use cases include cloud networking, enterprise security gateways, and service function chaining, where maintaining visibility of connection state is critical to service delivery.",
+  "abstract": "Purpose and Motivation:  \nThis RFC addresses the challenge of signal visibility in transport protocols, particularly when end-to-end encryption removes the cleartext handshake messages that on-path network elements rely on for operational decisions. It was created to highlight the trade-off between ...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC8558",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [],
+  "updated_by": []
+}

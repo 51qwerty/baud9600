@@ -1,0 +1,25 @@
+{
+  "num": 7724,
+  "title": "request information about DHCPv4 bindings (RFC 4388). That mechanism is limited to queries for individual bindings. In some situations, individual binding queries may not be efficient, or even possible. In addition, continuous update of an external requestor with Leasequery data is sometimes desired. This document expands on the DHCPv4 Leasequery protocol, and allows for active transfer of near real-time DHCPv4 binding information data via TCP. This document",
+  "authors": [
+    "K. Kinnear",
+    "M. Stapp",
+    "B. Volz",
+    "Cisco Systems",
+    "N. Russell"
+  ],
+  "date": "December 2015",
+  "status": "STANDARDS TRACK",
+  "category": "Standards Track",
+  "summary": "Purpose and Motivation:  \nRFC 7724 introduces an active, continuous mechanism for obtaining DHCPv4 lease information in near real-time, addressing limitations of the original Leasequery protocol in RFC 4388 and the bulk query approach in RFC 6926. It was created to enable external systems—such as network monitoring tools, security platforms, or policy enforcement engines—to stay synchronized with DHCPv4 server state without relying on repeated polling or inefficient individual queries, especially in large-scale or dynamic environments.\n\nKey Concepts:  \nThe primary concept is Active Leasequery, which establishes a persistent TCP connection between a requestor and a DHCPv4 server to enable real-time or near real-time delivery of binding updates. This replaces the stateless, request-response model of RFC 4388 with a streaming capability, allowing the server to push updates as leases are added, modified, or released. The mechanism also mandates that the server close the connection upon receiving any DHCP message not permitted over TCP, ensuring protocol integrity.\n\nTechnical Details:  \nThe requestor initiates a TCP connection to the DHCPv4 server on port 67, sends an DHCPACTIVELEASEQUERY message, and receives a stream of DHCPv4 binding updates via the same connection. Updates are framed using the TCP message format defined in the specification, with each update containing binding information such as IP address, client identifier, lease duration, and status. The server continuously transmits changes, enabling the requestor to maintain an up-to-date view of the DHCP lease state.\n\nUpdates and Improvements:  \nThis RFC updates RFC 6926 by extending the Bulk Leasequery protocol to support active, real-time data streaming over TCP. It enhances security and reliability by requiring the server to terminate the connection upon receiving invalid DHCP messages like DHCPDISCOVER or DHCPLEASEQUERY, which are not compatible with the TCP-based Active Leasequery session. It also clarifies that a server supporting Active Leasequery must also support Bulk Leasequery, ensuring backward compatibility and consistent functionality.\n\nPractical Implications:  \nThis specification enables scalable, low-latency monitoring of DHCPv4 activity, ideal for environments requiring real-time visibility into device connectivity—such as network access control, intrusion detection, or automated provisioning systems. It reduces operational overhead compared to polling and supports more responsive network management, especially in large or high-velocity deployments.",
+  "abstract": "Purpose and Motivation:  \nRFC 7724 introduces an active, continuous mechanism for obtaining DHCPv4 lease information in near real-time, addressing limitations of the original Leasequery protocol in RFC 4388 and the bulk query approach in RFC 6926. It was created to enable external systems—such as ne...",
+  "keywords": [],
+  "pages": null,
+  "doi": "10.17487/RFC7724",
+  "obsoletes": [],
+  "obsoleted_by": [],
+  "updates": [
+    6926
+  ],
+  "updated_by": []
+}

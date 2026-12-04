@@ -1,0 +1,203 @@
+
+
+.. otsikko: Predictive RF Modeling Tool
+.. slug: ennustava-rf-mallinnustyökalu
+.. päivämäärä: 2025-12-29 16:00:00 UTC
+.. tunnisteet: verkko, laskin, työkalu, wifi, rf, langaton
+.. luokka:
+.. linkki:
+.. kuvaus: Ammattimainen WiFi RF -mallinnus- ja paikannustyökalu langattoman verkon käyttöönottojen suunnitteluun
+.. tyyppi: teksti
+<link href="/assets/css/rf-modeling-tool.css" rel="stylesheet"/>
+ULKOTAULUKKO: Sivupalkki | Kanvas-alue
+<table class="rf-outer-table">
+<tr>
+VASEN SIVUpalkki (kiinteä leveys 250 pikseliä)
+<td class="rf-sidebar-cell">
+<div class="rf-sidebar-title">RF-mallinnustyökalu</div>
+<div class="rf-sidebar-subtitle">Ennakoiva WiFi-peitto</div>
+Lataa-osio
+<div class="rf-section" id="uploadSection">
+<div class="rf-section-title">Pohjapiirroksen lataus</div>
+<div class="rf-upload-area" id="uploadArea">
+<div class="rf-upload-icon">📁</div>
+<div class="rf-upload-text">Lataa pohjapiirros napsauttamalla</div>
+<div class="rf-upload-hint">(PNG, JPG tai PDF)</div>
+</div>
+<input accept="image/*,.pdf" id="floorPlanInput" style="display: none;" type="file"/>
+</div>
+Kalibrointiosio
+<div class="rf-section" id="calibrationSection">
+<div class="rf-section-title">Asteikon kalibrointi</div>
+<div class="rf-form-group">
+<label class="rf-label" for="calibrationDistance">Tunnettu etäisyys</label>
+<input class="rf-input" id="calibrationDistance" min="0" placeholder="Enter distance" step="0.1" type="number"/>
+</div>
+<div class="rf-form-group">
+<label class="rf-label" for="calibrationUnit">Yksikkö</label>
+<select class="rf-select" id="calibrationUnit">
+<option value="feet">Jalat</option>
+<option value="meters">Metriä</option>
+</select>
+</div>
+<button class="rf-btn rf-btn-primary" disabled="" id="startCalibrationBtn">Aloita kalibrointi</button>
+<span class="rf-hint">Napsauta kahta pohjapiirroksen pistettä asettaaksesi mittakaavan</span>
+</div>
+AP:n ominaisuudet -osio
+<div class="rf-section" id="apPropertiesSection" style="display: none;">
+<div class="rf-section-title">Tukiaseman ominaisuudet</div>
+<div class="rf-form-group">
+<label class="rf-label">Nimi</label>
+<input class="rf-input" id="apName" placeholder="AP Name" type="text"/>
+</div>
+<div class="rf-slider-group">
+<label class="rf-slider-label">Lähetysteho<span class="rf-slider-value" id="txPowerValue">20</span>dBm</label>
+<input class="rf-slider" id="txPower" max="30" min="0" step="1" type="range" value="20"/>
+</div>
+<div class="rf-slider-group">
+<label class="rf-slider-label">Saada<span class="rf-slider-value" id="gainValue">4</span>dBi</label>
+<input class="rf-slider" id="gain" max="20" min="0" step="0.5" type="range" value="4"/>
+</div>
+<div class="rf-form-group">
+<label class="rf-label">Taajuus</label>
+<select class="rf-select" id="frequency">
+<option value="2400">2,4 GHz</option>
+<option selected="" value="5000">5 GHz</option>
+<option value="6000">6 GHz</option>
+</select>
+</div>
+<div class="rf-slider-group" id="orientationGroup" style="display: none;">
+<label class="rf-slider-label">Suuntautuminen<span class="rf-slider-value" id="orientationValue">0</span>°
+          </label>
+<input class="rf-slider" id="orientation" max="360" min="0" step="5" type="range" value="0"/>
+</div>
+<div class="rf-slider-group" id="beamwidthGroup" style="display: none;">
+<label class="rf-slider-label">Säteen leveys<span class="rf-slider-value" id="beamwidthValue">360</span>°
+          </label>
+<input class="rf-slider" id="beamwidth" max="360" min="30" step="5" type="range" value="360"/>
+</div>
+<button class="rf-btn rf-btn-primary" id="applyAPBtn">Ota muutokset käyttöön</button>
+<button class="rf-btn rf-btn-danger" id="deleteAPBtn">Poista AP</button>
+</div>
+Simulaatio-osio
+<div class="rf-section" id="simulationSection">
+<div class="rf-section-title">RF-simulaatio</div>
+<div style="margin-bottom: 10px;">
+<label style="display: block; margin-bottom: 5px;">
+<input id="showHeatmap" style="margin-right: 5px;" type="checkbox"/>Näytä kattavuuden lämpökartta</label>
+</div>
+<button class="rf-btn rf-btn-primary" id="regenerateHeatmapBtn" style="margin-bottom: 10px; width: 100%;">🔄 Luo lämpökartta uudelleen</button>
+<div class="rf-slider-group">
+<label class="rf-slider-label">Verkon resoluutio<span class="rf-slider-value" id="gridResValue">20</span>px</label>
+<input class="rf-slider" id="gridResolution" max="50" min="10" step="5" type="range" value="20"/>
+</div>
+<div class="rf-slider-group">
+<label class="rf-slider-label">Minimi signaali<span class="rf-slider-value" id="minSignalValue">-85</span>dBm</label>
+<input class="rf-slider" id="minSignal" max="-60" min="-100" step="5" type="range" value="-85"/>
+</div>
+<div style="margin-top: 10px; font-size: 11px; color: #6c757d;">
+<div><strong>Legenda:</strong></div>
+<div style="display: flex; align-items: center; margin-top: 3px;">
+<span style="display: inline-block; width: 40px; height: 12px; background: linear-gradient(to right, #ff0000, #ffff00, #00ff00); border: 1px solid #ccc;"></span>
+<span style="margin-left: 5px;">Heikko → Vahva</span>
+</div>
+</div>
+</div>
+Näytä Ohjaimet-osio
+<div class="rf-section" id="viewControlsSection">
+<div class="rf-section-title">Näytä säätimet</div>
+<div style="display: flex; gap: 5px; margin-bottom: 10px;">
+<button class="rf-btn rf-btn-secondary" id="zoomInBtn" style="flex: 1;">➕ Lähennä</button>
+<button class="rf-btn rf-btn-secondary" id="zoomOutBtn" style="flex: 1;">➖ Loitonna</button>
+</div>
+<button class="rf-btn rf-btn-secondary" id="resetViewBtn" style="width: 100%; margin-bottom: 10px;">🔄 Palauta näkymä</button>
+<div style="font-size: 11px; color: #6c757d;">
+<div><strong>Zoomaa:</strong> <span id="zoomLevel">100 %</span></div>
+<div style="margin-top: 5px;">
+<strong>Säätimet:</strong><br/>• Hiiren rulla zoomausta varten<br/>• Välilyönti + panoroi vetämällä<br/>• Keskihiiri panoroimaan</div>
+</div>
+</div>
+</td>
+OIKEA KANAVA-ALUE
+<td class="rf-canvas-cell">
+SISÄPÖYTÄ: 3x3 ruudukko viivoille ja kankaalle
+<table class="rf-ruler-table">
+<tr>
+Vasen yläkulma
+<td class="rf-ruler-corner"></td>
+Ylin viivain
+<td class="rf-ruler-top" id="rulerTop"></td>
+Oikea yläkulma
+<td class="rf-ruler-corner"></td>
+</tr>
+<tr>
+Vasen hallitsija
+<td class="rf-ruler-left" id="rulerLeft"></td>
+CANVAS keskellä
+<td class="rf-canvas-container">
+<canvas height="600" id="rfCanvas" width="800"></canvas>
+</td>
+Oikea hallitsija
+<td class="rf-ruler-right" id="rulerRight"></td>
+</tr>
+<tr>
+Vasen alakulma
+<td class="rf-ruler-corner"></td>
+Alempi viivain
+<td class="rf-ruler-bottom" id="rulerBottom"></td>
+Oikea alakulma
+<td class="rf-ruler-corner"></td>
+</tr>
+</table>
+Sisäkkäisen taulukon alla oleva tilapalkki
+<div class="rf-status-bar">
+<span class="rf-status-left">
+<span id="statusText">Valmis – Aloita lataamalla pohjapiirros</span>
+<span class="rf-mode-indicator inactive" id="wallModeIndicator">Seinätila: OFF (paina W)</span>
+</span>
+<span class="rf-status-right" id="cursorPosition">X: 0, Y: 0</span>
+</div>
+</td>
+OIKEA SIVUpalkki (kiinteä leveys 250 pikseliä)
+<td class="rf-right-sidebar-cell">
+<div class="rf-sidebar-title">Työkalut ja materiaalit</div>
+Laitteisto-osio
+<div class="rf-section" id="hardwareSection" style="display: none;">
+<div class="rf-section-title">Tukiasemat</div>
+<select class="rf-select" id="vendorFilter">
+<option value="all">Kaikki myyjät</option>
+</select>
+<div id="hardwareList" style="max-height: 400px; overflow-y: auto;">
+<div style="color: #6c757d; font-size: 12px;">Ladataan laitteistoa...</div>
+</div>
+<span class="rf-hint">Vedä ja pudota AP kankaalle</span>
+</div>
+Seinämateriaaliosasto
+<div class="rf-section" id="materialsSection">
+<div class="rf-section-title">Seinämateriaalit</div>
+<div id="materialList">
+<div style="color: #6c757d; font-size: 12px;">Ladataan materiaaleja...</div>
+</div>
+<div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #dee2e6;">
+<label style="display: block; margin-bottom: 5px; font-size: 12px;">
+<input id="continuousDrawing" style="margin-right: 5px;" type="checkbox"/>Jatkuva seinäpiirros</label>
+<label style="display: block; margin-bottom: 5px; font-size: 12px;">
+<input checked="" id="snapToEndpoints" style="margin-right: 5px;" type="checkbox"/>Kiinnitä seinään päätepisteet</label>
+<label style="display: block; margin-bottom: 5px; font-size: 12px;">
+<input id="wallSelectionMode" style="margin-right: 5px;" type="checkbox"/>Valintatila (Valitse napsauttamalla)</label>
+<div id="wallSelectionControls" style="margin-top: 10px;">
+<button class="rf-btn rf-btn-secondary" disabled="" id="copyWallsBtn" style="margin-bottom: 5px;">📋 Kopioi valitut (<span id="selectedWallCount">0</span>)
+            </button>
+<button class="rf-btn rf-btn-secondary" disabled="" id="pasteWallsBtn" style="margin-bottom: 5px;">📄 Liitä seinät</button>
+<button class="rf-btn rf-btn-danger" disabled="" id="deleteWallsBtn" style="margin-bottom: 5px;">🗑️ Poista valitut</button>
+</div>
+<div style="font-size: 10px; color: #6c757d; margin-top: 5px;">
+<strong>Seinätila:</strong>Paina W<br/>
+<strong>Valinta:</strong>Ctrl+Napsauta monivalintaa varten<br/>
+<strong>Pikanäppäimet:</strong>Ctrl+C (kopioi), Ctrl+V (liitä), Del (poista)</div>
+</div>
+</div>
+</td>
+</tr>
+</table>
+<script src="/assets/js/rf-modeling-tool.js"></script>

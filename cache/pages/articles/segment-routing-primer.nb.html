@@ -1,0 +1,121 @@
+.. tittel: Segment Routing Primer — SR-MPLS og SRv6
+.. slug: segment-ruting-primer
+.. dato: 2026-04-07 12:00:00 UTC
+.. tags: segment-ruting, sr-mpls, srv6, mpls, trafikk-engineering, nettverk
+.. kategori: Artikler
+..lenke:
+.. beskrivelse: Praktisk veiledning til Segment Routing-arkitektur, SR-MPLS-etikettstabler, SRv6 SIDs og Segment Routing Header, SR-TE trafikkteknikk, og sammenligning med RSVP-TE.
+.. type: tekst
+<style>
+.calc-container { max-width: 860px; margin: 20px auto; padding: 20px; }
+.calc-header { margin-bottom: 30px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); color: white; }
+.calc-header h2 { margin-top: 0; color: white; font-size: 28px; margin-bottom: 10px; }
+.calc-header p  { margin: 10px 0; opacity: 0.95; font-size: 15px; }
+.result-section { background: white; border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.section-content { padding: 20px; background: #fafafa; }
+@media (max-width: 768px) { .calc-header h2 { font-size: 22px; } .calc-container { padding: 10px; } }
+.article-body { padding: 24px; background: white; line-height: 1.8; font-size: 15px; color: #333; }
+.article-body h3 { color: #2d6a2d; border-bottom: 2px solid #4CAF50; padding-bottom: 6px; }
+.article-body a { color: #2d6a2d; }
+.article-body a:hover { color: #4CAF50; }
+.callout { background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 12px 16px; border-radius: 6px; margin: 16px 0; font-size: 14px; }
+.callout.warn { background: #fff8e0; border-color: #f0a500; }
+pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; overflow-x: auto; line-height: 1.5; margin: 12px 0; white-space: pre; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th { background: #2d6a2d; color: white; padding: 10px 12px; text-align: left; }
+td { padding: 8px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f5f5; }
+</style>
+<div class="calc-container">
+<div class="calc-header">
+<h2>Segment Routing Primer — SR-MPLS og SRv6</h2>
+<p>Kilderuting uten per-flyt-tilstand: hvordan SR erstatter RSVP-TE, hva Node-SID og Adj-SID gjør, hvordan SRv6 koder instruksjoner i IPv6-adresser, og hvor SR-TE passer i trafikkteknikk.</p>
+</div>
+<div class="result-section">
+<div class="section-content article-body">
+<h3 id="rsvp-problem">1. Problemet med RSVP-TE</h3>
+<p>RSVP-TE (Resource Reservation Protocol – Trafikkteknikk,<a href="https://www.rfc-editor.org/rfc/rfc3209" target="_blank">RFC 3209</a>) aktivert eksplisitt banekontroll i MPLS-nettverk, men introduserte betydelig operasjonell kompleksitet:</p>
+<ul>
+<li><strong>Per-flyt tilstand:</strong>Hver LSP krever tilstand på hver ruter langs banen (RSVP PATH og RESV-meldinger). I et nettverk med tusenvis av LSP-er opprettholder transittrutere enorme soft-state-tabeller som må oppdateres kontinuerlig.</li>
+<li><strong>Head-end-signalering:</strong>Ingress (head-end) ruteren signaliserer banen gjennom RSVP. Enhver topologiendring krever re-signalering, og skaper konvergensoverhead.</li>
+<li><strong>Skalerbarhet:</strong>Antall LSP-er vokser med O(N²) for full mesh, og hver LSP bruker LFIB-oppføringer på hver transittruter.</li>
+<li><strong>Rask omdirigering kompleksitet:</strong>RSVP-FRR (RFC 4090) beskytter LSP-er med forhåndsberegnet omveier eller bypass-tunneler for anlegg – en funksjon som fungerer, men legger til et nytt lag av tilstand.</li>
+</ul>
+<p>Segmentruting (<a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>) eliminerer per-flyt tilstand ved transittnoder helt. Kilderuteren koder hele videresendingsbanen som en ordnet liste over<em>segmenter</em>i selve pakkeoverskriften. Transitrutere behandler bare det aktive segmentet og trenger ikke LSP-status.</p>
+<h3 id="sr-architecture">2. SR-arkitektur (RFC 8402)</h3>
+<p>A <em>segment</em>er en instruksjon som forteller en ruter hvordan den skal videresende pakken - det kan bety "gå til denne noden", "avslutt på denne spesifikke grensen" eller "bruk dette VPN-oppslaget." Segmenter identifiseres av Segment Identifiers (SID-er). En ordnet liste over SID-er er<em>segmentliste</em>(eller SID-liste). Det aktive segmentet behandles ved hvert hopp; når behandlingen er fullført, fjernes segmentet og det neste blir aktivt.</p>
+<p>Det eksisterer to dataplaninstanser:</p>
+<ul>
+<li><strong>SR-MPLS</strong>: SID-er er MPLS-etiketter. Segmentlisten er en etikettstabel. Bakoverkompatibel med eksisterende MPLS-maskinvare.</li>
+<li><strong>SRv6</strong>: SID-er er 128-biters IPv6-adresser. Segmentlisten føres i Segment Routing Header (SRH, IPv6 extension header). IPv6-native; ingen MPLS nødvendig.</li>
+</ul>
+<h3 id="sr-mpls">3. SR-MPLS: Node-SID, Adj-SID og SRGB</h3>
+<p>SR-MPLS (<a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>) definerer to grunnleggende SID-typer, annonsert av IS-IS (<a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>) eller OSPF (<a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>) som TLV-utvidelser:</p>
+<table>
+<tr><th>SID-type</th><th>Omfang</th><th>Stabilitet</th><th>Betydning</th></tr>
+<tr><td><strong>Node-SID</strong></td><td>Global (SRGB)</td><td>Vedvarende</td><td>"Lever til denne noden ved å bruke den korteste IGP-banen." Hver ruter har én Node-SID per loopback/ruter-ID. Alle rutere i SR-domenet må programmere denne etiketten.</td></tr>
+<tr><td><strong>Adjacency-SID</strong>(Adj-SID)</td><td>Lokal (SRLB eller dynamisk)</td><td>Kortvarig (per økt)</td><td>"Videresend dette spesifikke grensesnittet til denne spesifikke naboen." Brukes til å tvinge en pakke inn på en bestemt lenke uavhengig av den korteste veien.</td></tr>
+<tr><td><strong>Anycast-SID</strong></td><td>Global</td><td>Vedvarende</td><td>Delt av et sett med noder (f.eks. en anycast-gruppe med rutereflektorer eller datasenter PoPs). Pakker leveres til nærmeste medlem.</td></tr>
+</table>
+<p>De<strong>SRGB</strong>(Segment Routing Global Block) er etikettområdet reservert for globalt signifikante SID-er. Vanlig standard er 16000–23999 (Cisco, Juniper), selv om den er konfigurerbar. Node-SID er kodet som<em>indeksverdier</em>(f.eks. indeks 100) og løst til en etikett ved å legge indeksen til SRGB-basen (f.eks. 16000 + 100 = etikett 16100). Alle rutere må bruke samme SRGB for at globale SID-er skal være konsistente – feilaktige SGRB-er mellom leverandører eller konfigurasjoner forårsaker feilmerking.</p>
+<div class="callout warn">
+<strong>Adj-SID-er er lokale og ikke stabile på tvers av omstarter eller koblingsklaffer.</strong>Bruk aldri en Adj-SID i en statisk SR-policy, eller bruk den i operasjonelle skript. Bruk Node-SID-er for stabile baner og Adj-SID-er bare innenfor dynamisk beregnede SR-TE-baner der kontrolleren sporer gjeldende verdier.</div>
+<p><strong>Eksempel på SR-MPLS-etikettstabel</strong>— sende trafikk fra R1 til R5 via R3 (eksplisitt veipunkt), og unngå den direkte R1→R5-stien:</p>
+<pre>Ingress R1 pushes: [Node-SID(R3)] [Node-SID(R5)]
+  R1→R2: outer label = SID(R3), inner = SID(R5)
+  R2→R3: pops SID(R3) (PHP or explicit-null)
+  R3 sees top label = SID(R5); forwards on shortest path to R5
+  R5 pops SID(R5); delivers to local application</pre>
+<h3 id="srv6">4. SRv6: SID-er som IPv6-adresser</h3>
+<p>SRv6 (<a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>) koder SID-er som 128-biters IPv6-adresser strukturert som:</p>
+<pre>| Locator (e.g., /48) | Function (operator-defined, typically 16 bits) | Argument (remaining bits) |</pre>
+<ul>
+<li><strong>Locator</strong>: Ruterbart IPv6-prefiks tildelt noden. Transportrutere ruter mot dette prefikset normalt. Lokalisatoren er annonsert i IGP.</li>
+<li><strong>Funksjon</strong>: Identifiserer den spesifikke operasjonen som skal utføres ved SID-endepunktet. Eksempler: End (frem til neste SID), End.X (send ut spesifikk adjacency), End.DT4 (decap og IPv4-tabelloppslag – brukt for IPv4 VPN-er), End.DX2 (decap og L2 cross-connect).</li>
+<li><strong>Argument</strong>: Valgfri tilleggskontekst for funksjonen (f.eks. en flyt-ID for entropi).</li>
+</ul>
+<p>Segmentlisten føres i<strong>SRH</strong>(Segmentrutingsoverskrift,<a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>) — en IPv6-utvidelse-header med Next Header = 43 (Routing Header), Ruting Type = 4. SRH-en inneholder:</p>
+<ul>
+<li>Segment Left (SL): indekser inn i segmentlisten som peker til den aktive SID</li>
+<li>Tag: flytklassifisering hint</li>
+<li>Segmentliste[0..n]: de bestilte SID-ene (siste SID er destinasjonen)</li>
+</ul>
+<p>Ved hver SR-bevisst node, hvis IPv6-destinasjonen samsvarer med en lokal SID, utfører noden SID-funksjonen, reduserer Segment Left og kopierer Segment List [Segment Left] til IPv6 DA før videresending.</p>
+<h3 id="sr-te">5. Trafikkteknikk med SR-TE</h3>
+<p>SR-TE (<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>— SR Policy Architecture) erstatter RSVP-TE LSPer med<em>SR retningslinjer</em>, hver definert av:</p>
+<ul>
+<li><strong>Headend</strong>: Inngangsnoden som instansierer policyen</li>
+<li><strong>Farge</strong>: En 32-bits identifikator som brukes til å knytte trafikk (via BGP Color utvidet fellesskap) med policyen</li>
+<li><strong>Endepunkt</strong>: Destinasjonsnoden</li>
+<li>En eller flere<strong>kandidatveier</strong>, hver med en vektet segmentliste</li>
+</ul>
+<p>Kandidatbaner beregnes av hovedenden (ved hjelp av lokal CSPF/PCE) eller distribueres av en sentralisert SR-PCE/kontroller over PCEP (<a href="https://www.rfc-editor.org/rfc/rfc5440" target="_blank">RFC 5440</a>) eller BGP SR Policy (se<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>§8). Dette eliminerer RSVP-signaleringsplanet fullstendig, samtidig som eksplisitt banekontroll bevares.</p>
+<p><strong>On-Demand Next-Hop (ODN)</strong>er en SR-TE-funksjon der headend automatisk instansierer en SR-policy når en BGP-rute ankommer med et spesifikt fargefellesskap, uten forhåndsprovisionering – som muliggjør automatisert trafikkstyring for VPN-er og CDN-prefikser.</p>
+<h3 id="comparison">6. SR-MPLS vs SRv6 vs RSVP-TE</h3>
+<table>
+<tr><th></th><th>SR-MPLS</th><th>SRv6</th><th>RSVP-TE</th></tr>
+<tr><td>Dataplan</td><td>MPLS etikettstabel</td><td>IPv6 + SRH-utvidelsesoverskrift</td><td>MPLS etikettstabel</td></tr>
+<tr><td>Per-flyt tilstand ved transitt</td><td>Ingen</td><td>Ingen</td><td>Ja (RSVP myk tilstand)</td></tr>
+<tr><td>Signaleringsprotokoll</td><td>IGP (IS-IS/OSPF) utvidelser</td><td>IGP-utvidelser</td><td>RSVP-TE (PATH/RESV)</td></tr>
+<tr><td>HW-kompatibilitet</td><td>Enhver MPLS HW</td><td>Krever SRv6-kompatibel ASIC</td><td>Enhver MPLS HW</td></tr>
+<tr><td>Overhead per pakke</td><td>4 B per etikett</td><td>8 + 16n B (SRH med n SID-er)</td><td>0 (MPLS-etikett allerede i stabel)</td></tr>
+<tr><td>VPN-støtte</td><td>Via MPLS VPN-etiketter</td><td>End.DT4/DT6/DX2 SID-funksjoner</td><td>Via MPLS VPN-etiketter</td></tr>
+<tr><td>Rask omdirigering</td><td>TI-LFA (topologiuavhengig, ingen forhåndskonfigurasjon)</td><td>TI-LFA</td><td>RSVP-FRR (forhåndsbestemt bypass)</td></tr>
+<tr><td>Utplasseringsmodenhet</td><td>Utbredt i SP/DC</td><td>Voksende; ASIC-støtte modnes fortsatt</td><td>Moden, men avtagende</td></tr>
+</table>
+<h3 id="references">Referanser</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>— Segmentrutingsarkitektur</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>— Segmenter ruting med MPLS-dataplanet</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>— OSPF-utvidelser for segmentruting</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>— IS-IS-utvidelser for segmentruting</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8669" target="_blank">RFC 8669</a>— Segment Routing Prefix SID Extensions for BGP</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>— IPv6 Segment Routing Header (SRH)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>— Segmentruting over IPv6 (SRv6) nettverksprogrammering</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9252" target="_blank">RFC 9252</a>— BGP-overleggstjenester basert på segmentruting over IPv6 (SRv6)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a>— Segmentrutingspolitikkarkitektur</li>
+<li><a href="https://datatracker.ietf.org/wg/spring/documents/" target="_blank">IETF SPRING arbeidsgruppe</a>— Kildepakkeruting i nettverk (aktive SR-utkast)</li>
+</ul>
+</div>
+</div>
+</div>
