@@ -66,15 +66,18 @@ jobs:
           restore-keys: |
             nikola-${{ runner.os }}-${{ hashFiles('conf.py', 'requirements.txt') }}-
 
-      - name: Debug PlantUML setup
+      # PlantUML needs Java, Graphviz and the jar. The Ubuntu package installs all three
+      # (jar lands in /usr/share/plantuml/). conf.py reads PLANTUML_JAR from the environment.
+      - name: Install PlantUML
         run: |
-          grep -n "PLANTUML" conf.py || echo "no PLANTUML line in conf.py"
-          echo "PLANTUML_JAR=${PLANTUML_JAR:-<unset>}"
-          ls -l "${PLANTUML_JAR:-/nonexistent}" || true
-          java -version || true
-          dot -V || true
-          git log -1 --oneline
-          
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends plantuml graphviz
+          echo "PLANTUML_JAR=/usr/share/plantuml/plantuml.jar" >> "$GITHUB_ENV"
+          # Fail here, with a clear message, if the jar isn't where we expect
+          ls -l /usr/share/plantuml/plantuml.jar
+          java -version
+          dot -V
+
       - name: Build site
         run: nikola build
 
