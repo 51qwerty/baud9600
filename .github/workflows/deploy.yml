@@ -66,6 +66,15 @@ jobs:
           restore-keys: |
             nikola-${{ runner.os }}-${{ hashFiles('conf.py', 'requirements.txt') }}-
 
+      - name: Debug PlantUML setup
+        run: |
+          grep -n "PLANTUML" conf.py || echo "no PLANTUML line in conf.py"
+          echo "PLANTUML_JAR=${PLANTUML_JAR:-<unset>}"
+          ls -l "${PLANTUML_JAR:-/nonexistent}" || true
+          java -version || true
+          dot -V || true
+          git log -1 --oneline
+          
       - name: Build site
         run: nikola build
 
