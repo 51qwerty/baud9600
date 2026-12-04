@@ -68,14 +68,18 @@ jobs:
 
       # PlantUML needs Java, Graphviz and the jar. The Ubuntu package installs all three
       # (jar lands in /usr/share/plantuml/). conf.py reads PLANTUML_JAR from the environment.
+      # Ubuntu's apt plantuml is 1.2020.x, too old for your diagrams. Use the upstream jar.
       - name: Install PlantUML
+        env:
+          # Latest stable release. See "Pin the version" below for reproducible builds.
+          PLANTUML_URL: https://github.com/plantuml/plantuml/releases/latest/download/plantuml.jar
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends plantuml graphviz
-          echo "PLANTUML_JAR=/usr/share/plantuml/plantuml.jar" >> "$GITHUB_ENV"
-          # Fail here, with a clear message, if the jar isn't where we expect
-          ls -l /usr/share/plantuml/plantuml.jar
-          java -version
+          sudo apt-get install -y --no-install-recommends graphviz
+          mkdir -p "$RUNNER_TEMP/plantuml"
+          curl -fsSL -o "$RUNNER_TEMP/plantuml/plantuml.jar" "$PLANTUML_URL"
+          echo "PLANTUML_JAR=$RUNNER_TEMP/plantuml/plantuml.jar" >> "$GITHUB_ENV"
+          java -jar "$RUNNER_TEMP/plantuml/plantuml.jar" -version
           dot -V
 
       - name: Build site
