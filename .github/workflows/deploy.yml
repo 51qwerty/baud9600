@@ -24,8 +24,25 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      # Manual checkout: actions/checkout runs `git init` as SHA-1, which can't fetch
+      # a SHA-256 commit ID. Initialize the repo as sha256 so the fetch matches.
+      - name: Checkout (SHA-256 repository)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          git config --local http.https://github.com/.extraheader \
+            "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          # Try the exact commit first; fall back to the triggering ref (branch / PR merge ref)
+          git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA" \
+            || git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          git checkout --force FETCH_HEAD
+          echo "object format: $(git rev-parse --show-object-format)"
+          echo "HEAD: $(git rev-parse HEAD)"
+          # Don't leave the token in .git/config for later steps
+          git config --local --unset-all http.https://github.com/.extraheader
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -39,8 +56,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # Nikola uses doit's .doit.db plus cache/ for incremental builds.
-      # Output is always rebuilt/verified; doit re-creates any missing targets.
       - name: Restore Nikola cache
         uses: actions/cache@v4
         with:
@@ -54,8 +69,7 @@ jobs:
       - name: Build site
         run: nikola build
 
-      # Search index. Keep only if the site's search uses Pagefind (it's pinned in
-      # requirements.txt). If conf.py/auto_build.py already runs it, this is a harmless re-run.
+      # Keep only if the site's search uses Pagefind (pinned in requirements.txt).
       - name: Build Pagefind index
         run: python -m pagefind --site output
 
@@ -64,8 +78,7 @@ jobs:
           echo "${CUSTOM_DOMAIN}" > output/CNAME
           [ -f output/ads.txt ] || { [ -f ads.txt ] && cp ads.txt output/ads.txt || true; }
 
-      # Link check. Non-blocking at first (41 languages can surface pre-existing issues).
-      # Remove continue-on-error once it passes cleanly.
+      # Non-blocking at first; remove continue-on-error once it passes cleanly.
       - name: Check local links
         run: nikola check -l
         continue-on-error: true
