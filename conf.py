@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-
+import os
 import time
 
 # !! This is the configuration of Nikola. !! #
@@ -1426,7 +1426,8 @@ MARKDOWN_EXTENSIONS = ['markdown.extensions.fenced_code', 'markdown.extensions.c
 # MARKDOWN_EXTENSION_CONFIGS = {DEFAULT_LANG: {}}
 
 # PlantUML configuration for diagram rendering
-PLANTUML_EXEC = ['java', '-jar', '/home/josh/tools/plantuml.jar']
+# CI sets PLANTUML_JAR; local builds fall back to the original path.
+PLANTUML_EXEC = ['java', '-jar', os.environ.get('PLANTUML_JAR', '/home/josh/tools/plantuml.jar')]
 
 # Extra options to pass to the pandoc command, empty by default.
 # It can be a list of strings or a dict (keys are file extensions).
