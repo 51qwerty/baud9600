@@ -71,13 +71,14 @@ jobs:
       # Ubuntu's apt plantuml is 1.2020.x, too old for your diagrams. Use the upstream jar.
       - name: Install PlantUML
         env:
-          # Latest stable release. See "Pin the version" below for reproducible builds.
-          PLANTUML_URL: https://github.com/plantuml/plantuml/releases/latest/download/plantuml.jar
+          # Pinned to match the local dev jar (java -jar plantuml.jar -version)
+          PLANTUML_VERSION: "1.2024.8"
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends graphviz
           mkdir -p "$RUNNER_TEMP/plantuml"
-          curl -fsSL -o "$RUNNER_TEMP/plantuml/plantuml.jar" "$PLANTUML_URL"
+          curl -fsSL -o "$RUNNER_TEMP/plantuml/plantuml.jar" \
+            "https://github.com/plantuml/plantuml/releases/download/v${PLANTUML_VERSION}/plantuml-${PLANTUML_VERSION}.jar"
           echo "PLANTUML_JAR=$RUNNER_TEMP/plantuml/plantuml.jar" >> "$GITHUB_ENV"
           java -jar "$RUNNER_TEMP/plantuml/plantuml.jar" -version
           dot -V
