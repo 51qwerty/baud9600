@@ -328,10 +328,26 @@
 <h2>OSPF LSA andmebaasianalüsaator</h2>
 <p>Aseta  väljund piirkonna topoloogia visualiseerimiseks, vananenud LSAde tuvastamiseks ja OSPF-võrgu analüüsimiseks.</p>
 <div class="input-group">
-<div class="input-field"><label for="vendor-select">Müüja</label></div>
+<div class="input-field"><label for="vendor-select">Müüja</label><select class="vendor-select" id="vendor-select">
+<option value="auto">Auto-detect</option>
+<option value="cisco-ios">Cisco IOS / NX-OS</option>
+<option value="juniper">Juniper JunOS</option>
+<option value="aruba-aos-cx">Aruba AOS-CX</option>
+<option value="sonic">Broadcom SONiC (FRR)</option>
+<option value="extreme-exos">Extreme ExtremeXOS</option>
+</select></div>
 </div>
-<div class="input-field" style="margin-top:12px;"><label for="cli-textarea">CLI väljund</label></div>
-<div class="button-group"><button class="submit-btn" onclick="analyzeOSPF()" type="button">Analüüsi</button></div>
+<div class="input-field" style="margin-top:12px;"><label for="cli-textarea">CLI väljund</label><textarea class="cli-textarea" id="cli-textarea" placeholder="Paste show ip ospf database output here...
+
+Example: Cisco IOS
+  show ip ospf database
+
+Juniper:
+  show ospf database
+
+SONiC (vtysh):
+  show ip ospf database" rows="10"></textarea></div>
+<div class="button-group"><button class="submit-btn" onclick="analyzeOSPF()" type="button">Analüüsi</button><button class="submit-btn" onclick="loadExample()" style="background:#607d8b;" type="button">Load Example</button></div>
 <div class="help-text"><strong>Käsud:</strong><code style="background:rgba(255,255,255,0.15);padding:1px 5px;border-radius:3px;">show ip ospf database</code><code style="background:rgba(255,255,255,0.15);padding:1px 5px;border-radius:3px;">show ospf database</code><code style="background:rgba(255,255,255,0.15);padding:1px 5px;border-radius:3px;">show ip ospf database</code><code style="background:rgba(255,255,255,0.15);padding:1px 5px;border-radius:3px;">show ip ospf database</code>Mittekohustuslik: lisa , või  filtreerimiseks LSA tüübi järgi.
 SONiC/FRR väljund on identne Cisco IOS-vorminguga.
  </div>
@@ -341,16 +357,26 @@ SONiC/FRR väljund on identne Cisco IOS-vorminguga.
 <!-- Section 1: LSA Type Breakdown -->
 <div class="result-section">
 <div class="section-header">LSA tüübi jaotus
- </div>
+ <span style="float:right;font-size:13px;font-weight:normal;opacity:0.9;">
+                    Router ID: <strong id="router-id-display">—</strong>
+                     | 
+                    Process: <strong id="process-id-display">—</strong>
+                     | 
+                    Total: <strong id="total-lsa-count">0</strong> LSAs
+                     | 
+                    Areas: <strong id="area-count">0</strong>
+</span></div>
 <div class="section-content">
 <div id="lsa-breakdown"></div>
-<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><span id="stale-badge" style="display:none;background:#f39c12;color:white;padding:4px 12px;border-radius:12px;font-size:13px;font-weight:bold;">⚠ Stale LSAd: <span id="stale-count">0</span></span><span style="background:#3498db;color:white;padding:4px 12px;border-radius:12px;font-size:13px;font-weight:bold;">Välised LSAd: <span id="ext-count">0</span></span></div>
+<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><span id="stale-badge" style="display:none;background:#f39c12;color:white;padding:4px 12px;border-radius:12px;font-size:13px;font-weight:bold;">⚠ Stale LSAd: <span id="stale-count">0</span></span><span id="maxage-badge" style="display:none;background:#e74c3c;color:white;padding:4px 12px;border-radius:12px;font-size:13px;font-weight:bold;">
+                        ✗ MaxAge LSAs: <span id="maxage-count">0</span>
+</span><span style="background:#3498db;color:white;padding:4px 12px;border-radius:12px;font-size:13px;font-weight:bold;">Välised LSAd: <span id="ext-count">0</span></span></div>
 </div>
 </div>
 <!-- Section 2: Area Topology Diagram -->
 <div class="result-section">
 <div class="section-header">Piirkonna topoloogia
- </div>
+ <span id="graph-badge" style="font-size:12px;font-weight:normal;opacity:0.85;margin-left:10px;"></span></div>
 <div class="section-content" style="padding:15px;">
 <div id="ospf-graph" style="width:100%;height:420px;border:1px solid #e0e0e0;border-radius:4px;background:#fafafa;"></div>
 <div style="margin-top:12px;display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:#555;align-items:center;"><span><span class="legend-dot" style="background:#2ecc71;"></span>Piirkond 0 (tagaluu)</span><span><span class="legend-dot" style="background:#ecf0f1;border:1px solid #bdc3c7;"></span>Ruuter</span><span><span class="legend-dot" style="background:#e74c3c;"></span>ASBR</span></div>
@@ -359,7 +385,7 @@ SONiC/FRR väljund on identne Cisco IOS-vorminguga.
 <!-- Section 3: Anomaly Findings -->
 <div class="result-section">
 <div class="section-header">Anomaalialeiud
- </div>
+ <span id="anomaly-header-badge" style="font-size:12px;font-weight:normal;opacity:0.85;margin-left:10px;"></span></div>
 <div class="section-content">
 <div id="anomaly-list"></div>
 </div>
@@ -369,7 +395,7 @@ SONiC/FRR väljund on identne Cisco IOS-vorminguga.
 <div class="section-header">LSA andmebaas</div>
 <div class="section-content">
 <!-- Filter bar -->
-<div class="filter-bar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;background:white;border-radius:4px;border:1px solid #e0e0e0;"><label style="font-weight:bold;font-size:13px;color:#555;">Piirkond:</label><label style="font-weight:bold;font-size:13px;color:#555;margin-left:10px;">Tüübid:</label><label style="font-size:12px;color:#555;"><input checked="" onchange="toggleTypeFilter(2,this.checked)" type="checkbox"/> T2-Net</label><label style="font-size:12px;color:#555;"><input checked="" onchange="toggleTypeFilter(4,this.checked)" type="checkbox"/> T4-ASBR</label><label style="font-size:12px;color:#555;"><input checked="" onchange="toggleTypeFilter(7,this.checked)" type="checkbox"/> T7-NSSA</label></div>
+<div class="filter-bar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;background:white;border-radius:4px;border:1px solid #e0e0e0;"><label for="area-filter" style="font-weight:bold;font-size:13px;color:#555;">Piirkond:</label><select id="area-filter" onchange="currentAreaFilter=this.value;if(currentDB)renderLSATable(currentDB);" style="padding:6px 10px;border:1px solid #ddd;border-radius:4px;font-size:13px;"></select><label style="font-weight:bold;font-size:13px;color:#555;margin-left:10px;">Tüübid:</label><label style="font-size:12px;color:#555;"><input checked="" onchange="toggleTypeFilter(2,this.checked)" type="checkbox"/> T2-Net</label><label style="font-size:12px;color:#555;"><input checked="" onchange="toggleTypeFilter(4,this.checked)" type="checkbox"/> T4-ASBR</label><label style="font-size:12px;color:#555;"><input checked="" onchange="toggleTypeFilter(7,this.checked)" type="checkbox"/> T7-NSSA</label><label style="font-size:12px;color:#555;"><input checked="" onchange="toggleTypeFilter(4,this.checked)" type="checkbox"/> T4-ASBR</label><label style="font-size:12px;color:#555;"><input checked="" onchange="toggleTypeFilter(5,this.checked)" type="checkbox"/> T5-Ext</label><label style="font-size:12px;color:#555;"><input checked="" onchange="toggleTypeFilter(7,this.checked)" type="checkbox"/> T7-NSSA</label></div>
 <div style="overflow-x:auto;">
 <table style="width:100%;border-collapse:collapse;font-size:13px;">
 <thead>
@@ -396,6 +422,7 @@ SONiC/FRR väljund on identne Cisco IOS-vorminguga.
 </div>
 </div><!-- end results-area -->
 </div><!-- end calc-container -->
+<script src="/assets/js/auto-calc.js"></script>
 <script>
 'use strict';
 
@@ -1336,12 +1363,12 @@ function analyzeOSPF() {
     const raw    = document.getElementById('cli-textarea').value.trim();
 
     if (!raw) {
-        alert('Please paste OSPF database output first.');
+        AutoCalc.notice('Please paste OSPF database output first.');
         return;
     }
 
     if (vendor === 'extreme-exos') {
-        alert(
+        AutoCalc.notice(
             'Extreme ExtremeXOS OSPF parser is not yet available.\n\n' +
             'The CLI output format could not be verified with sufficient confidence to ensure ' +
             'correct parsing. Please use Auto-detect or select a different vendor, ' +
@@ -1454,4 +1481,7 @@ document.addEventListener('keydown', function (e) {
         analyzeOSPF();
     }
 });
+
+// Analyze as soon as output is pasted
+AutoCalc.onPaste('#cli-textarea', analyzeOSPF);
 </script>

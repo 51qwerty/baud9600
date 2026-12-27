@@ -72,15 +72,15 @@ code { background: rgba(0,0,0,0.2); padding: 1px 5px; border-radius: 3px; font-s
 <h2>MPLS Label Visualizer</h2>
 <p>паста  или отследить выход, чтобы визуализировать стек этикетки на каждом прыжке.</p>
 <div class="input-grid">
-<div class="input-group" style="grid-column:1/-1"><label>CLI Output</label></div>
+<div class="input-group" style="grid-column:1/-1"><label for="cliInput">CLI Output</label><textarea id="cliInput" placeholder="Paste Cisco/Juniper MPLS output here…" rows="6"></textarea></div>
 </div>
-<div class="button-container"><button class="calc-button" onclick="parseCli()">Производитель Parse CLI</button></div>
+<div class="button-container"><button class="calc-button" onclick="parseCli()">Производитель Parse CLI</button><button class="calc-button secondary" onclick="addHop()">+ Add Hop</button></div>
 </div>
 <div class="result-section">
 <div class="section-header">Ручной хоп-строитель</div>
 <div class="section-content">
 <div id="hopList"></div>
-<div class="button-container"><button class="calc-button" onclick="renderDiagram()">визуализировать</button></div>
+<div class="button-container"><button class="calc-button" onclick="renderDiagram()">визуализировать</button><button class="calc-button secondary" onclick="clearHops()">Clear</button></div>
 </div>
 </div>
 <div class="result-section" id="diagramSection" style="display:none">
@@ -105,6 +105,7 @@ code { background: rgba(0,0,0,0.2); padding: 1px 5px; border-radius: 3px; font-s
 </div>
 </div>
 </div>
+<script src="/assets/js/auto-calc.js"></script>
 <script>
 let hops = [
     { node: 'Ingress LER', op: 'PUSH', inLabel: '', outLabel: '100' },
@@ -168,7 +169,7 @@ function parseCli() {
         renderHopList();
         renderDiagram();
     } else {
-        alert('No forwarding entries found. Check the pasted format.');
+        AutoCalc.notice('No forwarding entries found. Check the pasted format.');
     }
 }
 
@@ -223,4 +224,7 @@ function renderDiagram() {
 
 // Initialize
 renderHopList();
+
+// Analyze as soon as output is pasted
+AutoCalc.onPaste('#cliInput', parseCli);
 </script>

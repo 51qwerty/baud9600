@@ -72,7 +72,7 @@ code { background: rgba(0,0,0,0.2); padding: 1px 5px; border-radius: 3px; font-s
 <p>Yapıştır<code style="background:rgba(0,0,0,0.2);padding:1px 5px;border-radius:3px">show mpls forwarding-table</code>veya her atlamada etiket yığınını görselleştirmek için çıktıyı izleyin.</p>
 <div class="input-grid">
 <div class="input-group" style="grid-column:1/-1">
-<label>CLI Çıkışı</label>
+<label for="cliInput">CLI Çıkışı</label>
 <textarea id="cliInput" placeholder="Paste Cisco/Juniper MPLS output here…" rows="6"></textarea>
 </div>
 </div>
@@ -113,6 +113,7 @@ code { background: rgba(0,0,0,0.2); padding: 1px 5px; border-radius: 3px; font-s
 </div>
 </div>
 </div>
+<script src="/assets/js/auto-calc.js"></script>
 <script>
 let hops = [
     { node: 'Ingress LER', op: 'PUSH', inLabel: '', outLabel: '100' },
@@ -176,7 +177,7 @@ function parseCli() {
         renderHopList();
         renderDiagram();
     } else {
-        alert('No forwarding entries found. Check the pasted format.');
+        AutoCalc.notice('No forwarding entries found. Check the pasted format.');
     }
 }
 
@@ -231,4 +232,7 @@ function renderDiagram() {
 
 // Initialize
 renderHopList();
+
+// Analyze as soon as output is pasted
+AutoCalc.onPaste('#cliInput', parseCli);
 </script>

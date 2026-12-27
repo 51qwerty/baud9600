@@ -819,13 +819,20 @@
 </style>
 <div class="calc-container">
 <div class="calc-header">
-<h2>📦 Αναλυτής MTU Path Discovery & Fragmentation</h2>
+<h2>📦 Αναλυτής MTU Path Discovery &amp; Fragmentation</h2>
 <p>Υπολογίστε αποτελεσματικά MTU μετά την εγκλωβισμό γενικά, οπτικοποίηση κατακερματισμού, και αντιμετώπιση προβλημάτων PMTUD ζητήματα</p>
-<div class="preset-section"><label class="preset-label">Γρήγορη Σενάρια (προεπιλογές ενός κλικ):</label></div>
+<div class="preset-section"><label class="preset-label">Γρήγορη Σενάρια (προεπιλογές ενός κλικ):</label><div aria-label="MTU preset scenarios" class="preset-buttons" role="group">
+<button aria-label="Load Internet preset: 1500 MTU standard Ethernet" class="preset-btn" onclick="loadPreset('internet')">🌐 Internet (1500)</button>
+<button aria-label="Load PPPoE DSL preset: 1492 MTU for DSL connections" class="preset-btn" onclick="loadPreset('pppoe')">📞 PPPoE DSL (1492)</button>
+<button aria-label="Load Azure preset: 1400 MTU for Azure cloud" class="preset-btn" onclick="loadPreset('azure')">☁️ Azure (1400)</button>
+<button aria-label="Load AWS preset: 9001 MTU jumbo frames for AWS VPC" class="preset-btn" onclick="loadPreset('aws')">☁️ AWS Jumbo (9001)</button>
+<button aria-label="Load Google Cloud preset: 1460 MTU for GCP" class="preset-btn" onclick="loadPreset('gcp')">☁️ GCP (1460)</button>
+<button aria-label="Load MPLS VPN preset: 1448 MTU for MPLS networks" class="preset-btn" onclick="loadPreset('mpls')">🔀 MPLS VPN (1448)</button>
+</div></div>
 <div class="input-group" style="max-width: 400px;"><label for="baseMtu">Βάση MTU (bytes):
- <span class="tooltip-trigger" data-tooltip="Maximum Transmission Unit - largest frame size before encapsulation. Standard Ethernet is 1500 bytes.">♪;</span></label></div>
+ <span class="tooltip-trigger" data-tooltip="Maximum Transmission Unit - largest frame size before encapsulation. Standard Ethernet is 1500 bytes.">♪;</span></label><input id="baseMtu" max="9216" min="576" oninput="updateStackMTU()" type="number" value="1500"/></div>
 <!-- Preset Badge (shown when preset is active) -->
-<div class="preset-badge" id="presetBadge" style="display: none;"><div><strong>📌 Με βάση:</strong> <span id="presetName">Αζούρ</span></div></div>
+<div class="preset-badge" id="presetBadge" style="display: none;"><div><strong>📌 Με βάση:</strong> <span id="presetName">Αζούρ</span></div><button class="btn btn-small btn-secondary" onclick="resetToPreset()">Reset to Preset</button></div>
 <!-- Encapsulation Stack Builder -->
 <div class="stack-builder">
 <h4>🏗️ Στοίβα εγκλωβισμού </h4>
@@ -840,17 +847,34 @@
 <div style="font-size: 14px; opacity: 0.9;">bytes διαθέσιμα για δεδομένα</div>
 </div>
 <!-- Add Layer Section -->
-<div class="add-layer-section"><label style="display: block; margin-bottom: 10px; font-weight: 600;">Προσθήκη στρώματος ενσωμάτωσης:</label></div>
+<div class="add-layer-section"><label style="display: block; margin-bottom: 10px; font-weight: 600;">Προσθήκη στρώματος ενσωμάτωσης:</label><div style="display: flex; gap: 10px; flex-wrap: wrap;">
+<select id="encapType" style="flex: 1; min-width: 200px; padding: 10px; border: 2px solid #ced4da; border-radius: 6px;">
+<option value="">Select encapsulation...</option>
+<option value="vlan">802.1Q VLAN (+4 bytes)</option>
+<option value="qinq">QinQ Double Tag (+8 bytes)</option>
+<option value="mpls1">MPLS Label (+4 bytes)</option>
+<option value="mpls2">MPLS 2 Labels (+8 bytes)</option>
+<option value="mpls3">MPLS 3 Labels (+12 bytes)</option>
+<option value="gre">GRE (+24 bytes)</option>
+<option value="ipsec">IPsec ESP (+60 bytes avg)</option>
+<option value="vxlan">VXLAN (+50 bytes)</option>
+<option value="l2tp">L2TPv3 (+12 bytes)</option>
+<option value="pppoe">PPPoE (+8 bytes)</option>
+<option value="geneve">GENEVE (+8 bytes base)</option>
+<option value="nvgre">NVGRE (+42 bytes)</option>
+</select>
+<button class="btn btn-primary" id="addEncap" onclick="addStackLayer()">+ Add Layer</button>
+</div></div>
 </div>
 <div class="encap-stack" id="encapStack"></div>
 </div>
 <!-- Session Controls -->
-<div class="session-controls" id="sessionControls"><span class="session-status" id="sessionStatus">Μη αποθηκευμένο</span></div>
+<div class="session-controls" id="sessionControls"><span class="session-status" id="sessionStatus">Μη αποθηκευμένο</span><button class="btn btn-small btn-secondary" onclick="clearSession()">Clear Saved Data</button></div>
 <!-- Restore Banner -->
-<div class="alert alert-info" id="restoreBanner" style="display: none;"><strong>Η προηγούμενη συνεδρία βρέθηκε!</strong><button class="btn btn-small btn-secondary" onclick="dismissRestore()">Εκκίνηση νωπού</button></div>
+<div class="alert alert-info" id="restoreBanner" style="display: none;"><strong>Η προηγούμενη συνεδρία βρέθηκε!</strong><button class="btn btn-small btn-primary" onclick="restoreSession()" style="margin: 0 10px;">Restore</button><button class="btn btn-small btn-secondary" onclick="dismissRestore()">Εκκίνηση νωπού</button></div>
 <!-- How to Use Panel -->
 <div class="how-to-use">
-<div class="how-to-use-header"><span>📖 Πώς να χρησιμοποιήσετε αυτό το εργαλείο</span></div>
+<div class="how-to-use-header"><span>📖 Πώς να χρησιμοποιήσετε αυτό το εργαλείο</span><span class="toggle-icon">▼</span></div>
 <div class="how-to-use-content">
 <ul>
 <li><strong>Γρήγορη εκκίνηση:</strong></li>
@@ -884,12 +908,12 @@
 </div>
 <div class="hidden" id="mtuWarning"></div>
 <div style="margin-top: 20px;">
-<div class="data-row"><span class="data-label">Βάση MTU:</span></div>
-<div class="data-row"><span class="data-label">Υπερκέφαλος εγκιβωτισμού:</span></div>
-<div class="data-row"><span class="data-label">Αποτελεσματική MTU:</span></div>
+<div class="data-row"><span class="data-label">Βάση MTU:</span><span class="data-value" id="displayBaseMtu">1500 bytes</span></div>
+<div class="data-row"><span class="data-label">Υπερκέφαλος εγκιβωτισμού:</span><span class="data-value" id="displayOverhead">0 bytes</span></div>
+<div class="data-row"><span class="data-label">Αποτελεσματική MTU:</span><span class="data-value" id="displayEffective">1500 bytes</span></div>
 <div class="data-row"><span class="data-label">Κεφαλίδες IP + TCP:</span></div>
-<div class="data-row"><span class="data-label">Μέγιστο TCP Φορτίο:</span></div>
-<div class="data-row"><span class="data-label">Απόδοση:</span></div>
+<div class="data-row"><span class="data-label">Μέγιστο TCP Φορτίο:</span><span class="data-value" id="displayPayload">1460 bytes</span></div>
+<div class="data-row"><span class="data-label">Απόδοση:</span><span class="data-value" id="displayEfficiency">97.3%</span></div>
 </div>
 </div>
 <!-- Fragmentation Visualization -->
@@ -903,7 +927,7 @@
 <div class="section" id="bandwidthWasteSection"><h3>💸 Υπολογιστής αποβλήτων ζώνης</h3><div class="input-grid"><div class="input-group"><label for="packetsPerSec">Πακέτα ανά δευτερόλεπτο:
  <span class="tooltip-trigger" data-tooltip="Expected packet rate. For example, a 1Gbps link at 1500-byte MTU can handle ~82,000 pps.">♪;</span></label><input id="packetsPerSec" max="1000000" min="1" type="number" value="10000"/></div><div class="input-group"><label for="avgPacketSize">Μέσο μέγεθος συσκευασίας (bytes):
  <span class="tooltip-trigger" data-tooltip="Average size of packets on your network. Web traffic is often 1200-1500 bytes.">♪;</span></label><input id="avgPacketSize" max="9000" min="64" type="number" value="1400"/></div><div class="input-group"><label for="linkSpeed">Ταχύτητα σύνδεσης (Mbps):
- <span class="tooltip-trigger" data-tooltip="Your network link capacity (e.g., 1000 for 1 Gigabit).">♪;</span></label><input id="linkSpeed" max="100000" min="1" type="number" value="1000"/></div></div><div aria-atomic="true" aria-live="polite" class="hidden" id="bandwidthWasteResults" style="margin-top: 20px;"><div aria-label="Bandwidth waste analysis results" class="result-grid" role="region"><div class="result-card warning"><div class="result-label">⚠ Χαμένο Εύρος ζώνης <span class="status-text">(Προσοχή)</span></div><div class="result-value" id="wastedMbps">0</div><div class="result-detail">Mbps που χάνονται από τον κατακερματισμό γενικά</div></div><div class="result-card error"><div class="result-label">✗ Ποσοστό υπερέντασης <span class="status-text">(Κριτική)</span></div><div class="result-value" id="wastedPercent">0%</div><div class="result-detail">συνολική σπατάλη εύρους ζώνης</div></div><div class="result-card warning"><div class="result-label">⚠ Επιπλέον θραύσματα <span class="status-text">(Προσοχή)</span></div><div class="result-value" id="extraFragments">0</div><div class="result-detail">πρόσθετα πακέτα ανά δευτερόλεπτο</div></div></div><div class="data-row"><span class="data-label">Τμήματα ανά αρχικό πακέτο:</span><span class="data-value" id="fragmentsPerPacket">1</span></div><div class="data-row"><span class="data-label">Προεξοχή ανά πακέτο:</span><span class="data-value" id="overheadPerPacket">0 ψηφιολέξεις</span></div><div class="data-row"><span class="data-label">Συνολικό ύψος ανά δευτερόλεπτο:</span><span class="data-value" id="totalOverheadPerSec">0 ψηφιολέξεις</span></div><div class="data-row"><span class="data-label">Συνιστώμενη δράση:</span><span class="data-value" id="recommendation">Αύξηση MTU ή ενεργοποίηση PMTUD</span></div></div></div>
+ <span class="tooltip-trigger" data-tooltip="Your network link capacity (e.g., 1000 for 1 Gigabit).">♪;</span></label><input id="linkSpeed" max="100000" min="1" type="number" value="1000"/></div></div><button class="btn btn-primary" onclick="calculateBandwidthWaste()">Calculate Impact</button><div aria-atomic="true" aria-live="polite" class="hidden" id="bandwidthWasteResults" style="margin-top: 20px;"><div aria-label="Bandwidth waste analysis results" class="result-grid" role="region"><div class="result-card warning"><div class="result-label">⚠ Χαμένο Εύρος ζώνης <span class="status-text">(Προσοχή)</span></div><div class="result-value" id="wastedMbps">0</div><div class="result-detail">Mbps που χάνονται από τον κατακερματισμό γενικά</div></div><div class="result-card error"><div class="result-label">✗ Ποσοστό υπερέντασης <span class="status-text">(Κριτική)</span></div><div class="result-value" id="wastedPercent">0%</div><div class="result-detail">συνολική σπατάλη εύρους ζώνης</div></div><div class="result-card warning"><div class="result-label">⚠ Επιπλέον θραύσματα <span class="status-text">(Προσοχή)</span></div><div class="result-value" id="extraFragments">0</div><div class="result-detail">πρόσθετα πακέτα ανά δευτερόλεπτο</div></div></div><div class="data-row"><span class="data-label">Τμήματα ανά αρχικό πακέτο:</span><span class="data-value" id="fragmentsPerPacket">1</span></div><div class="data-row"><span class="data-label">Προεξοχή ανά πακέτο:</span><span class="data-value" id="overheadPerPacket">0 ψηφιολέξεις</span></div><div class="data-row"><span class="data-label">Συνολικό ύψος ανά δευτερόλεπτο:</span><span class="data-value" id="totalOverheadPerSec">0 ψηφιολέξεις</span></div><div class="data-row"><span class="data-label">Συνιστώμενη δράση:</span><span class="data-value" id="recommendation">Αύξηση MTU ή ενεργοποίηση PMTUD</span></div></div></div>
 <!-- PMTUD Interactive Troubleshooter -->
 <div class="section">
 <h3>🔍 Διαδραστική ανίχνευση προβλημάτων MTU διαδρομής (PMTUD)</h3>
@@ -920,15 +944,15 @@
 <div class="flow-node-title">❓ Μπορείτε να πινγκάρετε με μικρά πακέτα (64 bytes);</div>
 <div class="flow-node-content">Δοκιμή:  (Linux) ή  (Windows)
  </div>
-<div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(2.1)">✅ Ναι</button></div>
+<div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(2.1)">✅ Ναι</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(2.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow2">↓</div>
-<div class="flow-node problem hidden" id="step2.2"><div class="flow-node-title">🔴 Στρώμα 1/2 πρόβλημα - Δεν MTU που σχετίζονται</div><div class="solution-box"><h4>Βήματα αντιμετώπισης προβλημάτων:</h4><ul><li>Ελέγξτε τις φυσικές συνδέσεις και την ακεραιότητα των καλωδίων</li><li>Επαλήθευση κατάστασης διασύνδεσης: <code>show interface</code></li><li>Έλεγχος για λάθη/απόρριψη σε διεπαφές</li><li>Επαλήθευση πινάκων δρομολόγησης και ARP</li><li>Έλεγχος κανόνων τείχους προστασίας και ACL</li></ul></div></div>
+<div class="flow-node problem hidden" id="step2.2"><div class="flow-node-title">🔴 Στρώμα 1/2 πρόβλημα - Δεν MTU που σχετίζονται</div><div class="solution-box"><h4>Βήματα αντιμετώπισης προβλημάτων:</h4><ul><li>Ελέγξτε τις φυσικές συνδέσεις και την ακεραιότητα των καλωδίων</li><li>Επαλήθευση κατάστασης διασύνδεσης: <code>show interface</code></li><li>Έλεγχος για λάθη/απόρριψη σε διεπαφές</li><li>Επαλήθευση πινάκων δρομολόγησης και ARP</li><li>Έλεγχος κανόνων τείχους προστασίας και ACL</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
 <div class="flow-node decision hidden" id="step2.1">
 <div class="flow-node-title">❓ Μπορείτε να πινγκάρετε με μεγάλα πακέτα (1472 bytes);</div>
 <div class="flow-node-content">Δοκιμή:  (Linux) ή  (Windows)
  <small>Σημείωση: 1472 δεδομένα + 20 IP + 8 ICMP = 1500 byte package</small></div>
-<div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(3.1)">✅ Ναι</button></div>
+<div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(3.1)">✅ Ναι</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(3.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow3">↓</div>
 <div class="flow-node success hidden" id="step3.1"><div class="flow-node-title">✅ Δεν εντοπίστηκαν θέματα MTU</div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Επανεκκίνηση</button></div>
@@ -936,7 +960,7 @@
 <div class="flow-node-title">❓ Μπορείτε να πινγκάρετε με DF (Μην τεμαχίζετε) bit set;</div>
 <div class="flow-node-content">Δοκιμή:  (Linux) ή  (Windows)
  </div>
-<div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(4.1)">✅ Ναι</button></div>
+<div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(4.1)">✅ Ναι</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(4.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow4">↓</div>
 <div class="flow-node problem hidden" id="step4.2"><div class="flow-node-title">🔴 Ανιχνεύθηκε Μαύρη Τρύπα του PMTUD!</div><div class="solution-box"><h4>Λύσεις:</h4><strong>1. Σφιγκτήρας TCP MSS (Προτείνεται):</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Σίσκο IOS/IOS-XE
@@ -950,8 +974,8 @@ iptables -t mangle -A FORWARD -p tcp -- tcp-flags SYN, RST SYN \\\
 # iptables
 iptables - A INPUT -p icmp -- icmp- type-needed -j ACEPT</pre><strong>3. Μειώστε τη διεπαφή MTU:</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Σίσκο!
 διεπαφή GigabitEthernet0/0
-ιπ mtu <span id="reducedMtu" style="color: #ce9178;">1400</span></pre></div></div>
-<div class="flow-node success hidden" id="step4.1"><div class="flow-node-title">✅ Το PMTUD λειτουργεί ορθά</div><div class="solution-box"><h4>Προτεινόμενες ενέργειες:</h4><ul><li>Χρήση σύσφιξης TCP MSS για βέλτιστη απόδοση</li><li>Εξετάστε τη μείωση της MTU στις διεπαφές, εάν χρειάζεται</li><li>Παρακολούθηση απώλειας και αναμετάδοσης πακέτων</li><li>Καταγράψτε τις ρυθμίσεις MTU για μελλοντική αναφορά</li></ul></div></div>
+ιπ mtu <span id="reducedMtu" style="color: #ce9178;">1400</span></pre></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
+<div class="flow-node success hidden" id="step4.1"><div class="flow-node-title">✅ Το PMTUD λειτουργεί ορθά</div><div class="solution-box"><h4>Προτεινόμενες ενέργειες:</h4><ul><li>Χρήση σύσφιξης TCP MSS για βέλτιστη απόδοση</li><li>Εξετάστε τη μείωση της MTU στις διεπαφές, εάν χρειάζεται</li><li>Παρακολούθηση απώλειας και αναμετάδοσης πακέτων</li><li>Καταγράψτε τις ρυθμίσεις MTU για μελλοντική αναφορά</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
 </div>
 </div>
 <!-- Configuration Examples -->
@@ -984,11 +1008,11 @@ iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss
 <h3>🚀 Ανάλυση πλαισίου Jumbo</h3>
 <div class="alert alert-info"><strong>i️ Πλαίσια Jumbo:</strong></div>
 <div style="margin-top: 20px;">
-<div class="data-row"><span class="data-label">Τυπική απόδοση πλαισίου:</span></div>
+<div class="data-row"><span class="data-label">Τυπική απόδοση πλαισίου:</span><span class="data-value" id="stdEfficiency">97.3% (1460/1500)</span></div>
 <div class="data-row"><span class="data-label">Πλαίσιο Jumbo (9000 MTU):</span></div>
-<div class="data-row"><span class="data-label">Πλαίσια ανά GB (τρέχων):</span></div>
+<div class="data-row"><span class="data-label">Πλαίσια ανά GB (τρέχων):</span><span class="data-value" id="framesPerGb">~731,000 frames</span></div>
 <div class="data-row"><span class="data-label">Πλαίσια ανά GB (Jumbo 9000):</span></div>
-<div class="data-row"><span class="data-label">Αποθήκευση ΚΜΕ (Jumbo vs Std):</span></div>
+<div class="data-row"><span class="data-label">Αποθήκευση ΚΜΕ (Jumbo vs Std):</span><span class="data-value" id="cpuSavings">~84% fewer interrupts</span></div>
 </div>
 <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 6px;">
 <h4 style="margin-top: 0;">Συστάσεις:</h4>
@@ -1502,7 +1526,7 @@ iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss
         }
     });
 
-    document.getElementById('resetCalc').addEventListener('click', () => {
+    document.getElementById('resetCalc')?.addEventListener('click', () => {
         document.getElementById('baseMtu').value = 1500;
         encapsulationLayers = [];
         updateEncapsulationDisplay();

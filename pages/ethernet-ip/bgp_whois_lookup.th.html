@@ -590,50 +590,49 @@
 <div class="search-box">
 <h2>สืบค้นเมื่อ BGP/IPWIS</h2>
 <p>ค้นพบเครือข่ายเบื้องหลังที่อยู่ IP หรือ ASN หาข้อมูลการลงทะเบียนของ BGP, ข้อมูลของ WHOIS และตําแหน่งภูมิศาสตร์</p>
-<div class="input-group"><input autocomplete="off" id="ipInput" placeholder="e.g., 8.8.8.8, 2001:4860:4860::8888, AS15169, or 1.1.1.0/24" type="text"/></div>
+<div class="input-group"><input autocomplete="off" id="ipInput" placeholder="e.g., 8.8.8.8, 2001:4860:4860::8888, AS15169, or 1.1.1.0/24" type="text"/><button id="searchBtn" onclick="searchIP()">Search</button></div>
 <div class="help-text"><strong>รูปแบบที่รองรับ:</strong></div>
-<div class="example-queries"><strong>ลองตัวอย่างเหล่านี้:</strong><a class="example-link" href="#" onclick="searchExample('2001:4860:4860::8888'); return false;">2001:4860:4860::8888</a><a class="example-link" href="#" onclick="searchExample('AS15169'); return false;">AS15169</a></div>
+<div class="example-queries"><strong>ลองตัวอย่างเหล่านี้:</strong><a class="example-link" href="#" onclick="searchExample('8.8.8.8'); return false;">8.8.8.8</a><a class="example-link" href="#" onclick="searchExample('2001:4860:4860::8888'); return false;">2001:4860:4860::8888</a><a class="example-link" href="#" onclick="searchExample('1.1.1.1'); return false;">1.1.1.1</a><a class="example-link" href="#" onclick="searchExample('AS15169'); return false;">AS15169</a><a class="example-link" href="#" onclick="searchExample('2606:4700:4700::1111'); return false;">2606:4700:4700::1111</a></div>
 </div>
 <div class="error" id="errorMessage" style="display: none;"></div>
 <div class="results" id="results">
 <!-- BGP ASN Information Section -->
 <div class="result-section" id="asnSection">
-<div class="section-header" onclick="toggleSection('asn')"><h3><span class="icon">○</span> ข้อมูล ASAN ของ BGP</h3></div>
+<div class="section-header" onclick="toggleSection('asn')"><h3><span class="icon">○</span> ข้อมูล ASAN ของ BGP</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="asnContent">
 <div class="no-data">ไม่มีข้อมูล</div>
 </div>
 </div>
 <!-- WHOIS Information Section -->
 <div class="result-section" id="whoisSection">
-<div class="section-header" onclick="toggleSection('whois')"><h3><span class="icon">○</span> ข้อมูล WHOIS</h3></div>
+<div class="section-header" onclick="toggleSection('whois')"><h3><span class="icon">○</span> ข้อมูล WHOIS</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="whoisContent">
 <div class="no-data">No data available</div>
 </div>
 </div>
 <!-- Geographic Location Section -->
 <div class="result-section" id="geoipSection">
-<div class="section-header" onclick="toggleSection('geoip')"><h3><span class="icon">○</span> ตําแหน่งภูมิศาสตร์</h3></div>
+<div class="section-header" onclick="toggleSection('geoip')"><h3><span class="icon">○</span> ตําแหน่งภูมิศาสตร์</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="geoipContent">
 <div class="no-data">No data available</div>
 </div>
 </div>
 <!-- IP Reputation Section -->
 <div class="result-section" id="reputationSection" style="display: none;">
-<div class="section-header" onclick="toggleSection('reputation')"><h3><span class="icon">○</span> การออกเสียงกลับของ IP</h3></div>
+<div class="section-header" onclick="toggleSection('reputation')"><h3><span class="icon">○</span> การออกเสียงกลับของ IP</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="reputationContent">
 <div class="no-data">No data available</div>
 </div>
 </div>
 <!-- Transfer History Section -->
 <div class="result-section" id="transferSection">
-<div class="section-header" onclick="toggleSection('transfer')"><h3><span class="icon">○</span> ประวัติการถ่ายโอน</h3></div>
+<div class="section-header" onclick="toggleSection('transfer')"><h3><span class="icon">○</span> ประวัติการถ่ายโอน</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="transferContent">
 <div class="no-data">No data available</div>
 </div>
 </div>
 </div>
-<div class="stats"><strong>ข้อมูลฐานข้อมูล:</strong><div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e0e0e0; font-size: 12px;"><strong>แหล่งข้อมูล:</strong>Max Mind Geolite2, CAIDA ASA Profile, RIPE NCC, APNIC, LACNIC, ARIN<br/><strong>ข้อมูลการออกเสียง:</strong><a href="https://github.com/firehol/blocklist-ipsets" rel="noopener" target="_blank">บล็อกของ FireHOL</a>.
- <a href="https://github.com/stamparm/ipsum" rel="noopener" target="_blank">ข้อมูลของ IPSum</a><br/><strong>ประวัติการถ่ายโอน:</strong> RIR Report Reports (ARIN, APNIC, LACNIC)<br/><strong>ปรับปรุงล่าสุด:</strong> 2026-01-04 • พ.ศ.
+<div class="stats"><strong>ข้อมูลฐานข้อมูล:</strong><div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e0e0e0; font-size: 12px;"><strong>แหล่งข้อมูล:</strong>Max Mind Geolite2, CAIDA ASA Profile, RIPE NCC, APNIC, LACNIC, ARIN<br/><strong>ประวัติการถ่ายโอน:</strong> RIR Report Reports (ARIN, APNIC, LACNIC)<br/><strong>ปรับปรุงล่าสุด:</strong> 2026-01-04 • พ.ศ.
  <strong>การแสดงตัว:</strong> การค้นหาทั้งหมดมีการดําเนินการลูกค้าด้านข้างจากฐานข้อมูล RIR สาธารณะ
  </div></div>
 </div>
@@ -1375,21 +1374,9 @@ function displayIPReputation(reputationData, queryIP) {
     const reputationSection = document.getElementById('reputationSection');
 
     if (!reputationData || !reputationData.listed) {
-        // IP is clean - show positive message
-        const html = `
-            <div class="reputation-alert clean">
-                <div class="reputation-icon">✓</div>
-                <div class="reputation-content">
-                    <div class="reputation-title">Clean IP Address</div>
-                    <div class="reputation-details">
-                        This IP address is not listed on any major threat intelligence blocklists.
-                        No malicious activity has been detected.
-                    </div>
-                </div>
-            </div>
-        `;
-        reputationContent.innerHTML = html;
-        reputationSection.style.display = 'block';
+        // The published data has no reputation records, so say nothing rather than "clean"
+        reputationContent.innerHTML = '';
+        reputationSection.style.display = 'none';
         return;
     }
 

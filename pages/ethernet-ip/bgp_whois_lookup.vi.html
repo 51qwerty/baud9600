@@ -661,9 +661,6 @@ Phần lịch sử chuyển nhượng
 <strong>Thông tin cơ sở dữ liệu:</strong><br/>
 <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e0e0e0; font-size: 12px;">
 <strong>Nguồn dữ liệu:</strong>MaxMind GeoLite2, CAIDA AS Tổ chức, RIPE NCC, APNIC, LACNIC, ARIN<br/>
-<strong>Dữ liệu danh tiếng:</strong>
-<a href="https://github.com/firehol/blocklist-ipsets" rel="noopener" target="_blank">Danh sách chặn IP FireHOL</a>,
-            <a href="https://github.com/stamparm/ipsum" rel="noopener" target="_blank">Thông tin về mối đe dọa IPsum</a><br/>
 <strong>Lịch sử chuyển nhượng:</strong>Báo cáo chuyển giao RIR (ARIN, APNIC, LACNIC)<br/>
 <strong>Cập nhật lần cuối:</strong>2026-01-04 •<strong>Sự riêng tư:</strong>Tất cả việc tra cứu được thực hiện phía máy khách từ cơ sở dữ liệu RIR công cộng</div>
 </div>
@@ -1406,21 +1403,9 @@ function displayIPReputation(reputationData, queryIP) {
     const reputationSection = document.getElementById('reputationSection');
 
     if (!reputationData || !reputationData.listed) {
-        // IP is clean - show positive message
-        const html = `
-            <div class="reputation-alert clean">
-                <div class="reputation-icon">✓</div>
-                <div class="reputation-content">
-                    <div class="reputation-title">Clean IP Address</div>
-                    <div class="reputation-details">
-                        This IP address is not listed on any major threat intelligence blocklists.
-                        No malicious activity has been detected.
-                    </div>
-                </div>
-            </div>
-        `;
-        reputationContent.innerHTML = html;
-        reputationSection.style.display = 'block';
+        // The published data has no reputation records, so say nothing rather than "clean"
+        reputationContent.innerHTML = '';
+        reputationSection.style.display = 'none';
         return;
     }
 

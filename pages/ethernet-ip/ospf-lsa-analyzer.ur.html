@@ -416,7 +416,7 @@ SONiC (vtysh):
 <div class="section-content">
 فلٹر بار
 <div class="filter-bar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;background:white;border-radius:4px;border:1px solid #e0e0e0;">
-<label style="font-weight:bold;font-size:13px;color:#555;">علاقہ:</label>
+<label for="area-filter" style="font-weight:bold;font-size:13px;color:#555;">علاقہ:</label>
 <select id="area-filter" onchange="currentAreaFilter=this.value;if(currentDB)renderLSATable(currentDB);" style="padding:6px 10px;border:1px solid #ddd;border-radius:4px;font-size:13px;"></select>
 <label style="font-weight:bold;font-size:13px;color:#555;margin-left:10px;">اقسام:</label>
 <label style="font-size:12px;color:#555;"><input checked="" onchange="toggleTypeFilter(1,this.checked)" type="checkbox"/>T1-راؤٹر</label>
@@ -451,6 +451,7 @@ SONiC (vtysh):
 </div>
 </div>اختتامی نتائج کا علاقہ
 </div>آخر کیلک کنٹینر
+<script src="/assets/js/auto-calc.js"></script>
 <script>
 'use strict';
 
@@ -1391,12 +1392,12 @@ function analyzeOSPF() {
     const raw    = document.getElementById('cli-textarea').value.trim();
 
     if (!raw) {
-        alert('Please paste OSPF database output first.');
+        AutoCalc.notice('Please paste OSPF database output first.');
         return;
     }
 
     if (vendor === 'extreme-exos') {
-        alert(
+        AutoCalc.notice(
             'Extreme ExtremeXOS OSPF parser is not yet available.\n\n' +
             'The CLI output format could not be verified with sufficient confidence to ensure ' +
             'correct parsing. Please use Auto-detect or select a different vendor, ' +
@@ -1509,4 +1510,7 @@ document.addEventListener('keydown', function (e) {
         analyzeOSPF();
     }
 });
+
+// Analyze as soon as output is pasted
+AutoCalc.onPaste('#cli-textarea', analyzeOSPF);
 </script>

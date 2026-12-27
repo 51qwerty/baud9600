@@ -590,50 +590,49 @@
 <div class="search-box">
 <h2>BGP/IP WHOIS 조회</h2>
 <p>IP 주소 또는 ASN 뒤에 네트워크를 발견하십시오. Get BGP routing info, WHOIS 등록 정보, 지리적 위치.</p>
-<div class="input-group"><input autocomplete="off" id="ipInput" placeholder="e.g., 8.8.8.8, 2001:4860:4860::8888, AS15169, or 1.1.1.0/24" type="text"/></div>
+<div class="input-group"><input autocomplete="off" id="ipInput" placeholder="e.g., 8.8.8.8, 2001:4860:4860::8888, AS15169, or 1.1.1.0/24" type="text"/><button id="searchBtn" onclick="searchIP()">Search</button></div>
 <div class="help-text"><strong>지원되는 체재:</strong></div>
-<div class="example-queries"><strong>이 예제를 시도:</strong><a class="example-link" href="#" onclick="searchExample('2001:4860:4860::8888'); return false;">2001:4860:4860::8888</a><a class="example-link" href="#" onclick="searchExample('AS15169'); return false;">AS15169로</a></div>
+<div class="example-queries"><strong>이 예제를 시도:</strong><a class="example-link" href="#" onclick="searchExample('8.8.8.8'); return false;">8.8.8.8</a><a class="example-link" href="#" onclick="searchExample('2001:4860:4860::8888'); return false;">2001:4860:4860::8888</a><a class="example-link" href="#" onclick="searchExample('1.1.1.1'); return false;">1.1.1.1</a><a class="example-link" href="#" onclick="searchExample('AS15169'); return false;">AS15169로</a><a class="example-link" href="#" onclick="searchExample('2606:4700:4700::1111'); return false;">2606:4700:4700::1111</a></div>
 </div>
 <div class="error" id="errorMessage" style="display: none;"></div>
 <div class="results" id="results">
 <!-- BGP ASN Information Section -->
 <div class="result-section" id="asnSection">
-<div class="section-header" onclick="toggleSection('asn')"><h3><span class="icon">·</span> BGP ASN 정보</h3></div>
+<div class="section-header" onclick="toggleSection('asn')"><h3><span class="icon">·</span> BGP ASN 정보</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="asnContent">
 <div class="no-data">데이터 없음</div>
 </div>
 </div>
 <!-- WHOIS Information Section -->
 <div class="result-section" id="whoisSection">
-<div class="section-header" onclick="toggleSection('whois')"><h3><span class="icon">·</span> WHOIS 정보</h3></div>
+<div class="section-header" onclick="toggleSection('whois')"><h3><span class="icon">·</span> WHOIS 정보</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="whoisContent">
 <div class="no-data">No data available</div>
 </div>
 </div>
 <!-- Geographic Location Section -->
 <div class="result-section" id="geoipSection">
-<div class="section-header" onclick="toggleSection('geoip')"><h3><span class="icon">·</span> Geographic 위치</h3></div>
+<div class="section-header" onclick="toggleSection('geoip')"><h3><span class="icon">·</span> Geographic 위치</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="geoipContent">
 <div class="no-data">No data available</div>
 </div>
 </div>
 <!-- IP Reputation Section -->
 <div class="result-section" id="reputationSection" style="display: none;">
-<div class="section-header" onclick="toggleSection('reputation')"><h3><span class="icon">₢ 킹</span> IP 평판</h3></div>
+<div class="section-header" onclick="toggleSection('reputation')"><h3><span class="icon">₢ 킹</span> IP 평판</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="reputationContent">
 <div class="no-data">No data available</div>
 </div>
 </div>
 <!-- Transfer History Section -->
 <div class="result-section" id="transferSection">
-<div class="section-header" onclick="toggleSection('transfer')"><h3><span class="icon">·</span> 전송 내역</h3></div>
+<div class="section-header" onclick="toggleSection('transfer')"><h3><span class="icon">·</span> 전송 내역</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="transferContent">
 <div class="no-data">No data available</div>
 </div>
 </div>
 </div>
-<div class="stats"><strong>데이터베이스 정보:</strong><div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e0e0e0; font-size: 12px;"><strong>자료 근원:</strong>MaxMind GeoLite2, CAIDA AS 조직, RIPE NCC, APNIC, LACNIC, 아린<br/><strong>산출 자료:</strong><a href="https://github.com/firehol/blocklist-ipsets" rel="noopener" target="_blank">FireHOL IP 차단제</a>·
- <a href="https://github.com/stamparm/ipsum" rel="noopener" target="_blank">IPsum 위협 인텔리전스</a><br/><strong>전송 기록:</strong> RIR 전송 보고서 (ARIN, APNIC, LACNIC)<br/><strong>최근 업데이트:</strong> 2026-01-04 ·
+<div class="stats"><strong>데이터베이스 정보:</strong><div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e0e0e0; font-size: 12px;"><strong>자료 근원:</strong>MaxMind GeoLite2, CAIDA AS 조직, RIPE NCC, APNIC, LACNIC, 아린<br/><strong>전송 기록:</strong> RIR 전송 보고서 (ARIN, APNIC, LACNIC)<br/><strong>최근 업데이트:</strong> 2026-01-04 ·
  <strong>이메일:</strong> 모든 조회는 공개 RIR 데이터베이스에서 클라이언트 측 수행
  </div></div>
 </div>
@@ -1375,21 +1374,9 @@ function displayIPReputation(reputationData, queryIP) {
     const reputationSection = document.getElementById('reputationSection');
 
     if (!reputationData || !reputationData.listed) {
-        // IP is clean - show positive message
-        const html = `
-            <div class="reputation-alert clean">
-                <div class="reputation-icon">✓</div>
-                <div class="reputation-content">
-                    <div class="reputation-title">Clean IP Address</div>
-                    <div class="reputation-details">
-                        This IP address is not listed on any major threat intelligence blocklists.
-                        No malicious activity has been detected.
-                    </div>
-                </div>
-            </div>
-        `;
-        reputationContent.innerHTML = html;
-        reputationSection.style.display = 'block';
+        // The published data has no reputation records, so say nothing rather than "clean"
+        reputationContent.innerHTML = '';
+        reputationSection.style.display = 'none';
         return;
     }
 

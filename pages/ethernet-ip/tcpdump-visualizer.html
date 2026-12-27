@@ -706,6 +706,7 @@
     </div>
 </div>
 
+<script src="/assets/js/auto-calc.js"></script>
 <script>
     'use strict';
 
@@ -1601,7 +1602,8 @@
         }
 
         showStatus('Parsing tcpdump output...', 'info');
-        document.getElementById('loading').style.display = 'block';
+        const loading = document.getElementById('loading') || document.createElement('div'); // gone after the first render
+        loading.style.display = 'block';
 
         // Use setTimeout to allow UI to update
         setTimeout(() => {
@@ -1638,7 +1640,7 @@
                 showStatus(`Error: ${error.message}`, 'error');
                 console.error('Parse error:', error);
             } finally {
-                document.getElementById('loading').style.display = 'none';
+                loading.style.display = 'none';
             }
         }, 100);
     }
@@ -2288,4 +2290,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         console.log('tcpdump Visualizer initialized');
     });
+
+// Analyze as soon as output is pasted
+AutoCalc.onPaste('#tcpdump-input', parseAndVisualize);
 </script>

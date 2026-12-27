@@ -661,9 +661,6 @@ WHOIS सूचना अनुभाग
 <strong>डेटाबेस जानकारी:</strong><br/>
 <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e0e0e0; font-size: 12px;">
 <strong>डेटा स्रोत:</strong>मैक्समाइंड जियोलाइट2, सीएआईडीए एएस संगठन, आरआईपीई एनसीसी, एपीएनआईसी, लैकनिक, एआरआईएन<br/>
-<strong>प्रतिष्ठा डेटा:</strong>
-<a href="https://github.com/firehol/blocklist-ipsets" rel="noopener" target="_blank">फ़ायरहोल आईपी ब्लॉकलिस्ट</a>,
-            <a href="https://github.com/stamparm/ipsum" rel="noopener" target="_blank">आईपीएसम खतरा खुफिया</a><br/>
 <strong>स्थानांतरण इतिहास:</strong>आरआईआर स्थानांतरण रिपोर्ट (ARIN, APNIC, LACNIC)<br/>
 <strong>आखरी अपडेट:</strong>2026-01-04 •<strong>गोपनीयता:</strong>सभी लुकअप सार्वजनिक आरआईआर डेटाबेस से क्लाइंट-साइड पर किए जाते हैं</div>
 </div>
@@ -1406,21 +1403,9 @@ function displayIPReputation(reputationData, queryIP) {
     const reputationSection = document.getElementById('reputationSection');
 
     if (!reputationData || !reputationData.listed) {
-        // IP is clean - show positive message
-        const html = `
-            <div class="reputation-alert clean">
-                <div class="reputation-icon">✓</div>
-                <div class="reputation-content">
-                    <div class="reputation-title">Clean IP Address</div>
-                    <div class="reputation-details">
-                        This IP address is not listed on any major threat intelligence blocklists.
-                        No malicious activity has been detected.
-                    </div>
-                </div>
-            </div>
-        `;
-        reputationContent.innerHTML = html;
-        reputationSection.style.display = 'block';
+        // The published data has no reputation records, so say nothing rather than "clean"
+        reputationContent.innerHTML = '';
+        reputationSection.style.display = 'none';
         return;
     }
 

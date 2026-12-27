@@ -100,20 +100,17 @@ tr:hover td { background: #f8fff8; }
             <p style="font-size:13px;color:#666;margin-top:0">Detection time = max(desired_min_tx, required_min_rx) &times; detect_mult</p>
             <div class="input-row">
                 <div class="input-group">
-                    <label>Desired Min TX Interval (ms)</label>
+                    <label for="bfdTx">Desired Min TX Interval (ms)</label>
                     <input type="number" id="bfdTx" value="300" min="50" max="60000">
                 </div>
                 <div class="input-group">
-                    <label>Required Min RX Interval (ms)</label>
+                    <label for="bfdRx">Required Min RX Interval (ms)</label>
                     <input type="number" id="bfdRx" value="300" min="50" max="60000">
                 </div>
                 <div class="input-group">
-                    <label>Detect Multiplier</label>
+                    <label for="bfdMult">Detect Multiplier</label>
                     <input type="number" id="bfdMult" value="3" min="2" max="255">
                 </div>
-            </div>
-            <div class="button-container" style="justify-content:flex-start;margin-top:12px">
-                <button class="calc-button" onclick="calcBfd()">Calculate BFD</button>
             </div>
             <div id="bfdResult" style="display:none;margin-top:15px"></div>
         </div>
@@ -125,20 +122,17 @@ tr:hover td { background: #f8fff8; }
         <div class="section-content">
             <div class="input-row">
                 <div class="input-group">
-                    <label>IP SLA Frequency (s)</label>
+                    <label for="slaFreq">IP SLA Frequency (s)</label>
                     <input type="number" id="slaFreq" value="5" min="1" max="604800">
                 </div>
                 <div class="input-group">
-                    <label>Threshold (consecutive failures)</label>
+                    <label for="slaThresh">Threshold (consecutive failures)</label>
                     <input type="number" id="slaThresh" value="3" min="1" max="100">
                 </div>
                 <div class="input-group">
-                    <label>Timeout per probe (ms)</label>
+                    <label for="slaTimeout">Timeout per probe (ms)</label>
                     <input type="number" id="slaTimeout" value="2000" min="100" max="60000">
                 </div>
-            </div>
-            <div class="button-container" style="justify-content:flex-start;margin-top:12px">
-                <button class="calc-button" onclick="calcSla()">Calculate IP SLA</button>
             </div>
             <div id="slaResult" style="display:none;margin-top:15px"></div>
         </div>
@@ -148,9 +142,6 @@ tr:hover td { background: #f8fff8; }
     <div class="result-section">
         <div class="section-header">BFD vs IP SLA Comparison</div>
         <div class="section-content">
-            <div class="button-container" style="justify-content:flex-start;margin-top:0">
-                <button class="calc-button" onclick="calcCompare()">Compare Both</button>
-            </div>
             <div id="compareResult" style="display:none;margin-top:15px"></div>
         </div>
     </div>
@@ -170,81 +161,5 @@ tr:hover td { background: #f8fff8; }
     </div>
 </div>
 
-<script>
-function calcBfd() {
-    const tx = parseInt(document.getElementById('bfdTx').value);
-    const rx = parseInt(document.getElementById('bfdRx').value);
-    const mult = parseInt(document.getElementById('bfdMult').value);
-    const div = document.getElementById('bfdResult');
-    div.style.display = 'block';
-    if (isNaN(tx) || isNaN(rx) || isNaN(mult) || tx < 50 || rx < 50 || mult < 2) {
-        div.innerHTML = '<strong style="color:red">Invalid input. Min TX/RX &ge; 50 ms, multiplier &ge; 2.</strong>';
-        return;
-    }
-    const negotiated = Math.max(tx, rx);
-    const detectionMs = negotiated * mult;
-    const sla = detectionMs < 500 ? 'sub-500ms — excellent for datacenter failover'
-        : detectionMs < 1000 ? 'sub-second — suitable for most WAN failover'
-        : detectionMs < 3000 ? 'multi-second — suitable for slow WAN/satellite'
-        : 'slow — consider reducing intervals if link supports it';
-    div.innerHTML = `
-        <div class="result-box">
-        <span class="result-highlight">${detectionMs} ms</span> detection time<br>
-        <strong>Negotiated interval:</strong> ${negotiated} ms (max of TX ${tx} ms, RX ${rx} ms)<br>
-        <strong>Multiplier:</strong> ${mult} missed hellos before failover<br>
-        <strong>Assessment:</strong> ${sla}
-        </div>`;
-}
-
-function calcSla() {
-    const freq = parseInt(document.getElementById('slaFreq').value);
-    const thresh = parseInt(document.getElementById('slaThresh').value);
-    const timeout = parseInt(document.getElementById('slaTimeout').value);
-    const div = document.getElementById('slaResult');
-    div.style.display = 'block';
-    if (isNaN(freq) || isNaN(thresh) || isNaN(timeout) || freq < 1 || thresh < 1 || timeout < 100) {
-        div.innerHTML = '<strong style="color:red">Invalid input. Frequency &ge; 1 s, threshold &ge; 1, timeout &ge; 100 ms.</strong>';
-        return;
-    }
-    const worstCaseMs = (freq * 1000 * thresh) + timeout;
-    const bestCaseMs = (freq * 1000 * (thresh - 1)) + timeout;
-    div.innerHTML = `
-        <div class="result-box">
-        <span class="result-highlight">${(worstCaseMs / 1000).toFixed(1)} s</span> worst-case detection<br>
-        <strong>Best case:</strong> ${(bestCaseMs / 1000).toFixed(1)} s (failure occurs just after successful probe)<br>
-        <strong>Worst case:</strong> ${(worstCaseMs / 1000).toFixed(1)} s (failure occurs just after failed probe starts)<br>
-        <strong>Probe formula:</strong> (frequency &times; threshold) + timeout = (${freq}s &times; ${thresh}) + ${timeout}ms
-        </div>`;
-}
-
-function calcCompare() {
-    const tx = parseInt(document.getElementById('bfdTx').value) || 300;
-    const rx = parseInt(document.getElementById('bfdRx').value) || 300;
-    const mult = parseInt(document.getElementById('bfdMult').value) || 3;
-    const freq = parseInt(document.getElementById('slaFreq').value) || 5;
-    const thresh = parseInt(document.getElementById('slaThresh').value) || 3;
-    const timeout = parseInt(document.getElementById('slaTimeout').value) || 2000;
-    const bfdMs = Math.max(tx, rx) * mult;
-    const slaMs = (freq * 1000 * thresh) + timeout;
-    const div = document.getElementById('compareResult');
-    div.style.display = 'block';
-    const faster = bfdMs < slaMs ? 'BFD' : 'IP SLA';
-    const ratio = (Math.max(bfdMs, slaMs) / Math.min(bfdMs, slaMs)).toFixed(1);
-    div.innerHTML = `<div class="compare-grid">
-        <div class="compare-card">
-            <h4>BFD</h4>
-            <div class="result-highlight">${bfdMs} ms</div>
-            <div>Negotiated: ${Math.max(tx, rx)} ms &times; ${mult}</div>
-        </div>
-        <div class="compare-card">
-            <h4>IP SLA</h4>
-            <div class="result-highlight">${(slaMs / 1000).toFixed(1)} s</div>
-            <div>Worst case: ${freq}s &times; ${thresh} + ${timeout}ms</div>
-        </div>
-    </div>
-    <div class="result-box" style="margin-top:12px">
-        <strong>${faster} is faster</strong> by ${ratio}&times; in this configuration.<br>
-        ${bfdMs < 1000 ? '<em>BFD at this setting provides sub-second failover not achievable with IP SLA at standard frequencies.</em>' : ''}
-    </div>`;
-}
-</script>
+<script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/bfd-ip-sla.js"></script>
