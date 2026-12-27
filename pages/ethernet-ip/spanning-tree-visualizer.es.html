@@ -449,20 +449,27 @@
 <div class="switch-panel" id="panel-1">
 <div class="switch-panel-header"><span class="switch-panel-title">Interruptor 1</span></div>
 <div class="input-group">
-<div class="input-field"><label for="vendor-1">Vendor</label></div>
-<div class="input-field"><label for="hostname-1">Cambiar nombre de host (opcional)</label></div>
+<div class="input-field"><label for="vendor-1">Vendor</label><select class="vendor-select" id="vendor-1">
+<option value="auto">Auto-detect</option>
+<option value="cisco-ios">Cisco IOS / NX-OS</option>
+<option value="juniper">Juniper JunOS</option>
+<option value="aruba-aos-cx">Aruba AOS-CX</option>
+<option value="sonic">Broadcom SONiC</option>
+<option value="extreme-exos">Extreme ExtremeXOS</option>
+</select></div>
+<div class="input-field"><label for="hostname-1">Cambiar nombre de host (opcional)</label><input class="hostname-input" id="hostname-1" placeholder="SW-CORE-1" type="text"/></div>
 </div>
-<div class="input-field" style="margin-top:12px;"><label>Paste CLI Output</label></div>
+<div class="input-field" style="margin-top:12px;"><label>Paste CLI Output</label><textarea class="cli-textarea" placeholder="Paste 'show spanning-tree' output here..." rows="8"></textarea></div>
 </div>
 </div>
-<div class="button-group"><button class="submit-btn" onclick="analyzeAll()" type="button">Análisis</button><button class="secondary-btn" onclick="addSwitchPanel()" type="button">+ Añadir interruptor</button></div>
+<div class="button-group"><button class="submit-btn" onclick="analyzeAll()" type="button">Análisis</button><button class="secondary-btn" onclick="loadExample()" type="button">Load Example</button><button class="secondary-btn" onclick="addSwitchPanel()" type="button">+ Añadir interruptor</button></div>
 <div class="help-text"><strong>Qué pegar:</strong><code style="background:rgba(0,0,0,0.2);padding:1px 5px;border-radius:3px;">show spanning-tree</code><code style="background:rgba(0,0,0,0.2);padding:1px 5px;border-radius:3px;">show spanning-tree detail</code><code style="background:rgba(0,0,0,0.2);padding:1px 5px;border-radius:3px;">show stpd detail</code><strong>Protocolos compatibles:</strong></div>
 </div>
 <!-- ==================== RESULTS AREA ==================== -->
 <div id="results-area" style="display:none;">
 <!-- Section 1: Topology Graph -->
 <div class="result-section">
-<div class="section-header"><span>Gráfico de Topología</span></div>
+<div class="section-header"><span>Gráfico de Topología</span><span class="section-header-badge" id="graph-badge">0 switches</span></div>
 <div class="section-content">
 <div id="stp-graph"></div>
 <div class="graph-legend">
@@ -478,7 +485,7 @@
 </div>
 <!-- Section 2: Hazard Panel -->
 <div class="result-section">
-<div class="section-header"><span>Conclusiones de peligro</span></div>
+<div class="section-header"><span>Conclusiones de peligro</span><span class="section-header-badge" id="hazard-badge">0 issues</span></div>
 <div class="section-content">
 <div id="hazard-list">
 <div style="color:#2ecc71;font-weight:bold;padding:10px 0;">✓ No se detectan problemas</div>
@@ -487,7 +494,7 @@
 </div>
 <!-- Section 3: Port Details Table -->
 <div class="result-section">
-<div class="section-header"><span>Detalles del puerto</span></div>
+<div class="section-header"><span>Detalles del puerto</span><span class="section-header-badge" id="port-badge">0 ports</span></div>
 <div class="section-content" style="padding:0;">
 <table class="port-table">
 <thead>
@@ -511,6 +518,7 @@
 </div>
 </div><!-- /#results-area -->
 </div><!-- /.calc-container -->
+<script src="/assets/js/auto-calc.js"></script>
 <script>
 'use strict';
 
@@ -1409,7 +1417,7 @@ function analyzeAll() {
     }
 
     if (allInputs.length === 0) {
-        alert('Please paste CLI output into at least one switch panel before analyzing.');
+        AutoCalc.notice('Please paste CLI output into at least one switch panel before analyzing.');
         return;
     }
 
@@ -1527,4 +1535,7 @@ document.addEventListener('keydown', function(e) {
         analyzeAll();
     }
 });
+
+// Analyze as soon as output is pasted
+AutoCalc.onPaste('.cli-textarea', analyzeAll);
 </script>

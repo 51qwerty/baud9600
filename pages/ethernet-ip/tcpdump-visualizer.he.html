@@ -607,9 +607,16 @@
 <div class="section">
 <h2 class="section-title">Input Data</h2>
 <div class="status-message" id="status-message"></div>
-<div class="input-area"><label for="tcpdump-input">הקודם tcpdump פלט להלן:</label></div>
-<div class="controls"><button class="btn btn-primary" id="parse-btn" onclick="parseAndVisualize()"><span>🔍</span> המונחים & Visualize
- </button><button class="btn btn-secondary" id="clear-btn" onclick="clearAll()"><span>🗑️</span> להבהיר הכל
+<div class="input-area"><label for="tcpdump-input">הקודם tcpdump פלט להלן:</label><textarea id="tcpdump-input" placeholder="Paste your tcpdump output here...
+
+Example:
+14:23:45.123456 IP 192.168.1.100.51234 &gt; 93.184.216.34.80: Flags [S], seq 123456789, win 65535, length 0
+14:23:45.234567 IP 93.184.216.34.80 &gt; 192.168.1.100.51234: Flags [S.], seq 987654321, ack 123456790, win 65535, length 0
+14:23:45.345678 IP 192.168.1.100.51234 &gt; 93.184.216.34.80: Flags [.], ack 1, win 65535, length 0"></textarea></div>
+<div class="controls"><button class="btn btn-primary" id="parse-btn" onclick="parseAndVisualize()"><span>🔍</span> המונחים &amp; Visualize
+ </button><button class="btn btn-success" id="sample-btn" onclick="loadSampleData()">
+<span>📋</span> Load Sample Data
+            </button><button class="btn btn-secondary" id="clear-btn" onclick="clearAll()"><span>🗑️</span> להבהיר הכל
  </button></div>
 <div class="help-section">
 <h4>Quick Start Guide</h4>
@@ -625,11 +632,24 @@
 <div class="section" id="visualization-section" style="display: none;">
 <h2 class="section-title">הדמיה</h2>
 <div class="controls">
-<div class="control-group"><label for="viz-type">ויזואליזציה סוג:</label></div>
-<div class="control-group" id="filter-control"><label for="flow-filter">המונחים:</label></div>
-<div class="control-group" id="protocol-filter-control"><label for="protocol-filter">המונחים:</label></div>
+<div class="control-group"><label for="viz-type">ויזואליזציה סוג:</label><select id="viz-type" onchange="switchVisualization()">
+<option value="ladder">Ladder Diagram</option>
+<option value="flow-table">Flow Table</option>
+<option value="statistics">Statistics</option>
+<option value="timeline">Timeline View</option>
+<option value="sunburst">Sunburst Diagram</option>
+</select></div>
+<div class="control-group" id="filter-control"><label for="flow-filter">המונחים:</label><select id="flow-filter" onchange="applyFilter()">
+<option value="">All Flows</option>
+</select></div>
+<div class="control-group" id="protocol-filter-control"><label for="protocol-filter">המונחים:</label><select id="protocol-filter" onchange="applyFilter()">
+<option value="">All Protocols</option>
+<option value="TCP">TCP</option>
+<option value="UDP">UDP</option>
+<option value="ICMP">ICMP</option>
+</select></div>
 </div>
-<div class="sunburst-controls" style="display: none;"><label>גודל:</label><button class="metric-btn" data-metric="bytes" onclick="switchSunburstMetric('bytes')">Bytes</button></div>
+<div class="sunburst-controls" style="display: none;"><label>גודל:</label><button class="metric-btn active" data-metric="packets" onclick="switchSunburstMetric('packets')">Packet Count</button><button class="metric-btn" data-metric="bytes" onclick="switchSunburstMetric('bytes')">Bytes</button></div>
 <div class="visualization-container" id="viz-container">
 <div class="loading" id="loading">ויזואליזציה</div>
 <div class="empty-state" id="empty-state">
@@ -639,13 +659,14 @@
 <p>אין נתונים לדמיון עדיין. תפוקת פרזה tcpdump להתחיל.</p>
 </div>
 </div>
-<div class="pagination" id="pagination" style="display: none;"><button class="btn btn-secondary" onclick="previousPage()">הקודם</button><button class="btn btn-secondary" onclick="nextPage()">הבא</button></div>
+<div class="pagination" id="pagination" style="display: none;"><button class="btn btn-secondary" onclick="previousPage()">הקודם</button><span id="page-info">Page 1 of 1</span><button class="btn btn-secondary" onclick="nextPage()">הבא</button></div>
 </div>
 <div class="tooltip" id="tooltip">
 <div class="tooltip-header" id="tooltip-header"></div>
 <div class="tooltip-body" id="tooltip-body"></div>
 </div>
 </div>
+<script src="/assets/js/auto-calc.js"></script>
 <script>
     'use strict';
 
@@ -1541,7 +1562,8 @@
         }
 
         showStatus('Parsing tcpdump output...', 'info');
-        document.getElementById('loading').style.display = 'block';
+        const loading = document.getElementById('loading') || document.createElement('div'); // gone after the first render
+        loading.style.display = 'block';
 
         // Use setTimeout to allow UI to update
         setTimeout(() => {
@@ -1578,7 +1600,7 @@
                 showStatus(`Error: ${error.message}`, 'error');
                 console.error('Parse error:', error);
             } finally {
-                document.getElementById('loading').style.display = 'none';
+                loading.style.display = 'none';
             }
         }, 100);
     }
@@ -2228,4 +2250,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         console.log('tcpdump Visualizer initialized');
     });
+
+// Analyze as soon as output is pasted
+AutoCalc.onPaste('#tcpdump-input', parseAndVisualize);
 </script>

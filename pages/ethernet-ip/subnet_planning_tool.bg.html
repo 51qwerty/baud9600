@@ -638,15 +638,17 @@
 <div>Генериране на йерархия...</div>
 </div>
 </div>
-<div class="protocol-tabs"><button class="tab-button active" onclick="switchTab('ipv4')">IPv4</button></div>
+<div class="protocol-tabs"><button class="tab-button active" onclick="switchTab('ipv4')">IPv4</button><button class="tab-button" onclick="switchTab('ipv6')">IPv6</button></div>
 <div class="tab-content active" id="ipv4Tab">
 <div class="config-section">
 <h3>Настройки на IPv4</h3>
 <div class="config-grid">
-<div class="config-item"><label for="ipv4Supernet">IPv4 Supernet</label><div class="hint">Мрежа IPv4 в запис на CIDR</div></div>
-<div class="config-item"><label for="ipv4MinSize">Най-малката подмрежа</label><div class="hint">Скриване на колони извън този размер</div></div>
+<div class="config-item"><label for="ipv4Supernet">IPv4 Supernet</label><input id="ipv4Supernet" placeholder="e.g., 10.5.0.0/16" type="text"/><div class="hint">Мрежа IPv4 в запис на CIDR</div></div>
+<div class="config-item"><label for="ipv4MinSize">Най-малката подмрежа</label><select disabled="" id="ipv4MinSize">
+<option disabled="" selected="" value="">Enter supernet first</option>
+</select><div class="hint">Скриване на колони извън този размер</div></div>
 </div>
-<div class="btn-group"><button class="btn btn-primary" onclick="generateIPv4HLD()">Генериране на IPv4 HLD</button><button class="btn btn-secondary" onclick="document.getElementById('importIPv4').click()">Импортиране на JSON</button><button class="btn btn-danger" onclick="clearHLD('ipv4')">Изчистване на IPv4</button></div>
+<div class="btn-group"><button class="btn btn-primary" onclick="generateIPv4HLD()">Генериране на IPv4 HLD</button><button class="btn btn-secondary" onclick="exportJSON('ipv4')">Export JSON</button><button class="btn btn-secondary" onclick="document.getElementById('importIPv4').click()">Импортиране на JSON</button><input accept=".json" id="importIPv4" onchange="importJSON(event, 'ipv4')" style="display: none;" type="file"/><button class="btn btn-danger" onclick="clearHLD('ipv4')">Изчистване на IPv4</button></div>
 </div>
 <div class="hld-container" id="ipv4HLDContainer" style="display: none;">
 <h3>IPv4 Subnet Йерархия</h3>
@@ -661,10 +663,12 @@
 <div class="config-section">
 <h3>Настройки на IPv6</h3>
 <div class="config-grid">
-<div class="config-item"><label for="ipv6Supernet">IPv6 Supernet</label><div class="hint">IPv6 мрежа в CIDR нотация</div></div>
-<div class="config-item"><label for="ipv6MinSize">Най-малката подмрежа</label><div class="hint">Скриване на колони извън този размер</div></div>
+<div class="config-item"><label for="ipv6Supernet">IPv6 Supernet</label><input id="ipv6Supernet" placeholder="e.g., 2603:9000::/48" type="text"/><div class="hint">IPv6 мрежа в CIDR нотация</div></div>
+<div class="config-item"><label for="ipv6MinSize">Най-малката подмрежа</label><select disabled="" id="ipv6MinSize">
+<option disabled="" selected="" value="">Enter supernet first</option>
+</select><div class="hint">Скриване на колони извън този размер</div></div>
 </div>
-<div class="btn-group"><button class="btn btn-primary" onclick="generateIPv6HLD()">Генериране на IPv6 HLD</button><button class="btn btn-secondary" onclick="document.getElementById('importIPv6').click()">Импортиране на JSON</button><button class="btn btn-danger" onclick="clearHLD('ipv6')">Изчистване на IPv6</button></div>
+<div class="btn-group"><button class="btn btn-primary" onclick="generateIPv6HLD()">Генериране на IPv6 HLD</button><button class="btn btn-secondary" onclick="exportJSON('ipv6')">Export JSON</button><button class="btn btn-secondary" onclick="document.getElementById('importIPv6').click()">Импортиране на JSON</button><input accept=".json" id="importIPv6" onchange="importJSON(event, 'ipv6')" style="display: none;" type="file"/><button class="btn btn-danger" onclick="clearHLD('ipv6')">Изчистване на IPv6</button></div>
 </div>
 <div class="hld-container" id="ipv6HLDContainer" style="display: none;">
 <h3>IPv6 Subnet Йерархия</h3>
@@ -706,14 +710,17 @@
 <!-- Edit Allocation Modal -->
 <div class="edit-modal" id="editModal">
 <div class="edit-modal-content">
-<div class="edit-modal-header"><h3>Редактиране на разпределението на подмрежата</h3></div>
-<div class="edit-form-group"><label>Подмрежа</label></div>
-<div class="edit-form-group"><label for="editGenFunc">Обща функция</label><div class="hint">Основна цел или местоположение на тази подмрежа</div></div>
-<div class="edit-form-group"><label for="editSpecFunc">Специфична функция</label><div class="hint">Специфичен случай на употреба (по избор, скрийте подмрежи за деца, ако са поставени)</div></div>
-<div class="edit-form-group"><label for="editVLAN">VLAN ID (1-4096)</label><div class="error-message" id="editVLANError">VLAN вече се използва</div></div>
-<div class="edit-form-group"><label for="editVNI">VNI (1-16777215)</label><div class="error-message" id="editVNIError">VNI вече се използва</div></div>
-<div class="edit-form-group"><label for="editColor">Цвят</label></div>
-<div class="edit-modal-actions"><button class="btn btn-danger" onclick="deleteFromModal()">Изтриване на разпределението</button><button class="btn btn-primary" onclick="saveEditModal()">Запис на промените</button></div>
+<div class="edit-modal-header"><h3>Редактиране на разпределението на подмрежата</h3><button aria-label="Close" class="edit-modal-close" onclick="closeEditModal()">×</button></div>
+<div class="edit-form-group"><label>Подмрежа</label><input id="editSubnet" readonly="" style="background: #f5f5f5; cursor: not-allowed;" type="text"/></div>
+<div class="edit-form-group"><label for="editGenFunc">Обща функция</label><input id="editGenFunc" placeholder="e.g., Data Center, Campus, WAN" type="text"/><div class="hint">Основна цел или местоположение на тази подмрежа</div></div>
+<div class="edit-form-group"><label for="editSpecFunc">Специфична функция</label><input id="editSpecFunc" placeholder="e.g., Web Servers, User VLANs" type="text"/><div class="hint">Специфичен случай на употреба (по избор, скрийте подмрежи за деца, ако са поставени)</div></div>
+<div class="edit-form-group"><label for="editVLAN">VLAN ID (1-4096)</label><input id="editVLAN" max="4096" min="1" placeholder="Optional" type="number"/><div class="error-message" id="editVLANError">VLAN вече се използва</div></div>
+<div class="edit-form-group"><label for="editVNI">VNI (1-16777215)</label><input id="editVNI" max="16777215" min="1" placeholder="Optional" type="number"/><div class="error-message" id="editVNIError">VNI вече се използва</div></div>
+<div class="edit-form-group"><label for="editColor">Цвят</label><div class="color-picker-group">
+<input id="editColor" type="color"/>
+<div class="color-preview" id="editColorPreview">Preview</div>
+</div></div>
+<div class="edit-modal-actions"><button class="btn btn-danger" onclick="deleteFromModal()">Изтриване на разпределението</button><button class="btn btn-secondary" onclick="closeEditModal()">Cancel</button><button class="btn btn-primary" onclick="saveEditModal()">Запис на промените</button></div>
 </div>
 </div>
 <!-- Confirmation Dialog for Secondary IPs -->
@@ -725,7 +732,7 @@
 <div class="confirm-dialog-body" id="confirmBody">
 <!-- Dynamic content -->
 </div>
-<div class="confirm-dialog-actions"><button class="btn btn-secondary" onclick="cancelConfirmDialog()">Не, отмени.</button></div>
+<div class="confirm-dialog-actions"><button class="btn btn-secondary" onclick="cancelConfirmDialog()">Не, отмени.</button><button class="btn btn-primary" onclick="acceptConfirmDialog()">Yes, Continue</button></div>
 </div>
 </div>
 </div>

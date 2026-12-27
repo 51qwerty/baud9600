@@ -688,6 +688,7 @@ Example:
 <div class="tooltip-body" id="tooltip-body"></div>
 </div>
 </div>
+<script src="/assets/js/auto-calc.js"></script>
 <script>
     'use strict';
 
@@ -1583,7 +1584,8 @@ Example:
         }
 
         showStatus('Parsing tcpdump output...', 'info');
-        document.getElementById('loading').style.display = 'block';
+        const loading = document.getElementById('loading') || document.createElement('div'); // gone after the first render
+        loading.style.display = 'block';
 
         // Use setTimeout to allow UI to update
         setTimeout(() => {
@@ -1620,7 +1622,7 @@ Example:
                 showStatus(`Error: ${error.message}`, 'error');
                 console.error('Parse error:', error);
             } finally {
-                document.getElementById('loading').style.display = 'none';
+                loading.style.display = 'none';
             }
         }, 100);
     }
@@ -2270,4 +2272,7 @@ Example:
     document.addEventListener('DOMContentLoaded', () => {
         console.log('tcpdump Visualizer initialized');
     });
+
+// Analyze as soon as output is pasted
+AutoCalc.onPaste('#tcpdump-input', parseAndVisualize);
 </script>

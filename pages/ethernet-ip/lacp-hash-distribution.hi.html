@@ -123,19 +123,30 @@
 <div class="calc-container">
 <!-- ======================================================= INPUT PANEL -->
 <div class="calc-header">
-<h2>LACP हैश & लोड डिस्ट्रीब्यूशन विश्लेषक</h2>
+<h2>LACP हैश &amp; लोड डिस्ट्रीब्यूशन विश्लेषक</h2>
 <p>LAG / EtherChannel / बॉन्ड सदस्य लिंक में XOR हैश वितरण का अनुकरण करें। प्रवाह ध्रुवीकरण और प्रति लिंक यातायात असाइनमेंट मॉडल का पता लगाएं।</p>
 <!-- Mode radio -->
 <div class="mode-radio"><label><input checked="" name="input-mode" onchange="toggleInputMode('manual')" type="radio" value="manual"/>मैनुअल विन्यास
- </label></div>
+ </label><label>
+<input name="input-mode" onchange="toggleInputMode('cli')" type="radio" value="cli"/>
+        CLI Paste (auto-detect)
+      </label></div>
 <!-- CLI panel (hidden by default) -->
 <div class="mode-panel" id="cli-panel" style="display:none;">
 <div class="mode-panel-title">CLI आउटपुट</div>
 <div class="input-group">
-<div class="input-field"><label for="cli-vendor">विक्रेता</label></div>
-<div class="input-field"><label></label></div>
+<div class="input-field"><label for="cli-vendor">विक्रेता</label><select id="cli-vendor">
+<option value="auto">Auto-detect</option>
+<option value="cisco-ios">Cisco IOS / IOS-XE</option>
+<option value="cisco-nxos">Cisco NX-OS</option>
+<option value="juniper">Juniper JunOS</option>
+<option value="sonic">Broadcom SONiC</option>
+</select></div>
+<div class="input-field"><label></label><button class="submit-btn" onclick="autoDetectFromCLI()" style="background:#607d8b;padding:14px 20px;font-size:14px;" type="button">
+            Auto-detect Config
+          </button></div>
 </div>
-<div class="input-field" style="margin-top:12px;"><label for="cli-textarea">CLI आउटपुट</label></div>
+<div class="input-field" style="margin-top:12px;"><label for="cli-textarea">CLI आउटपुट</label><textarea id="cli-textarea" placeholder="Paste 'show etherchannel load-balance' and/or 'show etherchannel summary' output here..." rows="7" style="font-family:'Courier New',monospace;font-size:13px;resize:vertical;"></textarea></div>
 <div style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.7);">टिप: सर्वश्रेष्ठ परिणामों के लिए दोनों कमांड पेस्ट करें। अरुबा AOS-CX और चरम एक्सओएस: मैनुअल मोड का उपयोग करें।
  </div>
 </div>
@@ -143,14 +154,37 @@
 <div class="mode-panel" style="margin-top:15px;">
 <div class="mode-panel-title">हैश विन्यास</div>
 <div class="input-group">
-<div class="input-field"><label for="hash-algo">हैश Algorithm</label></div>
-<div class="input-field"><label for="num-links">सक्रिय सदस्य लिंक</label></div>
+<div class="input-field"><label for="hash-algo">हैश Algorithm</label><select id="hash-algo">
+<optgroup label="Layer 3 (IP-based)">
+<option selected="" value="src-dst-ip">src-dst-ip — Src+Dst IP XOR (recommended)</option>
+<option value="src-ip">src-ip — Source IP only</option>
+<option value="dst-ip">dst-ip — Destination IP only</option>
+<option value="src-dst-ip-port">src-dst-ip-port — IP + Port XOR (highest entropy)</option>
+</optgroup>
+<optgroup label="Layer 2 (MAC-based)">
+<option value="src-dst-mac">src-dst-mac — Src+Dst MAC XOR</option>
+<option value="src-mac">src-mac — Source MAC only</option>
+<option value="dst-mac">dst-mac — Destination MAC only</option>
+<option value="src-dst-mac-ip">src-dst-mac-ip — MAC+IP XOR</option>
+</optgroup>
+<optgroup label="Layer 4 (Port-based)">
+<option value="src-dst-port">src-dst-port — Src+Dst Port XOR</option>
+</optgroup>
+</select></div>
+<div class="input-field"><label for="num-links">सक्रिय सदस्य लिंक</label><select id="num-links">
+<option value="2">2 links</option>
+<option selected="" value="4">4 links</option>
+<option value="8">8 links</option>
+<option value="16">16 links</option>
+<option value="3">3 links (non-power-of-2)</option>
+<option value="6">6 links (non-power-of-2)</option>
+</select></div>
 </div>
 </div>
 <!-- Flow Table -->
 <div style="margin-top:15px;">
 <div class="mode-panel-title">फ्लो टेबल</div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"><button class="submit-btn" onclick="addFlowRow(null)" style="padding:8px 14px;font-size:13px;" type="button">+ फ्लो जोड़ें</button><button class="submit-btn" onclick="loadSampleFlows('polarized')" style="background:#607d8b;padding:8px 14px;font-size:13px;" type="button">लोड ध्रुवीकृत नमूना</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"><button class="submit-btn" onclick="addFlowRow(null)" style="padding:8px 14px;font-size:13px;" type="button">+ फ्लो जोड़ें</button><button class="submit-btn" onclick="loadSampleFlows('web-traffic')" style="background:#607d8b;padding:8px 14px;font-size:13px;" type="button">Load Web Traffic Sample</button><button class="submit-btn" onclick="loadSampleFlows('polarized')" style="background:#607d8b;padding:8px 14px;font-size:13px;" type="button">लोड ध्रुवीकृत नमूना</button><button class="submit-btn" onclick="clearFlows()" style="background:#e74c3c;padding:8px 14px;font-size:13px;" type="button">Clear Flows</button></div>
 <div class="flow-table-wrapper">
 <table class="flow-table">
 <thead>
@@ -213,7 +247,7 @@
 <div class="section-header">लोड वितरण चार्ट</div>
 <div class="section-content">
 <div id="distribution-chart"></div>
-<div style="margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;"><span class="legend-badge"><span class="legend-dot" style="background:#4CAF50;"></span>शेष (<60%)
+<div style="margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;"><span class="legend-badge"><span class="legend-dot" style="background:#4CAF50;"></span>शेष (&lt;60%)
  </span><span class="legend-badge"><span class="legend-dot" style="background:#e74c3c;"></span>ध्रुवीकृत (≥80%)
  </span></div>
 </div>
@@ -248,7 +282,7 @@
 </div>
 <!-- Section 4: Polarization Analysis -->
 <div class="result-section">
-<div class="section-header">ध्रुवीकरण विश्लेषण & सिफारिश</div>
+<div class="section-header">ध्रुवीकरण विश्लेषण &amp; सिफारिश</div>
 <div class="section-content">
 <div id="polarization-panel"></div>
 </div>

@@ -119,35 +119,37 @@
     .calc-header h2 { font-size:18px; }
     .submit-btn     { padding:12px 20px; font-size:14px; }
   }
-</style><div class="calc-container">
+</style>
+
+<div class="calc-container">
 
   <!-- ======================================================= INPUT PANEL -->
   <div class="calc-header">
-    <h2>آنالایزر هش و توزیع بار LACP</h2>
-    <p>شبیه‌سازی توزیع هش XOR در لینک‌های اعضای LAG / EtherChannel / Bond. تشخیص قطب‌بندی جریان (Flow Polarization) و مدل‌سازی تخصیص ترافیک هر لینک.</p>
+    <h2>LACP Hash &amp; Load Distribution Analyzer</h2>
+    <p>Simulate XOR hash distribution across LAG / EtherChannel / Bond member links. Detect flow polarization and model per-link traffic assignments.</p>
 
     <!-- Mode radio -->
     <div class="mode-radio">
       <label>
         <input type="radio" name="input-mode" value="manual" checked
                onchange="toggleInputMode('manual')">
-        پیکربندی دستی
+        Manual Configuration
       </label>
       <label>
         <input type="radio" name="input-mode" value="cli"
                onchange="toggleInputMode('cli')">
-        جای‌گذاری CLI (تشخیص خودکار)
+        CLI Paste (auto-detect)
       </label>
     </div>
 
     <!-- CLI panel (hidden by default) -->
     <div id="cli-panel" class="mode-panel" style="display:none;">
-      <div class="mode-panel-title">خروجی CLI</div>
+      <div class="mode-panel-title">CLI Output</div>
       <div class="input-group">
         <div class="input-field">
           <label for="cli-vendor">Vendor</label>
           <select id="cli-vendor">
-            <option value="auto">خودکار تشخیص</option>
+            <option value="auto">Auto-detect</option>
             <option value="cisco-ios">Cisco IOS / IOS-XE</option>
             <option value="cisco-nxos">Cisco NX-OS</option>
             <option value="juniper">Juniper JunOS</option>
@@ -158,132 +160,207 @@
           <label>&nbsp;</label>
           <button type="button" onclick="autoDetectFromCLI()"
                   class="submit-btn" style="background:#607d8b;padding:14px 20px;font-size:14px;">
-            تشخیص خودکار پیکربندی
+            Auto-detect Config
           </button>
         </div>
       </div>
       <div class="input-field" style="margin-top:12px;">
-        <label for="cli-textarea">جای‌گذاری خروجی CLI</label>
+        <label for="cli-textarea">Paste CLI Output</label>
         <textarea id="cli-textarea" rows="7"
-          placeholder="خروجی 'show etherchannel load-balance' و/یا 'show etherchannel summary' را اینجا جای‌گذاری کنید..."
+          placeholder="Paste 'show etherchannel load-balance' and/or 'show etherchannel summary' output here..."
           style="font-family:'Courier New',monospace;font-size:13px;resize:vertical;"></textarea>
       </div>
       <div style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.7);">
-        نکته: برای بهترین نتیجه هر دو دستور را جای‌گذاری کنید. Aruba AOS-CX و Extreme ExtremeXOS: از حالت دستی استفاده کنید.
+        Tip: Paste both commands for best results. Aruba AOS-CX and Extreme ExtremeXOS: use Manual mode.
       </div>
     </div>
 
     <!-- Hash Config panel -->
     <div class="mode-panel" style="margin-top:15px;">
-      <div class="mode-panel-title">پیکربندی هش</div>
+      <div class="mode-panel-title">Hash Configuration</div>
       <div class="input-group">
-        <div class="control-group">
-          <label for="hash-algo">الگوریتم هش</label>
+        <div class="input-field">
+          <label for="hash-algo">Hash Algorithm</label>
           <select id="hash-algo">
-            <option value="src_dst_ip">IP منبع/مقصد</option>
-            <option value="src_dst_port">پورت منبع/مقصد</option>
-            <option value="src_dst_ip_port">IP منبع/مقصد و پورت</option>
+            <optgroup label="Layer 3 (IP-based)">
+              <option value="src-dst-ip" selected>src-dst-ip — Src+Dst IP XOR (recommended)</option>
+              <option value="src-ip">src-ip — Source IP only</option>
+              <option value="dst-ip">dst-ip — Destination IP only</option>
+              <option value="src-dst-ip-port">src-dst-ip-port — IP + Port XOR (highest entropy)</option>
+            </optgroup>
+            <optgroup label="Layer 2 (MAC-based)">
+              <option value="src-dst-mac">src-dst-mac — Src+Dst MAC XOR</option>
+              <option value="src-mac">src-mac — Source MAC only</option>
+              <option value="dst-mac">dst-mac — Destination MAC only</option>
+              <option value="src-dst-mac-ip">src-dst-mac-ip — MAC+IP XOR</option>
+            </optgroup>
+            <optgroup label="Layer 4 (Port-based)">
+              <option value="src-dst-port">src-dst-port — Src+Dst Port XOR</option>
+            </optgroup>
           </select>
         </div>
-      <div class="control-group">
-          <label for="hash-l3">سطح شبکه</label>
-          <select id="hash-l3">
-            <option value="L2">لایه 2</option>
-            <option value="L3">لایه 3</option>
+        <div class="input-field">
+          <label for="num-links">Active Member Links</label>
+          <select id="num-links">
+            <option value="2">2 links</option>
+            <option value="4" selected>4 links</option>
+            <option value="8">8 links</option>
+            <option value="16">16 links</option>
+            <option value="3">3 links (non-power-of-2)</option>
+            <option value="6">6 links (non-power-of-2)</option>
           </select>
+        </div>
       </div>
-  <div class="control-group">
-    <label for="hash-mode">حالت عملکرد</label>
-    <select id="hash-mode">
-        <option value="per_flow">هر جریان</option>
-        <option value="per_interface">به ازای رابط</option>
-    </select>
-  </div>
-  <div class="button-group">
-    <button onclick="runSimulation()">اجرای شبیه‌سازی</button>
-  </div>
-</div>
-<style>
-  .control-group {
-    margin-bottom: 15px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .control-group label {
-    flex-basis: 150px;
-    font-weight: bold;
-  }
-  .control-group select, .button-group button {
-    flex-grow: 1;
-    padding: 8px;
-    border-radius: 4px;
-    border: 1px solid #ccc;
-  }
-  .button-group {
-    margin-top: 20px;
-    display: flex;
-    gap: 10px;
-  }
-</style>
-<div id="results-container">
-  <h3>نتایج شبیه‌سازی</h3>
-  <div id="simulation-output">
-    <p>لطفا پارامترها را تنظیم کرده و روی "اجرای شبیه‌سازی" کلیک نمایید.</p>
-  </div>
-</div>
-<script>
-  function runSimulation() {
-    const hashAlgo = document.getElementById('hash-algo').value;
-    const hashL3 = document.getElementById('hash-l3').value;
-    const hashMode = document.getElementById('hash-mode').value;
-    const output = document.getElementById('simulation-output');
+    </div>
 
-    output.innerHTML = '<h4>در حال پردازش...</h4>';
+    <!-- Flow Table -->
+    <div style="margin-top:15px;">
+      <div class="mode-panel-title">Flow Table</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button type="button" onclick="addFlowRow(null)"
+                class="submit-btn" style="padding:8px 14px;font-size:13px;">+ Add Flow</button>
+        <button type="button" onclick="loadSampleFlows('web-traffic')"
+                class="submit-btn" style="background:#607d8b;padding:8px 14px;font-size:13px;">Load Web Traffic Sample</button>
+        <button type="button" onclick="loadSampleFlows('polarized')"
+                class="submit-btn" style="background:#607d8b;padding:8px 14px;font-size:13px;">Load Polarized Sample</button>
+        <button type="button" onclick="clearFlows()"
+                class="submit-btn" style="background:#e74c3c;padding:8px 14px;font-size:13px;">Clear Flows</button>
+      </div>
+      <div class="flow-table-wrapper">
+        <table class="flow-table">
+          <thead>
+            <tr>
+              <th style="width:28px;">#</th>
+              <th>Src IP</th>
+              <th>Dst IP</th>
+              <th>Src Port</th>
+              <th>Dst Port</th>
+              <th>Proto</th>
+              <th>Src MAC (optional)</th>
+              <th>Dst MAC (optional)</th>
+              <th>Description</th>
+              <th style="width:36px;">&#x2715;</th>
+            </tr>
+          </thead>
+          <tbody id="flow-tbody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:6px;font-size:12px;color:rgba(255,255,255,0.7);">
+        MAC addresses required only for MAC-based hash algorithms. Ports required for port-based algorithms.
+        Press <kbd style="background:rgba(255,255,255,0.2);border-radius:3px;padding:1px 5px;">Ctrl+Enter</kbd> to simulate.
+      </div>
+    </div>
 
-    // شبیه‌سازی منطقی
-    setTimeout(() => {
-      let results = '';
-      if (hashAlgo === 'src_dst_ip') {
-        results += '<h4>تحلیل هش بر اساس IP منبع/مقصد</h4>';
-        results += '<p>این روش عموماً برای تفکیک جریان‌های شبکه در لایه 3 به کار می‌رود و کارایی بالایی دارد.</p>';
-        results += '<ul><li>نرخ هش شدن: 95% (با افت تقریبی 5%)</li><li>تأثیر بر کارایی: متوسط</li></ul>';
-      } else if (hashAlgo === 'src_dst_port') {
-        results += '<h4>تحلیل هش بر اساس پورت منبع/مقصد</h4>';
-        results += '<p>این روش برای سناریوهایی با ترافیک پرورتیک (Port-based) مناسب است و دقت بالایی در تفکیک جریان را فراهم می‌کند.</p>';
-        results += '<ul><li>نرخ هش شدن: 92%</li><li>تأثیر بر کارایی: متوسط تا بالا</li></ul>';
-      } else if (hashAlgo === 'src_dst_ip_port') {
-        results += '<h4>تحلیل هش بر اساس IP منبع/مقصد و پورت</h4>';
-        results += '<p>این روش کامل‌ترین شناساگر جریان است و بهترین نتایج را در محیط‌های پیچیده تضمین می‌کند.</p>';
-        results += '<ul><li>نرخ هش شدن: 98%</li><li>تأثیر بر کارایی: پایین</li></ul>';
-      }
+    <div class="button-group">
+      <button type="button" onclick="simulate()"
+              class="submit-btn" style="font-size:18px;padding:16px 40px;">
+        Simulate Distribution
+      </button>
+    </div>
 
-      let efficiencyImpact = '';
-      if (hashL3 === 'L2') {
-        efficiencyImpact += '<p>در لایه 2، مکانیسم هش شدن بر اساس شناسه MAC تأثیر مستقیمی بر کارایی بالاتری دارد.</p>';
-      } else {
-      efficiencyImpact += '<p>در لایه 3، تغییرات ساختار بسته، احتمال تداخل هش (Hash Collision) را افزایش می‌دهد.</p></div>';
-      }
+    <div class="help-text">
+      <strong>Cisco IOS:</strong> show etherchannel load-balance &amp; show etherchannel summary &nbsp;|&nbsp;
+      <strong>Cisco NX-OS:</strong> show port-channel load-balance &amp; show port-channel summary &nbsp;|&nbsp;
+      <strong>Juniper:</strong> show lacp interfaces ae0 &nbsp;|&nbsp;
+      <strong>SONiC:</strong> show interfaces portchannel
+    </div>
+  </div><!-- end calc-header -->
 
-      let finalSummary = `
-        <div class="summary-box">
-            <h3>خلاصه نتیجه‌گیری</h3>
-            <p>با انتخاب "${hashAlgo}" و در لایه ${hashL3}، شبیه‌سازی نشان می‌دهد که احتمال تداخل هش در سطح ${hashMode} برابر با ${Math.random() > 0.5 ? 'کم' : 'متوسط'} است.</p>
-            <p>پیشنهاد: برای پایداری حداکثری، استفاده از روش کامل (IP/Port) توصیه می‌شود.</p>
+  <!-- ======================================================= RESULTS AREA -->
+  <div id="results-area" style="display:none;">
+
+    <!-- Section 1: Config Summary -->
+    <div class="result-section">
+      <div class="section-header">Simulation Configuration</div>
+      <div class="section-content">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="data-row">
+            <div class="data-label">Hash Algorithm</div>
+            <div class="data-value highlight" id="cfg-algorithm">—</div>
+          </div>
+          <div class="data-row">
+            <div class="data-label">Active Links</div>
+            <div class="data-value highlight" id="cfg-links">—</div>
+          </div>
+          <div class="data-row">
+            <div class="data-label">Flows Simulated</div>
+            <div class="data-value" id="cfg-flows">—</div>
+          </div>
+          <div class="data-row">
+            <div class="data-label">Source</div>
+            <div class="data-value" id="cfg-vendor">Manual</div>
+          </div>
         </div>
-      `;
+        <div class="data-row" id="cfg-portchannel-row" style="display:none;">
+          <div class="data-label">Port-Channel Name</div>
+          <div class="data-value" id="cfg-portchannel">—</div>
+        </div>
+      </div>
+    </div>
 
-      results += efficiencyImpact + finalSummary;
-      output.innerHTML = results;
-    }, 1000);
-  }
-</script>
+    <!-- Section 2: Load Distribution -->
+    <div class="result-section">
+      <div class="section-header">Load Distribution Chart</div>
+      <div class="section-content">
+        <div id="distribution-chart"></div>
+        <div style="margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;">
+          <span class="legend-badge">
+            <span class="legend-dot" style="background:#4CAF50;"></span>Balanced (&lt;60%)
+          </span>
+          <span class="legend-badge">
+            <span class="legend-dot" style="background:#f39c12;"></span>Moderate (60-79%)
+          </span>
+          <span class="legend-badge">
+            <span class="legend-dot" style="background:#e74c3c;"></span>Polarized (&ge;80%)
+          </span>
+          <span class="legend-badge" style="color:#888;">Ideal = 100% &divide; N links</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Flow Assignments -->
+    <div class="result-section">
+      <div class="section-header">Flow-to-Link Assignments</div>
+      <div class="section-content" style="padding:15px;">
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;">
+            <thead>
+              <tr style="background:#f5f5f5;border-bottom:2px solid #ddd;">
+                <th style="padding:8px 10px;text-align:left;white-space:nowrap;">Flow #</th>
+                <th style="padding:8px 10px;text-align:left;">Src IP</th>
+                <th style="padding:8px 10px;text-align:left;">Dst IP</th>
+                <th style="padding:8px 10px;text-align:right;">S.Port</th>
+                <th style="padding:8px 10px;text-align:right;">D.Port</th>
+                <th style="padding:8px 10px;text-align:left;">Hash</th>
+                <th style="padding:8px 10px;text-align:left;">Link</th>
+                <th style="padding:8px 10px;text-align:left;">Description</th>
+              </tr>
+            </thead>
+            <tbody id="result-flow-tbody">
+              <tr>
+                <td colspan="8" style="text-align:center;padding:20px;color:#888;">
+                  Run simulation to see flow assignments.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: Polarization Analysis -->
+    <div class="result-section">
+      <div class="section-header">Polarization Analysis &amp; Recommendations</div>
+      <div class="section-content">
+        <div id="polarization-panel"></div>
+      </div>
+    </div>
+
+  </div><!-- end results-area -->
+
+</div><!-- end calc-container -->
+
 <script>
-    // اجرای اولیه برای نمایش دکمه
-    document.addEventListener('DOMContentLoaded', () => {
-        console.log("صفحه آماده است.");
-    });
-</script><script>
 'use strict';
 
 /* ============================================================

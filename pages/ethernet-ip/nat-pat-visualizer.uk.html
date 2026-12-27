@@ -53,12 +53,15 @@ tr:hover td { background: #f8fff8; }
 <h2>NAT/PAT Візуалізація таблиці</h2>
 <p>Симулятор PAT перевантажити картографування, розрахувати ємність таблиці NAT та візуалізувати пороги відпрацьованих портів.</p>
 <div class="input-grid">
-<div class="input-group"><label>Кількість місць</label></div>
-<div class="input-group"><label>Зовнішні IP-адреси (розміри басейну PAT)</label></div>
-<div class="input-group"><label>Avg Simultaneous Sessions на Хост</label></div>
-<div class="input-group"><label>Протоколи</label></div>
+<div class="input-group"><label for="insideHosts">Кількість місць</label><input id="insideHosts" max="100000" min="1" type="number" value="200"/></div>
+<div class="input-group"><label for="outsideIps">Зовнішні IP-адреси (розміри басейну PAT)</label><input id="outsideIps" max="255" min="1" type="number" value="1"/></div>
+<div class="input-group"><label for="sessPerHost">Avg Simultaneous Sessions на Хост</label><input id="sessPerHost" max="1000" min="1" type="number" value="20"/></div>
+<div class="input-group"><label for="natProto">Протоколи</label><select id="natProto">
+<option selected="" value="tcp">TCP</option>
+<option value="udp">UDP</option>
+<option value="both">TCP + UDP (combined)</option>
+</select></div>
 </div>
-<div class="button-container"><button class="calc-button" onclick="calcPat()">Розрахувати</button></div>
 </div>
 <div class="result-section" id="patResult" style="display:none">
 <div class="section-header">Результати ємності PAT</div>
@@ -69,12 +72,12 @@ tr:hover td { background: #f8fff8; }
 <h2>Симулятор PAT Entry</h2>
 <p>Симулятор додавання записів NAT, щоб побачити таблицю перекладів.</p>
 <div class="input-grid">
-<div class="input-group"><label>Внутрішній IP</label></div>
-<div class="input-group"><label>Внутрішній порт</label></div>
-<div class="input-group"><label>Зовнішня глобальна IP</label></div>
-<div class="input-group"><label>IP-адреса:Порт</label></div>
+<div class="input-group"><label for="simInsideIp">Внутрішній IP</label><input id="simInsideIp" type="text" value="192.168.1.10"/></div>
+<div class="input-group"><label for="simInsidePort">Внутрішній порт</label><input id="simInsidePort" max="65535" min="1" type="number" value="54321"/></div>
+<div class="input-group"><label for="simOutsideIp">Зовнішня глобальна IP</label><input id="simOutsideIp" type="text" value="203.0.113.1"/></div>
+<div class="input-group"><label for="simDstIpPort">IP-адреса:Порт</label><input id="simDstIpPort" type="text" value="1.2.3.4:80"/></div>
 </div>
-<div class="button-container"><button class="calc-button" onclick="addNatEntry()">Додати запис</button></div>
+<div class="button-container"><button class="calc-button" onclick="addNatEntry()">Додати запис</button><button class="calc-button" onclick="clearNatTable()" style="background:#888">Clear Table</button></div>
 </div>
 <div class="result-section" id="natTableSection" style="display:none">
 <div class="section-header">Таблиця перекладів NAT</div>
@@ -97,100 +100,5 @@ tr:hover td { background: #f8fff8; }
 </div>
 </div>
 </div>
-<script>
-const PAT_PORTS = 64512; // 65535 - 1024 + 1 (ports 1024-65535)
-let natEntries = [];
-let nextPatPort = 1024;
-
-function calcPat() {
-    const hosts = parseInt(document.getElementById('insideHosts').value);
-    const ips = parseInt(document.getElementById('outsideIps').value);
-    const sessPerHost = parseInt(document.getElementById('sessPerHost').value);
-    const proto = document.getElementById('natProto').value;
-    const section = document.getElementById('patResult');
-    const content = document.getElementById('patResultContent');
-    section.style.display = 'block';
-
-    if (isNaN(hosts) || isNaN(ips) || isNaN(sessPerHost) || hosts < 1 || ips < 1 || sessPerHost < 1) {
-        content.innerHTML = '<div class="info-box" style="background:#fff5f5;color:#dc3545;border-color:#dc3545"><strong>Invalid input. All fields must be positive numbers.</strong></div>';
-        return;
-    }
-
-    const poolSize = proto === 'both' ? PAT_PORTS * 2 * ips : PAT_PORTS * ips;
-    const totalSessions = hosts * sessPerHost;
-    const utilPct = Math.min((totalSessions / poolSize) * 100, 100);
-    const isExhausted = totalSessions > poolSize;
-    const overflow = isExhausted ? totalSessions - poolSize : 0;
-
-    const barColor = utilPct > 90 ? '#dc3545' : utilPct > 70 ? '#f7971e' : '#4CAF50';
-
-    content.innerHTML = `
-        <div class="metric-grid">
-            <div class="metric-card"><div class="metric-value">${poolSize.toLocaleString()}</div><div class="metric-label">Total PAT slots (pool)</div></div>
-            <div class="metric-card"><div class="metric-value">${totalSessions.toLocaleString()}</div><div class="metric-label">Sessions required</div></div>
-            <div class="metric-card"><div class="metric-value">${utilPct.toFixed(1)}%</div><div class="metric-label">Pool utilization</div></div>
-            ${isExhausted ? `<div class="metric-card" style="border-left-color:#dc3545"><div class="metric-value" style="color:#dc3545">${overflow.toLocaleString()}</div><div class="metric-label" style="color:#dc3545">Sessions DROPPED (overflow)</div></div>` : ''}
-        </div>
-        <div class="port-bar" style="height:24px;margin:15px 0;">
-            <div class="port-bar-fill" style="width:${Math.min(utilPct, 100)}%;background:${barColor};display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:bold;">
-                ${utilPct.toFixed(1)}%
-            </div>
-        </div>
-        <div class="info-box" style="${isExhausted ? 'background:#fff5f5;color:#dc3545;border-color:#dc3545' : 'background:#f5fff7;color:#155724;border-color:#28a745'}">
-            ${isExhausted
-                ? `<strong>Port exhaustion!</strong> Need ${Math.ceil(totalSessions / PAT_PORTS)} outside IPs to support current session load.`
-                : `<strong>Sufficient capacity.</strong> ${(poolSize - totalSessions).toLocaleString()} PAT slots remaining.`}
-            <br><em>Formula: ${ips} IP(s) × ${proto === 'both' ? '2 × ' : ''}64,512 ports = ${poolSize.toLocaleString()} slots</em>
-        </div>`;
-}
-
-function addNatEntry() {
-    const insideIp = document.getElementById('simInsideIp').value.trim();
-    const insidePort = parseInt(document.getElementById('simInsidePort').value);
-    const outsideIp = document.getElementById('simOutsideIp').value.trim();
-    const dstIpPort = document.getElementById('simDstIpPort').value.trim();
-
-    if (!insideIp || !outsideIp || !dstIpPort || isNaN(insidePort)) {
-        alert('Fill in all simulator fields.');
-        return;
-    }
-
-    const patPort = nextPatPort++;
-    if (patPort > 65535) { alert('PAT pool exhausted (port 65535 reached).'); return; }
-
-    natEntries.push({ insideIp, insidePort, outsideIp, patPort, dstIpPort, proto: 'TCP' });
-    renderNatTable();
-
-    // Auto-increment inside port for easy demo
-    document.getElementById('simInsidePort').value = insidePort + 1;
-}
-
-function clearNatTable() {
-    natEntries = [];
-    nextPatPort = 1024;
-    renderNatTable();
-}
-
-function renderNatTable() {
-    const div = document.getElementById('natTable');
-    const section = document.getElementById('natTableSection');
-    if (!natEntries.length) {
-        section.style.display = 'none';
-        div.innerHTML = '';
-        return;
-    }
-    section.style.display = 'block';
-    let rows = natEntries.map((e, i) => `<tr>
-        <td>${i + 1}</td>
-        <td>${e.insideIp}:${e.insidePort}</td>
-        <td>${e.outsideIp}:${e.patPort}</td>
-        <td>${e.dstIpPort}</td>
-        <td>${e.proto}</td>
-    </tr>`).join('');
-    div.innerHTML = `<table>
-        <tr><th>#</th><th>Inside Local</th><th>Inside Global (PAT)</th><th>Destination</th><th>Proto</th></tr>
-        ${rows}
-    </table>
-    <div style="margin-top:8px;color:#666;font-size:13px">${natEntries.length} entries | Next PAT port: ${nextPatPort}</div>`;
-}
-</script>
+<script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/nat-pat.js"></script>

@@ -590,50 +590,49 @@
 <div class="search-box">
 <h2>BGP/IP 调查</h2>
 <p>发现任何IP地址或ASN背后的网络. 获取BGP的路由信息,WHOIS的注册细节和地理位置.</p>
-<div class="input-group"><input autocomplete="off" id="ipInput" placeholder="e.g., 8.8.8.8, 2001:4860:4860::8888, AS15169, or 1.1.1.0/24" type="text"/></div>
+<div class="input-group"><input autocomplete="off" id="ipInput" placeholder="e.g., 8.8.8.8, 2001:4860:4860::8888, AS15169, or 1.1.1.0/24" type="text"/><button id="searchBtn" onclick="searchIP()">Search</button></div>
 <div class="help-text"><strong>支持的格式 :</strong></div>
-<div class="example-queries"><strong>尝试这些例子:</strong><a class="example-link" href="#" onclick="searchExample('2001:4860:4860::8888'); return false;">2001:4860:4860:8888 (英语).</a><a class="example-link" href="#" onclick="searchExample('AS15169'); return false;">第15169条</a></div>
+<div class="example-queries"><strong>尝试这些例子:</strong><a class="example-link" href="#" onclick="searchExample('8.8.8.8'); return false;">8.8.8.8</a><a class="example-link" href="#" onclick="searchExample('2001:4860:4860::8888'); return false;">2001:4860:4860:8888 (英语).</a><a class="example-link" href="#" onclick="searchExample('1.1.1.1'); return false;">1.1.1.1</a><a class="example-link" href="#" onclick="searchExample('AS15169'); return false;">第15169条</a><a class="example-link" href="#" onclick="searchExample('2606:4700:4700::1111'); return false;">2606:4700:4700::1111</a></div>
 </div>
 <div class="error" id="errorMessage" style="display: none;"></div>
 <div class="results" id="results">
 <!-- BGP ASN Information Section -->
 <div class="result-section" id="asnSection">
-<div class="section-header" onclick="toggleSection('asn')"><h3><span class="icon">🔢</span> BGP ASN 资讯</h3></div>
+<div class="section-header" onclick="toggleSection('asn')"><h3><span class="icon">🔢</span> BGP ASN 资讯</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="asnContent">
 <div class="no-data">无可用数据</div>
 </div>
 </div>
 <!-- WHOIS Information Section -->
 <div class="result-section" id="whoisSection">
-<div class="section-header" onclick="toggleSection('whois')"><h3><span class="icon">📋</span> WHOIS 资料</h3></div>
+<div class="section-header" onclick="toggleSection('whois')"><h3><span class="icon">📋</span> WHOIS 资料</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="whoisContent">
 <div class="no-data">No data available</div>
 </div>
 </div>
 <!-- Geographic Location Section -->
 <div class="result-section" id="geoipSection">
-<div class="section-header" onclick="toggleSection('geoip')"><h3><span class="icon">📍</span> 地理位置</h3></div>
+<div class="section-header" onclick="toggleSection('geoip')"><h3><span class="icon">📍</span> 地理位置</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="geoipContent">
 <div class="no-data">No data available</div>
 </div>
 </div>
 <!-- IP Reputation Section -->
 <div class="result-section" id="reputationSection" style="display: none;">
-<div class="section-header" onclick="toggleSection('reputation')"><h3><span class="icon">🛡️</span> IP 声誉</h3></div>
+<div class="section-header" onclick="toggleSection('reputation')"><h3><span class="icon">🛡️</span> IP 声誉</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="reputationContent">
 <div class="no-data">No data available</div>
 </div>
 </div>
 <!-- Transfer History Section -->
 <div class="result-section" id="transferSection">
-<div class="section-header" onclick="toggleSection('transfer')"><h3><span class="icon">🔄</span> 传输历史</h3></div>
+<div class="section-header" onclick="toggleSection('transfer')"><h3><span class="icon">🔄</span> 传输历史</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="transferContent">
 <div class="no-data">No data available</div>
 </div>
 </div>
 </div>
-<div class="stats"><strong>数据库信息 :</strong><div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e0e0e0; font-size: 12px;"><strong>数据来源:</strong>MaxMind GeoLite2, CAIDA AS组织、RIPE NCC、APNIC、LACNIC、ARIN<br/><strong>信誉数据:</strong><a href="https://github.com/firehol/blocklist-ipsets" rel="noopener" target="_blank">FireHOL IP 屏蔽列表</a>, (中文(简体) ).
- <a href="https://github.com/stamparm/ipsum" rel="noopener" target="_blank">IPsum 威胁情报</a><br/><strong>传输历史 :</strong> RIR 转移报告(ARIN、APNIC、LACNIC)<br/><strong>最后更新 :</strong> 2026-01-04 (英语).
+<div class="stats"><strong>数据库信息 :</strong><div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e0e0e0; font-size: 12px;"><strong>数据来源:</strong>MaxMind GeoLite2, CAIDA AS组织、RIPE NCC、APNIC、LACNIC、ARIN<br/><strong>传输历史 :</strong> RIR 转移报告(ARIN、APNIC、LACNIC)<br/><strong>最后更新 :</strong> 2026-01-04 (英语).
  <strong>隐私 :</strong> 所有检查都是在公共RIR数据库的客户端进行
  </div></div>
 </div>
@@ -1375,21 +1374,9 @@ function displayIPReputation(reputationData, queryIP) {
     const reputationSection = document.getElementById('reputationSection');
 
     if (!reputationData || !reputationData.listed) {
-        // IP is clean - show positive message
-        const html = `
-            <div class="reputation-alert clean">
-                <div class="reputation-icon">✓</div>
-                <div class="reputation-content">
-                    <div class="reputation-title">Clean IP Address</div>
-                    <div class="reputation-details">
-                        This IP address is not listed on any major threat intelligence blocklists.
-                        No malicious activity has been detected.
-                    </div>
-                </div>
-            </div>
-        `;
-        reputationContent.innerHTML = html;
-        reputationSection.style.display = 'block';
+        // The published data has no reputation records, so say nothing rather than "clean"
+        reputationContent.innerHTML = '';
+        reputationSection.style.display = 'none';
         return;
     }
 

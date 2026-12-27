@@ -123,19 +123,30 @@
 <div class="calc-container">
 <!-- ======================================================= INPUT PANEL -->
 <div class="calc-header">
-<h2>LEACP Hash & Load Distribution Analyzer</h2>
+<h2>LEACP Hash &amp; Load Distribution Analyzer</h2>
 <p>Simulér XOR hash-distribution på tværs af LAG / EtherChannel / Bond-medlemslinks. Detektér flow polarisering og model per- link trafik opgaver.</p>
 <!-- Mode radio -->
 <div class="mode-radio"><label><input checked="" name="input-mode" onchange="toggleInputMode('manual')" type="radio" value="manual"/>Manuel indstilling
- </label></div>
+ </label><label>
+<input name="input-mode" onchange="toggleInputMode('cli')" type="radio" value="cli"/>
+        CLI Paste (auto-detect)
+      </label></div>
 <!-- CLI panel (hidden by default) -->
 <div class="mode-panel" id="cli-panel" style="display:none;">
 <div class="mode-panel-title">CLI Output</div>
 <div class="input-group">
-<div class="input-field"><label for="cli-vendor">Forhandler</label></div>
-<div class="input-field"><label></label></div>
+<div class="input-field"><label for="cli-vendor">Forhandler</label><select id="cli-vendor">
+<option value="auto">Auto-detect</option>
+<option value="cisco-ios">Cisco IOS / IOS-XE</option>
+<option value="cisco-nxos">Cisco NX-OS</option>
+<option value="juniper">Juniper JunOS</option>
+<option value="sonic">Broadcom SONiC</option>
+</select></div>
+<div class="input-field"><label></label><button class="submit-btn" onclick="autoDetectFromCLI()" style="background:#607d8b;padding:14px 20px;font-size:14px;" type="button">
+            Auto-detect Config
+          </button></div>
 </div>
-<div class="input-field" style="margin-top:12px;"><label for="cli-textarea">Indsæt CLI uddata</label></div>
+<div class="input-field" style="margin-top:12px;"><label for="cli-textarea">Indsæt CLI uddata</label><textarea id="cli-textarea" placeholder="Paste 'show etherchannel load-balance' and/or 'show etherchannel summary' output here..." rows="7" style="font-family:'Courier New',monospace;font-size:13px;resize:vertical;"></textarea></div>
 <div style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.7);">Tip! Indsæt begge kommandoer for de bedste resultater. Aruba AOS- CX og Extreme ExtremeXOS: brug manuel tilstand.
  </div>
 </div>
@@ -143,14 +154,37 @@
 <div class="mode-panel" style="margin-top:15px;">
 <div class="mode-panel-title">Indstilling af hash</div>
 <div class="input-group">
-<div class="input-field"><label for="hash-algo">Hash-algoritme</label></div>
-<div class="input-field"><label for="num-links">Aktivt medlem</label></div>
+<div class="input-field"><label for="hash-algo">Hash-algoritme</label><select id="hash-algo">
+<optgroup label="Layer 3 (IP-based)">
+<option selected="" value="src-dst-ip">src-dst-ip — Src+Dst IP XOR (recommended)</option>
+<option value="src-ip">src-ip — Source IP only</option>
+<option value="dst-ip">dst-ip — Destination IP only</option>
+<option value="src-dst-ip-port">src-dst-ip-port — IP + Port XOR (highest entropy)</option>
+</optgroup>
+<optgroup label="Layer 2 (MAC-based)">
+<option value="src-dst-mac">src-dst-mac — Src+Dst MAC XOR</option>
+<option value="src-mac">src-mac — Source MAC only</option>
+<option value="dst-mac">dst-mac — Destination MAC only</option>
+<option value="src-dst-mac-ip">src-dst-mac-ip — MAC+IP XOR</option>
+</optgroup>
+<optgroup label="Layer 4 (Port-based)">
+<option value="src-dst-port">src-dst-port — Src+Dst Port XOR</option>
+</optgroup>
+</select></div>
+<div class="input-field"><label for="num-links">Aktivt medlem</label><select id="num-links">
+<option value="2">2 links</option>
+<option selected="" value="4">4 links</option>
+<option value="8">8 links</option>
+<option value="16">16 links</option>
+<option value="3">3 links (non-power-of-2)</option>
+<option value="6">6 links (non-power-of-2)</option>
+</select></div>
 </div>
 </div>
 <!-- Flow Table -->
 <div style="margin-top:15px;">
 <div class="mode-panel-title">Flowtabel</div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"><button class="submit-btn" onclick="addFlowRow(null)" style="padding:8px 14px;font-size:13px;" type="button">+ Tilføj flow</button><button class="submit-btn" onclick="loadSampleFlows('polarized')" style="background:#607d8b;padding:8px 14px;font-size:13px;" type="button">Indlæs polariseret prøve</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"><button class="submit-btn" onclick="addFlowRow(null)" style="padding:8px 14px;font-size:13px;" type="button">+ Tilføj flow</button><button class="submit-btn" onclick="loadSampleFlows('web-traffic')" style="background:#607d8b;padding:8px 14px;font-size:13px;" type="button">Load Web Traffic Sample</button><button class="submit-btn" onclick="loadSampleFlows('polarized')" style="background:#607d8b;padding:8px 14px;font-size:13px;" type="button">Indlæs polariseret prøve</button><button class="submit-btn" onclick="clearFlows()" style="background:#e74c3c;padding:8px 14px;font-size:13px;" type="button">Clear Flows</button></div>
 <div class="flow-table-wrapper">
 <table class="flow-table">
 <thead>
@@ -213,7 +247,7 @@ Tryk  at simulere.
 <div class="section-header">Indlæs fordelingsdiagram</div>
 <div class="section-content">
 <div id="distribution-chart"></div>
-<div style="margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;"><span class="legend-badge"><span class="legend-dot" style="background:#4CAF50;"></span>Afbalanceret (< 60%)
+<div style="margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;"><span class="legend-badge"><span class="legend-dot" style="background:#4CAF50;"></span>Afbalanceret (&lt; 60%)
  </span><span class="legend-badge"><span class="legend-dot" style="background:#e74c3c;"></span>Polariseret (≥ 80%)
  </span></div>
 </div>

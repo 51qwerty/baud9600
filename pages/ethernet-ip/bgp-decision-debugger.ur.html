@@ -59,49 +59,46 @@ code { background: #f0f0f0; padding: 1px 4px; border-radius: 3px; font-size: 12p
         <div class="peer-grid">
             <div class="peer-box">
                 <h4>Path A</h4>
-                <div class="input-group"><label>وزن (صرف سیسکو، مقامی)</label>
+                <div class="input-group"><label for="aWeight">وزن (صرف سیسکو، مقامی)</label>
                     <input type="number" id="aWeight" value="100" min="0" max="65535"></div>
-                <div class="input-group"><label>Local Preference</label>
+                <div class="input-group"><label for="aLp">Local Preference</label>
                     <input type="number" id="aLp" value="100" min="0" max="4294967295"></div>
-                <div class="input-group"><label>مقامی ماخذ ہے؟</label>
+                <div class="input-group"><label for="aLocal">مقامی ماخذ ہے؟</label>
                     <select id="aLocal"><option value="0">نہیں</option><option value="1">ہاں (نیٹ ورک/ایگریگیٹ)</option></select></div>
-                <div class="input-group"><label>AS-Path لمبائی</label>
+                <div class="input-group"><label for="aAsp">AS-Path لمبائی</label>
                     <input type="number" id="aAsp" value="2" min="0" max="255"></div>
-                <div class="input-group"><label>مقصد</label>
+                <div class="input-group"><label for="aOrigin">مقصد</label>
                     <select id="aOrigin"><option value="0">IGP (i)</option><option value="1">EGP (e)</option><option value="2">نامکمل (?)</option></select></div>
-                <div class="input-group"><label>MED</label>
+                <div class="input-group"><label for="aMed">MED</label>
                     <input type="number" id="aMed" value="0" min="0" max="4294967295"></div>
-                <div class="input-group"><label>سیشن کی قسم</label>
+                <div class="input-group"><label for="aType">سیشن کی قسم</label>
                     <select id="aType"><option value="e">eBGP</option><option value="i">iBGP</option></select></div>
-                <div class="input-group"><label>مقامی IGP میٹرک (اگلے ہاپ تک)</label>
+                <div class="input-group"><label for="aIgp">مقامی IGP میٹرک (اگلے ہاپ تک)</label>
                     <input type="number" id="aIgp" value="10" min="0" max="4294967295"></div>
-                <div class="input-group"><label>BGP Router-ID</label>
+                <div class="input-group"><label for="aRid">BGP Router-ID</label>
                     <input type="text" id="aRid" value="10.0.0.1" placeholder="10.0.0.1"></div>
             </div>
             <div class="peer-box b">
                 <h4>Path B</h4>
-                <div class="input-group"><label>وزن (صرف سیسکو، مقامی)</label>
+                <div class="input-group"><label for="bWeight">وزن (صرف سیسکو، مقامی)</label>
                     <input type="number" id="bWeight" value="100" min="0" max="65535"></div>
-                <div class="input-group"><label>Local Preference</label>
+                <div class="input-group"><label for="bLp">Local Preference</label>
                     <input type="number" id="bLp" value="100" min="0" max="4294967295"></div>
-                <div class="input-group"><label>مقامی ماخذ ہے؟</label>
+                <div class="input-group"><label for="bLocal">مقامی ماخذ ہے؟</label>
                     <select id="bLocal"><option value="0">نہیں</option><option value="1">ہاں (نیٹ ورک/ایگریگیٹ)</option></select></div>
-                <div class="input-group"><label>AS-Path لمبائی</label>
+                <div class="input-group"><label for="bAsp">AS-Path لمبائی</label>
                     <input type="number" id="bAsp" value="3" min="0" max="255"></div>
-                <div class="input-group"><label>مقصد</label>
+                <div class="input-group"><label for="bOrigin">مقصد</label>
                     <select id="bOrigin"><option value="0">IGP (i)</option><option value="1">EGP (e)</option><option value="2">نامکمل (?)</option></select></div>
-                <div class="input-group"><label>MED</label>
+                <div class="input-group"><label for="bMed">MED</label>
                     <input type="number" id="bMed" value="0" min="0" max="4294967295"></div>
-                <div class="input-group"><label>سیشن کی قسم</label>
+                <div class="input-group"><label for="bType">سیشن کی قسم</label>
                     <select id="bType"><option value="e">eBGP</option><option value="i">iBGP</option></select></div>
-                <div class="input-group"><label>مقامی IGP میٹرک (اگلے ہاپ تک)</label>
+                <div class="input-group"><label for="bIgp">مقامی IGP میٹرک (اگلے ہاپ تک)</label>
                     <input type="number" id="bIgp" value="20" min="0" max="4294967295"></div>
-                <div class="input-group"><label>BGP Router-ID</label>
+                <div class="input-group"><label for="bRid">BGP Router-ID</label>
                     <input type="text" id="bRid" value="10.0.0.2" placeholder="10.0.0.2"></div>
             </div>
-        </div>
-        <div class="button-container">
-            <button class="calc-button" onclick="runDebugger()">فیصلہ عمل کے ذریعے چلیں</button>
         </div>
     </div>
 
@@ -130,133 +127,7 @@ code { background: #f0f0f0; padding: 1px 4px; border-radius: 3px; font-size: 12p
             </table>
         </div>
     </div>
-</div<script>
-function ipToNum(ip) {
-    const parts = ip.trim().split('.').map(Number);
-    if (parts.length !== 4 || parts.some(p => isNaN(p) || p < 0 || p > 255)) return null;
-    return ((parts[0]<<24)|(parts[1]<<16)|(parts[2]<<8)|parts[3])>>>0;
-}
+</div>
 
-function runDebugger() {
-    const get = id => document.getElementById(id);
-    const a = {
-        weight: parseInt(get('aWeight').value), lp: parseInt(get('aLp').value),
-        local: parseInt(get('aLocal').value), asp: parseInt(get('aAsp').value),
-        origin: parseInt(get('aOrigin').value), med: parseInt(get('aMed').value),
-        type: get('aType').value, igp: parseInt(get('aIgp').value),
-        rid: get('aRid').value,
-    };
-    const b = {
-        weight: parseInt(get('bWeight').value), lp: parseInt(get('bLp').value),
-        local: parseInt(get('bLocal').value), asp: parseInt(get('bAsp').value),
-        origin: parseInt(get('bOrigin').value), med: parseInt(get('bMed').value),
-        type: get('bType').value, igp: parseInt(get('bIgp').value),
-        rid: get('bRid').value,
-    };
-
-    const aRidNum = ipToNum(a.rid);
-    const bRidNum = ipToNum(b.rid);
-    const resultsSection = document.getElementById('resultsSection');
-    resultsSection.style.display = 'block';
-
-    const originName = v => ['IGP (i)','EGP (e)','Incomplete (?)'][v];
-
-    const criteria = [
-        {
-            name: 'Weight (Cisco)', higher: true, aVal: a.weight, bVal: b.weight,
-            aLabel: a.weight, bLabel: b.weight,
-            note: 'Higher weight wins. Cisco proprietary, not sent to peers.',
-        },
-        {
-            name: 'Local Preference', higher: true, aVal: a.lp, bVal: b.lp,
-            aLabel: a.lp, bLabel: b.lp,
-            note: 'Higher local-pref wins. iBGP-propagated, AS-wide policy knob.',
-        },
-        {
-            name: 'Locally Originated', higher: true, aVal: a.local, bVal: b.local,
-            aLabel: a.local ? 'Yes' : 'No', bLabel: b.local ? 'Yes' : 'No',
-            note: 'Locally originated (network/aggregate) preferred over learned routes.',
-        },
-        {
-            name: 'AS-Path Length', higher: false, aVal: a.asp, bVal: b.asp,
-            aLabel: `${a.asp} hops`, bLabel: `${b.asp} hops`,
-            note: 'Shorter AS-Path wins.',
-        },
-        {
-            name: 'Origin Code', higher: false, aVal: a.origin, bVal: b.origin,
-            aLabel: originName(a.origin), bLabel: originName(b.origin),
-            note: 'IGP (i) < EGP (e) < Incomplete (?). Lower numeric value wins.',
-        },
-        {
-            name: 'MED', higher: false, aVal: a.med, bVal: b.med,
-            aLabel: a.med, bLabel: b.med,
-            note: 'Lower MED wins. Only compared between paths from same neighboring AS (RFC 4271).',
-        },
-        {
-            name: 'eBGP over iBGP',
-            aVal: a.type === 'e' ? 0 : 1, bVal: b.type === 'e' ? 0 : 1,
-            higher: false,
-            aLabel: a.type === 'e' ? 'eBGP' : 'iBGP',
-            bLabel: b.type === 'e' ? 'eBGP' : 'iBGP',
-            note: 'eBGP paths preferred over iBGP paths.',
-        },
-        {
-            name: 'IGP Metric to Next-Hop', higher: false, aVal: a.igp, bVal: b.igp,
-            aLabel: a.igp, bLabel: b.igp,
-            note: 'Lower IGP cost to BGP next-hop wins.',
-        },
-        {
-            name: 'BGP Router-ID', higher: false,
-            aVal: aRidNum !== null ? aRidNum : 0,
-            bVal: bRidNum !== null ? bRidNum : 0,
-            aLabel: a.rid, bLabel: b.rid,
-            note: 'Lower router-ID wins (final deterministic tie-breaker).',
-        },
-    ];
-
-    let winner = null;
-    const steps = criteria.map((c, i) => {
-        let verdict, cls;
-        if (winner) {
-            // Already decided
-            return `<li class="step tie">
-                <div class="step-num">${i+1}</div>
-                <div class="step-body">
-                    <div class="step-name">${c.name}</div>
-                    <div class="step-vals">A: ${c.aLabel} | B: ${c.bLabel}</div>
-                    <div class="verdict tie">— Skipped (winner already determined) —</div>
-                </div>
-            </li>`;
-        }
-        if (c.higher) {
-            if (c.aVal > c.bVal) { verdict = 'Path A wins'; cls = 'a'; winner = 'A'; }
-            else if (c.bVal > c.aVal) { verdict = 'Path B wins'; cls = 'b'; winner = 'B'; }
-            else { verdict = 'Tie — proceed to next criterion'; cls = 'tie'; }
-        } else {
-            if (c.aVal < c.bVal) { verdict = 'Path A wins'; cls = 'a'; winner = 'A'; }
-            else if (c.bVal < c.aVal) { verdict = 'Path B wins'; cls = 'b'; winner = 'B'; }
-            else { verdict = 'Tie — proceed to next criterion'; cls = 'tie'; }
-        }
-        return `<li class="step${winner ? ' decided' : ''}">
-            <div class="step-num">${i+1}</div>
-            <div class="step-body">
-                <div class="step-name">${c.name}</div>
-                <div class="step-vals">A: ${c.aLabel} | B: ${c.bLabel}</div>
-                <div class="step-vals" style="color:#999;font-size:12px">${c.note}</div>
-                <div class="verdict ${cls}">${verdict}</div>
-            </div>
-        </li>`;
-    });
-
-    const winnerBox = winner
-        ? `<div class="winner-box${winner === 'B' ? ' b' : ''}">
-            <strong>Best Path: Path ${winner}</strong>
-           </div>`
-        : `<div class="winner-box" style="background:#fff8e0;border-color:#f0a500">
-            <strong>Complete tie after all 9 criteria — implementation-specific tiebreaker</strong>
-           </div>`;
-
-    document.getElementById('stepList').innerHTML = steps.join('');
-    document.getElementById('winnerBox').innerHTML = winnerBox;
-}
-</script>
+<script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/bgp-decision.js"></script>

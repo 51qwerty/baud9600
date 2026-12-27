@@ -661,9 +661,6 @@
 <strong>Информация за базата данни:</strong><br/>
 <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e0e0e0; font-size: 12px;">
 <strong>Източници на данни:</strong>MaxMind GeoLite2, CAIDA AS организации, RIPE NCC, APNIC, LACNIC, ARIN<br/>
-<strong>Данни за репутацията:</strong>
-<a href="https://github.com/firehol/blocklist-ipsets" rel="noopener" target="_blank">Списъци с блокирани IP адреси на FireHOL</a>,
-            <a href="https://github.com/stamparm/ipsum" rel="noopener" target="_blank">IPsum разузнаване на заплахи</a><br/>
 <strong>История на трансферите:</strong>Доклади за трансфер на RIR (ARIN, APNIC, LACNIC)<br/>
 <strong>Последна актуализация:</strong>2026-01-04 •<strong>Поверителност:</strong>Всички търсения се извършват от страна на клиента от публични RIR бази данни</div>
 </div>
@@ -1406,21 +1403,9 @@ function displayIPReputation(reputationData, queryIP) {
     const reputationSection = document.getElementById('reputationSection');
 
     if (!reputationData || !reputationData.listed) {
-        // IP is clean - show positive message
-        const html = `
-            <div class="reputation-alert clean">
-                <div class="reputation-icon">✓</div>
-                <div class="reputation-content">
-                    <div class="reputation-title">Clean IP Address</div>
-                    <div class="reputation-details">
-                        This IP address is not listed on any major threat intelligence blocklists.
-                        No malicious activity has been detected.
-                    </div>
-                </div>
-            </div>
-        `;
-        reputationContent.innerHTML = html;
-        reputationSection.style.display = 'block';
+        // The published data has no reputation records, so say nothing rather than "clean"
+        reputationContent.innerHTML = '';
+        reputationSection.style.display = 'none';
         return;
     }
 

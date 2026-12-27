@@ -744,16 +744,38 @@
 
 <body>
 <div class="calc-container">
-<div class="calc-header"><h2>QQ QOS DSCP 計算器和配置產生器</h2> 正在啟動中  可折叠的 DSCP 轉換器 <div class="dscp-converter-content" id="converterContent"><div class="dscp-converter-compact"><div class="input-group"><label for="dscpDecimal">小數 (0- 63):</label><input id="dscpDecimal" max="63" min="0" type="number" value="46"/></div><div class="input-group"><label for="dscpHex">十六進制 :</label><input id="dscpHex" maxlength="4" type="text" value="0x2E"/></div><div class="input-group"><label for="dscpBinary">二进制 (6 位元) :</label><input id="dscpBinary" maxlength="6" type="text" value="101110"/></div><div class="input-group"><label for="dscpName">標準名稱 :</label><select id="dscpName"><option value="">選擇...</option></select></div></div><div class="dscp-info"><strong>目前值 :</strong> <span id="currentValue">DSCP 46 (EF -- -- 快速前移)</span><br/><strong>使用大小寫 :</strong> <span id="useCase">(VoIP)</span></div><div id="tosDisplay" style="margin-top: 15px; padding: 12px; background: #f0f0f0; border-radius: 6px; font-family: monospace;"><strong>IP toS 位元組分解 :</strong><br/><div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; margin-top: 8px;"><div style="border: 1px solid #999; padding: 4px; text-align: center; background: #e3f2fd; font-weight: bold;">D</div><div style="border: 1px solid #999; padding: 4px; text-align: center; background: #e3f2fd; font-weight: bold;">D</div><div style="border: 1px solid #999; padding: 4px; text-align: center; background: #e3f2fd; font-weight: bold;">D</div><div style="border: 1px solid #999; padding: 4px; text-align: center; background: #e3f2fd; font-weight: bold;">D</div><div style="border: 1px solid #999; padding: 4px; text-align: center; background: #e3f2fd; font-weight: bold;">D</div><div style="border: 1px solid #999; padding: 4px; text-align: center; background: #e3f2fd; font-weight: bold;">D</div><div style="border: 1px solid #999; padding: 4px; text-align: center; background: #fff9c4; font-weight: bold;">英</div><div style="border: 1px solid #999; padding: 4px; text-align: center; background: #fff9c4; font-weight: bold;">英</div></div><div style="font-size: 12px; margin-top: 8px; color: #666;">DSCP (位元 7-2) : <strong id="tosDisplayDscp"></strong> = <strong id="tosDisplayDscpDec"></strong> 第 二 部 分
+<div class="calc-header"><h2>QQ QOS DSCP 計算器和配置產生器</h2><div class="getting-started" id="gettingStarted">
+<h3 style="color: #333;">👋 What would you like to do?</h3>
+<div class="pathway-cards">
+<button aria-label="Start with a pre-built QoS template" class="pathway-card" onclick="selectPathway('template')">
+<div class="pathway-icon">📋</div>
+<div class="pathway-title">Use a Template</div>
+<div class="pathway-desc">Start with Healthcare, Education, or Enterprise templates</div>
+</button>
+<button aria-label="Convert DSCP values between formats" class="pathway-card" onclick="selectPathway('converter')">
+<div class="pathway-icon">🔄</div>
+<div class="pathway-title">Convert DSCP Values</div>
+<div class="pathway-desc">Quick conversion between decimal, hex, and binary</div>
+</button>
+<button aria-label="Design a custom QoS policy" class="pathway-card" onclick="selectPathway('design')">
+<div class="pathway-icon">🎨</div>
+<div class="pathway-title">Design Custom Policy</div>
+<div class="pathway-desc">Build your own QoS configuration from scratch</div>
+</button>
+</div>
+</div><button aria-controls="converterContent" aria-expanded="false" class="dscp-converter-toggle" id="converterToggle" onclick="toggleConverter()" style="display: none;">
+<span>🔄 Quick DSCP Converter</span>
+<span class="toggle-icon" id="toggleIcon">▼</span>
+</button> 正在啟動中  可折叠的 DSCP 轉換器 <div class="dscp-converter-content" id="converterContent"><div class="dscp-converter-compact"><div class="input-group"><label for="dscpDecimal">小數 (0- 63):</label><input id="dscpDecimal" max="63" min="0" type="number" value="46"/></div><div class="input-group"><label for="dscpHex">十六進制 :</label><input id="dscpHex" maxlength="4" type="text" value="0x2E"/></div><div class="input-group"><label for="dscpBinary">二进制 (6 位元) :</label><input id="dscpBinary" maxlength="6" type="text" value="101110"/></div><div class="input-group"><label for="dscpName">標準名稱 :</label><select id="dscpName"><option value="">選擇...</option></select></div></div><div class="dscp-info"><strong>目前值 :</strong> <span id="currentValue">DSCP 46 (EF -- -- 快速前移)</span><br/><strong>使用大小寫 :</strong> <span id="useCase">(VoIP)</span></div><div id="tosDisplay" style="margin-top: 15px; padding: 12px; background: #f0f0f0; border-radius: 6px; font-family: monospace;"><strong>IP toS 位元組分解 :</strong><br/><div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; margin-top: 8px;"><div style="border: 1px solid #999; padding: 4px; text-align: center; background: #e3f2fd; font-weight: bold;">D</div><div style="border: 1px solid #999; padding: 4px; text-align: center; background: #e3f2fd; font-weight: bold;">D</div><div style="border: 1px solid #999; padding: 4px; text-align: center; background: #e3f2fd; font-weight: bold;">D</div><div style="border: 1px solid #999; padding: 4px; text-align: center; background: #e3f2fd; font-weight: bold;">D</div><div style="border: 1px solid #999; padding: 4px; text-align: center; background: #e3f2fd; font-weight: bold;">D</div><div style="border: 1px solid #999; padding: 4px; text-align: center; background: #e3f2fd; font-weight: bold;">D</div><div style="border: 1px solid #999; padding: 4px; text-align: center; background: #fff9c4; font-weight: bold;">英</div><div style="border: 1px solid #999; padding: 4px; text-align: center; background: #fff9c4; font-weight: bold;">英</div></div><div style="font-size: 12px; margin-top: 8px; color: #666;">DSCP (位元 7-2) : <strong id="tosDisplayDscp"></strong> = <strong id="tosDisplayDscpDec"></strong> 第 二 部 分
 ECN (位元 1-0 ): <strong id="tosDisplayEcn"></strong> 第 二 部 分
 IP 优先 : <strong id="tosDisplayIpp"></strong></div></div> 快速相通值 <div style="margin-top: 15px;"><label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px;">快速選擇共同值:</label><div aria-label="Quick DSCP value selection" class="quick-reference" role="group"><button aria-label="Select EF - Expedited Forwarding, DSCP 46, for Voice traffic" class="dscp-chip" onclick="setDSCP(46)"><div class="name">EF 外接器</div><div class="value">46 / 聲音</div></button><button aria-label="Select AF41 - Assured Forwarding 41, DSCP 34, for Video traffic" class="dscp-chip" onclick="setDSCP(34)"><div class="name">AF41</div><div class="value">34 相片</div></button><button aria-label="Select AF31 - Assured Forwarding 31, DSCP 26, for Streaming traffic" class="dscp-chip" onclick="setDSCP(26)"><div class="name">AF31</div><div class="value">26/流出</div></button><button aria-label="Select CS3 - Class Selector 3, DSCP 24, for Signaling traffic" class="dscp-chip" onclick="setDSCP(24)"><div class="name">CS3 :</div><div class="value">24 相通</div></button><button aria-label="Select AF21 - Assured Forwarding 21, DSCP 18, for High Data traffic" class="dscp-chip" onclick="setDSCP(18)"><div class="name">AF21</div><div class="value">18 / 高分數</div></button><button aria-label="Select BE - Best Effort, DSCP 0, for Best Effort traffic" class="dscp-chip" onclick="setDSCP(0)"><div class="name">有</div><div class="value">0/ 最佳努力</div></button></div></div></div><div class="tabs"><button class="tab active" data-tab="policy">政策设计者</button><button class="tab" data-tab="config">配置產生器</button><button class="tab" data-tab="reference">全部參考</button></div></div>
 <!-- Session Controls -->
-<div class="session-controls" id="sessionControls"><span class="session-status" id="sessionStatus">未儲存</span></div>
+<div class="session-controls" id="sessionControls"><span class="session-status" id="sessionStatus">未儲存</span><button class="btn btn-small btn-secondary" onclick="clearSession()">Clear Saved Data</button></div>
 <!-- Restore Banner -->
-<div aria-live="polite" class="alert alert-info" id="restoreBanner" role="status" style="display: none;"><strong>上一個會議已找到!</strong><button class="btn btn-small btn-secondary" onclick="dismissRestore()">有新鮮相</button></div>
+<div aria-live="polite" class="alert alert-info" id="restoreBanner" role="status" style="display: none;"><strong>上一個會議已找到!</strong><button class="btn btn-small btn-primary" onclick="restoreSession()" style="margin: 0 10px;">Restore</button><button class="btn btn-small btn-secondary" onclick="dismissRestore()">有新鮮相</button></div>
 <!-- How to Use Panel -->
 <div class="how-to-use">
-<div class="how-to-use-header"><span>* * * * 如何使用此工具</span></div>
+<div class="how-to-use-header"><span>* * * * 如何使用此工具</span><span class="toggle-icon">▼</span></div>
 <div class="how-to-use-content">
 <ul>
 <li><strong>DSCP 轉換器:</strong></li>
@@ -772,9 +794,16 @@ IP 优先 : <strong id="tosDisplayIpp"></strong></div></div> 快速相通值 <di
 <div class="alert alert-info"><strong>iQQ信息 :</strong></div>
 <!-- Policy Templates (P0 Feature) -->
 <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;"><label style="display: block; margin-bottom: 10px; font-weight: 600;">載入政策樣本 :
- <span class="tooltip-trigger" data-tooltip="Pre-configured policies optimized for common network scenarios.">有活干?</span></label></div>
+ <span class="tooltip-trigger" data-tooltip="Pre-configured policies optimized for common network scenarios.">有活干?</span></label><select id="templateSelect" onchange="loadTemplate(this.value)" style="width: 100%; max-width: 400px; padding: 10px; border: 2px solid #ced4da; border-radius: 6px;">
+<option value="">-- Select a Template --</option>
+<option value="healthcare">Healthcare (Voice-Critical)</option>
+<option value="education">Education (Video-Heavy)</option>
+<option value="enterprise">Enterprise (Balanced)</option>
+<option value="retail">Retail (Guest + Corporate)</option>
+<option value="datacenter">Data Center (East-West)</option>
+</select></div>
 <div style="margin-bottom: 20px;"><label style="display: block; margin-bottom: 10px; font-weight: 600;">連接速度 (Mbps) :
- <span class="tooltip-trigger" data-tooltip="Network link capacity - used for bandwidth calculations.">有活干?</span></label></div>
+ <span class="tooltip-trigger" data-tooltip="Network link capacity - used for bandwidth calculations.">有活干?</span></label><input id="linkSpeed" max="100000" min="1" style="width: 200px; padding: 10px; border: 2px solid #ced4da; border-radius: 6px;" type="number" value="1000"/></div>
 <div id="trafficClasses"></div>
 <div style="margin-top: 20px;"><button class="btn btn-primary" id="addClass">+ 加入交通分類</button></div>
 <div class="bandwidth-summary" id="bandwidthSummary" style="display: none;">
@@ -785,8 +814,8 @@ IP 优先 : <strong id="tosDisplayIpp"></strong></div></div> 快速相通值 <di
 <div aria-label="Bandwidth allocation visualization" class="bandwidth-bar" id="bandwidthBar" role="img"></div>
 </div>
 <div style="margin-top: 20px;">
-<div style="display: flex; justify-content: space-between; margin-bottom: 10px;"><strong>已分配:</strong></div>
-<div style="display: flex; justify-content: space-between;"><strong>所剩:</strong></div>
+<div style="display: flex; justify-content: space-between; margin-bottom: 10px;"><strong>已分配:</strong><span id="totalAllocated">0 Mbps (0%)</span></div>
+<div style="display: flex; justify-content: space-between;"><strong>所剩:</strong><span id="remaining">1000 Mbps (100%)</span></div>
 </div>
 </div>
 <!-- Latency Impact Calculator -->
@@ -807,7 +836,7 @@ IP 优先 : <strong id="tosDisplayIpp"></strong></div></div> 快速相通值 <di
 </div>
 <!-- Tab 2: Config Generator -->
 <div class="tab-content" id="config">
-<div class="section"><h3>配置產生器</h3><p style="margin-bottom: 20px;">在 Policy Designer 分頁中設計您的政策, 然后在下方選擇您的供應商平台以產生設定 。</p><div class="vendor-selector"><button class="vendor-btn active" data-vendor="cisco-ios">Cisco IOS/IOS-XE</button><button class="vendor-btn" data-vendor="cisco-nxos">思科 NXOS</button><button class="vendor-btn" data-vendor="juniper">(克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克</button><button class="vendor-btn" data-vendor="arista">Arista EOS 相關</button><button class="vendor-btn" data-vendor="aruba">AOS-CX</button></div><div aria-atomic="false" aria-live="polite" class="hidden" id="configOutput"><div class="config-output" id="configText"></div><button class="copy-btn" onclick="copyConfig()">复制到剪貼簿</button></div></div>
+<div class="section"><h3>配置產生器</h3><p style="margin-bottom: 20px;">在 Policy Designer 分頁中設計您的政策, 然后在下方選擇您的供應商平台以產生設定 。</p><div class="vendor-selector"><button class="vendor-btn active" data-vendor="cisco-ios">Cisco IOS/IOS-XE</button><button class="vendor-btn" data-vendor="cisco-nxos">思科 NXOS</button><button class="vendor-btn" data-vendor="juniper">(克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克</button><button class="vendor-btn" data-vendor="arista">Arista EOS 相關</button><button class="vendor-btn" data-vendor="aruba">AOS-CX</button></div><button class="btn btn-primary" id="generateConfig">Generate Configuration</button><div aria-atomic="false" aria-live="polite" class="hidden" id="configOutput"><div class="config-output" id="configText"></div><button class="copy-btn" onclick="copyConfig()">复制到剪貼簿</button></div></div>
 </div>
 <!-- Tab 3: Full Reference -->
 <div class="tab-content" id="reference">

@@ -821,11 +821,18 @@
 <div class="calc-header">
 <h2>MTU 路由發現與分解分析器</h2>
 <p>在封裝起伏后計算出有效的 MTU 、 視覺分解和出錯 PMTUD 有問題</p>
-<div class="preset-section"><label class="preset-label">(一克相接:</label></div>
+<div class="preset-section"><label class="preset-label">(一克相接:</label><div aria-label="MTU preset scenarios" class="preset-buttons" role="group">
+<button aria-label="Load Internet preset: 1500 MTU standard Ethernet" class="preset-btn" onclick="loadPreset('internet')">🌐 Internet (1500)</button>
+<button aria-label="Load PPPoE DSL preset: 1492 MTU for DSL connections" class="preset-btn" onclick="loadPreset('pppoe')">📞 PPPoE DSL (1492)</button>
+<button aria-label="Load Azure preset: 1400 MTU for Azure cloud" class="preset-btn" onclick="loadPreset('azure')">☁️ Azure (1400)</button>
+<button aria-label="Load AWS preset: 9001 MTU jumbo frames for AWS VPC" class="preset-btn" onclick="loadPreset('aws')">☁️ AWS Jumbo (9001)</button>
+<button aria-label="Load Google Cloud preset: 1460 MTU for GCP" class="preset-btn" onclick="loadPreset('gcp')">☁️ GCP (1460)</button>
+<button aria-label="Load MPLS VPN preset: 1448 MTU for MPLS networks" class="preset-btn" onclick="loadPreset('mpls')">🔀 MPLS VPN (1448)</button>
+</div></div>
 <div class="input-group" style="max-width: 400px;"><label for="baseMtu">Base MTU (字節):
- <span class="tooltip-trigger" data-tooltip="Maximum Transmission Unit - largest frame size before encapsulation. Standard Ethernet is 1500 bytes.">有活干?</span></label></div>
+ <span class="tooltip-trigger" data-tooltip="Maximum Transmission Unit - largest frame size before encapsulation. Standard Ethernet is 1500 bytes.">有活干?</span></label><input id="baseMtu" max="9216" min="576" oninput="updateStackMTU()" type="number" value="1500"/></div>
 <!-- Preset Badge (shown when preset is active) -->
-<div class="preset-badge" id="presetBadge" style="display: none;"><div><strong>根据:</strong> <span id="presetName">阿斯克</span></div></div>
+<div class="preset-badge" id="presetBadge" style="display: none;"><div><strong>根据:</strong> <span id="presetName">阿斯克</span></div><button class="btn btn-small btn-secondary" onclick="resetToPreset()">Reset to Preset</button></div>
 <!-- Encapsulation Stack Builder -->
 <div class="stack-builder">
 <h4>* * * * 封裝堆疊 </h4>
@@ -840,17 +847,34 @@
 <div style="font-size: 14px; opacity: 0.9;">有位元組可提供資料</div>
 </div>
 <!-- Add Layer Section -->
-<div class="add-layer-section"><label style="display: block; margin-bottom: 10px; font-weight: 600;">新增封裝層:</label></div>
+<div class="add-layer-section"><label style="display: block; margin-bottom: 10px; font-weight: 600;">新增封裝層:</label><div style="display: flex; gap: 10px; flex-wrap: wrap;">
+<select id="encapType" style="flex: 1; min-width: 200px; padding: 10px; border: 2px solid #ced4da; border-radius: 6px;">
+<option value="">Select encapsulation...</option>
+<option value="vlan">802.1Q VLAN (+4 bytes)</option>
+<option value="qinq">QinQ Double Tag (+8 bytes)</option>
+<option value="mpls1">MPLS Label (+4 bytes)</option>
+<option value="mpls2">MPLS 2 Labels (+8 bytes)</option>
+<option value="mpls3">MPLS 3 Labels (+12 bytes)</option>
+<option value="gre">GRE (+24 bytes)</option>
+<option value="ipsec">IPsec ESP (+60 bytes avg)</option>
+<option value="vxlan">VXLAN (+50 bytes)</option>
+<option value="l2tp">L2TPv3 (+12 bytes)</option>
+<option value="pppoe">PPPoE (+8 bytes)</option>
+<option value="geneve">GENEVE (+8 bytes base)</option>
+<option value="nvgre">NVGRE (+42 bytes)</option>
+</select>
+<button class="btn btn-primary" id="addEncap" onclick="addStackLayer()">+ Add Layer</button>
+</div></div>
 </div>
 <div class="encap-stack" id="encapStack"></div>
 </div>
 <!-- Session Controls -->
-<div class="session-controls" id="sessionControls"><span class="session-status" id="sessionStatus">未儲存</span></div>
+<div class="session-controls" id="sessionControls"><span class="session-status" id="sessionStatus">未儲存</span><button class="btn btn-small btn-secondary" onclick="clearSession()">Clear Saved Data</button></div>
 <!-- Restore Banner -->
-<div class="alert alert-info" id="restoreBanner" style="display: none;"><strong>上一個會議已找到!</strong><button class="btn btn-small btn-secondary" onclick="dismissRestore()">有新鮮相</button></div>
+<div class="alert alert-info" id="restoreBanner" style="display: none;"><strong>上一個會議已找到!</strong><button class="btn btn-small btn-primary" onclick="restoreSession()" style="margin: 0 10px;">Restore</button><button class="btn btn-small btn-secondary" onclick="dismissRestore()">有新鮮相</button></div>
 <!-- How to Use Panel -->
 <div class="how-to-use">
-<div class="how-to-use-header"><span>* * * * 如何使用此工具</span></div>
+<div class="how-to-use-header"><span>* * * * 如何使用此工具</span><span class="toggle-icon">▼</span></div>
 <div class="how-to-use-content">
 <ul>
 <li><strong>快速起步 :</strong></li>
@@ -884,12 +908,12 @@
 </div>
 <div class="hidden" id="mtuWarning"></div>
 <div style="margin-top: 20px;">
-<div class="data-row"><span class="data-label">有活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活</span></div>
-<div class="data-row"><span class="data-label">封面外接:</span></div>
-<div class="data-row"><span class="data-label">有效果的 MTU:</span></div>
+<div class="data-row"><span class="data-label">有活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活</span><span class="data-value" id="displayBaseMtu">1500 bytes</span></div>
+<div class="data-row"><span class="data-label">封面外接:</span><span class="data-value" id="displayOverhead">0 bytes</span></div>
+<div class="data-row"><span class="data-label">有效果的 MTU:</span><span class="data-value" id="displayEffective">1500 bytes</span></div>
 <div class="data-row"><span class="data-label">IP + TCP 信頭:</span></div>
-<div class="data-row"><span class="data-label">最大 TCP 有效載入:</span></div>
-<div class="data-row"><span class="data-label">效率:</span></div>
+<div class="data-row"><span class="data-label">最大 TCP 有效載入:</span><span class="data-value" id="displayPayload">1460 bytes</span></div>
+<div class="data-row"><span class="data-label">效率:</span><span class="data-value" id="displayEfficiency">97.3%</span></div>
 </div>
 </div>
 <!-- Fragmentation Visualization -->
@@ -903,7 +927,7 @@
 <div class="section" id="bandwidthWasteSection"><h3>* * * * Bandwidth 廢墟計算器</h3><div class="input-grid"><div class="input-group"><label for="packetsPerSec">每秒包 :
  <span class="tooltip-trigger" data-tooltip="Expected packet rate. For example, a 1Gbps link at 1500-byte MTU can handle ~82,000 pps.">有活干?</span></label><input id="packetsPerSec" max="1000000" min="1" type="number" value="10000"/></div><div class="input-group"><label for="avgPacketSize">平均包大小 (字節) :
  <span class="tooltip-trigger" data-tooltip="Average size of packets on your network. Web traffic is often 1200-1500 bytes.">有活干?</span></label><input id="avgPacketSize" max="9000" min="64" type="number" value="1400"/></div><div class="input-group"><label for="linkSpeed">連接速度 (Mbps) :
- <span class="tooltip-trigger" data-tooltip="Your network link capacity (e.g., 1000 for 1 Gigabit).">有活干?</span></label><input id="linkSpeed" max="100000" min="1" type="number" value="1000"/></div></div><div aria-atomic="true" aria-live="polite" class="hidden" id="bandwidthWasteResults" style="margin-top: 20px;"><div aria-label="Bandwidth waste analysis results" class="result-grid" role="region"><div class="result-card warning"><div class="result-label">* * * 廢棄的帶子 <span class="status-text">(警告)</span></div><div class="result-value" id="wastedMbps">0</div><div class="result-detail">由于分解而损失的多</div></div><div class="result-card error"><div class="result-label">* 间接费用 <span class="status-text">(批判性)</span></div><div class="result-value" id="wastedPercent">0%</div><div class="result-detail">在已耗盡的總帶宽中</div></div><div class="result-card warning"><div class="result-label">* * *多出裂痕 <span class="status-text">(警告)</span></div><div class="result-value" id="extraFragments">0</div><div class="result-detail">每秒新增一包</div></div></div><div class="data-row"><span class="data-label">按原包分出:</span><span class="data-value" id="fragmentsPerPacket">1</span></div><div class="data-row"><span class="data-label">每包外頭 :</span><span class="data-value" id="overheadPerPacket">0 位元組</span></div><div class="data-row"><span class="data-label">第 二 分之一 :</span><span class="data-value" id="totalOverheadPerSec">0 位元組</span></div><div class="data-row"><span class="data-label">第 二 章</span><span class="data-value" id="recommendation">增加 MTU 或開啟 PMTUD</span></div></div></div>
+ <span class="tooltip-trigger" data-tooltip="Your network link capacity (e.g., 1000 for 1 Gigabit).">有活干?</span></label><input id="linkSpeed" max="100000" min="1" type="number" value="1000"/></div></div><button class="btn btn-primary" onclick="calculateBandwidthWaste()">Calculate Impact</button><div aria-atomic="true" aria-live="polite" class="hidden" id="bandwidthWasteResults" style="margin-top: 20px;"><div aria-label="Bandwidth waste analysis results" class="result-grid" role="region"><div class="result-card warning"><div class="result-label">* * * 廢棄的帶子 <span class="status-text">(警告)</span></div><div class="result-value" id="wastedMbps">0</div><div class="result-detail">由于分解而损失的多</div></div><div class="result-card error"><div class="result-label">* 间接费用 <span class="status-text">(批判性)</span></div><div class="result-value" id="wastedPercent">0%</div><div class="result-detail">在已耗盡的總帶宽中</div></div><div class="result-card warning"><div class="result-label">* * *多出裂痕 <span class="status-text">(警告)</span></div><div class="result-value" id="extraFragments">0</div><div class="result-detail">每秒新增一包</div></div></div><div class="data-row"><span class="data-label">按原包分出:</span><span class="data-value" id="fragmentsPerPacket">1</span></div><div class="data-row"><span class="data-label">每包外頭 :</span><span class="data-value" id="overheadPerPacket">0 位元組</span></div><div class="data-row"><span class="data-label">第 二 分之一 :</span><span class="data-value" id="totalOverheadPerSec">0 位元組</span></div><div class="data-row"><span class="data-label">第 二 章</span><span class="data-value" id="recommendation">增加 MTU 或開啟 PMTUD</span></div></div></div>
 <!-- PMTUD Interactive Troubleshooter -->
 <div class="section">
 <h3>QQ 路由 MTU 探索 (PMTUD) 互動性問題排除器</h3>
@@ -920,15 +944,15 @@
 <div class="flow-node-title">* *能用小包打出(64字節)嗎?</div>
 <div class="flow-node-content">測試:  (林克)或  (窗口)
  </div>
-<div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(2.1)">有</button></div>
+<div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(2.1)">有</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(2.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow2">第 二 部 分</div>
-<div class="flow-node problem hidden" id="step2.2"><div class="flow-node-title">QQ 第 1/2 層出問題- 不相關 MTU</div><div class="solution-box"><h4>有麻煩了:</h4><ul><li>檢查相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相相接相接相接相接相相相接相接相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相</li><li>檢查介面狀態 : <code>show interface</code></li><li>在相接器上檢查錯誤/ 丟棄</li><li>檢查路由和 ARP 表格</li><li>檢查防火牆規則和 ACLs</li></ul></div></div>
+<div class="flow-node problem hidden" id="step2.2"><div class="flow-node-title">QQ 第 1/2 層出問題- 不相關 MTU</div><div class="solution-box"><h4>有麻煩了:</h4><ul><li>檢查相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相相接相接相接相接相相相接相接相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相</li><li>檢查介面狀態 : <code>show interface</code></li><li>在相接器上檢查錯誤/ 丟棄</li><li>檢查路由和 ARP 表格</li><li>檢查防火牆規則和 ACLs</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
 <div class="flow-node decision hidden" id="step2.1">
 <div class="flow-node-title">有大包(1472字節)能接通嗎?</div>
 <div class="flow-node-content">測試:  (林克)或  (窗口)
  <small>注: 1 472分 + 20 分 IP + 8 ICMP = 1500字节包</small></div>
-<div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(3.1)">有</button></div>
+<div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(3.1)">有</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(3.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow3">第 二 部 分</div>
 <div class="flow-node success hidden" id="step3.1"><div class="flow-node-title">第 二 章</div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">重新啟動( E)</button></div>
@@ -936,7 +960,7 @@
 <div class="flow-node-title">有能用到 DF (不要分離) 位元相接嗎?</div>
 <div class="flow-node-content">測試:  (林克)或  (窗口)
  </div>
-<div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(4.1)">有</button></div>
+<div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(4.1)">有</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(4.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow4">第 二 部 分</div>
 <div class="flow-node problem hidden" id="step4.2"><div class="flow-node-title">有被發現的黑洞!</div><div class="solution-box"><h4>溶液:</h4><strong>1. TCP MSS Clamping (推荐):</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Cisco IOS/IOS-XE!
@@ -950,8 +974,8 @@ ip tcp 調整- ss <span id="clampMss" style="color: #ce9178;">第1460起</span>�
 有活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活
 iptables - A INPUT - p icmp -- icmp-type 需要分解 --j Accept</pre><strong>3. 收縮相關 MTU:</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">思科!
 相接相接器 Gigabit Ethernet0/ 0
-(出自"相克") <span id="reducedMtu" style="color: #ce9178;">1400</span></pre></div></div>
-<div class="flow-node success hidden" id="step4.1"><div class="flow-node-title">(活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活</div><div class="solution-box"><h4>建議的動作:</h4><ul><li>为最佳性能使用 TCP MSS 抓取</li><li>如果需要, 考慮在界面上減少 MTU</li><li>套件損失和再傳送的監控器</li><li>將您 MTU 設定值用入入入入入入入出</li></ul></div></div>
+(出自"相克") <span id="reducedMtu" style="color: #ce9178;">1400</span></pre></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
+<div class="flow-node success hidden" id="step4.1"><div class="flow-node-title">(活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活</div><div class="solution-box"><h4>建議的動作:</h4><ul><li>为最佳性能使用 TCP MSS 抓取</li><li>如果需要, 考慮在界面上減少 MTU</li><li>套件損失和再傳送的監控器</li><li>將您 MTU 設定值用入入入入入入入出</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
 </div>
 </div>
 <!-- Configuration Examples -->
@@ -984,11 +1008,11 @@ iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss
 <h3>二相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相</h3>
 <div class="alert alert-info"><strong>有相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相</strong></div>
 <div style="margin-top: 20px;">
-<div class="data-row"><span class="data-label">標準框架效率 :</span></div>
+<div class="data-row"><span class="data-label">標準框架效率 :</span><span class="data-value" id="stdEfficiency">97.3% (1460/1500)</span></div>
 <div class="data-row"><span class="data-label">Jumbo框架 (9000 MTU):</span></div>
-<div class="data-row"><span class="data-label">每GB相框 (目前) :</span></div>
+<div class="data-row"><span class="data-label">每GB相框 (目前) :</span><span class="data-value" id="framesPerGb">~731,000 frames</span></div>
 <div class="data-row"><span class="data-label">相關相關相關相關相關相關相關相關相關相關相關相</span></div>
-<div class="data-row"><span class="data-label">CPU 儲存 (Jumbo vs Std) :</span></div>
+<div class="data-row"><span class="data-label">CPU 儲存 (Jumbo vs Std) :</span><span class="data-value" id="cpuSavings">~84% fewer interrupts</span></div>
 </div>
 <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 6px;">
 <h4 style="margin-top: 0;">提要:</h4>
@@ -1502,7 +1526,7 @@ iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss
         }
     });
 
-    document.getElementById('resetCalc').addEventListener('click', () => {
+    document.getElementById('resetCalc')?.addEventListener('click', () => {
         document.getElementById('baseMtu').value = 1500;
         encapsulationLayers = [];
         updateEncapsulationDisplay();

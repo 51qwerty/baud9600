@@ -74,7 +74,7 @@ code { background: rgba(0,0,0,0.2); padding: 1px 5px; border-radius: 3px; font-s
         <p>Paste <code style="background:rgba(0,0,0,0.2);padding:1px 5px;border-radius:3px">show mpls forwarding-table</code> or trace output to visualize the label stack at each hop.</p>
         <div class="input-grid">
             <div class="input-group" style="grid-column:1/-1">
-                <label>CLI Output</label>
+                <label for="cliInput">CLI Output</label>
                 <textarea id="cliInput" rows="6" placeholder="Paste Cisco/Juniper MPLS output here…"></textarea>
             </div>
         </div>
@@ -119,6 +119,7 @@ code { background: rgba(0,0,0,0.2); padding: 1px 5px; border-radius: 3px; font-s
     </div>
 </div>
 
+<script src="/assets/js/auto-calc.js"></script>
 <script>
 let hops = [
     { node: 'Ingress LER', op: 'PUSH', inLabel: '', outLabel: '100' },
@@ -182,7 +183,7 @@ function parseCli() {
         renderHopList();
         renderDiagram();
     } else {
-        alert('No forwarding entries found. Check the pasted format.');
+        AutoCalc.notice('No forwarding entries found. Check the pasted format.');
     }
 }
 
@@ -237,4 +238,7 @@ function renderDiagram() {
 
 // Initialize
 renderHopList();
+
+// Analyze as soon as output is pasted
+AutoCalc.onPaste('#cliInput', parseCli);
 </script>

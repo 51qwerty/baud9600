@@ -534,7 +534,14 @@
 <p>Ngjiteni prodhimin tuaj të gjurmës për të parë rrugën e rrjetit me informacione gjeografike, hollësi të ISP - së dhe analizën e prapashtesës.</p>
 <p><strong>suportuar</strong></p>
 </div>
-<div class="input-section"><label for="tracerouteInput">Ngjite</label><div class="button-group"><button class="btn btn-primary" id="visualizeBtn">Përfytyro Traceroute</button><button class="btn btn-secondary" id="clearBtn">Pastro</button></div></div>
+<div class="input-section"><label for="tracerouteInput">Ngjite</label><textarea id="tracerouteInput" placeholder="Paste your traceroute output here...
+
+Example:
+traceroute to www.google.com (142.251.34.132), 64 hops max
+ 1  router.local (192.168.1.1)  1.234 ms  1.123 ms  1.456 ms
+ 2  isp-gateway (10.0.0.1)  5.678 ms  6.789 ms  7.890 ms
+ 3  72.14.215.85  12.345 ms  13.456 ms  14.567 ms
+..."></textarea><div class="button-group"><button class="btn btn-primary" id="visualizeBtn">Përfytyro Traceroute</button><button class="btn btn-secondary" id="clearBtn">Pastro</button></div><div class="status-message" id="statusMessage"></div></div>
 <div class="stats-section" id="statsSection" style="display: none;">
 <div class="stat-card">
 <div class="stat-value" id="totalHops">0</div>
@@ -556,7 +563,7 @@
 <div class="visualization-section" id="visualizationSection">
 <div class="viz-header">
 <h3>Rrjeti Pozicioni</h3>
-<div class="view-toggle"><button class="active" id="mapViewBtn">Harta Paraqitja</button></div>
+<div class="view-toggle"><button class="active" id="mapViewBtn">Harta Paraqitja</button><button id="graphViewBtn">Graph View</button></div>
 </div>
 <div class="active" id="mapView">
 <div id="map"></div>
@@ -589,6 +596,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet.geodesic@2.6.1/dist/leaflet.geodesic.umd.min.js"></script>
 <script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="/assets/js/auto-calc.js"></script>
 <script>
 // Traceroute Visualizer with Map and Graph Views
 class TracerouteVisualizer {
@@ -1275,4 +1283,7 @@ class TracerouteVisualizer {
 
 // Initialize
 const visualizer = new TracerouteVisualizer();
+
+// Analyze as soon as output is pasted
+AutoCalc.onPaste('#tracerouteInput', () => document.getElementById('visualizeBtn').click());
 </script>

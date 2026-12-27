@@ -821,11 +821,18 @@
 <div class="calc-header">
 <h2>Name</h2>
 <p>Beregn effektiv MTU efter indkapsling overhead, visualisere fragmentering, og fejlfinding PMTUD spørgsmål</p>
-<div class="preset-section"><label class="preset-label">Quick Scenarios (One- klik Presets):</label></div>
+<div class="preset-section"><label class="preset-label">Quick Scenarios (One- klik Presets):</label><div aria-label="MTU preset scenarios" class="preset-buttons" role="group">
+<button aria-label="Load Internet preset: 1500 MTU standard Ethernet" class="preset-btn" onclick="loadPreset('internet')">🌐 Internet (1500)</button>
+<button aria-label="Load PPPoE DSL preset: 1492 MTU for DSL connections" class="preset-btn" onclick="loadPreset('pppoe')">📞 PPPoE DSL (1492)</button>
+<button aria-label="Load Azure preset: 1400 MTU for Azure cloud" class="preset-btn" onclick="loadPreset('azure')">☁️ Azure (1400)</button>
+<button aria-label="Load AWS preset: 9001 MTU jumbo frames for AWS VPC" class="preset-btn" onclick="loadPreset('aws')">☁️ AWS Jumbo (9001)</button>
+<button aria-label="Load Google Cloud preset: 1460 MTU for GCP" class="preset-btn" onclick="loadPreset('gcp')">☁️ GCP (1460)</button>
+<button aria-label="Load MPLS VPN preset: 1448 MTU for MPLS networks" class="preset-btn" onclick="loadPreset('mpls')">🔀 MPLS VPN (1448)</button>
+</div></div>
 <div class="input-group" style="max-width: 400px;"><label for="baseMtu">Base MTU (bytes):
- <span class="tooltip-trigger" data-tooltip="Maximum Transmission Unit - largest frame size before encapsulation. Standard Ethernet is 1500 bytes.">?</span></label></div>
+ <span class="tooltip-trigger" data-tooltip="Maximum Transmission Unit - largest frame size before encapsulation. Standard Ethernet is 1500 bytes.">?</span></label><input id="baseMtu" max="9216" min="576" oninput="updateStackMTU()" type="number" value="1500"/></div>
 <!-- Preset Badge (shown when preset is active) -->
-<div class="preset-badge" id="presetBadge" style="display: none;"><div><strong>Baseret på:</strong> <span id="presetName">Azure</span></div></div>
+<div class="preset-badge" id="presetBadge" style="display: none;"><div><strong>Baseret på:</strong> <span id="presetName">Azure</span></div><button class="btn btn-small btn-secondary" onclick="resetToPreset()">Reset to Preset</button></div>
 <!-- Encapsulation Stack Builder -->
 <div class="stack-builder">
 <h4>Name </h4>
@@ -840,17 +847,34 @@
 <div style="font-size: 14px; opacity: 0.9;">bytes tilgængelige for data</div>
 </div>
 <!-- Add Layer Section -->
-<div class="add-layer-section"><label style="display: block; margin-bottom: 10px; font-weight: 600;">Tilføj indkapslingslag:</label></div>
+<div class="add-layer-section"><label style="display: block; margin-bottom: 10px; font-weight: 600;">Tilføj indkapslingslag:</label><div style="display: flex; gap: 10px; flex-wrap: wrap;">
+<select id="encapType" style="flex: 1; min-width: 200px; padding: 10px; border: 2px solid #ced4da; border-radius: 6px;">
+<option value="">Select encapsulation...</option>
+<option value="vlan">802.1Q VLAN (+4 bytes)</option>
+<option value="qinq">QinQ Double Tag (+8 bytes)</option>
+<option value="mpls1">MPLS Label (+4 bytes)</option>
+<option value="mpls2">MPLS 2 Labels (+8 bytes)</option>
+<option value="mpls3">MPLS 3 Labels (+12 bytes)</option>
+<option value="gre">GRE (+24 bytes)</option>
+<option value="ipsec">IPsec ESP (+60 bytes avg)</option>
+<option value="vxlan">VXLAN (+50 bytes)</option>
+<option value="l2tp">L2TPv3 (+12 bytes)</option>
+<option value="pppoe">PPPoE (+8 bytes)</option>
+<option value="geneve">GENEVE (+8 bytes base)</option>
+<option value="nvgre">NVGRE (+42 bytes)</option>
+</select>
+<button class="btn btn-primary" id="addEncap" onclick="addStackLayer()">+ Add Layer</button>
+</div></div>
 </div>
 <div class="encap-stack" id="encapStack"></div>
 </div>
 <!-- Session Controls -->
-<div class="session-controls" id="sessionControls"><span class="session-status" id="sessionStatus">Ikke gemt</span></div>
+<div class="session-controls" id="sessionControls"><span class="session-status" id="sessionStatus">Ikke gemt</span><button class="btn btn-small btn-secondary" onclick="clearSession()">Clear Saved Data</button></div>
 <!-- Restore Banner -->
-<div class="alert alert-info" id="restoreBanner" style="display: none;"><strong>Tidligere session fundet!</strong><button class="btn btn-small btn-secondary" onclick="dismissRestore()">Start frisk</button></div>
+<div class="alert alert-info" id="restoreBanner" style="display: none;"><strong>Tidligere session fundet!</strong><button class="btn btn-small btn-primary" onclick="restoreSession()" style="margin: 0 10px;">Restore</button><button class="btn btn-small btn-secondary" onclick="dismissRestore()">Start frisk</button></div>
 <!-- How to Use Panel -->
 <div class="how-to-use">
-<div class="how-to-use-header"><span>Hvordan man bruger dette værktøj</span></div>
+<div class="how-to-use-header"><span>Hvordan man bruger dette værktøj</span><span class="toggle-icon">▼</span></div>
 <div class="how-to-use-content">
 <ul>
 <li><strong>Hurtig start:</strong></li>
@@ -884,12 +908,12 @@
 </div>
 <div class="hidden" id="mtuWarning"></div>
 <div style="margin-top: 20px;">
-<div class="data-row"><span class="data-label">Base MTU:</span></div>
-<div class="data-row"><span class="data-label">Indkapsling Overhead:</span></div>
-<div class="data-row"><span class="data-label">Effektiv MTU:</span></div>
+<div class="data-row"><span class="data-label">Base MTU:</span><span class="data-value" id="displayBaseMtu">1500 bytes</span></div>
+<div class="data-row"><span class="data-label">Indkapsling Overhead:</span><span class="data-value" id="displayOverhead">0 bytes</span></div>
+<div class="data-row"><span class="data-label">Effektiv MTU:</span><span class="data-value" id="displayEffective">1500 bytes</span></div>
 <div class="data-row"><span class="data-label">IP + TCP Headers:</span></div>
-<div class="data-row"><span class="data-label">Maksimal TCP Nyttelast:</span></div>
-<div class="data-row"><span class="data-label">Effektivitet:</span></div>
+<div class="data-row"><span class="data-label">Maksimal TCP Nyttelast:</span><span class="data-value" id="displayPayload">1460 bytes</span></div>
+<div class="data-row"><span class="data-label">Effektivitet:</span><span class="data-value" id="displayEfficiency">97.3%</span></div>
 </div>
 </div>
 <!-- Fragmentation Visualization -->
@@ -903,7 +927,7 @@
 <div class="section" id="bandwidthWasteSection"><h3>Båndbredde Affaldsberegner</h3><div class="input-grid"><div class="input-group"><label for="packetsPerSec">Pakninger per sekund:
  <span class="tooltip-trigger" data-tooltip="Expected packet rate. For example, a 1Gbps link at 1500-byte MTU can handle ~82,000 pps.">?</span></label><input id="packetsPerSec" max="1000000" min="1" type="number" value="10000"/></div><div class="input-group"><label for="avgPacketSize">Gennemsnitlig pakkestørrelse (bytes):
  <span class="tooltip-trigger" data-tooltip="Average size of packets on your network. Web traffic is often 1200-1500 bytes.">?</span></label><input id="avgPacketSize" max="9000" min="64" type="number" value="1400"/></div><div class="input-group"><label for="linkSpeed">Link hastighed (Mbps):
- <span class="tooltip-trigger" data-tooltip="Your network link capacity (e.g., 1000 for 1 Gigabit).">?</span></label><input id="linkSpeed" max="100000" min="1" type="number" value="1000"/></div></div><div aria-atomic="true" aria-live="polite" class="hidden" id="bandwidthWasteResults" style="margin-top: 20px;"><div aria-label="Bandwidth waste analysis results" class="result-grid" role="region"><div class="result-card warning"><div class="result-label">Vasket Båndbredde <span class="status-text">(Advarsel)</span></div><div class="result-value" id="wastedMbps">0</div><div class="result-detail">Mbps tabt til fragmentering overhead</div></div><div class="result-card error"><div class="result-label">Overhead Procent <span class="status-text">(Kritisk)</span></div><div class="result-value" id="wastedPercent">0%</div><div class="result-detail">med total båndbredde spildt</div></div><div class="result-card warning"><div class="result-label">Ekstra fragmenter <span class="status-text">(Advarsel)</span></div><div class="result-value" id="extraFragments">0</div><div class="result-detail">ekstra pakker pr. sekund</div></div></div><div class="data-row"><span class="data-label">Fragmenter per original pakke:</span><span class="data-value" id="fragmentsPerPacket">1</span></div><div class="data-row"><span class="data-label">Overhead per pakke:</span><span class="data-value" id="overheadPerPacket">0 bytes</span></div><div class="data-row"><span class="data-label">Samlet overskud pr. sekund:</span><span class="data-value" id="totalOverheadPerSec">0 bytes</span></div><div class="data-row"><span class="data-label">Anbefalet handling:</span><span class="data-value" id="recommendation">Forøg MTU eller aktivér PMTUD</span></div></div></div>
+ <span class="tooltip-trigger" data-tooltip="Your network link capacity (e.g., 1000 for 1 Gigabit).">?</span></label><input id="linkSpeed" max="100000" min="1" type="number" value="1000"/></div></div><button class="btn btn-primary" onclick="calculateBandwidthWaste()">Calculate Impact</button><div aria-atomic="true" aria-live="polite" class="hidden" id="bandwidthWasteResults" style="margin-top: 20px;"><div aria-label="Bandwidth waste analysis results" class="result-grid" role="region"><div class="result-card warning"><div class="result-label">Vasket Båndbredde <span class="status-text">(Advarsel)</span></div><div class="result-value" id="wastedMbps">0</div><div class="result-detail">Mbps tabt til fragmentering overhead</div></div><div class="result-card error"><div class="result-label">Overhead Procent <span class="status-text">(Kritisk)</span></div><div class="result-value" id="wastedPercent">0%</div><div class="result-detail">med total båndbredde spildt</div></div><div class="result-card warning"><div class="result-label">Ekstra fragmenter <span class="status-text">(Advarsel)</span></div><div class="result-value" id="extraFragments">0</div><div class="result-detail">ekstra pakker pr. sekund</div></div></div><div class="data-row"><span class="data-label">Fragmenter per original pakke:</span><span class="data-value" id="fragmentsPerPacket">1</span></div><div class="data-row"><span class="data-label">Overhead per pakke:</span><span class="data-value" id="overheadPerPacket">0 bytes</span></div><div class="data-row"><span class="data-label">Samlet overskud pr. sekund:</span><span class="data-value" id="totalOverheadPerSec">0 bytes</span></div><div class="data-row"><span class="data-label">Anbefalet handling:</span><span class="data-value" id="recommendation">Forøg MTU eller aktivér PMTUD</span></div></div></div>
 <!-- PMTUD Interactive Troubleshooter -->
 <div class="section">
 <h3>Comment</h3>
@@ -920,15 +944,15 @@
 <div class="flow-node-title">Kan du ping med små pakker (64 bytes)?</div>
 <div class="flow-node-content">Prøvning:  (Linux) eller  (Windows)
  </div>
-<div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(2.1)">Ja</button></div>
+<div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(2.1)">Ja</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(2.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow2">↓</div>
-<div class="flow-node problem hidden" id="step2.2"><div class="flow-node-title">Comment</div><div class="solution-box"><h4>Fejlfinding trin:</h4><ul><li>Kontroller fysiske forbindelser og kabelintegritet</li><li>Verificér grænsefladestatus: <code>show interface</code></li><li>Tjek for fejl / udsmid på grænseflader</li><li>Verificer rute- og ARP-tabeller</li><li>Tjek firewall regler og ACL 'er</li></ul></div></div>
+<div class="flow-node problem hidden" id="step2.2"><div class="flow-node-title">Comment</div><div class="solution-box"><h4>Fejlfinding trin:</h4><ul><li>Kontroller fysiske forbindelser og kabelintegritet</li><li>Verificér grænsefladestatus: <code>show interface</code></li><li>Tjek for fejl / udsmid på grænseflader</li><li>Verificer rute- og ARP-tabeller</li><li>Tjek firewall regler og ACL 'er</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
 <div class="flow-node decision hidden" id="step2.1">
 <div class="flow-node-title">Kan du ping med store pakker (1472 bytes)?</div>
 <div class="flow-node-content">Prøvning:  (Linux) eller  (Windows)
  <small>Note: 1472 data + 20 IP + 8 ICMP = 1500 byte pakke</small></div>
-<div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(3.1)">Ja</button></div>
+<div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(3.1)">Ja</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(3.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow3">↓</div>
 <div class="flow-node success hidden" id="step3.1"><div class="flow-node-title">Ingen MTU problemer detekteret</div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">Comment</button></div>
@@ -936,7 +960,7 @@
 <div class="flow-node-title">Kan du ping med DF (Don 't Fragment) bit sæt?</div>
 <div class="flow-node-content">Prøvning:  (Linux) eller  (Windows)
  </div>
-<div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(4.1)">Ja</button></div>
+<div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(4.1)">Ja</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(4.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow4">↓</div>
 <div class="flow-node problem hidden" id="step4.2"><div class="flow-node-title">- PMTUD Black Hole Detected!</div><div class="solution-box"><h4>Opløsninger:</h4><strong>1. TCP MSS Clamping (Anbefalet):</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Cisco IOS / IOS- XE
@@ -950,8 +974,8 @@ tillade imp enhver packet- too-big
 # iptables
 iptables A INPUT - p imp -- imm- type fragmentation- need - j ACCEPT</pre><strong>3. Reducer grænseflade MTU:</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Cisco!
 interface GigabitEthernet0 / 0
-ip mtu <span id="reducedMtu" style="color: #ce9178;">1400</span></pre></div></div>
-<div class="flow-node success hidden" id="step4.1"><div class="flow-node-title">TIDLIGERE Arbejde korrekt</div><div class="solution-box"><h4>Anbefalede foranstaltninger:</h4><ul><li>Brug TCP MSS fastspænding til optimal ydelse</li><li>Overvej om nødvendigt at reducere MTU på grænseflader</li><li>Overvågning af pakketab og -retransmissioner</li><li>Dokument dine MTU-indstillinger for fremtidig reference</li></ul></div></div>
+ip mtu <span id="reducedMtu" style="color: #ce9178;">1400</span></pre></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
+<div class="flow-node success hidden" id="step4.1"><div class="flow-node-title">TIDLIGERE Arbejde korrekt</div><div class="solution-box"><h4>Anbefalede foranstaltninger:</h4><ul><li>Brug TCP MSS fastspænding til optimal ydelse</li><li>Overvej om nødvendigt at reducere MTU på grænseflader</li><li>Overvågning af pakketab og -retransmissioner</li><li>Dokument dine MTU-indstillinger for fremtidig reference</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
 </div>
 </div>
 <!-- Configuration Examples -->
@@ -984,11 +1008,11 @@ iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss
 <h3>The Jumbo Frame Analysis</h3>
 <div class="alert alert-info"><strong>The Jumbo Frames:</strong></div>
 <div style="margin-top: 20px;">
-<div class="data-row"><span class="data-label">Standard rammeeffektivitet:</span></div>
+<div class="data-row"><span class="data-label">Standard rammeeffektivitet:</span><span class="data-value" id="stdEfficiency">97.3% (1460/1500)</span></div>
 <div class="data-row"><span class="data-label">Jumbo Frame (9000 MTU):</span></div>
-<div class="data-row"><span class="data-label">Rammer pr. GB (nuværende):</span></div>
+<div class="data-row"><span class="data-label">Rammer pr. GB (nuværende):</span><span class="data-value" id="framesPerGb">~731,000 frames</span></div>
 <div class="data-row"><span class="data-label">Rammer pr. GB (Jumbo 9000):</span></div>
-<div class="data-row"><span class="data-label">CPU Savings (Jumbo vs Std):</span></div>
+<div class="data-row"><span class="data-label">CPU Savings (Jumbo vs Std):</span><span class="data-value" id="cpuSavings">~84% fewer interrupts</span></div>
 </div>
 <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 6px;">
 <h4 style="margin-top: 0;">Anbefalinger:</h4>
@@ -1502,7 +1526,7 @@ iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss
         }
     });
 
-    document.getElementById('resetCalc').addEventListener('click', () => {
+    document.getElementById('resetCalc')?.addEventListener('click', () => {
         document.getElementById('baseMtu').value = 1500;
         encapsulationLayers = [];
         updateEncapsulationDisplay();

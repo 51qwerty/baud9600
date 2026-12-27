@@ -691,7 +691,91 @@
 <!-- ═══════════════════════════════════════════════════════════
          HEADER / CONFIGURATION
     ═══════════════════════════════════════════════════════════ -->
-<div class="calc-header"><h2>СТП / Симулятор RSTP</h2> Вибір режиму протоколу  Додати форму перемикача  Додати форму посилання  Сценарій в’їзду <button class="submit-btn" onclick="runSTP()">Запуск STP Конвергенції</button> Придбання топології </div><!-- /.calc-header -->
+<div class="calc-header"><h2>СТП / Симулятор RSTP</h2><div aria-label="Protocol mode" class="mode-toggle" role="group">
+<button class="mode-btn active" id="btnSTP" onclick="setMode('STP')">STP (802.1D)</button>
+<button class="mode-btn" id="btnRSTP" onclick="setMode('RSTP')">RSTP (802.1w)</button>
+</div><div style="margin-top: 20px;">
+<div style="color: white; font-weight: 600; font-size: 15px; margin-bottom: 10px;">Add Switch</div>
+<div class="form-grid">
+<div class="form-group">
+<label for="swName">Switch Name</label>
+<input id="swName" maxlength="20" placeholder="e.g. SW1" type="text"/>
+</div>
+<div class="form-group">
+<label for="swPriority">Bridge Priority</label>
+<select id="swPriority">
+<option value="4096">4096</option>
+<option value="8192">8192</option>
+<option value="12288">12288</option>
+<option value="16384">16384</option>
+<option value="20480">20480</option>
+<option value="24576">24576</option>
+<option value="28672">28672</option>
+<option selected="" value="32768">32768 (default)</option>
+<option value="36864">36864</option>
+<option value="40960">40960</option>
+<option value="45056">45056</option>
+<option value="49152">49152</option>
+<option value="53248">53248</option>
+<option value="57344">57344</option>
+<option value="61440">61440</option>
+</select>
+</div>
+<div class="form-group">
+<label for="swMac">MAC Address (last 4 hex chars)</label>
+<input id="swMac" maxlength="4" pattern="[0-9a-fA-F]{0,4}" placeholder="auto" type="text"/>
+</div>
+<div class="form-group" style="justify-content: flex-end;">
+<label> </label>
+<button class="btn btn-secondary" onclick="addSwitch()">+ Add Switch</button>
+</div>
+</div>
+</div><div style="margin-top: 18px;">
+<div style="color: white; font-weight: 600; font-size: 15px; margin-bottom: 10px;">Add Link</div>
+<div class="form-grid">
+<div class="form-group">
+<label for="lkSrc">Source Switch</label>
+<select id="lkSrc"></select>
+</div>
+<div class="form-group">
+<label for="lkDst">Destination Switch</label>
+<select id="lkDst"></select>
+</div>
+<div class="form-group">
+<label for="lkCost">Path Cost</label>
+<select id="lkCost">
+<option value="2">2 (10 Gbps)</option>
+<option value="4">4 (1 Gbps)</option>
+<option selected="" value="19">19 (100 Mbps)</option>
+<option value="100">100 (10 Mbps)</option>
+<option value="250">250 (4 Mbps)</option>
+<option value="1000">1000 (1.5 Mbps)</option>
+</select>
+</div>
+<div class="form-group" style="justify-content: flex-end;">
+<label> </label>
+<button class="btn btn-secondary" onclick="addLink()">+ Add Link</button>
+</div>
+</div>
+</div><div style="margin-top: 18px;">
+<div class="scenario-bar">
+<label for="scenarioSelect">Failure Scenario:</label>
+<select id="scenarioSelect">
+<option value="">-- None (normal topology) --</option>
+<option value="link_down">Link Down (remove a link)</option>
+<option value="priority_change">Priority Change (lower root priority)</option>
+<option value="new_switch">New Switch Added</option>
+</select>
+<select id="scenarioTarget" style="display:none; flex:1; min-width:150px; padding:8px 12px; border:2px solid rgba(255,255,255,0.3); border-radius:6px; background:rgba(255,255,255,0.95); font-size:14px;"></select>
+<button class="btn btn-secondary" id="scenarioApplyBtn" onclick="applyScenario()" style="display:none;">Apply</button>
+</div>
+</div> Вибір режиму протоколу  Додати форму перемикача  Додати форму посилання  Сценарій в’їзду <button class="submit-btn" onclick="runSTP()">Запуск STP Конвергенції</button><div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+<button class="btn btn-secondary btn-sm" onclick="loadPreset('triangle')">Load: Triangle</button>
+<button class="btn btn-secondary btn-sm" onclick="loadPreset('ring4')">Load: 4-Switch Ring</button>
+<button class="btn btn-secondary btn-sm" onclick="loadPreset('star')">Load: Star</button>
+<button class="btn btn-secondary btn-sm" onclick="loadPreset('mesh')">Load: Mesh (6 SW)</button>
+<button class="btn btn-danger btn-sm" onclick="clearTopology()">Clear All</button>
+</div> Придбання топології </div><!-- /.calc-header -->
 <!-- ═══════════════════════════════════════════════════════════
          CURRENT TOPOLOGY LISTING
     ═══════════════════════════════════════════════════════════ -->

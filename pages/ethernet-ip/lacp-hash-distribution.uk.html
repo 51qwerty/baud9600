@@ -123,288 +123,408 @@
 
   <!-- ======================================================= INPUT PANEL -->
   <div class="calc-header">
-    <h2>Анализатор хеширования LACP и распределения нагрузки</h2>
-    <p>Симуляция распределения хеша XOR по членам LAG / EtherChannel / Bond. Обнаружение поляризации потоков и моделирование назначений трафика на каждый линк.</p>
+<h2>Анализатор хеширования LACP и распределения нагрузки</h2>
+<p>Симуляция распределения хеша XOR по членам LAG / EtherChannel / Bond. Обнаружение поляризации потоков и моделирование назначений трафика на каждый линк.</p>
 
     <!-- Mode radio -->
     <div class="mode-radio">
-      <label>
-        <input type="radio" name="input-mode" value="manual" checked
-               onchange="toggleInputMode('manual')">
+<label>
+<input checked="" name="input-mode" onchange="toggleInputMode('manual')" type="radio" value="manual"/>
         Ручная настройка
       </label>
-      <label>
-        <input type="radio" name="input-mode" value="cli"
-               onchange="toggleInputMode('cli')">
+<label>
+<input name="input-mode" onchange="toggleInputMode('cli')" type="radio" value="cli"/>
         Вставка из CLI (автоопределение)
       </label>
-    </div>
+</div>
 
     <!-- CLI panel (hidden by default) -->
-    <div id="cli-panel" class="mode-panel" style="display:none;">
-      <div class="mode-panel-title">Вывод CLI</div>
-      <div class="input-group">
-        <div class="input-field">
-          <label for="cli-vendor">Производитель</label>
-          <select id="cli-vendor">
-            <option value="auto">Автоопределение</option>
-            <option value="cisco-ios">Cisco IOS / IOS-XE</option>
-            <option value="cisco-nxos">Cisco NX-OS</option>
-            <option value="juniper">Juniper JunOS</option>
-            <option value="sonic">Broadcom SONiC</option>
-          </select>
-        </div>
-        <div class="input-field">
-          <label>&nbsp;</label>
-          <button type="button" onclick="autoDetectFromCLI()"
-                  class="submit-btn" style="background:#607d8b;padding:14px 20px;font-size:14px;">
+    <div class="mode-panel" id="cli-panel" style="display:none;">
+<div class="mode-panel-title">Вывод CLI</div>
+<div class="input-group">
+<div class="input-field">
+<label for="cli-vendor">Производитель</label>
+<select id="cli-vendor">
+<option value="auto">Автоопределение</option>
+<option value="cisco-ios">Cisco IOS / IOS-XE</option>
+<option value="cisco-nxos">Cisco NX-OS</option>
+<option value="juniper">Juniper JunOS</option>
+<option value="sonic">Broadcom SONiC</option>
+</select>
+</div>
+<div class="input-field">
+<label> </label>
+<button class="submit-btn" onclick="autoDetectFromCLI()" style="background:#607d8b;padding:14px 20px;font-size:14px;" type="button">
             Автоопределение конфигурации
           </button>
-        </div>
-      </div>
-      <div class="input-field" style="margin-top:12px;">
-        <label for="cli-textarea">Вставить вывод CLI</label>
-        <textarea id="cli-textarea" rows="7"
-          placeholder="Вставьте вывод 'show etherchannel load-balance' и/или 'show etherchannel summary' здесь..."
-          style="font-family:'Courier New',monospace;font-size:13px;resize:vertical;"></textarea>
-      </div>
-      <div style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.7);">
+</div>
+</div>
+<div class="input-field" style="margin-top:12px;">
+<label for="cli-textarea">Вставить вывод CLI</label>
+<textarea id="cli-textarea" placeholder="Вставьте вывод 'show etherchannel load-balance' и/или 'show etherchannel summary' здесь..." rows="7" style="font-family:'Courier New',monospace;font-size:13px;resize:vertical;"></textarea>
+</div>
+<div style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.7);">
         Совет: Для наилучших результатов вставьте обе команды. Aruba AOS-CX и Extreme ExtremeXOS: используйте ручной режим.
       </div>
-    </div>
+</div>
 
     <!-- Hash Config panel -->
     <div class="mode-panel" style="margin-top:15px;">
-      <div class="mode-panel-title">Настройка хеша</div>
-      <div class="input-group">
-        <div class="input-field">
-          <label for="hash-algo">Алгоритм хеширования</label>
-          <select id="hash">
-            <option value="" disabled selected>Выберите вариант</option>
-            <option value=""></option>
-          </select>
-        </div>
-      <div class="input-group">
-          <label for="num-links" style="display: block; margin-top: 10px;">Количество каналов</label>
-          <input type="number" id="num-links" value="2" min="1" style="width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;">
+<div class="mode-panel-title">Настройка хеша</div>
+<div class="input-group">
+<div class="input-field">
+<label for="hash-algo">Алгоритм хеширования</label><select id="hash-algo">
+<optgroup label="Layer 3 (IP-based)">
+<option selected="" value="src-dst-ip">src-dst-ip — Src+Dst IP XOR (recommended)</option>
+<option value="src-ip">src-ip — Source IP only</option>
+<option value="dst-ip">dst-ip — Destination IP only</option>
+<option value="src-dst-ip-port">src-dst-ip-port — IP + Port XOR (highest entropy)</option>
+</optgroup>
+<optgroup label="Layer 2 (MAC-based)">
+<option value="src-dst-mac">src-dst-mac — Src+Dst MAC XOR</option>
+<option value="src-mac">src-mac — Source MAC only</option>
+<option value="dst-mac">dst-mac — Destination MAC only</option>
+<option value="src-dst-mac-ip">src-dst-mac-ip — MAC+IP XOR</option>
+</optgroup>
+<optgroup label="Layer 4 (Port-based)">
+<option value="src-dst-port">src-dst-port — Src+Dst Port XOR</option>
+</optgroup>
+</select>
+<select id="hash">
+<option disabled="" selected="" value="">Выберите вариант</option>
+<option value=""></option>
+</select>
+</div>
+<div class="input-group">
+<label for="num-links" style="display: block; margin-top: 10px;">Количество каналов</label>
+<input id="num-links" min="1" style="width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;" type="number" value="2"/>
+</div>
+</div>
+</div><div style="margin-top:15px;">
+<div class="mode-panel-title">Flow Table</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+<button class="submit-btn" onclick="addFlowRow(null)" style="padding:8px 14px;font-size:13px;" type="button">+ Add Flow</button>
+<button class="submit-btn" onclick="loadSampleFlows('web-traffic')" style="background:#607d8b;padding:8px 14px;font-size:13px;" type="button">Load Web Traffic Sample</button>
+<button class="submit-btn" onclick="loadSampleFlows('polarized')" style="background:#607d8b;padding:8px 14px;font-size:13px;" type="button">Load Polarized Sample</button>
+<button class="submit-btn" onclick="clearFlows()" style="background:#e74c3c;padding:8px 14px;font-size:13px;" type="button">Clear Flows</button>
+</div>
+<div class="flow-table-wrapper">
+<table class="flow-table">
+<thead>
+<tr>
+<th style="width:28px;">#</th>
+<th>Src IP</th>
+<th>Dst IP</th>
+<th>Src Port</th>
+<th>Dst Port</th>
+<th>Proto</th>
+<th>Src MAC (optional)</th>
+<th>Dst MAC (optional)</th>
+<th>Description</th>
+<th style="width:36px;">✕</th>
+</tr>
+</thead>
+<tbody id="flow-tbody"></tbody>
+</table>
+</div>
+<div style="margin-top:6px;font-size:12px;color:rgba(255,255,255,0.7);">
+        MAC addresses required only for MAC-based hash algorithms. Ports required for port-based algorithms.
+        Press <kbd style="background:rgba(255,255,255,0.2);border-radius:3px;padding:1px 5px;">Ctrl+Enter</kbd> to simulate.
       </div>
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="input-group">
-  </div class="container">
-<div class="row">
-    <div class="col-md-6">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">Test Card 1</h5>
-                <p class="card-text">This is the content for the first card. It demonstrates basic card functionality.</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-6">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">Test Card 2</h5>
-                <p class="card-text">This is the content for the second card. It shows responsive layout capabilities.</p>
-            </div>
-        </div>
-    </div>
+</div><div class="button-group">
+<button class="submit-btn" onclick="simulate()" style="font-size:18px;padding:16px 40px;" type="button">
+        Simulate Distribution
+      </button>
+</div>
+</div><div id="results-area" style="display:none;">
+<div class="result-section">
+<div class="section-header">Simulation Configuration</div>
+<div class="section-content">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+<div class="data-row">
+<div class="data-label">Hash Algorithm</div>
+<div class="data-value highlight" id="cfg-algorithm">—</div>
+</div>
+<div class="data-row">
+<div class="data-label">Active Links</div>
+<div class="data-value highlight" id="cfg-links">—</div>
+</div>
+<div class="data-row">
+<div class="data-label">Flows Simulated</div>
+<div class="data-value" id="cfg-flows">—</div>
+</div>
+<div class="data-row">
+<div class="data-label">Source</div>
+<div class="data-value" id="cfg-vendor">Manual</div>
 </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    // JavaScript code for any interactivity
-</script>
+<div class="data-row" id="cfg-portchannel-row" style="display:none;">
+<div class="data-label">Port-Channel Name</div>
+<div class="data-value" id="cfg-portchannel">—</div>
+</div>
+</div>
+</div>
+<div class="result-section">
+<div class="section-header">Load Distribution Chart</div>
+<div class="section-content">
+<div id="distribution-chart"></div>
+<div style="margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;">
+<span class="legend-badge">
+<span class="legend-dot" style="background:#4CAF50;"></span>Balanced (&lt;60%)
+          </span>
+<span class="legend-badge">
+<span class="legend-dot" style="background:#f39c12;"></span>Moderate (60-79%)
+          </span>
+<span class="legend-badge">
+<span class="legend-dot" style="background:#e74c3c;"></span>Polarized (≥80%)
+          </span>
+<span class="legend-badge" style="color:#888;">Ideal = 100% ÷ N links</span>
+</div>
+</div>
+</div>
+<div class="result-section">
+<div class="section-header">Flow-to-Link Assignments</div>
+<div class="section-content" style="padding:15px;">
+<div style="overflow-x:auto;">
+<table style="width:100%;border-collapse:collapse;font-size:13px;">
+<thead>
+<tr style="background:#f5f5f5;border-bottom:2px solid #ddd;">
+<th style="padding:8px 10px;text-align:left;white-space:nowrap;">Flow #</th>
+<th style="padding:8px 10px;text-align:left;">Src IP</th>
+<th style="padding:8px 10px;text-align:left;">Dst IP</th>
+<th style="padding:8px 10px;text-align:right;">S.Port</th>
+<th style="padding:8px 10px;text-align:right;">D.Port</th>
+<th style="padding:8px 10px;text-align:left;">Hash</th>
+<th style="padding:8px 10px;text-align:left;">Link</th>
+<th style="padding:8px 10px;text-align:left;">Description</th>
+</tr>
+</thead>
+<tbody id="result-flow-tbody">
+<tr>
+<td colspan="8" style="text-align:center;padding:20px;color:#888;">
+                  Run simulation to see flow assignments.
+                </td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="result-section">
+<div class="section-header">Polarization Analysis &amp; Recommendations</div>
+<div class="section-content">
+<div id="polarization-panel"></div>
+</div>
+</div>
+</div>
+</div>
 
-</body>
-</html><script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="row">
+<div class="col-md-6">
+<div class="card shadow-sm">
+<div class="card-body">
+<h5 class="card-title">Test Card 1</h5>
+<p class="card-text">This is the content for the first card. It demonstrates basic card functionality.</p>
+</div>
+</div>
+</div>
+<div class="col-md-6">
+<div class="card shadow-sm">
+<div class="card-body">
+<h5 class="card-title">Test Card 2</h5>
+<p class="card-text">This is the content for the second card. It shows responsive layout capabilities.</p>
+</div>
+</div>
+</div>
+</div>
+
+<script>
 'use strict';
 
 /* ============================================================

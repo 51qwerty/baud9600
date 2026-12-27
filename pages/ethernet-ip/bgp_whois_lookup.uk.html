@@ -661,9 +661,6 @@
 <strong>Інформація про базу даних:</strong><br/>
 <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e0e0e0; font-size: 12px;">
 <strong>Джерела даних:</strong>MaxMind GeoLite2, організації CAIDA AS, RIPE NCC, APNIC, LACNIC, ARIN<br/>
-<strong>Дані про репутацію:</strong>
-<a href="https://github.com/firehol/blocklist-ipsets" rel="noopener" target="_blank">Списки блокованих IP-адрес FireHOL</a>,
-            <a href="https://github.com/stamparm/ipsum" rel="noopener" target="_blank">IPsum Threat Intelligence</a><br/>
 <strong>Історія передачі:</strong>Звіти про передачу RIR (ARIN, APNIC, LACNIC)<br/>
 <strong>Останнє оновлення:</strong>2026-01-04 •<strong>Конфіденційність:</strong>Усі пошуки виконуються на стороні клієнта з публічних баз даних RIR</div>
 </div>
@@ -1406,21 +1403,9 @@ function displayIPReputation(reputationData, queryIP) {
     const reputationSection = document.getElementById('reputationSection');
 
     if (!reputationData || !reputationData.listed) {
-        // IP is clean - show positive message
-        const html = `
-            <div class="reputation-alert clean">
-                <div class="reputation-icon">✓</div>
-                <div class="reputation-content">
-                    <div class="reputation-title">Clean IP Address</div>
-                    <div class="reputation-details">
-                        This IP address is not listed on any major threat intelligence blocklists.
-                        No malicious activity has been detected.
-                    </div>
-                </div>
-            </div>
-        `;
-        reputationContent.innerHTML = html;
-        reputationSection.style.display = 'block';
+        // The published data has no reputation records, so say nothing rather than "clean"
+        reputationContent.innerHTML = '';
+        reputationSection.style.display = 'none';
         return;
     }
 
