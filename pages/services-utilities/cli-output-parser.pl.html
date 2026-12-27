@@ -973,191 +973,338 @@
             line-height: 18px;
             vertical-align: middle;
         }
-    </style>The user has provided an HTML structure containing various components for a network device monitoring/analysis tool. The content suggests that this tool processes network CLI output (e.g., `show interfaces` or `show interfaces status`).
+    </style>
 
-Based on the structure, the goal is likely to **enhance the interactivity, completeness, and usability of the application by filling in the necessary JavaScript logic and best practices.**
+<div class="calc-container">
+        <div class="calc-header">
+            <h2>CLI Output Parser & Health Analyzer</h2>
+            <p>Multi-vendor network device health assessment and visualization. Parse CLI output from Cisco, Aruba, Juniper, Broadcom SONiC, Dell, Fortigate, and Palo Alto devices.</p>
+        </div>
 
-Since I cannot run or see the dynamic behavior, I will provide a comprehensive set of **JavaScript recommendations and a conceptual structure** to make this page functional, focusing on the core logic areas:
+        <!-- Session Controls -->
+        <div class="session-controls" id="sessionControls" style="display: none;">
+            <span class="session-status" id="sessionStatus">Not saved</span>
+            <button class="btn btn-small btn-secondary" onclick="clearSession()">Clear Saved Data</button>
+        </div>
 
-1.  **Data Handling & Parsing:** How to take raw text input and convert it into usable JavaScript objects.
-2.  **UI State Management:** Switching between different views/inputs (if applicable).
-3.  **Analysis & Rendering:** Implementing the logic for the different output sections (e.g., the summary, the detailed table).
-4.  **Event Listeners:** Wiring up buttons and inputs.
+        <!-- Restore Banner -->
+        <div id="restoreBanner" class="alert alert-info" style="display: none;">
+            <strong>Previous session found!</strong>
+            <button class="btn btn-small btn-primary" onclick="restoreSession()" style="margin: 0 10px;">Restore</button>
+            <button class="btn btn-small btn-secondary" onclick="dismissRestore()">Start Fresh</button>
+        </div>
 
----
+        <!-- How to Use Panel -->
+        <div class="how-to-use">
+            <div class="how-to-use-header">
+                <span>How to Use This Tool</span>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="how-to-use-content">
+                <ul>
+                    <li><strong>Select Vendor:</strong> Choose your device vendor or use Auto-Detect for automatic identification</li>
+                    <li><strong>Load Sample:</strong> Click the sample data dropdown to see example outputs for different vendors</li>
+                    <li><strong>Paste Output:</strong> Copy CLI output from your device and paste it into the textarea</li>
+                    <li><strong>Analyze:</strong> Click "Analyze Output" to parse the data and generate health insights</li>
+                    <li><strong>Review Insights:</strong> Check the Health Insights panel for actionable recommendations</li>
+                    <li><strong>Export:</strong> Save results as JSON, CSV, or text report for documentation</li>
+                </ul>
+            </div>
+        </div>
 
-## 💡 JavaScript Implementation Guide
+        <!-- Three-Step Onboarding Wizard -->
+        <div class="onboarding-wizard" id="onboardingWizard">
+            <div class="wizard-steps">
+                <div class="wizard-step active" data-step="1">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">Select Vendor</div>
+                </div>
+                <div class="wizard-step" data-step="2">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Choose Input</div>
+                </div>
+                <div class="wizard-step" data-step="3">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">Analyze</div>
+                </div>
+            </div>
 
-Here is a conceptual, modular JavaScript file (`app.js`) that outlines the necessary functions and event listeners.
+            <div class="wizard-content">
+                <!-- Step 1: Select Vendor -->
+                <div class="wizard-section active" id="wizardStep1">
+                    <h3 style="text-align: center; margin-bottom: 10px;">Step 1: Select Your Network Vendor</h3>
+                    <p style="text-align: center; color: #666; margin-bottom: 30px;">Choose the vendor for your network devices, or let us auto-detect</p>
+                    <div class="vendor-selector" style="justify-content: center;">
+                        <button class="vendor-btn wizard-vendor-btn active" data-vendor="auto" onclick="selectWizardVendor('auto')">Auto-Detect</button>
+                        <button class="vendor-btn wizard-vendor-btn" data-vendor="cisco" onclick="selectWizardVendor('cisco')">Cisco</button>
+                        <button class="vendor-btn wizard-vendor-btn" data-vendor="aruba" onclick="selectWizardVendor('aruba')">Aruba</button>
+                        <button class="vendor-btn wizard-vendor-btn" data-vendor="juniper" onclick="selectWizardVendor('juniper')">Juniper</button>
+                        <button class="vendor-btn wizard-vendor-btn" data-vendor="sonic" onclick="selectWizardVendor('sonic')">SONiC</button>
+                        <button class="vendor-btn wizard-vendor-btn" data-vendor="dell" onclick="selectWizardVendor('dell')">Dell</button>
+                        <button class="vendor-btn wizard-vendor-btn" data-vendor="fortigate" onclick="selectWizardVendor('fortigate')">Fortigate</button>
+                        <button class="vendor-btn wizard-vendor-btn" data-vendor="paloalto" onclick="selectWizardVendor('paloalto')">Palo Alto</button>
+                    </div>
+                </div>
 
-### 1. Global State Management
+                <!-- Step 2: Choose Input Method -->
+                <div class="wizard-section" id="wizardStep2">
+                    <h3 style="text-align: center; margin-bottom: 10px;">Step 2: Choose Input Method</h3>
+                    <p style="text-align: center; color: #666; margin-bottom: 30px;">Paste your own CLI output or explore with sample data</p>
+                    <div class="input-method-cards">
+                        <button class="method-card" onclick="selectInputMethod('paste')" aria-label="Paste your own CLI output">
+                            <div class="method-icon">📋</div>
+                            <div class="method-title">Paste CLI Output</div>
+                            <div class="method-desc">Copy output from your network device and paste it here</div>
+                        </button>
+                        <button class="method-card" onclick="selectInputMethod('sample')" aria-label="Load sample data to explore">
+                            <div class="method-icon">🔬</div>
+                            <div class="method-title">Load Sample Data</div>
+                            <div class="method-desc">Explore with example outputs from various vendors</div>
+                        </button>
+                    </div>
 
-It's crucial to hold the raw and parsed data in a central place.
+                    <!-- Sample Gallery (shown when sample is selected) -->
+                    <div id="sampleGallery" style="display: none; margin-top: 30px;">
+                        <h4 style="text-align: center; margin-bottom: 20px;">Select a Sample</h4>
+                        <div class="sample-gallery">
+                            <button class="sample-card" onclick="loadWizardSample('cisco-show-int')" aria-label="Load Cisco interfaces sample">
+                                <div style="font-size: 36px;">🔷</div>
+                                <h4>Cisco Interfaces</h4>
+                                <p>show interfaces output</p>
+                            </button>
+                            <button class="sample-card" onclick="loadWizardSample('cisco-show-version')" aria-label="Load Cisco version sample">
+                                <div style="font-size: 36px;">🔷</div>
+                                <h4>Cisco Version</h4>
+                                <p>show version output</p>
+                            </button>
+                            <button class="sample-card" onclick="loadWizardSample('aruba-show-int-brief')" aria-label="Load Aruba interfaces sample">
+                                <div style="font-size: 36px;">🟠</div>
+                                <h4>Aruba Interfaces</h4>
+                                <p>show interfaces brief</p>
+                            </button>
+                            <button class="sample-card" onclick="loadWizardSample('juniper-show-int-terse')" aria-label="Load Juniper interfaces sample">
+                                <div style="font-size: 36px;">🟢</div>
+                                <h4>Juniper Interfaces</h4>
+                                <p>show interfaces terse</p>
+                            </button>
+                        </div>
+                    </div>
 
-```javascript
-// app.js
+                    <!-- Paste Area (shown when paste is selected) -->
+                    <div id="pasteArea" style="display: none; margin-top: 30px;">
+                        <textarea id="wizardTextarea" placeholder="Paste CLI output here..." style="width: 100%; height: 200px; padding: 15px; border: 2px solid #ced4da; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px;"></textarea>
+                    </div>
+                </div>
 
-const state = {
-    rawData: "",          // The raw text pasted by the user
-    parsedData: {         // Structured data object
-        interfaces: [],
-        summary: {
-            totalInterfaces: 0,
-            upInterfaces: 0,
-            downInterfaces: 0
-        }
-    },
-    selectedView: 'analysis' // Controls which main panel is active
-};
-```
+                <!-- Step 3: Analyze -->
+                <div class="wizard-section" id="wizardStep3">
+                    <h3 style="text-align: center; margin-bottom: 10px;">Step 3: Analyze Output</h3>
+                    <p style="text-align: center; color: #666; margin-bottom: 30px;">Review your selections and start the analysis</p>
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+                        <p><strong>Vendor:</strong> <span id="wizardSelectedVendor">Auto-Detect</span></p>
+                        <p><strong>Input Method:</strong> <span id="wizardSelectedMethod">Not selected</span></p>
+                        <p><strong>Ready:</strong> <span id="wizardReadyStatus">❌ Complete Step 2</span></p>
+                    </div>
+                </div>
+            </div>
 
-### 2. Data Parsing Logic (The Core)
+            <div class="wizard-buttons">
+                <button class="btn btn-secondary" id="wizardBackBtn" onclick="wizardPrevStep()" style="display: none;">← Back</button>
+                <div></div>
+                <button class="btn btn-primary" id="wizardNextBtn" onclick="wizardNextStep()">Next →</button>
+            </div>
+        </div>
 
-This is the hardest part and depends entirely on the expected CLI output format. You'll need functions to regex match and extract data.
+        <!-- Input Section -->
+        <div class="input-section" id="mainInputSection" style="display: none;">
+            <h3 class="section-title">Select Vendor & Paste CLI Output</h3>
 
-```javascript
-/**
- * Parses raw text input from the CLI output into structured JS objects.
- * @param {string} rawText - The raw CLI output.
- */
-function parseCliOutput(rawText) {
-    console.log("Starting data parsing...");
-    const interfaces = [];
-    let summary = { totalInterfaces: 0, upInterfaces: 0, downInterfaces: 0 };
+                <!-- Sample Data Selector (P0 Feature) -->
+                <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <label for="sampleSelect" style="display: block; margin-bottom: 10px; font-weight: 600;">
+                        Load Sample Data:
+                        <span class="tooltip-trigger" data-tooltip="See example CLI outputs for each vendor to understand the format.">?</span>
+                    </label>
+                    <select id="sampleSelect" onchange="loadSample(this.value)" style="width: 100%; max-width: 400px; padding: 10px; border: 2px solid #ced4da; border-radius: 6px;">
+                        <option value="">-- Choose a sample --</option>
+                        <option value="cisco-show-int">Cisco: show interfaces</option>
+                        <option value="cisco-show-version">Cisco: show version</option>
+                        <option value="aruba-show-int-brief">Aruba: show interfaces brief</option>
+                        <option value="juniper-show-int-terse">Juniper: show interfaces terse</option>
+                        <option value="sonic-show-int-status">SONiC: show interfaces status</option>
+                    </select>
+                </div>
 
-    // --- EXAMPLE PARSING LOGIC (Needs adaptation) ---
-    // Example: Parsing 'show interfaces' output line by line
-    const lines = rawText.split('\n');
-    
-    // Simple simulation: Assume every 3 lines represent one interface block
-    for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (line.startsWith('Interface')) {
-            // Logic to detect start of a new interface
-            const interfaceName = line.split(':')[1].trim();
-            
-            // Assume subsequent lines contain status/speed info
-            if (i + 2 < lines.length) {
-                const statusLine = lines[i+1].trim();
-                const speedLine = lines[i+2].trim();
-                
-                const isUp = statusLine.includes('up');
-                
-                interfaces.push({
-                    name: interfaceName,
-                    status: isUp ? 'Up' : 'Down',
-                    description: '...', // Extract description logic here
-                    speed: speedLine.match(/(\d+)Mbps/)?.[1] || 'N/A'
-                });
-                
-                summary.totalInterfaces++;
-                if (isUp) summary.upInterfaces++;
-                else summary.downInterfaces++;
-            }
-        }
-    }
-    // -----------------------------------------------
+                <!-- Vendor Detection Badge (P0 Feature) -->
+                <div id="detectedVendor" class="alert alert-success" style="display: none; margin-bottom: 20px;">
+                    ✓ Detected: <strong id="detectedVendorName">Cisco IOS</strong> - Command: <strong id="detectedCommand">show interfaces</strong>
+                </div>
 
-    state.parsedData = { interfaces: interfaces, summary: summary };
-    console.log("Parsing complete. Data:", state.parsedData);
-}
-```
+                <div class="vendor-selector">
+                    <button class="vendor-btn active" data-vendor="auto">Auto-Detect</button>
+                    <button class="vendor-btn" data-vendor="cisco">Cisco</button>
+                    <button class="vendor-btn" data-vendor="aruba">Aruba</button>
+                    <button class="vendor-btn" data-vendor="juniper">Juniper</button>
+                    <button class="vendor-btn" data-vendor="sonic">SONiC</button>
+                    <button class="vendor-btn" data-vendor="dell">Dell</button>
+                    <button class="vendor-btn" data-vendor="fortigate">Fortigate</button>
+                    <button class="vendor-btn" data-vendor="paloalto">Palo Alto</button>
+                </div>
 
-### 3. Rendering Functions (Updating the DOM)
+                <div class="command-suggestions">
+                    <h3>Recommended Commands (click to copy):</h3>
+                    <div class="command-chips" id="commandChips" role="group" aria-label="Command suggestions">
+                        <button class="command-chip" data-command="show version" aria-label="Copy command: show version">show version</button>
+                        <button class="command-chip" data-command="show interfaces" aria-label="Copy command: show interfaces">show interfaces</button>
+                        <button class="command-chip" data-command="show interfaces status" aria-label="Copy command: show interfaces status">show interfaces status</button>
+                        <button class="command-chip" data-command="show interfaces transceiver" aria-label="Copy command: show interfaces transceiver">show interfaces transceiver</button>
+                        <button class="command-chip" data-command="show platform" aria-label="Copy command: show platform">show platform</button>
+                        <button class="command-chip" data-command="show environment" aria-label="Copy command: show environment">show environment</button>
+                        <button class="command-chip" data-command="show interfaces counters errors" aria-label="Copy command: show interfaces counters errors">show interfaces counters errors</button>
+                    </div>
+                </div>
 
-These functions take the `state.parsedData` and inject the results into the respective containers.
+                <div class="input-area">
+                    <label for="cliInput">Paste CLI Output Here:</label>
+                    <textarea id="cliInput" placeholder="Paste output from 'show interfaces', 'show version', 'show platform', etc.
 
-```javascript
-/**
- * Updates the Summary Dashboard section.
- */
-function renderSummary() {
-    const data = state.parsedData.summary;
-    document.getElementById('total-count').textContent = data.totalInterfaces;
-    document.getElementById('up-count').textContent = data.upInterfaces;
-    document.getElementById('down-count').textContent = data.downInterfaces;
-}
+Example Cisco output:
+GigabitEthernet1/0/1 is up, line protocol is up (connected)
+  Hardware is Gigabit Ethernet, address is 0000.0c9f.f001
+  ...
 
-/**
- * Populates the main Interface Table.
- */
-function renderInterfaceTable() {
-    const container = document.getElementById('interface-table-body');
-    if (!container) return;
-    container.innerHTML = ''; // Clear previous data
+Or paste multiple command outputs together. The parser will automatically detect the vendor and command type."></textarea>
+                </div>
 
-    state.parsedData.interfaces.forEach(iface => {
-        const row = document.createElement('tr');
-        row.innerHTML = `
-            <td>${iface.name}</td>
-            <td>${iface.status}</td>
-            <td>${iface.description || 'N/A'}</td>
-            <td>${iface.speed}</td>
-            <td><button onclick="analyzeInterface('${iface.name}')">Analyze</button></td>
-        `;
-        container.appendChild(row);
-    });
-}
+                <div class="button-group">
+                    <button class="btn btn-primary" id="analyzeBtn" style="width: 100%;">Analyze Output</button>
+                    <button class="btn btn-secondary" id="clearBtn">Clear</button>
+                    <button class="btn btn-secondary" id="loadSampleBtn">Load Sample Data</button>
+                </div>
+            </div>
 
-/**
- * Handles the analysis for a single interface (e.g., calling the detailed view).
- * @param {string} interfaceName - The name of the interface.
- */
-function analyzeInterface(interfaceName) {
-    console.log(`Analyzing deep dive for: ${interfaceName}`);
-    // Logic here: Fetch more specific data or highlight details in the visualization area.
-    // Update a dedicated #deep-dive-panel section.
-}
-```
+            <!-- Results Section -->
+            <div class="results-section" id="resultsSection" aria-live="polite" aria-atomic="false" style="display: none;">
 
-### 4. Initialization and Event Wiring
+                <!-- Prominent Health Score (Always Visible) -->
+                <div class="health-score-prominent">
+                    <h3>Overall Network Health Score</h3>
+                    <div class="health-score" id="healthScore" aria-label="Health score value">--</div>
+                    <div class="health-interpretation" id="healthInterpretation">
+                        Analysis will appear here after parsing CLI output
+                    </div>
+                </div>
 
-This function runs when the DOM is fully loaded.
+                <!-- Collapsible Summary Section -->
+                <div class="collapsible-section">
+                    <div class="accordion-header" onclick="toggleSection('summarySection')" role="button" aria-expanded="false" aria-controls="summarySection">
+                        <h3>Interface Summary</h3>
+                        <span class="toggle-indicator" id="summaryToggle">▼</span>
+                    </div>
+                    <div class="section-content" id="summarySection">
+                        <div class="summary-cards" id="summaryCards" role="region" aria-label="Interface summary statistics"></div>
+                    </div>
+                </div>
 
-```javascript
-function initializeApp() {
-    const rawInputArea = document.getElementById('raw-cli-input');
-    const analyzeButton = document.getElementById('analyze-button');
-    
-    // --- EVENT LISTENER 1: Analyzing Button Click ---
-    analyzeButton.addEventListener('click', () => {
-        const rawText = rawInputArea.value.trim();
-        if (rawText) {
-            state.rawData = rawText;
-            // 1. Parse the data
-            parseCliOutput(rawText);
-            // 2. Render all sections based on parsed data
-            renderSummary();
-            renderInterfaceTable();
-            console.log("Dashboard successfully refreshed.");
-        } else {
-            alert("Please paste the CLI output before analyzing.");
-        }
-    });
+                <!-- Collapsible Chassis Visualization -->
+                <div class="collapsible-section">
+                    <div class="accordion-header" onclick="toggleSection('chassisSection')" role="button" aria-expanded="false" aria-controls="chassisSection">
+                        <h3>Chassis Visualization</h3>
+                        <span class="toggle-indicator" id="chassisToggle">▼</span>
+                    </div>
+                    <div class="section-content" id="chassisSection">
+                        <div class="chassis-visualization" id="chassisViz" role="region" aria-label="Visual representation of chassis and interface status">
+                    <h3>Chassis Visualization</h3>
+                    <div class="legend" id="legend">
+                        <div class="legend-item">
+                            <div class="legend-box" style="background: #4CAF50;"></div>
+                            <span>✓ Healthy (Up, No Errors)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box" style="background: #ffc107;"></div>
+                            <span>⚠ Warning (Minor Errors)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box" style="background: #dc3545;"></div>
+                            <span>✗ Critical (Major Errors)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box" style="background: #adb5bd;"></div>
+                            <span>— Down</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box" style="background: #6c757d;"></div>
+                            <span>⊗ Admin Down</span>
+                        </div>
+                    </div>
+                    <div class="chassis-container" id="chassisContainer"></div>
+                        </div>
+                    </div>
+                </div>
 
-    // --- OPTIONAL: Live Parsing (Using input event) ---
-    // If you want results to update *as* the user types (use with caution)
-    // rawInputArea.addEventListener('input', () => {
-    //     console.log("Typing detected, waiting for 'Analyze' click.");
-    // });
-}
+                <!-- Collapsible Interface Table -->
+                <div class="collapsible-section">
+                    <div class="accordion-header" onclick="toggleSection('interfaceSection')" role="button" aria-expanded="false" aria-controls="interfaceSection">
+                        <h3>Interface Details Table</h3>
+                        <span class="toggle-indicator" id="interfaceToggle">▼</span>
+                    </div>
+                    <div class="section-content" id="interfaceSection">
+                        <div class="interface-table">
+                    <h3>Interface Details</h3>
+                    <div class="filter-controls">
+                        <select id="filterStatus">
+                            <option value="all">All Status</option>
+                            <option value="up">Up Only</option>
+                            <option value="down">Down Only</option>
+                            <option value="errors">With Errors</option>
+                        </select>
+                        <select id="filterSlot">
+                            <option value="all">All Slots</option>
+                        </select>
+                        <input type="text" id="filterSearch" placeholder="Search interface name...">
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table id="interfaceTable">
+                            <thead>
+                                <tr>
+                                    <th>Interface</th>
+                                    <th>Status</th>
+                                    <th>Speed/Duplex</th>
+                                    <th>Input Errors</th>
+                                    <th>Output Errors</th>
+                                    <th>CRC</th>
+                                    <th>Drops</th>
+                                    <th>Collisions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="interfaceTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                    </div>
+                </div>
 
-// Execute the initialization once the document is ready
-document.addEventListener('DOMContentLoaded', initializeApp);
-```
+                <!-- Transceiver Information -->
+                <div class="transceiver-info" id="transceiverInfo" style="display: none;">
+                    <h2 style="margin-bottom: 15px;">Transceiver Information</h2>
+                    <div class="transceiver-grid" id="transceiverGrid"></div>
+                </div>
 
----
+                <!-- Export Section -->
+                <div class="export-section">
+                    <h3>Export Results</h3>
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="exportJsonBtn">Export JSON</button>
+                        <button class="btn btn-primary" id="exportCsvBtn">Export CSV</button>
+                        <button class="btn btn-primary" id="exportReportBtn">Export Report (Text)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-## 🛠️ Summary of Enhancements Needed in HTML/JS
-
-1.  **Input:** Ensure the `#raw-cli-input` element exists and is correctly targeted.
-2.  **Button:** Ensure the `#analyze-button` exists and is correctly targeted.
-3.  **DOM IDs:** Ensure the following IDs are present in the HTML for JavaScript to target:
-    *   `total-count`, `up-count`, `down-count` (for the dashboard metrics).
-    *   `interface-table-body` (the `<tbody>` for the interfaces).
-4.  **Event Listener:** The `initializeApp` function must be executed on `DOMContentLoaded`.
-
-By implementing the modular structure above, the application transitions from a static layout to a fully functional, data-driven analysis tool.<script>
+    <script src="/assets/js/auto-calc.js"></script>
+    <script>
         // Global state
         let currentVendor = 'auto';
         let parsedData = null;
@@ -1177,7 +1324,7 @@ By implementing the modular structure above, the application transitions from a 
             } else if (wizardState.currentStep === 2) {
                 // Check if input method is selected
                 if (!wizardState.inputMethod) {
-                    alert('Please select an input method (Paste or Sample)');
+                    AutoCalc.notice('Please select an input method (Paste or Sample)', document.getElementById('wizardNextBtn').parentElement);
                     return;
                 }
                 // Move to step 3
@@ -1533,7 +1680,7 @@ By implementing the modular structure above, the application transitions from a 
         document.getElementById('analyzeBtn').addEventListener('click', function() {
             const input = document.getElementById('cliInput').value.trim();
             if (!input) {
-                alert('Please paste CLI output first');
+                AutoCalc.notice('Please paste CLI output first', document.getElementById('cliInput'));
                 return;
             }
 
@@ -1551,6 +1698,9 @@ By implementing the modular structure above, the application transitions from a 
                 document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
             }, 100);
         });
+
+        // Analyze as soon as output is pasted
+        AutoCalc.onPaste('#cliInput', () => document.getElementById('analyzeBtn').click());
 
         // Clear button handler
         document.getElementById('clearBtn').addEventListener('click', function() {
@@ -1701,6 +1851,16 @@ By implementing the modular structure above, the application transitions from a 
 
                 // Parse interface counters
                 if (currentInterface && line.trim()) {
+                    // Packet counts, used for the error rate
+                    const packetsMatch = line.match(/(\d+)\s+packets\s+(input|output)/i);
+                    if (packetsMatch) currentInterface[packetsMatch[2].toLowerCase() + 'Packets'] = parseInt(packetsMatch[1]);
+
+                    // Queue drops: "Input queue: size/max/drops/flushes" and "Total output drops: n"
+                    const inputDropsMatch = line.match(/Input queue:\s*\d+\/\d+\/(\d+)\/\d+/i);
+                    if (inputDropsMatch) currentInterface.drops += parseInt(inputDropsMatch[1]);
+                    const outputDropsMatch = line.match(/Total output drops:\s*(\d+)/i);
+                    if (outputDropsMatch) currentInterface.drops += parseInt(outputDropsMatch[1]);
+
                     // Input errors
                     const inputErrorsMatch = line.match(/(\d+)\s+input\s+errors/i);
                     if (inputErrorsMatch) currentInterface.inputErrors = parseInt(inputErrorsMatch[1]);
@@ -1801,6 +1961,8 @@ By implementing the modular structure above, the application transitions from a 
                     // Parse additional info from line
                     const parts = line.split(/\s+/);
                     if (parts[2]) intf.lineProtocol = parts[2].toLowerCase();
+                    // The first column is the admin state, the second is the link
+                    intf.status = intf.status === 'down' ? 'admin-down' : intf.lineProtocol;
 
                     data.interfaces.push(intf);
                 }
@@ -2217,7 +2379,7 @@ By implementing the modular structure above, the application transitions from a 
             }
 
             // Cisco format: GigabitEthernet1/0/1, TenGigabitEthernet1/1/1
-            let match = name.match(/(\w+)(\d+)\/(\d+)\/(\d+)/);
+            let match = name.match(/^([A-Za-z]+)(\d+)\/(\d+)\/(\d+)/);
             if (match) {
                 return {
                     type: match[1],
@@ -2239,7 +2401,7 @@ By implementing the modular structure above, the application transitions from a 
             }
 
             // Juniper format: ge-0/0/0, xe-1/2/3
-            match = name.match(/([xg]e)-(\d+)\/(\d+)\/(\d+)/i);
+            match = name.match(/(ge|xe|et|mge)-(\d+)\/(\d+)\/(\d+)/i);
             if (match) {
                 return {
                     type: match[1],
@@ -2308,6 +2470,17 @@ By implementing the modular structure above, the application transitions from a 
                 };
             }
 
+            // Two-part Cisco names: GigabitEthernet0/1
+            match = name.match(/^([A-Za-z]+)(\d+)\/(\d+)$/);
+            if (match) {
+                return {
+                    type: match[1],
+                    chassis: 0,
+                    slot: parseInt(match[2]),
+                    port: parseInt(match[3])
+                };
+            }
+
             // Fallback: exclude from chassis view
             return null;
         }
@@ -2324,8 +2497,9 @@ By implementing the modular structure above, the application transitions from a 
             let warningInterfaces = [];
 
             data.interfaces.forEach(intf => {
-                const totalErrors = intf.inputErrors + intf.outputErrors + intf.crc + intf.drops;
-                const totalPackets = (intf.inputPackets || 0) + (intf.outputPackets || 0);
+                // Input errors already include CRC errors
+                const totalErrors = Math.max(intf.inputErrors, intf.crc) + intf.outputErrors + intf.drops;
+                const totalPackets = (intf.inputPackets || intf.rxOk || 0) + (intf.outputPackets || intf.txOk || 0);
 
                 // Calculate error rate if we have packet counts
                 let errorRate = 0;

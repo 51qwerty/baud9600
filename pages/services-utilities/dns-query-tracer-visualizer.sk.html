@@ -1009,19 +1009,31 @@
 <div class="calc-container">
 <!-- Header / Input Panel -->
 <div class="calc-header">
-<h2>DNS Query Tracer & Vizualizer</h2>
+<h2>DNS Query Tracer &amp; Vizualizer</h2>
 <p>Animovať rekurzívne DNS rozlíšenie od svojho riešiteľa na autoritatívne
 Nameserver. Pozrite sa na každý hop, RTT, TTL a cache správanie.
  </p>
 <!-- Tab bar -->
 <div aria-label="Tool mode" class="tab-bar" role="tablist"><button aria-controls="panelSimulate" aria-selected="true" class="tab-btn active" id="tabSimulate" onclick="switchTab('simulate')" role="tab">Simulovať doménu
- </button></div>
+ </button><button aria-controls="panelImport" aria-selected="false" class="tab-btn" id="tabImport" onclick="switchTab('import')" role="tab">
+                Import Real Query
+            </button></div>
 <!-- Tab panel: Simulate (existing UI) -->
 <div aria-labelledby="tabSimulate" class="tab-panel active" id="panelSimulate" role="tabpanel"><div class="form-grid"><div class="form-group full-width"><label for="dnsInput">Názov domény:</label><input aria-label="Domain name to resolve" autocomplete="off" id="dnsInput" placeholder="e.g. www.example.com" spellcheck="false" type="text" value="www.example.com"/></div><div class="form-group"><label for="resolverSelect">Rekurzívne riešenie:</label><select aria-label="Choose recursive resolver" id="resolverSelect"><option value="8.8.8.8">Google Public DNS (8.8.8.8)</option><option value="1.1.1.1">Cloudflare (1.1.1)</option><option value="9.9.9.9">Quad9 (9, 9, 9, 9)</option><option value="custom">Vlastný rozdeľovač...</option></select></div><div class="form-group"><label for="recordType">Typ záznamu:</label><select aria-label="DNS record type" id="recordType"><option selected="" value="A">A (adresa IPv4)</option><option value="AAAA">AAAA (adresa IPv6)</option><option value="MX">MX (mailový výmenník)</option><option value="NS">NS (Menoserver)</option><option value="TXT">TXT (textový záznam)</option></select></div><div class="form-group" id="customResolverGroup" style="display:none"><label for="customResolver">Vlastné riešenie IP:</label><input aria-label="Custom resolver IP address" id="customResolver" placeholder="e.g. 192.168.1.1" type="text"/></div></div><div style="margin-top: 14px;"><label style="font-size:13px;color:rgba(255,255,255,0.8);font-weight:600;">Rýchle príklady:
- </label><div aria-label="Example domains" class="domain-pills" id="builtinPills" role="group"><span class="domain-pill" onclick="setDomain('www.example.com')" role="button" tabindex="0">www.example.com</span><span class="domain-pill" onclick="setDomain('mail.example.com')" role="button" tabindex="0">mail. example.com</span><span class="domain-pill" onclick="setDomain('www.google.com')" role="button" tabindex="0">www.google.com</span><span class="domain-pill" onclick="setDomain('github.com')" role="button" tabindex="0">github.com</span><span class="domain-pill" onclick="setDomain('api.cloudflare.com')" role="button" tabindex="0">api.cloudflare.com</span><span class="domain-pill" onclick="setDomain('www.amazon.com')" role="button" tabindex="0">www.amazon.com</span><span class="domain-pill" onclick="setDomain('www.wikipedia.org')" role="button" tabindex="0">www.wikipedia.org</span><span class="domain-pill" onclick="setDomain('smtp.fastmail.com')" role="button" tabindex="0">smtp.fastmail.com</span><span class="domain-pill" onclick="setDomain('mx.example.net')" role="button" tabindex="0">mx. example.net</span><span class="domain-pill" onclick="setDomain('nxdomain.example.com')" role="button" tabindex="0">Príklad NXDOMAIN</span></div></div><div class="error-box" id="errorBox" role="alert"></div><div class="sim-notice"><strong>Simulovaná databáza:</strong> Tento nástroj využíva vstavanú databázu DNS
+ </label><div aria-label="Example domains" class="domain-pills" id="builtinPills" role="group"><span class="domain-pill" onclick="setDomain('www.example.com')" role="button" tabindex="0">www.example.com</span><span class="domain-pill" onclick="setDomain('mail.example.com')" role="button" tabindex="0">mail. example.com</span><span class="domain-pill" onclick="setDomain('www.google.com')" role="button" tabindex="0">www.google.com</span><span class="domain-pill" onclick="setDomain('github.com')" role="button" tabindex="0">github.com</span><span class="domain-pill" onclick="setDomain('api.cloudflare.com')" role="button" tabindex="0">api.cloudflare.com</span><span class="domain-pill" onclick="setDomain('www.amazon.com')" role="button" tabindex="0">www.amazon.com</span><span class="domain-pill" onclick="setDomain('www.wikipedia.org')" role="button" tabindex="0">www.wikipedia.org</span><span class="domain-pill" onclick="setDomain('smtp.fastmail.com')" role="button" tabindex="0">smtp.fastmail.com</span><span class="domain-pill" onclick="setDomain('mx.example.net')" role="button" tabindex="0">mx. example.net</span><span class="domain-pill" onclick="setDomain('nxdomain.example.com')" role="button" tabindex="0">Príklad NXDOMAIN</span></div></div><div class="btn-row">
+<button aria-label="Trace DNS query" class="submit-btn" id="traceBtn" onclick="startTrace()">
+                Trace DNS Query
+            </button>
+<button aria-label="Repeat query to show cache behaviour" class="btn-secondary" disabled="" id="repeatBtn" onclick="repeatTrace()">
+                Repeat (show cache)
+            </button>
+</div><div class="error-box" id="errorBox" role="alert"></div><div class="unknown-domain-box" id="unknownDomainBox" role="alert"></div><div class="sim-notice"><strong>Simulovaná databáza:</strong> Tento nástroj využíva vstavanú databázu DNS
 (z prehliadača nie sú možné žiadne skutočné sieťové otázky). Použiť staviteľ zóny
 nižšie pre pridanie akejkoľvek domény, ktorú chcete otestovať.
- </div> Vlastné Zone Builder <div class="zone-builder-panel" id="zoneBuilderPanel"><div style="font-size:14px;font-weight:600;color:rgba(255,255,255,0.95);margin-bottom:12px;">Definovať vlastnú zónu 
+ </div><button aria-expanded="false" class="zone-builder-toggle" id="zoneBuilderToggle" onclick="toggleZoneBuilder()">
+<span>+</span> Create / Manage Custom Zones
+            <span id="customZoneCount" style="margin-left:auto;font-size:11px;opacity:0.7;"></span>
+</button> Vlastné Zone Builder <div class="zone-builder-panel" id="zoneBuilderPanel"><div style="font-size:14px;font-weight:600;color:rgba(255,255,255,0.95);margin-bottom:12px;">Definovať vlastnú zónu 
  </div><div class="zone-form-grid"><div style="grid-column:1/-1;"><label class="zone-form-label" for="zoneNameInput">Názov zóny (doména):</label><input autocomplete="off" class="zone-form-input" id="zoneNameInput" placeholder="e.g. mycompany.com" spellcheck="false" type="text"/></div><div style="grid-column:1/-1;"><label class="zone-form-label" for="zoneNs1">Primárne meno server hostname:</label><input class="zone-form-input" id="zoneNs1" placeholder="ns1.mycompany.com" type="text"/></div><div><label class="zone-form-label" for="zoneNs1Ip">IP adresa NS1:</label><input class="zone-form-input" id="zoneNs1Ip" placeholder="203.0.113.1" type="text"/></div><div><label class="zone-form-label" for="zoneNs2Ip">NS2 IP (nepovinné):</label><input class="zone-form-input" id="zoneNs2Ip" placeholder="203.0.113.2" type="text"/></div><div style="grid-column:1/-1;"><label class="zone-form-label" for="zoneRecordsArea">Záznamy o zóne (jeden na riadok):</label><textarea class="zone-records-area" id="zoneRecordsArea" placeholder='@ A 203.0.113.10 3600
 www A 203.0.113.10 300
 mail A 203.0.113.20 3600
@@ -1040,7 +1052,7 @@ api CNAME www.mycompany.com 300'></textarea><div class="zone-hint">Formát: <cod
 <textarea aria-label="Paste dig or nslookup output" autocomplete="off" class="import-textarea" id="importTextarea" oninput="importOnInput()" placeholder="Paste dig or nslookup output here...
 
 Example (dig +trace):
-; <<>> DiG 9.16.1 <<>> +trace google.com
+; &lt;&lt;&gt;&gt; DiG 9.16.1 &lt;&lt;&gt;&gt; +trace google.com
 .    518400  IN  NS  a.root-servers.net.
 ...
 
@@ -1054,16 +1066,18 @@ Address: 140.82.113.4" rows="10" spellcheck="false"></textarea>
 </div>
 <div class="import-step">
 <div class="import-step-label"><span class="import-step-num">3</span></div>
-<div class="btn-row"><button class="submit-btn" id="importParseBtn" onclick="parseAndVisualize()">Spracovať & Vizualizovať
- </button></div>
+<div class="btn-row"><button class="submit-btn" id="importParseBtn" onclick="parseAndVisualize()">Spracovať &amp; Vizualizovať
+ </button><button class="btn-secondary" id="importClearBtn" onclick="clearImport()">
+                        Clear
+                    </button></div>
 </div>
 </div><!-- /.tab-panel#panelImport -->
 </div><!-- /.calc-header -->
 <!-- Animation progress -->
-<div aria-live="polite" class="anim-progress" id="animProgress"><div aria-label="Resolving" class="spinner" role="status"></div></div>
+<div aria-live="polite" class="anim-progress" id="animProgress"><div aria-label="Resolving" class="spinner" role="status"></div><span id="animProgressText">Querying root nameservers...</span></div>
 <!-- SVG Visualizer -->
 <div class="result-section" id="visSection">
-<div class="section-header"><h3>Cesta riešenia krízových situácií</h3></div>
+<div class="section-header"><h3>Cesta riešenia krízových situácií</h3><span class="cache-badge miss" id="cacheStatusBadge">MISS</span></div>
 <div class="section-content" style="padding:15px;">
 <div id="svgWrapper">
 <svg aria-label="DNS query path visualization" id="queryVisSvg" role="img">
@@ -1139,6 +1153,7 @@ Address: 140.82.113.4" rows="10" spellcheck="false"></textarea>
 <!-- ============================================================
      JAVASCRIPT
      ============================================================ -->
+<script src="/assets/js/auto-calc.js"></script>
 <script>
 'use strict';
 
@@ -4713,4 +4728,7 @@ function clearImport() {
         }
     } catch (e) { /* ignore */ }
 })();
+
+// Visualize as soon as output is pasted
+AutoCalc.onPaste('#importTextarea', parseAndVisualize);
 </script>

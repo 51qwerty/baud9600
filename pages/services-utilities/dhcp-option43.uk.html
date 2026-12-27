@@ -240,7 +240,15 @@
 <div class="calc-header">
 <h2>Параметри DHCP 43 Калькулятор</h2>
 <p>Перетворення бездротових контролерів IP адрес в DHCP Option 43 формат для Cisco, Aruba і точок доступу Juniper.</p>
-<div class="form-section"><div class="form-group"><label for="ipaddresses">Бездротовий контролер IP-адреса (s)</label><input id="ipaddresses" placeholder="e.g., 192.168.0.1;10.0.0.1" type="text" value="192.168.0.1;10.0.0.1"/><div class="help-text">якщо більше одного контролера, відокремленого полуколоном (;)</div></div><button class="btn-calculate" onclick="option43()" type="button">Варіант розрахунку 43</button></div>
+<div class="form-section"><div class="form-group"><label for="ipaddresses">Бездротовий контролер IP-адреса (s)</label><input id="ipaddresses" placeholder="e.g., 192.168.0.1;10.0.0.1" type="text" value="192.168.0.1;10.0.0.1"/><div class="help-text">якщо більше одного контролера, відокремленого полуколоном (;)</div></div><div class="form-group">
+<label for="type">Vendor AP Type</label>
+<select id="type">
+<option value="0x66">Cisco Wireless AP 1000 Series</option>
+<option value="0xf1" selected>Cisco Wireless All Other AP Series</option>
+<option value="aruba">Aruba Wireless</option>
+<option value="juniper">Juniper Trapeze Wireless</option>
+</select>
+</div></div>
 </div>
 <div class="result-section" id="resultsSection">
 <div class="section-header">
@@ -270,125 +278,14 @@
 <p>Параметри DHCP 43 використовується при надходженні нових точок доступу (LWAP). Коли завантаження LWAP, він подає запит DHCP на сервер DHCP. Сервер, при налаштуванні з опцією 43, буде реагувати на стандартну відповідь DHCP на додаток до встановленого параметра DHCP 43, який говорить LWAP IP адреси бездротового контролера (s). Довідник IETF  для додаткових деталей.</p>
 <p>Цей інструмент перетворює ваші бездротові контролери (s) IP адреси в необхідний формат для пов'язаних точок доступу. Cisco, Aruba і Juniper є лише кілька постачальників, які використовують параметри DHCP 43 для своїх точок доступу, щоб дізнатися бездротові IP-адреси.</p>
 <div class="vendor-info"><strong>Серія Cisco 1000:</strong></div>
-<div class="vendor-info"><strong>Cisco (не 1000 серії) & Aruba:</strong></div>
+<div class="vendor-info"><strong>Cisco (non-1000 Series):</strong></div>
+
+        <div class="vendor-info">
+            <strong>Aruba:</strong>
+            Option 43 is the controller IP address as plain text, sent together with option 60 set to "ArubaAP".
+        </div>
 <div class="vendor-info"><strong>Juniper Trapeze:</strong></div>
 </div>
 </div>
-<script>
-function option43() {
-    // Set variables from input
-    var ipAddresses = document.getElementById("ipaddresses").value;
-    var option43type = document.getElementById("type").value;
-
-    if (option43type == "juniper") {
-        var string = "ip:";
-        console.log(string);
-
-        var allControllers = ipAddresses.split(";");
-        console.log(allControllers);
-
-        var addressjoin = allControllers.join(",");
-        console.log(addressjoin);
-
-        string += addressjoin;
-        console.log(string);
-
-        var convert = "";
-        var stringlength = string.length;
-        var stringlengthfinal = stringlength - 1;
-        console.log(stringlengthfinal);
-
-        for (i = 0;i <= stringlengthfinal; i++) {
-            convert += string.charCodeAt(i);
-            console.log(i);
-            console.log(convert);
-        }
-        var option43length = "Not Applicable";
-        var option43value = "Not Applicable";
-
-        var option43Result = convert;
-        // Publish Results
-        document.getElementById("option43Type").textContent = option43type;
-        document.getElementById("option43Length").textContent = option43length;
-        document.getElementById("option43Value").textContent = option43value;
-        document.getElementById("option43Result").textContent = option43Result;
-    } else if (option43type == "0x66") {
-        // Break IP Addresses apart if there are more than 1
-        var allControllers = ipAddresses.split(";");
-        // Join Controllers with comma
-        var allControllersjoin = allControllers.join(',');
-
-        var option43type = "0x66";
-        var option43length = allControllersjoin.length;
-        var option43value = allControllersjoin;
-
-        var option43Result = option43type + option43length + option43value;
-        // Publish Results
-        document.getElementById("option43Type").textContent = option43type;
-        document.getElementById("option43Length").textContent = option43length;
-        document.getElementById("option43Value").textContent = option43value;
-        document.getElementById("option43Result").textContent = option43Result;
-    } else {
-        // Break IP Addresses apart if there are more than 1
-        var allControllers = ipAddresses.split(";");
-        // Calculate Option 43 Length
-        var controllercount = allControllers.length * 4;
-        if (controllercount <16) {
-            var hexString = "0"+parseInt(controllercount,10).toString(16);
-        } else {
-            var hexString = parseInt(controllercount,10).toString(16);
-        }
-        // Calculate Option 43 Value
-        if (allControllers.length == 1) {
-            var splitIP = ipAddresses.split(".");
-            var ipaddresshex = "";
-            for (i = 0; i < splitIP.length; i++) {
-                if (splitIP[i] < 15) {
-                    ipaddresshex += "0"+parseInt(splitIP[i],10).toString(16);
-                } else {
-                    ipaddresshex += parseInt(splitIP[i],10).toString(16);
-                }
-            }
-        } else {
-            var ipaddresshex = "";
-            var splitIP = 0;
-            for (a = 0;a < allControllers.length; a++) {
-                var splitIP = allControllers[a].split(".");
-                for (i = 0; i < splitIP.length; i++) {
-                    if (splitIP[i] < 15) {
-                        ipaddresshex += "0"+parseInt(splitIP[i],10).toString(16);
-                    } else {
-                        ipaddresshex += parseInt(splitIP[i],10).toString(16);
-                    }
-                }
-            }
-        }
-        // Finalize output
-
-        var option43length = hexString;
-        var option43value = ipaddresshex;
-
-        var option43Result = option43type + hexString + option43value;
-        // Publish Results
-        document.getElementById("option43Type").textContent = option43type;
-        document.getElementById("option43Length").textContent = option43length;
-        document.getElementById("option43Value").textContent = option43value;
-        document.getElementById("option43Result").textContent = option43Result;
-    }
-
-    // Show results section
-    document.getElementById("resultsSection").classList.add("show");
-
-    // Scroll to results
-    document.getElementById("resultsSection").scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-// Add enter key support
-document.addEventListener('DOMContentLoaded', function() {
-    document.getElementById('ipaddresses').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            option43();
-        }
-    });
-});
-</script>
+<script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/dhcp-option43.js"></script>

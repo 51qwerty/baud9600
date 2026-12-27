@@ -244,21 +244,19 @@
             <div class="form-group">
                 <label for="ipaddresses">無線控制器 IP 位址</label>
                 <input type="text" id="ipaddresses" value="192.168.0.1;10.0.0.1" placeholder="範例：192.168.0.1;10.0.0.1">
-                <div class="help-text">若有多個控制器，請用分號 (;) 分隔</div
-            >
+                <div class="help-text">若有多個控制器，請用分號 (;) 分隔</div>
             </div>
 
             <div class="form-group">
                 <label for="type">廠商 AP 型別</label>
                 <select id="type">
                     <option value="0x66">Cisco 無線 AP 1000 系列</option>
-                    <option value="0xf1">Cisco 其他無線 AP 系列</option>
-                    <option value="0xf1">Aruba 無線</option>
+                    <option value="0xf1" selected>Cisco 其他無線 AP 系列</option>
+                    <option value="aruba">Aruba 無線</option>
                     <option value="juniper">Juniper Trapeze 無線</option>
                 </select>
             </div>
 
-            <button onclick="option43()" type="button" class="btn-calculate">計算 Option 43</button>
         </div>
     </div>
 
@@ -298,8 +296,13 @@
         </div>
 
         <div class="vendor-info">
-            <strong>Cisco (非 1000 系列) 與 Aruba：</strong>
+            <strong>Cisco (non-1000 Series):</strong>
             型別為 0xF1，長度為存取點數量乘以 4，值為轉換為 HEX 的無線控制器 IP 位址。
+        </div>
+
+        <div class="vendor-info">
+            <strong>Aruba:</strong>
+            Option 43 is the controller IP address as plain text, sent together with option 60 set to "ArubaAP".
         </div>
 
         <div class="vendor-info">
@@ -307,121 +310,5 @@
             ASCII 字元轉換為其 HEX 對應值。控制器位址附加到 "ip:" 後方，分號替換為逗號。然後所有 ASCII 字元都轉換為 HEX 值。
         </div>
     </div>
-</div><script>
-function option43() {
-    // Set variables from input
-    var ipAddresses = document.getElementById("ipaddresses").value;
-    var option43type = document.getElementById("type").value;
-
-    if (option43type == "juniper") {
-        var string = "ip:";
-        console.log(string);
-
-        var allControllers = ipAddresses.split(";");
-        console.log(allControllers);
-
-        var addressjoin = allControllers.join(",");
-        console.log(addressjoin);
-
-        string += addressjoin;
-        console.log(string);
-
-        var convert = "";
-        var stringlength = string.length;
-        var stringlengthfinal = stringlength - 1;
-        console.log(stringlengthfinal);
-
-        for (i = 0;i <= stringlengthfinal; i++) {
-            convert += string.charCodeAt(i);
-            console.log(i);
-            console.log(convert);
-        }
-        var option43length = "Not Applicable";
-        var option43value = "Not Applicable";
-
-        var option43Result = convert;
-        // Publish Results
-        document.getElementById("option43Type").textContent = option43type;
-        document.getElementById("option43Length").textContent = option43length;
-        document.getElementById("option43Value").textContent = option43value;
-        document.getElementById("option43Result").textContent = option43Result;
-    } else if (option43type == "0x66") {
-        // Break IP Addresses apart if there are more than 1
-        var allControllers = ipAddresses.split(";");
-        // Join Controllers with comma
-        var allControllersjoin = allControllers.join(',');
-
-        var option43type = "0x66";
-        var option43length = allControllersjoin.length;
-        var option43value = allControllersjoin;
-
-        var option43Result = option43type + option43length + option43value;
-        // Publish Results
-        document.getElementById("option43Type").textContent = option43type;
-        document.getElementById("option43Length").textContent = option43length;
-        document.getElementById("option43Value").textContent = option43value;
-        document.getElementById("option43Result").textContent = option43Result;
-    } else {
-        // Break IP Addresses apart if there are more than 1
-        var allControllers = ipAddresses.split(";");
-        // Calculate Option 43 Length
-        var controllercount = allControllers.length * 4;
-        if (controllercount <16) {
-            var hexString = "0"+parseInt(controllercount,10).toString(16);
-        } else {
-            var hexString = parseInt(controllercount,10).toString(16);
-        }
-        // Calculate Option 43 Value
-        if (allControllers.length == 1) {
-            var splitIP = ipAddresses.split(".");
-            var ipaddresshex = "";
-            for (i = 0; i < splitIP.length; i++) {
-                if (splitIP[i] < 15) {
-                    ipaddresshex += "0"+parseInt(splitIP[i],10).toString(16);
-                } else {
-                    ipaddresshex += parseInt(splitIP[i],10).toString(16);
-                }
-            }
-        } else {
-            var ipaddresshex = "";
-            var splitIP = 0;
-            for (a = 0;a < allControllers.length; a++) {
-                var splitIP = allControllers[a].split(".");
-                for (i = 0; i < splitIP.length; i++) {
-                    if (splitIP[i] < 15) {
-                        ipaddresshex += "0"+parseInt(splitIP[i],10).toString(16);
-                    } else {
-                        ipaddresshex += parseInt(splitIP[i],10).toString(16);
-                    }
-                }
-            }
-        }
-        // Finalize output
-
-        var option43length = hexString;
-        var option43value = ipaddresshex;
-
-        var option43Result = option43type + hexString + option43value;
-        // Publish Results
-        document.getElementById("option43Type").textContent = option43type;
-        document.getElementById("option43Length").textContent = option43length;
-        document.getElementById("option43Value").textContent = option43value;
-        document.getElementById("option43Result").textContent = option43Result;
-    }
-
-    // Show results section
-    document.getElementById("resultsSection").classList.add("show");
-
-    // Scroll to results
-    document.getElementById("resultsSection").scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-// Add enter key support
-document.addEventListener('DOMContentLoaded', function() {
-    document.getElementById('ipaddresses').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            option43();
-        }
-    });
-});
-</script>
+</div><script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/dhcp-option43.js"></script>
