@@ -245,7 +245,7 @@
 </style><div class="calc-container">
     <div class="calc-header">
         <h2>Bộ Chuyển Đổi Thập Phân-Hex-Nhị Phân</h2>
-        <p>Chuyển đổi số giữa định dạng thập phân, hệ thập lục phân và nhị phân. Nhập giá trị bằng bất kỳ định dạng nào và nhấp vào Gửi đi để xem các giá trị đã chuyển đổi.</p>
+        <p>Chuyển đổi số giữa định dạng thập phân, hệ thập lục phân và nhị phân.</p>
 
         <div class="input-row">
             <div class="input-group">
@@ -263,16 +263,11 @@
         </div>
 
         <div class="button-container">
-            <button onclick="hexdecbinFunction()" type="submit" class="calc-button">Gửi đi</button>
             <button onclick="clearInputs()" type="button" class="calc-button secondary">Xóa</button>
         </div>
 
-        <div class="help-text">
-            <strong>Mẹo:</strong> Nhập giá trị vào một trường bất kỳ. Để các trường khác trống. Kết quả chuyển đổi sẽ hiển thị bên dưới.
-        </div>
     </div>
 
-    <div id="errorMessage" class="error"></div>
 
     <div class="results-container">
         <div class="result-section" id="resultFromDecimal">
@@ -335,117 +330,6 @@
             </div>
         </div>
     </div>
-</div><script>
-function hexdecbinFunction() {
-    // Set variables from input
-    var hexnum = document.getElementById("hexnum").value.trim();
-    var decnum = document.getElementById("decnum").value.trim();
-    var binnum = document.getElementById("binnum").value.trim();
+</div><script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/number-bases.js"></script>
 
-    // Hide all result sections first
-    document.getElementById('resultFromDecimal').classList.remove('show');
-    document.getElementById('resultFromHex').classList.remove('show');
-    document.getElementById('resultFromBinary').classList.remove('show');
-    document.getElementById('errorMessage').classList.remove('show');
-
-    // Check if at least one input is provided
-    if (!decnum && !hexnum && !binnum) {
-        showError('Please enter a value in at least one field');
-        return;
-    }
-
-    // Clear inputs after getting values
-    document.getElementById("hexnum").value = "";
-    document.getElementById("decnum").value = "";
-    document.getElementById("binnum").value = "";
-
-    try {
-        // Input from Decimal
-        if (decnum) {
-            var decValue = parseInt(decnum, 10);
-            if (isNaN(decValue)) {
-                throw new Error('Invalid decimal number');
-            }
-            var hexStringdec = decValue.toString(16).toUpperCase();
-            var binStringdec = decValue.toString(2);
-
-            document.getElementById("decnumResultdec").innerHTML = decnum;
-            document.getElementById("hexnumResultdec").innerHTML = hexStringdec;
-            document.getElementById("binnumResultdec").innerHTML = binStringdec;
-            document.getElementById('resultFromDecimal').classList.add('show');
-        }
-
-        // Input from Hex
-        if (hexnum) {
-            var decStringhex = parseInt(hexnum, 16);
-            if (isNaN(decStringhex)) {
-                throw new Error('Invalid hexadecimal number');
-            }
-            var binStringhex = decStringhex.toString(2);
-
-            document.getElementById("hexnumResulthex").innerHTML = hexnum.toUpperCase();
-            document.getElementById("decnumResulthex").innerHTML = decStringhex.toString(10);
-            document.getElementById("binnumResulthex").innerHTML = binStringhex;
-            document.getElementById('resultFromHex').classList.add('show');
-        }
-
-        // Input from Binary
-        if (binnum) {
-            var decStringbin = parseInt(binnum, 2);
-            if (isNaN(decStringbin)) {
-                throw new Error('Invalid binary number');
-            }
-            var hexStringbin = decStringbin.toString(16).toUpperCase();
-
-            document.getElementById("binnumResultbin").innerHTML = binnum;
-            document.getElementById("decnumResultbin").innerHTML = decStringbin.toString(10);
-            document.getElementById("hexnumResultbin").innerHTML = hexStringbin;
-            document.getElementById('resultFromBinary').classList.add('show');
-        }
-
-        // Scroll to results
-        document.querySelector('.results-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-    } catch (error) {
-        showError(error.message);
-    }
-}
-
-function clearInputs() {
-    document.getElementById("hexnum").value = "";
-    document.getElementById("decnum").value = "";
-    document.getElementById("binnum").value = "";
-
-    // Hide all result sections
-    document.getElementById('resultFromDecimal').classList.remove('show');
-    document.getElementById('resultFromHex').classList.remove('show');
-    document.getElementById('resultFromBinary').classList.remove('show');
-    document.getElementById('errorMessage').classList.remove('show');
-
-    // Focus on first input
-    document.getElementById("decnum").focus();
-}
-
-function showError(message) {
-    const errorDiv = document.getElementById('errorMessage');
-    errorDiv.textContent = message;
-    errorDiv.classList.add('show');
-    errorDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-
-// Add enter key support
-document.addEventListener('DOMContentLoaded', function() {
-    const inputs = ['decnum', 'hexnum', 'binnum'];
-
-    inputs.forEach(function(inputId) {
-        document.getElementById(inputId).addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                hexdecbinFunction();
-            }
-        });
-    });
-
-    // Auto-focus first input field
-    document.getElementById("decnum").focus();
-});
-</script>

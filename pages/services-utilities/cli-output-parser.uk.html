@@ -1107,7 +1107,7 @@
 <h3 class="section-title">Виберіть «Постачальник і вставити вихід CLI».</h3>
 Вибір зразків даних (функція P0)
 <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
-<label style="display: block; margin-bottom: 10px; font-weight: 600;">Завантажити зразки даних:<span class="tooltip-trigger" data-tooltip="See example CLI outputs for each vendor to understand the format.">?</span>
+<label for="sampleSelect" style="display: block; margin-bottom: 10px; font-weight: 600;">Завантажити зразки даних:<span class="tooltip-trigger" data-tooltip="See example CLI outputs for each vendor to understand the format.">?</span>
 </label>
 <select id="sampleSelect" onchange="loadSample(this.value)" style="width: 100%; max-width: 400px; padding: 10px; border: 2px solid #ced4da; border-radius: 6px;">
 <option value="">-- Виберіть зразок --</option>
@@ -1271,7 +1271,8 @@ Or paste multiple command outputs together. The parser will automatically detect
 </div>
 </div>
 
-<script>
+<script src="/assets/js/auto-calc.js"></script>
+    <script>
         // Global state
         let currentVendor = 'auto';
         let parsedData = null;
@@ -1291,7 +1292,7 @@ Or paste multiple command outputs together. The parser will automatically detect
             } else if (wizardState.currentStep === 2) {
                 // Check if input method is selected
                 if (!wizardState.inputMethod) {
-                    alert('Please select an input method (Paste or Sample)');
+                    AutoCalc.notice('Please select an input method (Paste or Sample)', document.getElementById('wizardNextBtn').parentElement);
                     return;
                 }
                 // Move to step 3
@@ -1647,7 +1648,7 @@ Or paste multiple command outputs together. The parser will automatically detect
         document.getElementById('analyzeBtn').addEventListener('click', function() {
             const input = document.getElementById('cliInput').value.trim();
             if (!input) {
-                alert('Please paste CLI output first');
+                AutoCalc.notice('Please paste CLI output first', document.getElementById('cliInput'));
                 return;
             }
 
@@ -1665,6 +1666,9 @@ Or paste multiple command outputs together. The parser will automatically detect
                 document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
             }, 100);
         });
+
+        // Analyze as soon as output is pasted
+        AutoCalc.onPaste('#cliInput', () => document.getElementById('analyzeBtn').click());
 
         // Clear button handler
         document.getElementById('clearBtn').addEventListener('click', function() {
@@ -1815,6 +1819,16 @@ Or paste multiple command outputs together. The parser will automatically detect
 
                 // Parse interface counters
                 if (currentInterface && line.trim()) {
+                    // Packet counts, used for the error rate
+                    const packetsMatch = line.match(/(\d+)\s+packets\s+(input|output)/i);
+                    if (packetsMatch) currentInterface[packetsMatch[2].toLowerCase() + 'Packets'] = parseInt(packetsMatch[1]);
+
+                    // Queue drops: "Input queue: size/max/drops/flushes" and "Total output drops: n"
+                    const inputDropsMatch = line.match(/Input queue:\s*\d+\/\d+\/(\d+)\/\d+/i);
+                    if (inputDropsMatch) currentInterface.drops += parseInt(inputDropsMatch[1]);
+                    const outputDropsMatch = line.match(/Total output drops:\s*(\d+)/i);
+                    if (outputDropsMatch) currentInterface.drops += parseInt(outputDropsMatch[1]);
+
                     // Input errors
                     const inputErrorsMatch = line.match(/(\d+)\s+input\s+errors/i);
                     if (inputErrorsMatch) currentInterface.inputErrors = parseInt(inputErrorsMatch[1]);
@@ -1915,6 +1929,8 @@ Or paste multiple command outputs together. The parser will automatically detect
                     // Parse additional info from line
                     const parts = line.split(/\s+/);
                     if (parts[2]) intf.lineProtocol = parts[2].toLowerCase();
+                    // The first column is the admin state, the second is the link
+                    intf.status = intf.status === 'down' ? 'admin-down' : intf.lineProtocol;
 
                     data.interfaces.push(intf);
                 }
@@ -2331,7 +2347,7 @@ Or paste multiple command outputs together. The parser will automatically detect
             }
 
             // Cisco format: GigabitEthernet1/0/1, TenGigabitEthernet1/1/1
-            let match = name.match(/(\w+)(\d+)\/(\d+)\/(\d+)/);
+            let match = name.match(/^([A-Za-z]+)(\d+)\/(\d+)\/(\d+)/);
             if (match) {
                 return {
                     type: match[1],
@@ -2353,7 +2369,7 @@ Or paste multiple command outputs together. The parser will automatically detect
             }
 
             // Juniper format: ge-0/0/0, xe-1/2/3
-            match = name.match(/([xg]e)-(\d+)\/(\d+)\/(\d+)/i);
+            match = name.match(/(ge|xe|et|mge)-(\d+)\/(\d+)\/(\d+)/i);
             if (match) {
                 return {
                     type: match[1],
@@ -2422,6 +2438,17 @@ Or paste multiple command outputs together. The parser will automatically detect
                 };
             }
 
+            // Two-part Cisco names: GigabitEthernet0/1
+            match = name.match(/^([A-Za-z]+)(\d+)\/(\d+)$/);
+            if (match) {
+                return {
+                    type: match[1],
+                    chassis: 0,
+                    slot: parseInt(match[2]),
+                    port: parseInt(match[3])
+                };
+            }
+
             // Fallback: exclude from chassis view
             return null;
         }
@@ -2438,8 +2465,9 @@ Or paste multiple command outputs together. The parser will automatically detect
             let warningInterfaces = [];
 
             data.interfaces.forEach(intf => {
-                const totalErrors = intf.inputErrors + intf.outputErrors + intf.crc + intf.drops;
-                const totalPackets = (intf.inputPackets || 0) + (intf.outputPackets || 0);
+                // Input errors already include CRC errors
+                const totalErrors = Math.max(intf.inputErrors, intf.crc) + intf.outputErrors + intf.drops;
+                const totalPackets = (intf.inputPackets || intf.rxOk || 0) + (intf.outputPackets || intf.txOk || 0);
 
                 // Calculate error rate if we have packet counts
                 let errorRate = 0;

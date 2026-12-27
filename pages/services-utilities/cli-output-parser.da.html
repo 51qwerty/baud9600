@@ -976,16 +976,16 @@
     </style>
 <div class="calc-container">
 <div class="calc-header">
-<h2>CLI Output Parser & Health Analyzer</h2>
+<h2>CLI Output Parser &amp; Health Analyzer</h2>
 <p>Multileverandør netværk enhed sundhed vurdering og visualisering. Parse CLI output fra Cisco, Aruba, Juniper, Broadcom SONiC, Dell, Fortigate, og Palo Alto enheder.</p>
 </div>
 <!-- Session Controls -->
-<div class="session-controls" id="sessionControls" style="display: none;"><span class="session-status" id="sessionStatus">Ikke gemt</span></div>
+<div class="session-controls" id="sessionControls" style="display: none;"><span class="session-status" id="sessionStatus">Ikke gemt</span><button class="btn btn-small btn-secondary" onclick="clearSession()">Clear Saved Data</button></div>
 <!-- Restore Banner -->
-<div class="alert alert-info" id="restoreBanner" style="display: none;"><strong>Tidligere session fundet!</strong><button class="btn btn-small btn-secondary" onclick="dismissRestore()">Start frisk</button></div>
+<div class="alert alert-info" id="restoreBanner" style="display: none;"><strong>Tidligere session fundet!</strong><button class="btn btn-small btn-primary" onclick="restoreSession()" style="margin: 0 10px;">Restore</button><button class="btn btn-small btn-secondary" onclick="dismissRestore()">Start frisk</button></div>
 <!-- How to Use Panel -->
 <div class="how-to-use">
-<div class="how-to-use-header"><span>Sådan bruges dette værktøj</span></div>
+<div class="how-to-use-header"><span>Sådan bruges dette værktøj</span><span class="toggle-icon">▼</span></div>
 <div class="how-to-use-content">
 <ul>
 <li><strong>Vælg Vendor:</strong></li>
@@ -1018,7 +1018,7 @@
 <div class="wizard-section active" id="wizardStep1">
 <h3 style="text-align: center; margin-bottom: 10px;">Trin 1: Vælg din netværksleverandør</h3>
 <p style="text-align: center; color: #666; margin-bottom: 30px;">Vælg sælgeren for dine netværksenheder, eller lad os automatisk registrere</p>
-<div class="vendor-selector" style="justify-content: center;"><button class="vendor-btn wizard-vendor-btn active" data-vendor="auto" onclick="selectWizardVendor('auto')">Autodetektér</button><button class="vendor-btn wizard-vendor-btn" data-vendor="aruba" onclick="selectWizardVendor('aruba')">Aruba</button><button class="vendor-btn wizard-vendor-btn" data-vendor="sonic" onclick="selectWizardVendor('sonic')">SONIC</button><button class="vendor-btn wizard-vendor-btn" data-vendor="fortigate" onclick="selectWizardVendor('fortigate')">Fortidat</button></div>
+<div class="vendor-selector" style="justify-content: center;"><button class="vendor-btn wizard-vendor-btn active" data-vendor="auto" onclick="selectWizardVendor('auto')">Autodetektér</button><button class="vendor-btn wizard-vendor-btn" data-vendor="cisco" onclick="selectWizardVendor('cisco')">Cisco</button><button class="vendor-btn wizard-vendor-btn" data-vendor="aruba" onclick="selectWizardVendor('aruba')">Aruba</button><button class="vendor-btn wizard-vendor-btn" data-vendor="juniper" onclick="selectWizardVendor('juniper')">Juniper</button><button class="vendor-btn wizard-vendor-btn" data-vendor="sonic" onclick="selectWizardVendor('sonic')">SONIC</button><button class="vendor-btn wizard-vendor-btn" data-vendor="dell" onclick="selectWizardVendor('dell')">Dell</button><button class="vendor-btn wizard-vendor-btn" data-vendor="fortigate" onclick="selectWizardVendor('fortigate')">Fortidat</button><button class="vendor-btn wizard-vendor-btn" data-vendor="paloalto" onclick="selectWizardVendor('paloalto')">Palo Alto</button></div>
 </div>
 <!-- Step 2: Choose Input Method -->
 <div class="wizard-section" id="wizardStep2">
@@ -1082,19 +1082,33 @@
 </div>
 <!-- Input Section -->
 <div class="input-section" id="mainInputSection" style="display: none;">
-<h3 class="section-title">Vælg Vendor & Indsæt CLI uddata</h3>
+<h3 class="section-title">Vælg Vendor &amp; Indsæt CLI uddata</h3>
 <!-- Sample Data Selector (P0 Feature) -->
-<div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;"><label style="display: block; margin-bottom: 10px; font-weight: 600;">Indlæs stikprøvedata:
- <span class="tooltip-trigger" data-tooltip="See example CLI outputs for each vendor to understand the format.">?</span></label></div>
+<div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;"><label for="sampleSelect" style="display: block; margin-bottom: 10px; font-weight: 600;">Indlæs stikprøvedata:
+ <span class="tooltip-trigger" data-tooltip="See example CLI outputs for each vendor to understand the format.">?</span></label><select id="sampleSelect" onchange="loadSample(this.value)" style="width: 100%; max-width: 400px; padding: 10px; border: 2px solid #ced4da; border-radius: 6px;">
+<option value="">-- Choose a sample --</option>
+<option value="cisco-show-int">Cisco: show interfaces</option>
+<option value="cisco-show-version">Cisco: show version</option>
+<option value="aruba-show-int-brief">Aruba: show interfaces brief</option>
+<option value="juniper-show-int-terse">Juniper: show interfaces terse</option>
+<option value="sonic-show-int-status">SONiC: show interfaces status</option>
+</select></div>
 <!-- Vendor Detection Badge (P0 Feature) -->
-<div class="alert alert-success" id="detectedVendor" style="display: none; margin-bottom: 20px;">Detected:  - Kommando: </div>
-<div class="vendor-selector"><button class="vendor-btn active" data-vendor="auto">Autodetektér</button><button class="vendor-btn" data-vendor="aruba">Aruba</button><button class="vendor-btn" data-vendor="sonic">SONIC</button><button class="vendor-btn" data-vendor="fortigate">Fortidat</button></div>
+<div class="alert alert-success" id="detectedVendor" style="display: none; margin-bottom: 20px;">Detected:  - Kommando: <strong id="detectedVendorName">Cisco IOS</strong><strong id="detectedCommand">show interfaces</strong></div>
+<div class="vendor-selector"><button class="vendor-btn active" data-vendor="auto">Autodetektér</button><button class="vendor-btn" data-vendor="aruba">Aruba</button><button class="vendor-btn" data-vendor="sonic">SONIC</button><button class="vendor-btn" data-vendor="fortigate">Fortidat</button><button class="vendor-btn" data-vendor="sonic">SONiC</button><button class="vendor-btn" data-vendor="dell">Dell</button><button class="vendor-btn" data-vendor="fortigate">Fortigate</button><button class="vendor-btn" data-vendor="paloalto">Palo Alto</button></div>
 <div class="command-suggestions">
 <h3>Anbefalede kommandoer (klik for at kopiere):</h3>
-<div aria-label="Command suggestions" class="command-chips" id="commandChips" role="group"><button aria-label="Copy command: show version" class="command-chip" data-command="show version">show version</button><button aria-label="Copy command: show interfaces status" class="command-chip" data-command="show interfaces status">show interfaces status</button><button aria-label="Copy command: show platform" class="command-chip" data-command="show platform">show platform</button><button aria-label="Copy command: show interfaces counters errors" class="command-chip" data-command="show interfaces counters errors">show interfaces counters fejl</button></div>
+<div aria-label="Command suggestions" class="command-chips" id="commandChips" role="group"><button aria-label="Copy command: show version" class="command-chip" data-command="show version">show version</button><button aria-label="Copy command: show interfaces status" class="command-chip" data-command="show interfaces status">show interfaces status</button><button aria-label="Copy command: show platform" class="command-chip" data-command="show platform">show platform</button><button aria-label="Copy command: show interfaces counters errors" class="command-chip" data-command="show interfaces counters errors">show interfaces counters fejl</button><button aria-label="Copy command: show platform" class="command-chip" data-command="show platform">show platform</button><button aria-label="Copy command: show environment" class="command-chip" data-command="show environment">show environment</button><button aria-label="Copy command: show interfaces counters errors" class="command-chip" data-command="show interfaces counters errors">show interfaces counters errors</button></div>
 </div>
-<div class="input-area"><label for="cliInput">Indsæt CLI uddata her:</label></div>
-<div class="button-group"><button class="btn btn-primary" id="analyzeBtn" style="width: 100%;">Analysér output</button><button class="btn btn-secondary" id="loadSampleBtn">Indlæs stikprøvedata</button></div>
+<div class="input-area"><label for="cliInput">Indsæt CLI uddata her:</label><textarea id="cliInput" placeholder="Paste output from 'show interfaces', 'show version', 'show platform', etc.
+
+Example Cisco output:
+GigabitEthernet1/0/1 is up, line protocol is up (connected)
+  Hardware is Gigabit Ethernet, address is 0000.0c9f.f001
+  ...
+
+Or paste multiple command outputs together. The parser will automatically detect the vendor and command type."></textarea></div>
+<div class="button-group"><button class="btn btn-primary" id="analyzeBtn" style="width: 100%;">Analysér output</button><button class="btn btn-secondary" id="clearBtn">Clear</button><button class="btn btn-secondary" id="loadSampleBtn">Indlæs stikprøvedata</button></div>
 </div>
 <!-- Results Section -->
 <div aria-atomic="false" aria-live="polite" class="results-section" id="resultsSection" style="display: none;">
@@ -1107,14 +1121,14 @@
 </div>
 <!-- Collapsible Summary Section -->
 <div class="collapsible-section">
-<div aria-controls="summarySection" aria-expanded="false" class="accordion-header" onclick="toggleSection('summarySection')" role="button"><h3>Oversigt over grænseflader</h3></div>
+<div aria-controls="summarySection" aria-expanded="false" class="accordion-header" onclick="toggleSection('summarySection')" role="button"><h3>Oversigt over grænseflader</h3><span class="toggle-indicator" id="summaryToggle">▼</span></div>
 <div class="section-content" id="summarySection">
 <div aria-label="Interface summary statistics" class="summary-cards" id="summaryCards" role="region"></div>
 </div>
 </div>
 <!-- Collapsible Chassis Visualization -->
 <div class="collapsible-section">
-<div aria-controls="chassisSection" aria-expanded="false" class="accordion-header" onclick="toggleSection('chassisSection')" role="button"><h3>Chassisvisualisering</h3></div>
+<div aria-controls="chassisSection" aria-expanded="false" class="accordion-header" onclick="toggleSection('chassisSection')" role="button"><h3>Chassisvisualisering</h3><span class="toggle-indicator" id="chassisToggle">▼</span></div>
 <div class="section-content" id="chassisSection">
 <div aria-label="Visual representation of chassis and interface status" class="chassis-visualization" id="chassisViz" role="region">
 <h3>Chassis Visualization</h3>
@@ -1131,11 +1145,13 @@
 </div>
 <!-- Collapsible Interface Table -->
 <div class="collapsible-section">
-<div aria-controls="interfaceSection" aria-expanded="false" class="accordion-header" onclick="toggleSection('interfaceSection')" role="button"><h3>Skema for grænsefladeoplysninger</h3></div>
+<div aria-controls="interfaceSection" aria-expanded="false" class="accordion-header" onclick="toggleSection('interfaceSection')" role="button"><h3>Skema for grænsefladeoplysninger</h3><span class="toggle-indicator" id="interfaceToggle">▼</span></div>
 <div class="section-content" id="interfaceSection">
 <div class="interface-table">
 <h3>Grænseflade</h3>
-<div class="filter-controls"><select id="filterStatus"><option value="all">All Status</option><option value="up">Kun op</option><option value="down">Kun ned</option><option value="errors">Med fejl</option></select><input id="filterSearch" placeholder="Search interface name..." type="text"/></div>
+<div class="filter-controls"><select id="filterStatus"><option value="all">All Status</option><option value="up">Kun op</option><option value="down">Kun ned</option><option value="errors">Med fejl</option></select><select id="filterSlot">
+<option value="all">All Slots</option>
+</select><input id="filterSearch" placeholder="Search interface name..." type="text"/></div>
 <div style="overflow-x: auto;">
 <table id="interfaceTable">
 <thead>
@@ -1164,12 +1180,13 @@
 <!-- Export Section -->
 <div class="export-section">
 <h3>Eksportresultater</h3>
-<div class="button-group"><button class="btn btn-primary" id="exportJsonBtn">Eksportér JSON</button><button class="btn btn-primary" id="exportReportBtn">Eksportrapport (tekst)</button></div>
+<div class="button-group"><button class="btn btn-primary" id="exportJsonBtn">Eksportér JSON</button><button class="btn btn-primary" id="exportCsvBtn">Export CSV</button><button class="btn btn-primary" id="exportReportBtn">Eksportrapport (tekst)</button></div>
 </div>
 </div>
 </div>
 
-<script>
+<script src="/assets/js/auto-calc.js"></script>
+    <script>
         // Global state
         let currentVendor = 'auto';
         let parsedData = null;
@@ -1189,7 +1206,7 @@
             } else if (wizardState.currentStep === 2) {
                 // Check if input method is selected
                 if (!wizardState.inputMethod) {
-                    alert('Please select an input method (Paste or Sample)');
+                    AutoCalc.notice('Please select an input method (Paste or Sample)', document.getElementById('wizardNextBtn').parentElement);
                     return;
                 }
                 // Move to step 3
@@ -1545,7 +1562,7 @@
         document.getElementById('analyzeBtn').addEventListener('click', function() {
             const input = document.getElementById('cliInput').value.trim();
             if (!input) {
-                alert('Please paste CLI output first');
+                AutoCalc.notice('Please paste CLI output first', document.getElementById('cliInput'));
                 return;
             }
 
@@ -1563,6 +1580,9 @@
                 document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
             }, 100);
         });
+
+        // Analyze as soon as output is pasted
+        AutoCalc.onPaste('#cliInput', () => document.getElementById('analyzeBtn').click());
 
         // Clear button handler
         document.getElementById('clearBtn').addEventListener('click', function() {
@@ -1713,6 +1733,16 @@
 
                 // Parse interface counters
                 if (currentInterface && line.trim()) {
+                    // Packet counts, used for the error rate
+                    const packetsMatch = line.match(/(\d+)\s+packets\s+(input|output)/i);
+                    if (packetsMatch) currentInterface[packetsMatch[2].toLowerCase() + 'Packets'] = parseInt(packetsMatch[1]);
+
+                    // Queue drops: "Input queue: size/max/drops/flushes" and "Total output drops: n"
+                    const inputDropsMatch = line.match(/Input queue:\s*\d+\/\d+\/(\d+)\/\d+/i);
+                    if (inputDropsMatch) currentInterface.drops += parseInt(inputDropsMatch[1]);
+                    const outputDropsMatch = line.match(/Total output drops:\s*(\d+)/i);
+                    if (outputDropsMatch) currentInterface.drops += parseInt(outputDropsMatch[1]);
+
                     // Input errors
                     const inputErrorsMatch = line.match(/(\d+)\s+input\s+errors/i);
                     if (inputErrorsMatch) currentInterface.inputErrors = parseInt(inputErrorsMatch[1]);
@@ -1813,6 +1843,8 @@
                     // Parse additional info from line
                     const parts = line.split(/\s+/);
                     if (parts[2]) intf.lineProtocol = parts[2].toLowerCase();
+                    // The first column is the admin state, the second is the link
+                    intf.status = intf.status === 'down' ? 'admin-down' : intf.lineProtocol;
 
                     data.interfaces.push(intf);
                 }
@@ -2229,7 +2261,7 @@
             }
 
             // Cisco format: GigabitEthernet1/0/1, TenGigabitEthernet1/1/1
-            let match = name.match(/(\w+)(\d+)\/(\d+)\/(\d+)/);
+            let match = name.match(/^([A-Za-z]+)(\d+)\/(\d+)\/(\d+)/);
             if (match) {
                 return {
                     type: match[1],
@@ -2251,7 +2283,7 @@
             }
 
             // Juniper format: ge-0/0/0, xe-1/2/3
-            match = name.match(/([xg]e)-(\d+)\/(\d+)\/(\d+)/i);
+            match = name.match(/(ge|xe|et|mge)-(\d+)\/(\d+)\/(\d+)/i);
             if (match) {
                 return {
                     type: match[1],
@@ -2320,6 +2352,17 @@
                 };
             }
 
+            // Two-part Cisco names: GigabitEthernet0/1
+            match = name.match(/^([A-Za-z]+)(\d+)\/(\d+)$/);
+            if (match) {
+                return {
+                    type: match[1],
+                    chassis: 0,
+                    slot: parseInt(match[2]),
+                    port: parseInt(match[3])
+                };
+            }
+
             // Fallback: exclude from chassis view
             return null;
         }
@@ -2336,8 +2379,9 @@
             let warningInterfaces = [];
 
             data.interfaces.forEach(intf => {
-                const totalErrors = intf.inputErrors + intf.outputErrors + intf.crc + intf.drops;
-                const totalPackets = (intf.inputPackets || 0) + (intf.outputPackets || 0);
+                // Input errors already include CRC errors
+                const totalErrors = Math.max(intf.inputErrors, intf.crc) + intf.outputErrors + intf.drops;
+                const totalPackets = (intf.inputPackets || intf.rxOk || 0) + (intf.outputPackets || intf.txOk || 0);
 
                 // Calculate error rate if we have packet counts
                 let errorRate = 0;

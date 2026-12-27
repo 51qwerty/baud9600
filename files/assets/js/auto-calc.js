@@ -121,7 +121,7 @@ function addCopyButton(resultEls) {
     btn.className = 'ac-copy';
     btn.textContent = 'Copy results';
     btn.addEventListener('click', function () {
-        const text = resultEls.map(function (el) { return el.innerText.trim(); }).join('\n\n');
+        const text = resultEls.map(function (el) { return el.innerText.trim(); }).filter(Boolean).join('\n\n');
         copyText(text).then(function () { btn.textContent = 'Copied'; },
                             function () { btn.textContent = 'Copy failed'; });
         setTimeout(function () { btn.textContent = 'Copy results'; }, 1500);

@@ -53,9 +53,9 @@ svg text { font-family: 'Courier New', monospace; }
 <div class="section-header">Input</div>
 <div class="section-content">
 <div style="margin-bottom:10px;">Format:
- <button class="format-btn" id="btn-chrony" onclick="setFormat('chrony')">Kronyk källor</button></div>
+ <button class="format-btn active" id="btn-ntpq" onclick="setFormat('ntpq')">ntpq -p</button><button class="format-btn" id="btn-chrony" onclick="setFormat('chrony')">Kronyk källor</button><button class="format-btn" id="btn-cisco" onclick="setFormat('cisco')">Cisco IOS</button></div>
 <textarea id="inputText" placeholder="Paste ntpq -p output here..."></textarea>
-<div style="margin-top:12px;"><button class="btn" onclick="visualize()">Visualisera</button><button class="btn btn-secondary" onclick="clearAll()">Clear</button></div>
+<div style="margin-top:12px;"><button class="btn" onclick="visualize()">Visualisera</button><button class="btn btn-secondary" onclick="loadExample()">Load Example</button><button class="btn btn-secondary" onclick="clearAll()">Clear</button></div>
 </div>
 </div>
 <div id="resultsDiv" style="display:none;">
@@ -86,6 +86,7 @@ svg text { font-family: 'Courier New', monospace; }
 </div>
 </div>
 </div>
+<script src="/assets/js/auto-calc.js"></script>
 <script>
 (function () {
 'use strict';
@@ -127,6 +128,7 @@ window.setFormat = setFormat;
 
 function loadExample() {
   document.getElementById('inputText').value = EXAMPLES[currentFormat];
+  visualize();
 }
 window.loadExample = loadExample;
 
@@ -141,7 +143,7 @@ window.clearAll = clearAll;
 function parseNtpq(text) {
   const servers = [];
   for (const line of text.split('\n')) {
-    const m = line.match(/^([*+\-ox? ])(\S+)\s+(\S+)\s+(\d+)\s+(\w)\s+(\S+)\s+(\d+)\s+([0-7]+)\s+([\d.]+)\s+([-\d.]+)\s+([\d.]+)/);
+    const m = line.match(/^([*+\-ox?.# ])(\S+)\s+(\S+)\s+(\d+)\s+(\w)\s+(\S+)\s+(\d+)\s+([0-7]+)\s+([\d.]+)\s+([-\d.]+)\s+([\d.]+)/);
     if (!m) continue;
     servers.push({
       status: m[1].trim() || ' ',
@@ -163,21 +165,22 @@ function parseNtpq(text) {
 function parseChrony(text) {
   const servers = [];
   for (const line of text.split('\n')) {
+    // The offset is the adjusted value before the brackets of "Last sample"; chronyc has no delay or jitter here.
     // chronyc format: mode char (^=NTP server, =peer, #=refclock) then status char (*+- x~#?)
-    const m = line.match(/^([*=#^]?)([*+\-x~#?])\s+(\S+)\s+(\d+)\s+(\d+)\s+([0-7]+)\s+(\S+)/);
+    const m = line.match(/^([*=#^]?)([*+\-x~#?])\s+(\S+)\s+(\d+)\s+(\d+)\s+([0-7]+)\s+(\S+)(?:\s+([+-]?\d+(?:\.\d+)?)(ns|us|ms|s)\[)?/);
     if (!m) continue;
     servers.push({
       status: m[2],
       remote: m[3],
       refid:  '',
       stratum: parseInt(m[4], 10),
-      type:   m[1] === '^' ? 'NTS' : 'u',
+      type:   'u',
       when:   m[7],
-      poll:   parseInt(m[5], 10),
+      poll:   2 ** parseInt(m[5], 10), // chronyc shows the base-2 logarithm
       reach:  parseInt(m[6], 8),
-      delay:  0,
-      offset: 0,
-      jitter: 0,
+      delay:  null,
+      offset: m[8] ? parseFloat(m[8]) * { ns: 1e-6, us: 1e-3, ms: 1, s: 1000 }[m[9]] : null,
+      jitter: null,
     });
   }
   return servers;
@@ -186,10 +189,10 @@ function parseChrony(text) {
 function parseCisco(text) {
   const servers = [];
   for (const line of text.split('\n')) {
-    const m = line.match(/^([* ])\s*[~]?\s*(\S+)\s+(\S+)\s+(\d+)\s+(\S+)\s+(\d+)\s+([0-7]+)\s+([\d.]+)\s+([-\d.]+)/);
+    const m = line.match(/^\s*([*#+x-]?)\s*~?\s*([0-9A-Fa-f][0-9A-Fa-f.:]*)\s+(\S+)\s+(\d+)\s+(\S+)\s+(\d+)\s+([0-7]+)\s+([\d.]+)\s+([-\d.]+)/);
     if (!m) continue;
     servers.push({
-      status: m[1].trim() || ' ',
+      status: m[1] || ' ',
       remote: m[2],
       refid:  m[3],
       stratum: parseInt(m[4], 10),
@@ -199,7 +202,7 @@ function parseCisco(text) {
       reach:  parseInt(m[7], 8),
       delay:  parseFloat(m[8]),
       offset: parseFloat(m[9]),
-      jitter: 0,
+      jitter: null, // IOS shows dispersion instead
     });
   }
   return servers;
@@ -219,6 +222,7 @@ const STATUS_META = {
   '+': { label: '+', cls: 's-candidate', rowCls: 'candidate', title: 'Selected candidate' },
   '#': { label: '#', cls: 's-candidate', rowCls: 'candidate', title: 'Selected (excess)' },
   '-': { label: '-', cls: 's-rejected',  rowCls: 'rejected',  title: 'Discarded (cluster algorithm)' },
+  '.': { label: '.', cls: 's-rejected',  rowCls: 'rejected',  title: 'Discarded (too many sources)' },
   'x': { label: 'x', cls: 's-rejected',  rowCls: 'rejected',  title: 'Rejected (falseticker)' },
   '~': { label: '~', cls: 's-unknown',   rowCls: 'unreachable', title: 'Too variable' },
   '?': { label: '?', cls: 's-unknown',   rowCls: 'unreachable', title: 'Unreachable' },
@@ -236,6 +240,8 @@ function reachDots(reach) {
   ).join('');
 }
 
+const fmt = n => n === null ? '—' : n.toFixed(3);
+
 // ── Render table ───────────────────────────────────────────────────────────
 
 function renderTable(servers) {
@@ -252,9 +258,9 @@ function renderTable(servers) {
       <td>${s.stratum === 16 ? '<span style="color:#9ca3af">16 (unsync)</span>' : s.stratum}</td>
       <td>${s.poll}</td>
       <td><div class="reach-dots">${reachDots(s.reach)}</div></td>
-      <td>${s.delay.toFixed(3)}</td>
-      <td style="color:${Math.abs(s.offset) > 50 ? '#dc2626' : Math.abs(s.offset) > 10 ? '#d97706' : '#166534'}">${s.offset.toFixed(3)}</td>
-      <td>${s.jitter.toFixed(3)}</td>`;
+      <td>${fmt(s.delay)}</td>
+      <td style="color:${Math.abs(s.offset) > 50 ? '#dc2626' : Math.abs(s.offset) > 10 ? '#d97706' : '#166534'}">${fmt(s.offset)}</td>
+      <td>${fmt(s.jitter)}</td>`;
     tbody.appendChild(tr);
   }
 }
@@ -268,7 +274,7 @@ function renderDiagram(servers) {
   if (servers.length === 0) return;
 
   const W = 700, NODE_H = 40, PAD = 20, ROW_H = 60;
-  const validServers = servers.filter(s => s.stratum < 16);
+  const validServers = servers.filter(s => s.stratum < 16 && s.reach > 0);
   if (validServers.length === 0) {
     svg.setAttribute('width', W);
     svg.setAttribute('height', 60);
@@ -319,7 +325,7 @@ function renderDiagram(servers) {
   strata.forEach(st => {
     const inStratum = validServers.filter(s => s.stratum === st);
     const rowIdx = rows.indexOf(st);
-    const totalW = W - 120;
+    const totalW = W - 170; // room for the last label
     const spacing = inStratum.length > 1 ? totalW / (inStratum.length - 1) : 0;
     inStratum.forEach((s, i) => {
       const x = 120 + (inStratum.length === 1 ? totalW / 2 : spacing * i);
@@ -330,7 +336,7 @@ function renderDiagram(servers) {
 
   if (refclocks.length > 0) {
     const rowIdx = rows.indexOf('refclk');
-    const totalW = W - 120;
+    const totalW = W - 170; // room for the last label
     refclocks.forEach((rc, i) => {
       const x = 120 + (refclocks.length === 1 ? totalW / 2 : (totalW / (refclocks.length - 1)) * i);
       const y = rowY(rowIdx);
@@ -391,8 +397,10 @@ function renderSummary(servers) {
     html += `<li><strong>Sync source:</strong> ${synced.remote} (Stratum ${synced.stratum}`;
     if (synced.refid) html += `, RefID: ${synced.refid}`;
     html += `)`;
-    if (synced.offset !== undefined)
-      html += ` — Offset: <strong>${synced.offset.toFixed(3)} ms</strong>, Jitter: ${synced.jitter.toFixed(3)} ms`;
+    if (synced.offset !== null)
+      html += ` — Offset: <strong>${synced.offset.toFixed(3)} ms</strong>`;
+    if (synced.jitter !== null)
+      html += `, Jitter: ${synced.jitter.toFixed(3)} ms`;
     html += '</li>';
   } else {
     html += `<li style="color:#dc2626"><strong>No sync source found.</strong> The host is not synchronized.</li>`;
@@ -414,19 +422,26 @@ function renderSummary(servers) {
 // ── Main ──────────────────────────────────────────────────────────────────
 
 function visualize() {
-  const text = document.getElementById('inputText').value.trim();
-  if (!text) return;
-  const servers = parseInput(text, currentFormat);
-  if (servers.length === 0) {
-    alert('No server rows recognized. Check that the input format matches the selected format button.');
+  const input = document.getElementById('inputText');
+  const text = input.value; // leading spaces matter: they mean "not selected"
+  if (!text.trim()) return;
+  // Use the chosen format, or whichever other one fits the text
+  const format = [currentFormat, 'ntpq', 'chrony', 'cisco'].find(f => parseInput(text, f).length > 0);
+  if (!format) {
+    AutoCalc.notice('No server rows recognized. Paste the full output of one of the commands above.', input);
     return;
   }
+  if (format !== currentFormat) setFormat(format);
+  const servers = parseInput(text, format);
   renderTable(servers);
   renderDiagram(servers);
   renderSummary(servers);
   document.getElementById('resultsDiv').style.display = 'block';
 }
 window.visualize = visualize;
+
+// Visualize as soon as output is pasted
+AutoCalc.onPaste('#inputText', visualize);
 
 })();
 </script>

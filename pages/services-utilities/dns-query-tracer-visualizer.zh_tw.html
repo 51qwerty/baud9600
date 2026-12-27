@@ -1015,13 +1015,25 @@
  </p>
 <!-- Tab bar -->
 <div aria-label="Tool mode" class="tab-bar" role="tablist"><button aria-controls="panelSimulate" aria-selected="true" class="tab-btn active" id="tabSimulate" onclick="switchTab('simulate')" role="tab">仿真域
- </button></div>
+ </button><button aria-controls="panelImport" aria-selected="false" class="tab-btn" id="tabImport" onclick="switchTab('import')" role="tab">
+                Import Real Query
+            </button></div>
 <!-- Tab panel: Simulate (existing UI) -->
 <div aria-labelledby="tabSimulate" class="tab-panel active" id="panelSimulate" role="tabpanel"><div class="form-grid"><div class="form-group full-width"><label for="dnsInput">域名 :</label><input aria-label="Domain name to resolve" autocomplete="off" id="dnsInput" placeholder="e.g. www.example.com" spellcheck="false" type="text" value="www.example.com"/></div><div class="form-group"><label for="resolverSelect">遞迴解析器 :</label><select aria-label="Choose recursive resolver" id="resolverSelect"><option value="8.8.8.8">谷歌公共 DNS (8.8.8)</option><option value="1.1.1.1">云花 (1.1.1)</option><option value="9.9.9.9">第9段(9.9.9)</option><option value="custom">自訂解析器...</option></select></div><div class="form-group"><label for="recordType">紀錄型態 :</label><select aria-label="DNS record type" id="recordType"><option selected="" value="A">A (IPv4 地址)</option><option value="AAAA">AAA (IPv6 位址)</option><option value="MX">MX (郵件取換器)</option><option value="NS">NS (名稱伺服器)</option><option value="TXT">TXT (文字紀錄)</option></select></div><div class="form-group" id="customResolverGroup" style="display:none"><label for="customResolver">自訂解析器 IP :</label><input aria-label="Custom resolver IP address" id="customResolver" placeholder="e.g. 192.168.1.1" type="text"/></div></div><div style="margin-top: 14px;"><label style="font-size:13px;color:rgba(255,255,255,0.8);font-weight:600;">有快例:
- </label><div aria-label="Example domains" class="domain-pills" id="builtinPills" role="group"><span class="domain-pill" onclick="setDomain('www.example.com')" role="button" tabindex="0">www.example.com (英文).</span><span class="domain-pill" onclick="setDomain('mail.example.com')" role="button" tabindex="0">信件. example.com</span><span class="domain-pill" onclick="setDomain('www.google.com')" role="button" tabindex="0">www.google.com</span><span class="domain-pill" onclick="setDomain('github.com')" role="button" tabindex="0">github.com (相克語).</span><span class="domain-pill" onclick="setDomain('api.cloudflare.com')" role="button" tabindex="0">api.cloudflare.com (中文(简体) ).</span><span class="domain-pill" onclick="setDomain('www.amazon.com')" role="button" tabindex="0">www.amazon.com</span><span class="domain-pill" onclick="setDomain('www.wikipedia.org')" role="button" tabindex="0">www.wikipedia.org</span><span class="domain-pill" onclick="setDomain('smtp.fastmail.com')" role="button" tabindex="0">smtp.fastmail.com (中文(简体) ).</span><span class="domain-pill" onclick="setDomain('mx.example.net')" role="button" tabindex="0">mx.</span><span class="domain-pill" onclick="setDomain('nxdomain.example.com')" role="button" tabindex="0">NXDOMAIN 示例</span></div></div><div class="error-box" id="errorBox" role="alert"></div><div class="sim-notice"><strong>仿真資料庫:</strong> 此工具使用內建 DNS 資料庫
+ </label><div aria-label="Example domains" class="domain-pills" id="builtinPills" role="group"><span class="domain-pill" onclick="setDomain('www.example.com')" role="button" tabindex="0">www.example.com (英文).</span><span class="domain-pill" onclick="setDomain('mail.example.com')" role="button" tabindex="0">信件. example.com</span><span class="domain-pill" onclick="setDomain('www.google.com')" role="button" tabindex="0">www.google.com</span><span class="domain-pill" onclick="setDomain('github.com')" role="button" tabindex="0">github.com (相克語).</span><span class="domain-pill" onclick="setDomain('api.cloudflare.com')" role="button" tabindex="0">api.cloudflare.com (中文(简体) ).</span><span class="domain-pill" onclick="setDomain('www.amazon.com')" role="button" tabindex="0">www.amazon.com</span><span class="domain-pill" onclick="setDomain('www.wikipedia.org')" role="button" tabindex="0">www.wikipedia.org</span><span class="domain-pill" onclick="setDomain('smtp.fastmail.com')" role="button" tabindex="0">smtp.fastmail.com (中文(简体) ).</span><span class="domain-pill" onclick="setDomain('mx.example.net')" role="button" tabindex="0">mx.</span><span class="domain-pill" onclick="setDomain('nxdomain.example.com')" role="button" tabindex="0">NXDOMAIN 示例</span></div></div><div class="btn-row">
+<button aria-label="Trace DNS query" class="submit-btn" id="traceBtn" onclick="startTrace()">
+                Trace DNS Query
+            </button>
+<button aria-label="Repeat query to show cache behaviour" class="btn-secondary" disabled="" id="repeatBtn" onclick="repeatTrace()">
+                Repeat (show cache)
+            </button>
+</div><div class="error-box" id="errorBox" role="alert"></div><div class="unknown-domain-box" id="unknownDomainBox" role="alert"></div><div class="sim-notice"><strong>仿真資料庫:</strong> 此工具使用內建 DNS 資料庫
 (取自瀏覽器的網路查詢不可行) 。 使用區域建構器
 在下方加入您要試取的任何域 。
- </div> 自訂區域建立程式 <div class="zone-builder-panel" id="zoneBuilderPanel"><div style="font-size:14px;font-weight:600;color:rgba(255,255,255,0.95);margin-bottom:12px;">定義自訂區域- 然后像其他域名一樣查詢它
+ </div><button aria-expanded="false" class="zone-builder-toggle" id="zoneBuilderToggle" onclick="toggleZoneBuilder()">
+<span>+</span> Create / Manage Custom Zones
+            <span id="customZoneCount" style="margin-left:auto;font-size:11px;opacity:0.7;"></span>
+</button> 自訂區域建立程式 <div class="zone-builder-panel" id="zoneBuilderPanel"><div style="font-size:14px;font-weight:600;color:rgba(255,255,255,0.95);margin-bottom:12px;">定義自訂區域- 然后像其他域名一樣查詢它
  </div><div class="zone-form-grid"><div style="grid-column:1/-1;"><label class="zone-form-label" for="zoneNameInput">區名 (域名) :</label><input autocomplete="off" class="zone-form-input" id="zoneNameInput" placeholder="e.g. mycompany.com" spellcheck="false" type="text"/></div><div style="grid-column:1/-1;"><label class="zone-form-label" for="zoneNs1">主名伺服器主機名稱 :</label><input class="zone-form-input" id="zoneNs1" placeholder="ns1.mycompany.com" type="text"/></div><div><label class="zone-form-label" for="zoneNs1Ip">NS1 IP地址:</label><input class="zone-form-input" id="zoneNs1Ip" placeholder="203.0.113.1" type="text"/></div><div><label class="zone-form-label" for="zoneNs2Ip">NS2 IP (可選) :</label><input class="zone-form-input" id="zoneNs2Ip" placeholder="203.0.113.2" type="text"/></div><div style="grid-column:1/-1;"><label class="zone-form-label" for="zoneRecordsArea">區域紀錄 (一行一) :</label><textarea class="zone-records-area" id="zoneRecordsArea" placeholder='@ A 203.0.113.10 3600
 www A 203.0.113.10 300
 mail A 203.0.113.20 3600
@@ -1040,7 +1052,7 @@ api CNAME www.mycompany.com 300'></textarea><div class="zone-hint">格式 : <cod
 <textarea aria-label="Paste dig or nslookup output" autocomplete="off" class="import-textarea" id="importTextarea" oninput="importOnInput()" placeholder="Paste dig or nslookup output here...
 
 Example (dig +trace):
-; <<>> DiG 9.16.1 <<>> +trace google.com
+; &lt;&lt;&gt;&gt; DiG 9.16.1 &lt;&lt;&gt;&gt; +trace google.com
 .    518400  IN  NS  a.root-servers.net.
 ...
 
@@ -1055,15 +1067,17 @@ Address: 140.82.113.4" rows="10" spellcheck="false"></textarea>
 <div class="import-step">
 <div class="import-step-label"><span class="import-step-num">三</span></div>
 <div class="btn-row"><button class="submit-btn" id="importParseBtn" onclick="parseAndVisualize()">剖析和可視化
- </button></div>
+ </button><button class="btn-secondary" id="importClearBtn" onclick="clearImport()">
+                        Clear
+                    </button></div>
 </div>
 </div><!-- /.tab-panel#panelImport -->
 </div><!-- /.calc-header -->
 <!-- Animation progress -->
-<div aria-live="polite" class="anim-progress" id="animProgress"><div aria-label="Resolving" class="spinner" role="status"></div></div>
+<div aria-live="polite" class="anim-progress" id="animProgress"><div aria-label="Resolving" class="spinner" role="status"></div><span id="animProgressText">Querying root nameservers...</span></div>
 <!-- SVG Visualizer -->
 <div class="result-section" id="visSection">
-<div class="section-header"><h3>解析道</h3></div>
+<div class="section-header"><h3>解析道</h3><span class="cache-badge miss" id="cacheStatusBadge">MISS</span></div>
 <div class="section-content" style="padding:15px;">
 <div id="svgWrapper">
 <svg aria-label="DNS query path visualization" id="queryVisSvg" role="img">
@@ -1139,6 +1153,7 @@ Address: 140.82.113.4" rows="10" spellcheck="false"></textarea>
 <!-- ============================================================
      JAVASCRIPT
      ============================================================ -->
+<script src="/assets/js/auto-calc.js"></script>
 <script>
 'use strict';
 
@@ -4713,4 +4728,7 @@ function clearImport() {
         }
     } catch (e) { /* ignore */ }
 })();
+
+// Visualize as soon as output is pasted
+AutoCalc.onPaste('#importTextarea', parseAndVisualize);
 </script>
