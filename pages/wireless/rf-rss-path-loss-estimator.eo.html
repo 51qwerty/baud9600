@@ -52,6 +52,7 @@
     .form-group {
         display: flex;
         flex-direction: column;
+        min-width: 0;
     }
 
     .form-group label {
@@ -234,6 +235,24 @@
                     <label for="gainDB">Ganancias Totales (dB):</label>
                     <input type="text" id="gainDB" value="3">
                     <small>Ganancia total de la antena desde las antenas transmisoras y receptoras.</small>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="distance">Distanco:</label>
+                    <input type="text" id="distance" value="10" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="distanceUnit">Distanca unuo:</label>
+                    <select id="distanceUnit">
+                        <option value="meters">Meters</option>
+                        <option value="feet">Feet</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="frequency">Ofteco (GHz):</label>
+                    <input type="text" id="frequency" value="5" autocomplete="off">
                 </div>
             </div>
 
@@ -442,9 +461,6 @@
                 </div>
             </div>
 
-            <div class="button-group">
-                <button onclick="recievedPower()" type="button" class="btn">Calcular</button>
-            </div>
         </div>
     </div>
 
@@ -462,6 +478,14 @@
                 <div class="data-value" id="displayGains">-</div>
             </div>
             <div class="data-row">
+                <div class="data-label">Perdo de Libera Spaca Vojo:</div>
+                <div class="data-value" id="displayPathLoss">-</div>
+            </div>
+            <div class="data-row">
+                <div class="data-label">Obstruction Losses:</div>
+                <div class="data-value" id="displayObstructions">-</div>
+            </div>
+            <div class="data-row">
                 <div class="data-label">Pérdidas Totales:</div>
                 <div class="data-value" id="displayLosses">-</div>
             </div>
@@ -471,34 +495,7 @@
             </div>
         </div>
     </div>
-</div><script>
-function recievedPower() {
-    // Set variables from input
-    var txPower = Number(document.getElementById("txDB").value);
-    var gains = Number(document.getElementById("gainDB").value);
-    var firstdb = Number(document.getElementById("first").value);
-    var seconddb = Number(document.getElementById("second").value);
-    var thirddb = Number(document.getElementById("third").value);
-    var fourthdb = Number(document.getElementById("fourth").value);
-    var fifthdb = Number(document.getElementById("fifth").value);
-    var sixthdb = Number(document.getElementById("sixth").value);
+</div><script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/rf-common.js"></script>
+<script src="/assets/js/tools/rss-path-loss.js"></script>
 
-    // Calculate total losses
-    var totalLosses = firstdb + seconddb + thirddb + fourthdb + fifthdb + sixthdb;
-
-    // Received Power (dB) = Transmitted Power (dBm) + Gains (dB) - Losses (dB).
-    var rxpower = txPower + (gains - totalLosses);
-
-    // Display results
-    document.getElementById("displayTxPower").innerHTML = txPower + " dBm";
-    document.getElementById("displayGains").innerHTML = gains + " dB";
-    document.getElementById("displayLosses").innerHTML = totalLosses + " dB";
-    document.getElementById("displayRxPower").innerHTML = rxpower + " dBm";
-
-    // Show results section
-    document.getElementById("resultsSection").style.display = "block";
-
-    // Scroll to results
-    document.getElementById("resultsSection").scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-</script>

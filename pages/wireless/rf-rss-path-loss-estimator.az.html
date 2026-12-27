@@ -52,6 +52,7 @@
     .form-group {
         display: flex;
         flex-direction: column;
+        min-width: 0;
     }
 
     .form-group label {
@@ -237,6 +238,24 @@
                 </div>
             </div>
 
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="distance">Məsafə:</label>
+                    <input type="text" id="distance" value="10" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="distanceUnit">Məsafə Vahidi:</label>
+                    <select id="distanceUnit">
+                        <option value="meters">Meters</option>
+                        <option value="feet">Feet</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="frequency">Tezlik (GHz):</label>
+                    <input type="text" id="frequency" value="5" autocomplete="off">
+                </div>
+            </div>
+
             <div class="info-text">
                 Aşağıdakı seçiləbilən maddələr Data Logger Inc. tərəfindən aparılan testlərin dB zəiflənməsi nəticələridir.
             </div>
@@ -273,7 +292,7 @@
                         <option value="6">Ofis divarında metal qapı (6dB)</option>
                         <option value="13">Kirpi divarında metal qapı (13dB)</option>
                     </select>
-                </div >
+                </div>
                 <div class="form-group">
                     <label for="second">İkinci maneəni seçin:</label>
                     <select id="second">
@@ -305,8 +324,8 @@
                         <option value="6">Ofis divarında metal qapı (6dB)</option>
                         <option value="13">Kirpi divarında metal qapı (13dB)</option>
                     </select>
-                </div >
-            </div >
+                </div>
+            </div>
 
             <div class="form-row">
                 <div class="form-group">
@@ -340,7 +359,7 @@
                         <option value="6">Ofis divarında metal qapı (6dB)</option>
                         <option value="13">Kirpi divarında metal qapı (13dB)</option>
                     </select>
-                </div >
+                </div>
                 <div class="form-group">
                     <label for="fourth">Dördüncü maneəni seçin:</label>
                     <select id="fourth">
@@ -372,8 +391,8 @@
                         <option value="6">Ofis divarında metal qapı (6dB)</option>
                         <option value="13">Kirpi divarında metal qapı (13dB)</option>
                     </select>
-                </div >
-            </div >
+                </div>
+            </div>
 
             <div class="form-row">
                 <div class="form-group">
@@ -407,7 +426,7 @@
                         <option value="6">Ofis divarında metal qapı (6dB)</option>
                         <option value="13">Kirpi divarında metal qapı (13dB)</option>
                     </select>
-                </div >
+                </div>
                 <div class="form-group">
                     <label for="sixth">Altıncı maneəni seçin:</label>
                     <select id="sixth">
@@ -439,66 +458,44 @@
                         <option value="6">Ofis divarında metal qapı (6dB)</option>
                         <option value="13">Kirpi divarında metal qapı (13dB)</option>
                     </select>
-                </div >
-            </div >
+                </div>
+            </div>
 
-            <div class="button-group">
-                <button onclick="recievedPower()" type="button" class="btn">Hesabla</button>
-            </div >
-        </div >
-    </div >
+        </div>
+    </div>
 
     <div id="resultsSection" class="result-section" style="display: none;">
         <div class="section-header">
             <h3>Nəticələr</h3>
-        </div >
+        </div>
         <div class="section-content">
             <div class="data-row">
-                <div class="data-label">Ötürmə Gücü:</div >
-                <div class="data-value" id="displayTxPower">-</div >
+                <div class="data-label">Ötürmə Gücü:</div>
+                <div class="data-value" id="displayTxPower">-</div>
             </div>
             <div class="data-row">
-                <div class="data-label">Ümumi Qazanc:</div >
-                <div class="data-value" id="displayGains">-</div >
+                <div class="data-label">Ümumi Qazanc:</div>
+                <div class="data-value" id="displayGains">-</div>
             </div>
             <div class="data-row">
-                <div class="data-label">Ümumi Zəiflənmə:</div >
-                <div class="data-value" id="displayLosses">-</div >
+                <div class="data-label">Sərbəst məkan yolu itkisi:</div>
+                <div class="data-value" id="displayPathLoss">-</div>
             </div>
             <div class="data-row">
-                <div class="data-label">Alınan Siqnal Gücü:</div >
-                <div class="data-value highlight" id="displayRxPower">-</div >
+                <div class="data-label">Obstruction Losses:</div>
+                <div class="data-value" id="displayObstructions">-</div>
             </div>
-        </div >
-    </div >
-</div><script>
-function recievedPower() {
-    // Set variables from input
-    var txPower = Number(document.getElementById("txDB").value);
-    var gains = Number(document.getElementById("gainDB").value);
-    var firstdb = Number(document.getElementById("first").value);
-    var seconddb = Number(document.getElementById("second").value);
-    var thirddb = Number(document.getElementById("third").value);
-    var fourthdb = Number(document.getElementById("fourth").value);
-    var fifthdb = Number(document.getElementById("fifth").value);
-    var sixthdb = Number(document.getElementById("sixth").value);
+            <div class="data-row">
+                <div class="data-label">Ümumi Zəiflənmə:</div>
+                <div class="data-value" id="displayLosses">-</div>
+            </div>
+            <div class="data-row">
+                <div class="data-label">Alınan Siqnal Gücü:</div>
+                <div class="data-value highlight" id="displayRxPower">-</div>
+            </div>
+        </div>
+    </div>
+</div><script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/rf-common.js"></script>
+<script src="/assets/js/tools/rss-path-loss.js"></script>
 
-    // Calculate total losses
-    var totalLosses = firstdb + seconddb + thirddb + fourthdb + fifthdb + sixthdb;
-
-    // Received Power (dB) = Transmitted Power (dBm) + Gains (dB) - Losses (dB).
-    var rxpower = txPower + (gains - totalLosses);
-
-    // Display results
-    document.getElementById("displayTxPower").innerHTML = txPower + " dBm";
-    document.getElementById("displayGains").innerHTML = gains + " dB";
-    document.getElementById("displayLosses").innerHTML = totalLosses + " dB";
-    document.getElementById("displayRxPower").innerHTML = rxpower + " dBm";
-
-    // Show results section
-    document.getElementById("resultsSection").style.display = "block";
-
-    // Scroll to results
-    document.getElementById("resultsSection").scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-</script>

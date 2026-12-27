@@ -208,63 +208,27 @@
 <input id="rxGain" placeholder="e.g., 0" type="text" value="0"/>
 </div>
 </div>
-<button class="submit-button" onclick="freeSpacePathLoss()" type="submit">計算</button>
 <div class="help-text">
 <strong>筆記：</strong>自由空间路径损耗表示在没有障碍物的理想环境下发射机和接收机之间的信号衰减。新增天線增益以補償路徑損耗。</div>
 </div>
 <div class="result-section" id="results" style="display: none;">
 <div class="section-header">結果</div>
 <div class="section-content">
-<div class="data-row">
-<div class="data-label">自由空間路徑損耗（線性）：</div>
-<div class="data-value highlight" id="fsplResult">-</div>
+            <div class="data-row">
+                <div class="data-label">自由空間路徑損耗：</div>
+                <div class="data-value highlight" id="fsplResultindB">-</div>
+            </div>
+            <div class="data-row">
+                <div class="data-label">自由空間路徑損耗（線性）：</div>
+                <div class="data-value" id="fsplResult">-</div>
+            </div>
+            <div class="data-row">
+                <div class="data-label">Net loss after antenna gains:</div>
+                <div class="data-value" id="fsplNet">-</div>
+            </div>
 </div>
-<div class="data-row">
-<div class="data-label">接收功率強度（dB）：</div>
-<div class="data-value highlight" id="fsplResultindB">-</div>
 </div>
 </div>
-</div>
-</div>
-<script>
-function freeSpacePathLoss() {
-    // Set variables from input
-    var distance = Number(document.getElementById("distance").value);
-    var frequency = Number(document.getElementById("frequency").value);
-    var pi = Math.PI;
-
-    var txGain = Number(document.getElementById("txGain").value);
-    var rxGain = Number(document.getElementById("rxGain").value);
-
-    // Free Space Path Loss
-    var fspl = (Math.pow((4*pi*distance*frequency)/299792458,2))-txGain-rxGain;
-
-    // Free Space Path Loss in dB
-    var fsplResultindB = (20*Math.log10(distance)+20*Math.log10(frequency)+32.44)-txGain-rxGain;
-
-    // Print results
-    document.getElementById("fsplResult").innerHTML = fspl.toFixed(6);
-    document.getElementById("fsplResultindB").innerHTML = fsplResultindB.toFixed(2) + " dB";
-
-    // Show results section
-    document.getElementById("results").style.display = "block";
-
-    // Scroll to results
-    document.getElementById("results").scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-// Add enter key support for all input fields
-document.addEventListener('DOMContentLoaded', function() {
-    const inputs = ['distance', 'frequency', 'txGain', 'rxGain'];
-    inputs.forEach(function(id) {
-        document.getElementById(id).addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                freeSpacePathLoss();
-            }
-        });
-    });
-
-    // Auto-focus first input field
-    document.getElementById('distance').focus();
-});
-</script>
+<script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/rf-common.js"></script>
+<script src="/assets/js/tools/free-space-path-loss.js"></script>

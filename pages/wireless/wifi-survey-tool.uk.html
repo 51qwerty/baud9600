@@ -323,22 +323,48 @@
 <div class="rf-section" id="uploadSection">
 <div class="rf-section-title">Планування підлоги</div>
 <div class="rf-upload-area" id="uploadArea">
-<div class="rf-upload-icon">й</div>
+<div class="rf-upload-icon">📁</div>
 <div class="rf-upload-text">Натисніть, щоб завантажити план підлоги</div>
 <div class="rf-upload-hint">(PNG, JPG, PDF)</div>
 </div>
 <input accept="image/*,.pdf" id="floorPlanInput" style="display: none;" type="file"/>
 </div>
 <!-- Calibration Section -->
-<div class="rf-section" id="calibrationSection"><div class="rf-section-title">Калібрування ваги</div><div class="rf-form-group"><label class="rf-label" for="calibrationUnit">Навігація</label><select class="rf-select" id="calibrationUnit"><option value="feet">Ніжки</option><option value="meters">Метеори</option></select></div><span class="rf-hint">Натисніть два пункти на план підлоги, щоб встановити масштаб</span></div>
+<div class="rf-section" id="calibrationSection"><div class="rf-section-title">Калібрування ваги</div><div class="rf-form-group">
+<label class="rf-label" for="calibrationDistance">Known Distance</label>
+<input class="rf-input" id="calibrationDistance" min="0" placeholder="Enter distance" step="0.1" type="number"/>
+</div><div class="rf-form-group"><label class="rf-label" for="calibrationUnit">Навігація</label><select class="rf-select" id="calibrationUnit"><option value="feet">Ніжки</option><option value="meters">Метеори</option></select></div><button class="rf-btn rf-btn-primary" disabled="" id="startCalibrationBtn">Start Calibration</button><span class="rf-hint">Натисніть два пункти на план підлоги, щоб встановити масштаб</span></div>
 <!-- Survey Data Visualization Section -->
-<div class="rf-section" id="surveyVisualizationSection"><div class="rf-section-title">Візуалізація обстеження</div><div class="min-points-warning" id="minPointsWarning" style="display: none;">Додати принаймні 3 точки обстеження, щоб генерувати теплову карту
- </div><div class="rf-slider-group"><label class="rf-slider-label">Розширення сітки <span class="rf-slider-value" id="gridResValue">20 хв</span>ПВ
- </label><input class="rf-slider" id="gridResolution" max="50" min="5" step="5" type="range" value="20"/></div><div style="margin-top: 10px; font-size: 11px; color: #6c757d;"><div><strong>Легенда:</strong></div><div style="display: flex; align-items: center; margin-top: 3px;"><span style="display: inline-block; width: 40px; height: 12px; background: linear-gradient(to right, #ff0000, #ffff00, #00ff00); border: 1px solid #ccc;"></span><span style="margin-left: 5px;">Смоктати → Сильний</span></div><div style="margin-top: 5px;"><span style="color: #28a745;">●</span> >-50 дБм (Excellent)<br/><span style="color: #ffc107;">●</span> -50 до -70 дБм (добрий)<br/><span style="color: #dc3545;">●</span> <-70 дБм (Poor)
+<div class="rf-section" id="surveyVisualizationSection"><div class="rf-section-title">Візуалізація обстеження</div><div style="margin-bottom: 10px;">
+<label style="display: block; margin-bottom: 5px;">
+<input id="showHeatmap" style="margin-right: 5px;" type="checkbox"/>
+            Show Coverage Heatmap
+          </label>
+</div><div class="min-points-warning" id="minPointsWarning" style="display: none;">Додати принаймні 3 точки обстеження, щоб генерувати теплову карту
+ </div><button class="rf-btn rf-btn-primary" id="regenerateHeatmapBtn" style="margin-bottom: 10px; width: 100%;">
+          🔄 Regenerate Heatmap
+        </button><div class="rf-slider-group"><label for="gridResolution" class="rf-slider-label">Розширення сітки <span class="rf-slider-value" id="gridResValue">20 хв</span>ПВ
+ </label><input class="rf-slider" id="gridResolution" max="50" min="5" step="5" type="range" value="20"/></div><div class="rf-slider-group">
+<label for="idwPower" class="rf-slider-label">
+            IDW Power <span class="rf-slider-value" id="idwPowerValue">2</span>
+</label>
+<input class="rf-slider" id="idwPower" max="4" min="1" step="0.5" type="range" value="2"/>
+</div><div style="margin-top: 10px; font-size: 11px; color: #6c757d;"><div><strong>Легенда:</strong></div><div style="display: flex; align-items: center; margin-top: 3px;"><span style="display: inline-block; width: 40px; height: 12px; background: linear-gradient(to right, #ff0000, #ffff00, #00ff00); border: 1px solid #ccc;"></span><span style="margin-left: 5px;">Смоктати → Сильний</span></div><div style="margin-top: 5px;"><span style="color: #28a745;">●</span> &gt;-50 дБм (Excellent)<br/><span style="color: #ffc107;">●</span> -50 до -70 дБм (добрий)<br/><span style="color: #dc3545;">●</span> &lt;-70 дБм (Poor)
  </div></div></div>
 <!-- View Controls Section -->
-<div class="rf-section" id="viewControlsSection"><div class="rf-section-title">Перегляд контрольів</div><button class="rf-btn rf-btn-secondary" id="resetViewBtn" style="width: 100%; margin-bottom: 10px;">Скинути перегляд
- </button></div>
+<div class="rf-section" id="viewControlsSection"><div class="rf-section-title">Перегляд контрольів</div><div style="display: flex; gap: 5px; margin-bottom: 10px;">
+<button class="rf-btn rf-btn-secondary" id="zoomInBtn" style="flex: 1;">+ Zoom In</button>
+<button class="rf-btn rf-btn-secondary" id="zoomOutBtn" style="flex: 1;">- Zoom Out</button>
+</div><button class="rf-btn rf-btn-secondary" id="resetViewBtn" style="width: 100%; margin-bottom: 10px;">Скинути перегляд
+ </button><div style="font-size: 11px; color: #6c757d;">
+<div><strong>Zoom:</strong> <span id="zoomLevel">100%</span></div>
+<div style="margin-top: 5px;">
+<strong>Controls:</strong><br/>
+            * Mouse wheel to zoom<br/>
+            * Shift + drag to pan<br/>
+            * Middle mouse to pan
+          </div>
+</div></div>
 </td>
 <!-- RIGHT CANVAS AREA -->
 <td class="rf-canvas-cell">
@@ -372,14 +398,14 @@
 </tr>
 </table>
 <!-- Status bar below the nested table -->
-<div class="rf-status-bar"><span class="rf-status-left"><span id="statusText">Готовий - Завантажити план підлоги для початку</span></span></div>
+<div class="rf-status-bar"><span class="rf-status-left"><span id="statusText">Готовий - Завантажити план підлоги для початку</span></span><span class="rf-status-right" id="cursorPosition">X: 0, Y: 0</span></div>
 </td>
 <!-- RIGHT SIDEBAR (250px fixed width) -->
 <td class="rf-right-sidebar-cell">
 <div class="rf-sidebar-title">Опитування точок</div>
 <!-- Survey Points Section -->
 <div class="rf-section" id="surveyPointsSection">
-<div class="rf-section-title">Записовані точки (записи)й</div>
+<div class="rf-section-title">Записовані точки (записи)й<span id="pointCount">0</span></div>
 <div class="survey-points-list" id="surveyPointsList">
 <div style="color: #6c757d; font-size: 12px; padding: 10px; text-align: center;">Натисніть на карті, щоб додати точки опитування
  </div>
@@ -387,7 +413,9 @@
 <div style="margin-top: 10px;"><button class="rf-btn rf-btn-secondary" disabled="" id="clearAllPointsBtn" style="width: 100%;">Очистити всі точки
  </button></div>
 <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #dee2e6;"><button class="rf-btn rf-btn-secondary" disabled="" id="exportDataBtn" style="width: 100%; margin-bottom: 5px;">Експорт даних опитування (JSON)
- </button><input accept=".json" id="importFileInput" style="display: none;" type="file"/></div>
+ </button><button class="rf-btn rf-btn-secondary" id="importDataBtn" style="width: 100%;">
+            Import Survey Data
+          </button><input accept=".json" id="importFileInput" style="display: none;" type="file"/></div>
 </div>
 <!-- Instructions Section -->
 <div class="rf-section" id="instructionsSection">
@@ -410,18 +438,18 @@
 <!-- Survey Data Input Modal -->
 <div class="survey-modal-overlay" id="surveyModal">
 <div class="survey-modal">
-<div class="survey-modal-header"><h3>Додати точку обстеження</h3></div>
+<div class="survey-modal-header"><h3>Додати точку обстеження</h3><button class="survey-modal-close" id="closeModalBtn">×</button></div>
 <div class="survey-modal-body">
 <!-- Point Label -->
-<div style="margin-bottom: 15px;"><label style="display: block; margin-bottom: 5px; font-weight: 600; font-size: 13px;">Пункт етикетки (за бажанням)</label></div>
+<div style="margin-bottom: 15px;"><label for="pointLabelInput" style="display: block; margin-bottom: 5px; font-weight: 600; font-size: 13px;">Пункт етикетки (за бажанням)</label><input class="point-label-input" id="pointLabelInput" placeholder="e.g., Conference Room A, Hallway, etc." type="text"/></div>
 <!-- OS Tabs -->
-<div class="os-tabs"><button class="os-tab active" data-os="osx">М'ясо</button><button class="os-tab" data-os="linux">Українська</button></div>
+<div class="os-tabs"><button class="os-tab active" data-os="osx">М'ясо</button><button class="os-tab" data-os="linux">Українська</button><button class="os-tab" data-os="linux">Linux</button></div>
 <!-- OS-specific command boxes -->
-<div class="os-command-box" id="osxCommand"><code>sudo wdutil info</code></div>
-<div class="os-command-box" id="windowsCommand" style="display: none;"><code>netsh wlan show networks mode=bssid</code></div>
-<div class="os-command-box" id="linuxCommand" style="display: none;"><code>nmcli device wifi list</code></div>
+<div class="os-command-box" id="osxCommand"><code>sudo wdutil info</code><button class="copy-btn" data-command="sudo wdutil info">Copy</button></div>
+<div class="os-command-box" id="windowsCommand" style="display: none;"><code>netsh wlan show networks mode=bssid</code><button class="copy-btn" data-command="netsh wlan show networks mode=bssid">Copy</button></div>
+<div class="os-command-box" id="linuxCommand" style="display: none;"><code>nmcli device wifi list</code><button class="copy-btn" data-command="nmcli device wifi list">Copy</button></div>
 <!-- SSID Selector (for Windows with multiple networks) -->
-<div class="ssid-selector" id="ssidSelector" style="display: none;"><label>Оберіть мережу:</label></div>
+<div class="ssid-selector" id="ssidSelector" style="display: none;"><label for="ssidSelect">Оберіть мережу:</label><select id="ssidSelect"></select></div>
 <!-- Data Input -->
 <textarea class="rf-data-input" id="rfDataInput" placeholder="Paste the command output here..."></textarea>
 <!-- Parsed Data Preview -->
@@ -432,7 +460,7 @@
 <div class="metadata-section" id="metadataSection"></div>
 </div>
 </div>
-<div class="survey-modal-footer"><button class="rf-btn rf-btn-secondary" id="cancelSurveyBtn">Зареєструватися</button></div>
+<div class="survey-modal-footer"><button class="rf-btn rf-btn-secondary" id="cancelSurveyBtn">Зареєструватися</button><button class="rf-btn rf-btn-primary" disabled="" id="saveSurveyBtn">Save Point</button></div>
 </div>
 </div>
 <script src="/assets/js/wifi-survey-tool.js"></script>

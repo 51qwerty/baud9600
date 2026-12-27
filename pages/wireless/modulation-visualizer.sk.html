@@ -447,11 +447,33 @@
 <h2></h2>
 <p>Interaktívna vizualizácia analógových a digitálnych modulačných schém. Zadajte text a sledujte, ako rôzne modulačné techniky kódujú dáta na nosné vlny. Pozrite sa v reálnom čase vlny, diagramy súhvezdí, a pochopiť matematiku za bezdrôtovou komunikáciou.</p>
 <div class="control-grid">
-<div class="control-group"><label for="inputText">Vstupný text (max. 100 znakov):</label></div>
-<div class="control-group"><label for="modulationType">Typ modulu:</label></div>
-<div class="control-group"><label for="speedControl">Rýchlosť animácie:</label></div>
+<div class="control-group"><label for="inputText">Vstupný text (max. 100 znakov):</label><input id="inputText" maxlength="100" placeholder="Enter text to modulate..." type="text" value="Hello World"/></div>
+<div class="control-group"><label for="modulationType">Typ modulu:</label><select id="modulationType">
+<optgroup label="Analog Modulation">
+<option value="AM">AM - Amplitude Modulation</option>
+<option value="FM">FM - Frequency Modulation</option>
+<option value="PM">PM - Phase Modulation</option>
+</optgroup>
+<optgroup label="Digital Modulation">
+<option value="ASK">ASK - Amplitude Shift Keying</option>
+<option value="FSK">FSK - Frequency Shift Keying</option>
+<option selected="" value="PSK">PSK - Phase Shift Keying</option>
+</optgroup>
+<optgroup label="Quadrature Amplitude Modulation">
+<option value="QAM-4">QAM-4 (2 bits/symbol)</option>
+<option value="QAM-16">QAM-16 (4 bits/symbol)</option>
+<option value="QAM-64">QAM-64 (6 bits/symbol)</option>
+<option value="QAM-256">QAM-256 (8 bits/symbol)</option>
+</optgroup>
+</select></div>
+<div class="control-group"><label for="speedControl">Rýchlosť animácie:</label><div class="speed-control">
+<input id="speedControl" max="2" min="0.1" step="0.1" type="range" value="1"/>
+<span class="speed-value" id="speedValue">1.0x</span>
+</div></div>
 </div>
-<div class="button-group"><button class="control-button btn-run" id="runButton" onclick="runSimulation()"> </button><button class="control-button btn-step" id="stepButton" onclick="stepSimulation()"> </button></div>
+<div class="button-group"><button class="control-button btn-run" id="runButton" onclick="runSimulation()"> </button><button class="control-button btn-stop" disabled="" id="stopButton" onclick="stopSimulation()">
+                ⏹ Stop
+            </button><button class="control-button btn-step" id="stepButton" onclick="stepSimulation()"> </button></div>
 </div>
 <div class="visualization-section" id="visualizationSection" style="display: none;">
 <div class="wave-panel">
@@ -497,7 +519,7 @@
 <div class="info-value" id="bitsPerSymbol">1</div>
 </div>
 </div>
-<div class="binary-display" id="binaryDisplay">Binárne: </div>
+<div class="binary-display" id="binaryDisplay">Binárne: <span id="binaryText">-</span></div>
 <div class="formula-panel" id="formulaPanel">
 <h4>Aktuálny modulačný vzorec</h4>
 <div class="formula-text" id="formulaText">Vyberte typ modulácie a spustite simuláciu pre zobrazenie vzorca
@@ -565,6 +587,7 @@
 </div>
 <!-- D3.js Library -->
 <script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="/assets/js/auto-calc.js"></script>
 <script>
 'use strict';
 
@@ -658,8 +681,8 @@ function textToBinary(text) {
     const limitedText = text.substring(0, 100);
     const binaryArray = [];
 
-    for (let i = 0; i < limitedText.length; i++) {
-        const charCode = limitedText.charCodeAt(i);
+    // UTF-8, so characters outside ASCII keep all of their bits
+    for (const charCode of new TextEncoder().encode(limitedText)) {
         // Convert to 8-bit binary
         for (let bit = 7; bit >= 0; bit--) {
             binaryArray.push((charCode >> bit) & 1);
@@ -1179,20 +1202,8 @@ function createConstellationAxes() {
         .attr('transform', `translate(${xMin},0)`)
         .call(yGridLines);
 
-    // Add debug boundary rectangle showing expected constellation bounds (-1 to 1)
-    gConstellation.append('rect')
-        .attr('class', 'debug-constellation-bounds')
-        .attr('x', constellationXScale(-1))
-        .attr('y', constellationYScale(1))
-        .attr('width', constellationXScale(1) - constellationXScale(-1))
-        .attr('height', constellationYScale(-1) - constellationYScale(1))
-        .attr('fill', 'none')
-        .attr('stroke', 'rgba(255, 0, 0, 0.3)')
-        .attr('stroke-width', 2)
-        .attr('stroke-dasharray', '5,5');
 
     console.log('Constellation axes created successfully');
-    console.log('Debug: Red dashed rectangle shows expected bounds [-1, 1] for I and Q');
 }
 
 // ============================================================================
@@ -1497,7 +1508,7 @@ function updateBinaryDisplay(symbolIndex) {
     const modulationType = state.modulationType;
     const isQAM = modulationType.startsWith('QAM');
 
-    let binaryHTML = 'Binary: ';
+    let binaryHTML = '';
 
     if (isQAM) {
         const config = QAM_CONFIGS[modulationType];
@@ -1650,7 +1661,7 @@ function runSimulation() {
     const inputText = document.getElementById('inputText').value.trim();
 
     if (!inputText) {
-        alert('Please enter some text to modulate');
+        AutoCalc.notice('Please enter some text to modulate', document.getElementById('inputText'));
         return;
     }
 
@@ -1666,7 +1677,7 @@ function runSimulation() {
     state.binaryData = textToBinary(inputText);
 
     if (state.binaryData.length === 0) {
-        alert('Failed to convert text to binary');
+        AutoCalc.notice('Failed to convert text to binary', document.getElementById('inputText'));
         return;
     }
 
@@ -1722,6 +1733,14 @@ function stopSimulation() {
 }
 
 /**
+ * Forgets the prepared symbols, so Step and Run use the new text or modulation type
+ */
+function restartWithNewInput() {
+    stopSimulation();
+    state.symbols = [];
+}
+
+/**
  * Steps through simulation one symbol at a time
  */
 function stepSimulation() {
@@ -1730,7 +1749,7 @@ function stepSimulation() {
     // Initialize if not already running
     if (!state.isRunning && !state.symbols.length) {
         if (!inputText) {
-            alert('Please enter some text to modulate');
+            AutoCalc.notice('Please enter some text to modulate', document.getElementById('inputText'));
             return;
         }
 
@@ -1785,8 +1804,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Modulation type change listener
             document.getElementById('modulationType').addEventListener('change', (e) => {
+                restartWithNewInput();
                 updateFormula(e.target.value);
             });
+
+            document.getElementById('inputText').addEventListener('input', restartWithNewInput);
 
             // Initialize formula display
             updateFormula(document.getElementById('modulationType').value);

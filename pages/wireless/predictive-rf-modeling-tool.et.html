@@ -28,18 +28,55 @@
 <input accept="image/*,.pdf" id="floorPlanInput" style="display: none;" type="file"/>
 </div>
 <!-- Calibration Section -->
-<div class="rf-section" id="calibrationSection"><div class="rf-section-title">Skaala kalibreerimine</div><div class="rf-form-group"><label class="rf-label" for="calibrationUnit">üksus</label><select class="rf-select" id="calibrationUnit"><option value="feet">Jalad</option><option value="meters">Meetrid</option></select></div><span class="rf-hint">Klõpsake kahte punkti põrandaplaanil skaala määramiseks</span></div>
+<div class="rf-section" id="calibrationSection"><div class="rf-section-title">Skaala kalibreerimine</div><div class="rf-form-group">
+<label class="rf-label" for="calibrationDistance">Known Distance</label>
+<input class="rf-input" id="calibrationDistance" min="0" placeholder="Enter distance" step="0.1" type="number"/>
+</div><div class="rf-form-group"><label class="rf-label" for="calibrationUnit">üksus</label><select class="rf-select" id="calibrationUnit"><option value="feet">Jalad</option><option value="meters">Meetrid</option></select></div><button class="rf-btn rf-btn-primary" disabled="" id="startCalibrationBtn">Start Calibration</button><span class="rf-hint">Klõpsake kahte punkti põrandaplaanil skaala määramiseks</span></div>
 <!-- AP Properties Section -->
-<div class="rf-section" id="apPropertiesSection" style="display: none;"><div class="rf-section-title">Juurdepääsupunkti omadused</div><div class="rf-slider-group"><label class="rf-slider-label">TX võimsus <span class="rf-slider-value" id="txPowerValue">20</span> dBm
- </label><input class="rf-slider" id="txPower" max="30" min="0" step="1" type="range" value="20"/></div><div class="rf-form-group"><label class="rf-label">Sagedus</label><select class="rf-select" id="frequency"><option value="2400">2,4 GHz</option><option selected="" value="5000">5 GHz</option><option value="6000">6 GHz</option></select></div><div class="rf-slider-group" id="beamwidthGroup" style="display: none;"><label class="rf-slider-label">lähilaiust <span class="rf-slider-value" id="beamwidthValue">360</span>°
- </label><input class="rf-slider" id="beamwidth" max="360" min="30" step="5" type="range" value="360"/></div><button class="rf-btn rf-btn-danger" id="deleteAPBtn">Kustuta AP</button></div>
+<div class="rf-section" id="apPropertiesSection" style="display: none;"><div class="rf-section-title">Juurdepääsupunkti omadused</div><div class="rf-form-group">
+<label for="apName" class="rf-label">Name</label>
+<input class="rf-input" id="apName" placeholder="AP Name" type="text"/>
+</div><div class="rf-slider-group"><label for="txPower" class="rf-slider-label">TX võimsus <span class="rf-slider-value" id="txPowerValue">20</span> dBm
+ </label><input class="rf-slider" id="txPower" max="30" min="0" step="1" type="range" value="20"/></div><div class="rf-slider-group">
+<label for="gain" class="rf-slider-label">
+            Gain <span class="rf-slider-value" id="gainValue">4</span> dBi
+          </label>
+<input class="rf-slider" id="gain" max="20" min="0" step="0.5" type="range" value="4"/>
+</div><div class="rf-form-group"><label for="frequency" class="rf-label">Sagedus</label><select class="rf-select" id="frequency"><option value="2400">2,4 GHz</option><option selected="" value="5000">5 GHz</option><option value="6000">6 GHz</option></select></div><div class="rf-slider-group" id="orientationGroup" style="display: none;">
+<label for="orientation" class="rf-slider-label">
+            Orientation <span class="rf-slider-value" id="orientationValue">0</span>°
+          </label>
+<input class="rf-slider" id="orientation" max="360" min="0" step="5" type="range" value="0"/>
+</div><div class="rf-slider-group" id="beamwidthGroup" style="display: none;"><label for="beamwidth" class="rf-slider-label">lähilaiust <span class="rf-slider-value" id="beamwidthValue">360</span>°
+ </label><input class="rf-slider" id="beamwidth" max="360" min="30" step="5" type="range" value="360"/></div><button class="rf-btn rf-btn-primary" id="applyAPBtn">Apply Changes</button><button class="rf-btn rf-btn-danger" id="deleteAPBtn">Kustuta AP</button></div>
 <!-- Simulation Section -->
-<div class="rf-section" id="simulationSection"><div class="rf-section-title">RF simulatsioon</div><button class="rf-btn rf-btn-primary" id="regenerateHeatmapBtn" style="margin-bottom: 10px; width: 100%;">🔄 Regenereeri soojuskaart
- </button><div class="rf-slider-group"><label class="rf-slider-label">Minisignaal <span class="rf-slider-value" id="minSignalValue">85</span> dBm
+<div class="rf-section" id="simulationSection"><div class="rf-section-title">RF simulatsioon</div><div style="margin-bottom: 10px;">
+<label style="display: block; margin-bottom: 5px;">
+<input id="showHeatmap" style="margin-right: 5px;" type="checkbox"/>
+            Show Coverage Heatmap
+          </label>
+</div><button class="rf-btn rf-btn-primary" id="regenerateHeatmapBtn" style="margin-bottom: 10px; width: 100%;">🔄 Regenereeri soojuskaart
+ </button><div class="rf-slider-group">
+<label for="gridResolution" class="rf-slider-label">
+            Grid Resolution <span class="rf-slider-value" id="gridResValue">20</span>px
+          </label>
+<input class="rf-slider" id="gridResolution" max="50" min="10" step="5" type="range" value="20"/>
+</div><div class="rf-slider-group"><label for="minSignal" class="rf-slider-label">Minisignaal <span class="rf-slider-value" id="minSignalValue">85</span> dBm
  </label><input class="rf-slider" id="minSignal" max="-60" min="-100" step="5" type="range" value="-85"/></div></div>
 <!-- View Controls Section -->
-<div class="rf-section" id="viewControlsSection"><div class="rf-section-title">Vaade Juhtimine</div><button class="rf-btn rf-btn-secondary" id="resetViewBtn" style="width: 100%; margin-bottom: 10px;">🔄 Lähtesta vaade
- </button></div>
+<div class="rf-section" id="viewControlsSection"><div class="rf-section-title">Vaade Juhtimine</div><div style="display: flex; gap: 5px; margin-bottom: 10px;">
+<button class="rf-btn rf-btn-secondary" id="zoomInBtn" style="flex: 1;">➕ Zoom In</button>
+<button class="rf-btn rf-btn-secondary" id="zoomOutBtn" style="flex: 1;">➖ Zoom Out</button>
+</div><button class="rf-btn rf-btn-secondary" id="resetViewBtn" style="width: 100%; margin-bottom: 10px;">🔄 Lähtesta vaade
+ </button><div style="font-size: 11px; color: #6c757d;">
+<div><strong>Zoom:</strong> <span id="zoomLevel">100%</span></div>
+<div style="margin-top: 5px;">
+<strong>Controls:</strong><br/>
+            • Mouse wheel to zoom<br/>
+            • Space + drag to pan<br/>
+            • Middle mouse to pan
+          </div>
+</div></div>
 </td>
 <!-- RIGHT CANVAS AREA -->
 <td class="rf-canvas-cell">
@@ -73,13 +110,15 @@
 </tr>
 </table>
 <!-- Status bar below the nested table -->
-<div class="rf-status-bar"><span class="rf-status-left"><span id="statusText">Valmis - laadige üles põrandaplaan alustamiseks</span><span class="rf-mode-indicator inactive" id="wallModeIndicator">Seinarežiim: VÄLJA lülitatud (vajutus W)</span></span></div>
+<div class="rf-status-bar"><span class="rf-status-left"><span id="statusText">Valmis - laadige üles põrandaplaan alustamiseks</span><span class="rf-mode-indicator inactive" id="wallModeIndicator">Seinarežiim: VÄLJA lülitatud (vajutus W)</span></span><span class="rf-status-right" id="cursorPosition">X: 0, Y: 0</span></div>
 </td>
 <!-- RIGHT SIDEBAR (250px fixed width) -->
 <td class="rf-right-sidebar-cell">
 <div class="rf-sidebar-title">Tööriistad ja materjalid</div>
 <!-- Hardware Section -->
-<div class="rf-section" id="hardwareSection" style="display: none;"><div class="rf-section-title">Juurdepääsupunktid</div><div id="hardwareList" style="max-height: 400px; overflow-y: auto;"><div style="color: #6c757d; font-size: 12px;">Riistvara laadimine...</div></div></div>
+<div class="rf-section" id="hardwareSection" style="display: none;"><div class="rf-section-title">Juurdepääsupunktid</div><select class="rf-select" id="vendorFilter">
+<option value="all">All Vendors</option>
+</select><div id="hardwareList" style="max-height: 400px; overflow-y: auto;"><div style="color: #6c757d; font-size: 12px;">Riistvara laadimine...</div></div></div>
 <!-- Wall Materials Section -->
 <div class="rf-section" id="materialsSection">
 <div class="rf-section-title">Wall Materials</div>
@@ -87,8 +126,21 @@
 <div style="color: #6c757d; font-size: 12px;">Materjalide laadimine...</div>
 </div>
 <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #dee2e6;"><label style="display: block; margin-bottom: 5px; font-size: 12px;"><input id="continuousDrawing" style="margin-right: 5px;" type="checkbox"/>Pidev seinajoonistus
- </label><label style="display: block; margin-bottom: 5px; font-size: 12px;"><input id="wallSelectionMode" style="margin-right: 5px;" type="checkbox"/>Valikurežiim (klõpsa valimiseks)
- </label><div style="font-size: 10px; color: #6c757d; margin-top: 5px;"><strong>Seinarežiim:</strong> Vajuta W<br/><strong>Valik:</strong> Ctrl+ Klõpsa mitme valiku korral<br/><strong>Kiirklahvid:</strong> Ctrl+C (koopia), Ctrl+V (paste), Del (kustutada)
+ </label><label style="display: block; margin-bottom: 5px; font-size: 12px;">
+<input checked="" id="snapToEndpoints" style="margin-right: 5px;" type="checkbox"/>
+            Snap to Wall Endpoints
+          </label><label style="display: block; margin-bottom: 5px; font-size: 12px;"><input id="wallSelectionMode" style="margin-right: 5px;" type="checkbox"/>Valikurežiim (klõpsa valimiseks)
+ </label><div id="wallSelectionControls" style="margin-top: 10px;">
+<button class="rf-btn rf-btn-secondary" disabled="" id="copyWallsBtn" style="margin-bottom: 5px;">
+              📋 Copy Selected (<span id="selectedWallCount">0</span>)
+            </button>
+<button class="rf-btn rf-btn-secondary" disabled="" id="pasteWallsBtn" style="margin-bottom: 5px;">
+              📄 Paste Walls
+            </button>
+<button class="rf-btn rf-btn-danger" disabled="" id="deleteWallsBtn" style="margin-bottom: 5px;">
+              🗑️ Delete Selected
+            </button>
+</div><div style="font-size: 10px; color: #6c757d; margin-top: 5px;"><strong>Seinarežiim:</strong> Vajuta W<br/><strong>Valik:</strong> Ctrl+ Klõpsa mitme valiku korral<br/><strong>Kiirklahvid:</strong> Ctrl+C (koopia), Ctrl+V (paste), Del (kustutada)
  </div></div>
 </div>
 </td>

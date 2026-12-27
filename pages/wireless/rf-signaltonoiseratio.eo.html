@@ -311,7 +311,7 @@
 <div class="calc-header">
 <h2>RF Signalo al Noise Ratio Calculator</h2>
 <p>Kalkuli la Signal-al-Noise Ratio (SNR) determini sendratan signalkvaliton kaj antaŭdiri aparaton konektebleco temoj.</p>
-<div class="form-group"><div class="form-row"><div class="input-wrapper"><label class="input-label" for="signal">Signalforto (dBm):</label><input class="calc-input" id="signal" placeholder="e.g., -20" type="text" value="-20"/></div><div class="input-wrapper"><label class="input-label" for="noise">Bruo-Nivelo ( dBm):</label><input class="calc-input" id="noise" placeholder="e.g., -40" type="text" value="-40"/></div></div></div>
+<div class="form-group"><div class="form-row"><div class="input-wrapper"><label class="input-label" for="signal">Signalforto (dBm):</label><input class="calc-input" id="signal" placeholder="e.g., -65" type="text" value="-65"/></div><div class="input-wrapper"><label class="input-label" for="noise">Bruo-Nivelo ( dBm):</label><input class="calc-input" id="noise" placeholder="e.g., -90" type="text" value="-90"/></div></div></div>
 <div class="help-text"><strong>Notu:</strong></div>
 </div>
 <div class="result-section" id="resultSection">
@@ -371,129 +371,6 @@
 </table>
 </div>
 </div>
-<script>
-    function snr() {
-        // Set variables from input
-        var signal = Number(document.getElementById("signal").value);
-        var noise = Number(document.getElementById("noise").value);
+<script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/signal-noise-ratio.js"></script>
 
-        var snr = signal - noise;
-        var resultSection = document.getElementById("resultSection");
-        var resultDiv = document.getElementById("snrResult");
-
-        // Show result section
-        resultSection.classList.add("show");
-
-        // Determine result category and display appropriate message
-        if (snr < 0) {
-            resultDiv.innerHTML = `
-                <div class="result-alert error">
-                    <div class="result-icon">🚫</div>
-                    <div class="result-content">
-                        <div class="result-title">Signal Overpowered by Noise</div>
-                        <div class="result-details">
-                            The noise level is stronger than the signal. Wireless devices will not function in this area.
-                            Consider reducing interference sources or improving signal strength.
-                        </div>
-                    </div>
-                </div>
-                <div class="data-row">
-                    <div class="data-label">Calculated SNR:</div>
-                    <div class="data-value highlight">${snr} dB</div>
-                </div>
-                <div class="data-row">
-                    <div class="data-label">Signal Strength:</div>
-                    <div class="data-value">${signal} dBm</div>
-                </div>
-                <div class="data-row">
-                    <div class="data-label">Noise Level:</div>
-                    <div class="data-value">${noise} dBm</div>
-                </div>
-                <div class="data-row">
-                    <div class="data-label">Status:</div>
-                    <div class="data-value">Unusable - Noise exceeds signal</div>
-                </div>
-            `;
-        } else if (snr >= 0 && snr <= 15) {
-            resultDiv.innerHTML = `
-                <div class="result-alert warning">
-                    <div class="result-icon">⚠️</div>
-                    <div class="result-content">
-                        <div class="result-title">Poor Signal Quality</div>
-                        <div class="result-details">
-                            SNR is ${snr} dB. Devices may experience association issues, intermittent connectivity,
-                            reduced throughput, and increased packet loss due to poor signal quality.
-                        </div>
-                    </div>
-                </div>
-                <div class="data-row">
-                    <div class="data-label">Calculated SNR:</div>
-                    <div class="data-value highlight">${snr} dB</div>
-                </div>
-                <div class="data-row">
-                    <div class="data-label">Signal Strength:</div>
-                    <div class="data-value">${signal} dBm</div>
-                </div>
-                <div class="data-row">
-                    <div class="data-label">Noise Level:</div>
-                    <div class="data-value">${noise} dBm</div>
-                </div>
-                <div class="data-row">
-                    <div class="data-label">Status:</div>
-                    <div class="data-value">Poor - Improvement recommended</div>
-                </div>
-                <div class="data-row">
-                    <div class="data-label">Recommendation:</div>
-                    <div class="data-value">Increase signal strength or reduce noise interference for better performance</div>
-                </div>
-            `;
-        } else {
-            resultDiv.innerHTML = `
-                <div class="result-alert success">
-                    <div class="result-icon">✓</div>
-                    <div class="result-content">
-                        <div class="result-title">Good Signal Quality</div>
-                        <div class="result-details">
-                            SNR is ${snr} dB. Devices should associate and operate without issues.
-                            This signal quality supports reliable wireless connectivity and good throughput.
-                        </div>
-                    </div>
-                </div>
-                <div class="data-row">
-                    <div class="data-label">Calculated SNR:</div>
-                    <div class="data-value highlight">${snr} dB</div>
-                </div>
-                <div class="data-row">
-                    <div class="data-label">Signal Strength:</div>
-                    <div class="data-value">${signal} dBm</div>
-                </div>
-                <div class="data-row">
-                    <div class="data-label">Noise Level:</div>
-                    <div class="data-value">${noise} dBm</div>
-                </div>
-                <div class="data-row">
-                    <div class="data-label">Status:</div>
-                    <div class="data-value">Good - Acceptable for wireless connectivity</div>
-                </div>
-            `;
-        }
-
-        // Scroll to results
-        resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    // Add enter key support
-    document.addEventListener('DOMContentLoaded', function() {
-        document.getElementById('signal').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                snr();
-            }
-        });
-
-        document.getElementById('noise').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                snr();
-            }
-        });
-    });
-</script>

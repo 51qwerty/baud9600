@@ -221,10 +221,14 @@
 <div class="section-header">Wyniki obliczeń
  </div>
 <div class="section-content">
-<div class="data-row">
-<div class="data-label">Fresnel Zone Radius:</div>
-<div class="data-value highlight" id="fnr">-</div>
-</div>
+            <div class="data-row">
+                <div class="data-label">Fresnel Zone Radius:</div>
+                <div class="data-value highlight" id="fnr">-</div>
+            </div>
+            <div class="data-row">
+                <div class="data-label">Keep clear of obstructions (60%):</div>
+                <div class="data-value" id="clearance">-</div>
+            </div>
 <div class="data-row">
 <div class="data-label">Lokalizacja punktu środkowego:</div>
 <div class="data-value" id="center">-</div>
@@ -238,59 +242,6 @@
 <p><strong>Jak stosować:</strong></p>
 </div>
 </div>
-<script>
-function fresnelZone() {
-    // Set variables from input
-    var frequency = Number(document.getElementById("frequency").value);
-    var freunit = document.getElementById("freunit").value;
-    var distance = Number(document.getElementById("distance").value);
-    var unit = document.getElementById("unit").value;
-
-    if (freunit == "ghz") {
-        var sf = frequency;
-    } else if (freunit == "mhz") {
-        var sf = frequency/1000;
-    } else if (freunit == "khz") {
-        var sf = frequency/1000000;
-    } else {
-        var sf = frequency/1000000000;
-    }
-
-
-    var d1 = distance / 2;
-    var d2 = d1;
-    if (unit == "feet") {
-        //var radius = Math.round(72.05 * Math.sqrt((d1*d2/(sf))));
-        var radius = Math.round(36.03 * Math.sqrt((distance/sf)))
-        var distunit = "Miles"
-    } else {
-        //var radius = Math.round(17.32 * Math.sqrt((d1*d2/(sf))));
-        var radius = Math.round(8.657 * Math.sqrt((distance/sf)))
-        var distunit = "Kilometers"
-    }
-
-    document.getElementById("fnr").textContent = radius + " feet";
-    document.getElementById("center").textContent = "Located " + d1 + " " + distunit + " from the first antenna";
-
-    // Show results section
-    document.getElementById("results").classList.add("show");
-
-    // Scroll to results
-    document.getElementById("results").scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-// Add enter key support
-document.addEventListener('DOMContentLoaded', function() {
-    document.getElementById("frequency").addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            fresnelZone();
-        }
-    });
-
-    document.getElementById("distance").addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            fresnelZone();
-        }
-    });
-});
-</script>
+<script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/rf-common.js"></script>
+<script src="/assets/js/tools/fresnel-zone.js"></script>
