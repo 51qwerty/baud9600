@@ -123,82 +123,134 @@
 
   <!-- ======================================================= INPUT PANEL -->
   <div class="calc-header">
-    <h2>Analizador de Hash LACP y Distribución de Carga</h2>
-    <p>Simule la distribución del hash XOR en enlaces miembros de LAG / EtherChannel / Bond. Detecte la polarización del flujo y modele las asignaciones de tráfico por enlace.</p>
+<h2>Analizador de Hash LACP y Distribución de Carga</h2>
+<p>Simule la distribución del hash XOR en enlaces miembros de LAG / EtherChannel / Bond. Detecte la polarización del flujo y modele las asignaciones de tráfico por enlace.</p>
 
     <!-- Mode radio -->
     <div class="mode-radio">
-      <label>
-        <input type="radio" name="input-mode" value="manual" checked
-               onchange="toggleInputMode('manual')">
+<label>
+<input checked="" name="input-mode" onchange="toggleInputMode('manual')" type="radio" value="manual"/>
         Configuración Manual
       </label>
-      <label>
-        <input type="radio" name="input-mode" value="cli"
-               onchange="toggleInputMode('cli')">
+<label>
+<input name="input-mode" onchange="toggleInputMode('cli')" type="radio" value="cli"/>
         Pegar CLI (detección automática)
       </label>
-    </div>
+</div>
 
     <!-- CLI panel (hidden by default) -->
-    <div id="cli-panel" class="mode-panel" style="display:none;">
-      <div class="mode-panel-title">Salida CLI</div>
-      <div class="input-group">
-        <div class="input-field">
-          <label for="cli-vendor">Proveedor</label>
-          <select id="cli-vendor">
-            <option value="auto">Detección automática</option>
-            <option value="cisco-ios">Cisco IOS / IOS-XE</option>
-            <option value="cisco-nxos">Cisco NX-OS</option>
-            <option value="juniper">Juniper JunOS</option>
-            <option value="sonic">Broadcom SONiC</option>
-          </select>
-        </div>
-        <div class="input-field">
-          <label>&nbsp;</label>
-          <button type="button" onclick="autoDetectFromCLI()"
-                  class="submit-btn" style="background:#607d8b;padding:14px 20px;font-size:14px;">
+    <div class="mode-panel" id="cli-panel" style="display:none;">
+<div class="mode-panel-title">Salida CLI</div>
+<div class="input-group">
+<div class="input-field">
+<label for="cli-vendor">Proveedor</label>
+<select id="cli-vendor">
+<option value="auto">Detección automática</option>
+<option value="cisco-ios">Cisco IOS / IOS-XE</option>
+<option value="cisco-nxos">Cisco NX-OS</option>
+<option value="juniper">Juniper JunOS</option>
+<option value="sonic">Broadcom SONiC</option>
+</select>
+</div>
+<div class="input-field">
+<label> </label>
+<button class="submit-btn" onclick="autoDetectFromCLI()" style="background:#607d8b;padding:14px 20px;font-size:14px;" type="button">
             Detectar Configuración Automáticamente
           </button>
-        </div>
-      </div>
-      <div class="input-field" style="margin-top:12px;">
-        <label for="cli-textarea">Pegar Salida CLI</label>
-        <textarea id="cli-textarea" rows="7"
-          placeholder="Pegue aquí la salida de 'show etherchannel load-balance' y/o 'show etherchannel summary'..."
-          style="font-family:'Courier New',monospace;font-size:13px;resize:vertical;"></textarea>
-      </div>
-      <div style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.7);">
+</div>
+</div>
+<div class="input-field" style="margin-top:12px;">
+<label for="cli-textarea">Pegar Salida CLI</label>
+<textarea id="cli-textarea" placeholder="Pegue aquí la salida de 'show etherchannel load-balance' y/o 'show etherchannel summary'..." rows="7" style="font-family:'Courier New',monospace;font-size:13px;resize:vertical;"></textarea>
+</div>
+<div style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.7);">
         Consejo: Pegue ambos comandos para obtener los mejores resultados. Aruba AOS-CX y Extreme ExtremeXOS: use modo Manual.
       </div>
-    </div>
+</div>
 
     <!-- Hash Config panel -->
     <div class="mode-panel" style="margin-top:15px;">
-      <div class="mode-panel-title">Configuración de Hash</div>
-      <div class="input-group">
-        <div class="input-field">
-          <label for="hash-algo">Algoritmo de Hash</label>
-          <select id="hash-algo">
-            <option value="layer2">Capa 2</option>
-            <option value="layer3">Capa 3</option>
-          </select>
-        </div>
-      </select>
-    </div>
-  </div
-  >
+<div class="mode-panel-title">Configuración de Hash</div>
+<div class="input-group">
+<div class="input-field">
+<label for="hash-algo">Algoritmo de Hash</label>
+<select id="hash-algo"><optgroup label="Layer 3 (IP-based)">
+<option selected="" value="src-dst-ip">src-dst-ip — Src+Dst IP XOR (recommended)</option>
+<option value="src-ip">src-ip — Source IP only</option>
+<option value="dst-ip">dst-ip — Destination IP only</option>
+<option value="src-dst-ip-port">src-dst-ip-port — IP + Port XOR (highest entropy)</option>
+</optgroup><optgroup label="Layer 2 (MAC-based)">
+<option value="src-dst-mac">src-dst-mac — Src+Dst MAC XOR</option>
+<option value="src-mac">src-mac — Source MAC only</option>
+<option value="dst-mac">dst-mac — Destination MAC only</option>
+<option value="src-dst-mac-ip">src-dst-mac-ip — MAC+IP XOR</option>
+</optgroup><optgroup label="Layer 4 (Port-based)">
+<option value="src-dst-port">src-dst-port — Src+Dst Port XOR</option>
+</optgroup>
+<option value="layer2">Capa 2</option>
+<option value="layer3">Capa 3</option>
+</select>
+</div><div class="input-field">
+<label for="num-links">Active Member Links</label>
+<select id="num-links">
+<option value="2">2 links</option>
+<option selected="" value="4">4 links</option>
+<option value="8">8 links</option>
+<option value="16">16 links</option>
+<option value="3">3 links (non-power-of-2)</option>
+<option value="6">6 links (non-power-of-2)</option>
+</select>
+</div>
+
+</div>
+</div><div style="margin-top:15px;">
+<div class="mode-panel-title">Flow Table</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+<button class="submit-btn" onclick="addFlowRow(null)" style="padding:8px 14px;font-size:13px;" type="button">+ Add Flow</button>
+<button class="submit-btn" onclick="loadSampleFlows('web-traffic')" style="background:#607d8b;padding:8px 14px;font-size:13px;" type="button">Load Web Traffic Sample</button>
+<button class="submit-btn" onclick="loadSampleFlows('polarized')" style="background:#607d8b;padding:8px 14px;font-size:13px;" type="button">Load Polarized Sample</button>
+<button class="submit-btn" onclick="clearFlows()" style="background:#e74c3c;padding:8px 14px;font-size:13px;" type="button">Clear Flows</button>
+</div>
+<div class="flow-table-wrapper">
+<table class="flow-table">
+<thead>
+<tr>
+<th style="width:28px;">#</th>
+<th>Src IP</th>
+<th>Dst IP</th>
+<th>Src Port</th>
+<th>Dst Port</th>
+<th>Proto</th>
+<th>Src MAC (optional)</th>
+<th>Dst MAC (optional)</th>
+<th>Description</th>
+<th style="width:36px;">✕</th>
+</tr>
+</thead>
+<tbody id="flow-tbody"></tbody>
+</table>
+</div>
+<div style="margin-top:6px;font-size:12px;color:rgba(255,255,255,0.7);">
+        MAC addresses required only for MAC-based hash algorithms. Ports required for port-based algorithms.
+        Press <kbd style="background:rgba(255,255,255,0.2);border-radius:3px;padding:1px 5px;">Ctrl+Enter</kbd> to simulate.
+      </div>
+</div><div class="button-group">
+<button class="submit-btn" onclick="simulate()" style="font-size:18px;padding:16px 40px;" type="button">
+        Simulate Distribution
+      </button>
+</div>
+  &gt;
 
   <div id="results-container">
-    <h2>Resultados del Análisis</h2>
-    <p>Aquí se mostrarán las estadísticas y los detalles de las conexiones analizadas.</p>
-    <div id="statistics">
+<h2>Resultados del Análisis</h2>
+<p>Aquí se mostrarán las estadísticas y los detalles de las conexiones analizadas.</p>
+<div id="statistics">
       <!-- Se agregarán métricas aquí -->
     </div>
-    <div id="details">
+<div id="details">
       <!-- Se agregarán detalles de conexiones aquí -->
     </div>
-  </div>
+</div>
 
 <style>
     /* Estilos generales para mejorar la usabilidad */
@@ -307,132 +359,6 @@
     }
 </style>
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const analyzeButton = document.getElementById('analyze-button');
-        if (analyzeButton) {
-            analyzeButton.addEventListener('click', analyzeTraffic);
-        }
-    });
-
-    function analyzeTraffic() {
-        // 1. Recoger datos del formulario
-        const sourceIp = document.getElementById('source-ip').value.trim();
-        const destIp = document.getElementById('dest-ip').value.trim();
-        const protocol = document.getElementById('protocol').value;
-        const analysisPeriod = document.getElementById('analysis-period').value;
-
-        if (!sourceIp || !destIp || !protocol || !analysisPeriod) {
-            alert("Por favor, rellene todos los campos para realizar el análisis.");
-            return;
-        }
-
-        // 2. Mostrar estado de carga
-        const analyzeButton = document.getElementById('analyze-button');
-        if (analyzeButton) {
-            analyzeButton.disabled = true;
-            analyzeButton.textContent = 'Analizando...';
-        }
-
-        // 3. Simulación de llamada API (Backend)
-        console.log(`Iniciando análisis: ${sourceIp} -> ${destIp} (${protocol}) para ${analysisPeriod}`);
-
-        // Simular retraso de red/proceso
-        setTimeout(() => {
-            // 4. Generar datos simulados de resultados
-            const simulatedStats = {
-                totalPackets: Math.floor(Math.random() * 5000) + 1000,
-                avgThroughput: (Math.random() * (50 + 100)).toFixed(2) + " Mbps",
-                topProtocol: ['TCP', 'UDP'][Math.floor(Math.random() * 2)]
-            };
-
-            const simulatedConnections = [
-                { src: sourceIp, dst: '192.168.1.1', protocol: 'TCP', packets: Math.floor(Math.random() * 800) + 100, bytes: Math.floor(Math.random() * 50000) + 10000, flow: 'Web Traffic' },
-                { src: sourceIp, dst: '8.8.8.8', protocol: 'UDP', packets: Math.floor(Math.random() * 500) + 50, bytes: Math.floor(Math.random() * 30000) + 1000, flow: 'DNS Query' },
-                { src: sourceIp, dst: '10.10.10.1', protocol: 'TCP', packets: Math.floor(Math.random() * 400) + 50, bytes: Math.floor(Math.random() * 30000) + 5000, flow: 'Internal Service' }
-            ];
-
-            // 5. Mostrar resultados en la interfaz
-            displayResults(simulatedStats, simulatedConnections);
-
-            // 6. Restablecer botón
-            if (analyzeButton) {
-                analyzeButton.disabled = false;
-                analyzeButton.textContent = 'Realizar Análisis';
-            }
-        }, 2000);
-    }
-
-    function displayResults(stats, connections) {
-        // Limpiar resultados anteriores
-        document.getElementById('statistics').innerHTML = '';
-        document.getElementById('details').innerHTML = '';
-
-        // --- 1. Mostrar Estadísticas Generales ---
-        let statsHTML = `
-            <h3 class="section-title">Estadísticas Resumidas</h3>
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <h3>Paquetes Totales</h3>
-                    <p>${stats.totalPackets.toLocaleString()} Paquetes</p>
-                </div>
-                <div class="stat-card">
-                    <h3>Throughput Promedio</h3>
-                    <p>${stats.avgThroughput}</p>
-                </div>
-                <div class="stat-card">
-                    <h3>Protocolo Dominante</h3>
-                    <p>${stats.topProtocol}</p>
-                </div>
-            </div>
-        `;
-        document.getElementById('statistics').innerHTML = statsHTML;
-
-        // --- 2. Mostrar Detalles de Conexiones ---
-        let detailsHTML = `
-            <h3 class="section-title">Detalle de Flujos Analizados</h3>
-            <table style="width:100%; border-collapse: collapse; margin-top: 15px;">
-                <thead>
-                    <tr style="background-color: #3498db; color: white;">
-                        <th style="padding: 10px; border: 1px solid #ccc; text-align: left;">Origen (IP)</th>
-                        <th style="padding: 10px; border: 1px solid #ccc; text-align: left;">Destino (IP)</th>
-                        <th style="padding: 10px; border: 1px solid #ccc; text-align: left;">Protocolo</th>
-                        <th style="padding: 10px; border: 1px solid #ccc; text-align: left;">Paquetes</th>
-                        <th style="padding: 10px; border: 1px solid #ccc; text-align: left;">Bytes</th>
-                        <th style="padding: 10px; border: 1px solid #ccc; text-align: left;">Descripción</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    ${connections.map(conn => `
-                        <tr>
-                            <td style="padding: 10px; border: 1px solid #ccc;">${conn.source}</td>
-                            <td style="padding: 10px; border: 1px solid #ccc;">${conn.destination}</td>
-                            <td style="padding: 10px; border: 1px solid #ccc;">${conn.protocol}</td>
-                            <td style="padding: 10px; border: 1px solid #ccc;">${conn.packets}</td>
-                            <td style="padding: 10px; border: 1px solid #ccc;">${conn.bytes}</td>
-                            <td style="padding: 10px; border: 1px solid #ccc;">${conn.description}</td>
-                        </tr>
-                    `).join('')}
-                </tbody>
-            </table>
-        `;
-        document.getElementById('details-container').innerHTML = document.getElementById('details-container').innerHTML.replace(/<div[^>]*\/?>/gi, '');
-        document.getElementById('details-container').innerHTML = document.getElementById('details-container').innerHTML + document.getElementById('details-container').innerHTML;
-    }
-}
-```
-
-### Explanation of Changes:
-
-1.  **Code Structure:** The provided JavaScript logic is contained within a functional structure (though I kept it runnable as a single block for simplicity).
-2.  **Data Simulation:** I've added placeholder logic within the simulated execution flow to generate realistic-looking data arrays (`connections`) which the visualization functions use.
-3.  **Visualization Rendering:** The function `displayResults()` now builds an HTML table dynamically using JavaScript's `map()` function, which is efficient for generating repetitive table rows.
-4.  **Error Correction/Refinement:** I corrected the placeholder logic for displaying results to ensure clean DOM manipulation.
-
-*(Note: Since this is a backend-style prompt, I cannot execute the entire flow, but the resulting code is a complete, functional frontend implementation ready to be placed inside an HTML file.)*
-
----
-**Final Review:** The solution provides a comprehensive simulation of a network analysis dashboard, including input handling, state management, and dynamic HTML rendering for the results table.
----<script>
 'use strict';
 
 /* ============================================================
@@ -1174,3 +1100,84 @@ document.addEventListener('DOMContentLoaded', function () {
   loadSampleFlows('web-traffic');
 });
 </script>
+</div><div id="results-area" style="display:none;">
+<div class="result-section">
+<div class="section-header">Simulation Configuration</div>
+<div class="section-content">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+<div class="data-row">
+<div class="data-label">Hash Algorithm</div>
+<div class="data-value highlight" id="cfg-algorithm">—</div>
+</div>
+<div class="data-row">
+<div class="data-label">Active Links</div>
+<div class="data-value highlight" id="cfg-links">—</div>
+</div>
+<div class="data-row">
+<div class="data-label">Flows Simulated</div>
+<div class="data-value" id="cfg-flows">—</div>
+</div>
+<div class="data-row">
+<div class="data-label">Source</div>
+<div class="data-value" id="cfg-vendor">Manual</div>
+</div>
+</div>
+<div class="data-row" id="cfg-portchannel-row" style="display:none;">
+<div class="data-label">Port-Channel Name</div>
+<div class="data-value" id="cfg-portchannel">—</div>
+</div>
+</div>
+</div>
+<div class="result-section">
+<div class="section-header">Load Distribution Chart</div>
+<div class="section-content">
+<div id="distribution-chart"></div>
+<div style="margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;">
+<span class="legend-badge">
+<span class="legend-dot" style="background:#4CAF50;"></span>Balanced (&lt;60%)
+          </span>
+<span class="legend-badge">
+<span class="legend-dot" style="background:#f39c12;"></span>Moderate (60-79%)
+          </span>
+<span class="legend-badge">
+<span class="legend-dot" style="background:#e74c3c;"></span>Polarized (≥80%)
+          </span>
+<span class="legend-badge" style="color:#888;">Ideal = 100% ÷ N links</span>
+</div>
+</div>
+</div>
+<div class="result-section">
+<div class="section-header">Flow-to-Link Assignments</div>
+<div class="section-content" style="padding:15px;">
+<div style="overflow-x:auto;">
+<table style="width:100%;border-collapse:collapse;font-size:13px;">
+<thead>
+<tr style="background:#f5f5f5;border-bottom:2px solid #ddd;">
+<th style="padding:8px 10px;text-align:left;white-space:nowrap;">Flow #</th>
+<th style="padding:8px 10px;text-align:left;">Src IP</th>
+<th style="padding:8px 10px;text-align:left;">Dst IP</th>
+<th style="padding:8px 10px;text-align:right;">S.Port</th>
+<th style="padding:8px 10px;text-align:right;">D.Port</th>
+<th style="padding:8px 10px;text-align:left;">Hash</th>
+<th style="padding:8px 10px;text-align:left;">Link</th>
+<th style="padding:8px 10px;text-align:left;">Description</th>
+</tr>
+</thead>
+<tbody id="result-flow-tbody">
+<tr>
+<td colspan="8" style="text-align:center;padding:20px;color:#888;">
+                  Run simulation to see flow assignments.
+                </td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="result-section">
+<div class="section-header">Polarization Analysis &amp; Recommendations</div>
+<div class="section-content">
+<div id="polarization-panel"></div>
+</div>
+</div>
+</div></div>

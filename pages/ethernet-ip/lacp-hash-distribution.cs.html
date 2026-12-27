@@ -123,78 +123,198 @@
 
   <!-- ======================================================= PANEL WEJŚCIA -->
   <div class="calc-header">
-    <h2>Analizator Hasha LACP i Rozkładu Obciążenia</h2>
-    <p>Symuluj rozkład hashowy XOR dla linków członkowskich LAG / EtherChannel / Bond. Wykrywaj polaryzację przepływu i modeluj przypisania ruchu na link. </p>
+<h2>Analizator Hasha LACP i Rozkładu Obciążenia</h2>
+<p>Symuluj rozkład hashowy XOR dla linków członkowskich LAG / EtherChannel / Bond. Wykrywaj polaryzację przepływu i modeluj przypisania ruchu na link. </p>
 
     <!-- Radio do trybu -->
     <div class="mode-radio">
-      <label>
-        <input type="radio" name="input-mode" value="manual" checked
-               onchange="toggleInputMode('manual')">
+<label>
+<input checked="" name="input-mode" onchange="toggleInputMode('manual')" type="radio" value="manual"/>
         Konfiguracja ręczna
       </label>
-      <label>
-        <input type="radio" name="input-mode" value="cli"
-               onchange="toggleInputMode('cli')">
+<label>
+<input name="input-mode" onchange="toggleInputMode('cli')" type="radio" value="cli"/>
         Wklejanie z CLI (automatyczne wykrycie)
       </label>
-    </div>
+</div>
 
     <!-- Panel CLI (domyślnie ukryty) -->
-    <div id="cli-panel" class="mode-panel" style="display:none;">
-      <div class="mode-panel-title">Wyjście CLI</div>
-      <div class="input-group">
-        <div class="input-field">
-          <label for="cli-vendor">Współproducent</label>
-          <select id="cli-vendor">
-            <option value="auto">Automatyczne wykrycie</option>
-            <option value="cisco-ios">Cisco IOS / IOS-XE</option>
-            <option value="cisco-nxos">Cisco NX-OS</option>
-            <option value="juniper">Juniper JunOS</option>
-            <option value="sonic">Broadcom SONiC</option>
-          </select>
-        </div>
-        <div class="input-field">
-          <label>&nbsp;</label>
-          <button type="button" onclick="autoDetectFromCLI()"
-                  class="submit-btn" style="background:#607d8b;padding:14px 20px;font-size:14px;">
+    <div class="mode-panel" id="cli-panel" style="display:none;">
+<div class="mode-panel-title">Wyjście CLI</div>
+<div class="input-group">
+<div class="input-field">
+<label for="cli-vendor">Współproducent</label>
+<select id="cli-vendor">
+<option value="auto">Automatyczne wykrycie</option>
+<option value="cisco-ios">Cisco IOS / IOS-XE</option>
+<option value="cisco-nxos">Cisco NX-OS</option>
+<option value="juniper">Juniper JunOS</option>
+<option value="sonic">Broadcom SONiC</option>
+</select>
+</div>
+<div class="input-field">
+<label> </label>
+<button class="submit-btn" onclick="autoDetectFromCLI()" style="background:#607d8b;padding:14px 20px;font-size:14px;" type="button">
             Automatycznie wykryj konfigurację
           </button>
-        </div>
-      </div>
-      <div class="input-field" style="margin-top:12px;">
-        <label for="cli-textarea">Wklej wyjście CLI</label>
-        <textarea id="cli-textarea" rows="7"
-          placeholder="Wklej tutaj wyjście 'show etherchannel load-balance' i/lub 'show etherchannel summary'..."
-          style="font-family:'Courier New',monospace;font-size:13px;resize:vertical;"></textarea>
-      </div>
-      <div style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.7);">
+</div>
+</div>
+<div class="input-field" style="margin-top:12px;">
+<label for="cli-textarea">Wklej wyjście CLI</label>
+<textarea id="cli-textarea" placeholder="Wklej tutaj wyjście 'show etherchannel load-balance' i/lub 'show etherchannel summary'..." rows="7" style="font-family:'Courier New',monospace;font-size:13px;resize:vertical;"></textarea>
+</div>
+<div style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.7);">
         Wskazówka: Wklej obie komendy, aby uzyskać najlepsze wyniki. Aruba AOS-CX i Extreme ExtremeXOS: użyj trybu ręcznego.
       </div>
-    </div>
+</div>
 
     <!-- Panel Konfiguracja Hasha -->
     <div class="mode-panel" style="margin-top:15px;">
-      <div class="mode-panel-header">Konfiguracja Hasha</div>
-      <div class="input-group">
-        <label for="hash-algo">Algorytm Hasha:</label>
-        <select id="hash-algo" class="form-control">
-          <option value="l2">L2 MAC</option>
-          <option value="l3">L3 IP</option>
-          <option value="combined">Połączony</option>
-        </select>
+<div class="mode-panel-header">Konfiguracja Hasha</div>
+<div class="input-group"><div class="input-field">
+<label for="num-links">Active Member Links</label>
+<select id="num-links">
+<option value="2">2 links</option>
+<option selected="" value="4">4 links</option>
+<option value="8">8 links</option>
+<option value="16">16 links</option>
+<option value="3">3 links (non-power-of-2)</option>
+<option value="6">6 links (non-power-of-2)</option>
+</select>
+</div>
+<label for="hash-algo">Algorytm Hasha:</label>
+<select class="form-control" id="hash-algo">
+<option value="l2">L2 MAC</option>
+<option value="l3">L3 IP</option>
+<option value="combined">Połączony</option>
+</select>
+</div>
+<div class="input-group">
+<label for="load-balancing-mode">Tryb Równoważenia Obciążenia:</label>
+<select class="form-control" id="load-balancing-mode">
+<option value="random">Losowy</option>
+<option value="mac">MAC</option>
+<option value="ip">IP</option>
+</select>
+</div>
+</div><div style="margin-top:15px;">
+<div class="mode-panel-title">Flow Table</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+<button class="submit-btn" onclick="addFlowRow(null)" style="padding:8px 14px;font-size:13px;" type="button">+ Add Flow</button>
+<button class="submit-btn" onclick="loadSampleFlows('web-traffic')" style="background:#607d8b;padding:8px 14px;font-size:13px;" type="button">Load Web Traffic Sample</button>
+<button class="submit-btn" onclick="loadSampleFlows('polarized')" style="background:#607d8b;padding:8px 14px;font-size:13px;" type="button">Load Polarized Sample</button>
+<button class="submit-btn" onclick="clearFlows()" style="background:#e74c3c;padding:8px 14px;font-size:13px;" type="button">Clear Flows</button>
+</div>
+<div class="flow-table-wrapper">
+<table class="flow-table">
+<thead>
+<tr>
+<th style="width:28px;">#</th>
+<th>Src IP</th>
+<th>Dst IP</th>
+<th>Src Port</th>
+<th>Dst Port</th>
+<th>Proto</th>
+<th>Src MAC (optional)</th>
+<th>Dst MAC (optional)</th>
+<th>Description</th>
+<th style="width:36px;">✕</th>
+</tr>
+</thead>
+<tbody id="flow-tbody"></tbody>
+</table>
+</div>
+<div style="margin-top:6px;font-size:12px;color:rgba(255,255,255,0.7);">
+        MAC addresses required only for MAC-based hash algorithms. Ports required for port-based algorithms.
+        Press <kbd style="background:rgba(255,255,255,0.2);border-radius:3px;padding:1px 5px;">Ctrl+Enter</kbd> to simulate.
       </div>
-      <div class="input-group">
-        <label for="load-balancing-mode">Tryb Równoważenia Obciążenia:</label>
-        <select id="load-balancing-mode" class="form-control">
-          <option value="random">Losowy</option>
-          <option value="mac">MAC</option>
-          <option value="ip">IP</option>
-        </select>
-      </div>
-    </div>
-  </div>
-</head>
+</div><div class="button-group">
+<button class="submit-btn" onclick="simulate()" style="font-size:18px;padding:16px 40px;" type="button">
+        Simulate Distribution
+      </button>
+</div>
+</div><div id="results-area" style="display:none;">
+<div class="result-section">
+<div class="section-header">Simulation Configuration</div>
+<div class="section-content">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+<div class="data-row">
+<div class="data-label">Hash Algorithm</div>
+<div class="data-value highlight" id="cfg-algorithm">—</div>
+</div>
+<div class="data-row">
+<div class="data-label">Active Links</div>
+<div class="data-value highlight" id="cfg-links">—</div>
+</div>
+<div class="data-row">
+<div class="data-label">Flows Simulated</div>
+<div class="data-value" id="cfg-flows">—</div>
+</div>
+<div class="data-row">
+<div class="data-label">Source</div>
+<div class="data-value" id="cfg-vendor">Manual</div>
+</div>
+</div>
+<div class="data-row" id="cfg-portchannel-row" style="display:none;">
+<div class="data-label">Port-Channel Name</div>
+<div class="data-value" id="cfg-portchannel">—</div>
+</div>
+</div>
+</div>
+<div class="result-section">
+<div class="section-header">Load Distribution Chart</div>
+<div class="section-content">
+<div id="distribution-chart"></div>
+<div style="margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;">
+<span class="legend-badge">
+<span class="legend-dot" style="background:#4CAF50;"></span>Balanced (&lt;60%)
+          </span>
+<span class="legend-badge">
+<span class="legend-dot" style="background:#f39c12;"></span>Moderate (60-79%)
+          </span>
+<span class="legend-badge">
+<span class="legend-dot" style="background:#e74c3c;"></span>Polarized (≥80%)
+          </span>
+<span class="legend-badge" style="color:#888;">Ideal = 100% ÷ N links</span>
+</div>
+</div>
+</div>
+<div class="result-section">
+<div class="section-header">Flow-to-Link Assignments</div>
+<div class="section-content" style="padding:15px;">
+<div style="overflow-x:auto;">
+<table style="width:100%;border-collapse:collapse;font-size:13px;">
+<thead>
+<tr style="background:#f5f5f5;border-bottom:2px solid #ddd;">
+<th style="padding:8px 10px;text-align:left;white-space:nowrap;">Flow #</th>
+<th style="padding:8px 10px;text-align:left;">Src IP</th>
+<th style="padding:8px 10px;text-align:left;">Dst IP</th>
+<th style="padding:8px 10px;text-align:right;">S.Port</th>
+<th style="padding:8px 10px;text-align:right;">D.Port</th>
+<th style="padding:8px 10px;text-align:left;">Hash</th>
+<th style="padding:8px 10px;text-align:left;">Link</th>
+<th style="padding:8px 10px;text-align:left;">Description</th>
+</tr>
+</thead>
+<tbody id="result-flow-tbody">
+<tr>
+<td colspan="8" style="text-align:center;padding:20px;color:#888;">
+                  Run simulation to see flow assignments.
+                </td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="result-section">
+<div class="section-header">Polarization Analysis &amp; Recommendations</div>
+<div class="section-content">
+<div id="polarization-panel"></div>
+</div>
+</div>
+</div>
+
 <style>
   /* Dodaj style dla lepszej widoczności */
   .input-group {
@@ -222,27 +342,6 @@
   }
 </style>
 <script>
-document.getElementById('submit-button').addEventListener('click', function() {
-  const hashAlgo = document.getElementById('hash-algo').value;
-  const loadBalanceMode = document.getElementById('load-balancing-mode').value;
-  
-  alert(`Przetwarzanie dla:\nAlgorytm Hasha: ${hashAlgo}\nTryb Obciążenia: ${loadBalanceMode}`);
-});
-</script>
-<!-- Własności wysłane na serwer -->
-<script>
-  const formData = {
-    hash_algorithm: document.getElementById('hash-algo').value,
-    load_balancing_mode: document.getElementById('load-balancing-mode').value
-  };
-</script>
-<div id="results">
-  <h3>Wyniki Analizy</h3>
-  <p>Tutaj wyświetlone zostaną wyniki analizy.</p>
-</div>
-
-</body>
-</html><script>
 'use strict';
 
 /* ============================================================
@@ -984,3 +1083,4 @@ document.addEventListener('DOMContentLoaded', function () {
   loadSampleFlows('web-traffic');
 });
 </script>
+</div>

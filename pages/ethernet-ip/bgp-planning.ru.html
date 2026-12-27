@@ -1103,7 +1103,9 @@
 <h2>Инструмент BGP Design Tool</h2>
 <!-- Mode Toggle -->
 <div class="mode-toggle-container" style="margin-bottom: 15px; padding: 10px; background: #2d2d2d; border-radius: 6px;">
-<div style="display: flex; align-items: center; gap: 10px;"><span style="color: #9e9e9e; font-size: 12px; flex: 1;">Интерфейс:</span></div>
+<div style="display: flex; align-items: center; gap: 10px;"><span style="color: #9e9e9e; font-size: 12px; flex: 1;">Интерфейс:</span><button class="btn btn-primary" id="mode-toggle-btn" onclick="BGPApp.toggleUserMode()" style="padding: 6px 12px; font-size: 11px; margin: 0;">
+<span id="mode-toggle-text">🎓 Beginner Mode</span>
+</button></div>
 <div id="mode-description" style="font-size: 10px; color: #81c784; margin-top: 5px;">Упрощенный интерфейс только с основными опциями
  </div>
 </div>
@@ -1128,15 +1130,15 @@
 <!-- NEW: Policy Objects Section -->
 <div class="palette-section">
 <h3>Policy Политические объекты
- </h3>
+ <button class="add-btn" onclick="BGPApp.showPolicyMenu()">➕</button></h3>
 <div id="policy-objects-list"></div>
 </div>
 <!-- Phase 3.5: Validation Panel -->
-<div class="palette-section"><h3>️ Валидация</h3><div class="validation-panel" id="validation-panel" style="display: none;"><div id="validation-results"></div></div></div>
+<div class="palette-section"><h3>️ Валидация</h3><button class="btn btn-primary btn-small validate-btn" onclick="BGPApp.runValidation()">🔍 Run Checks</button><div class="validation-panel" id="validation-panel" style="display: none;"><div id="validation-results"></div></div></div>
 <!-- Bulk Operations Panel -->
 <div class="palette-section advanced-only"><h3>Обширные операции</h3><div id="bulk-selection-count" style="font-size: 12px; color: #4fc3f7; margin-bottom: 10px; display: none;"><strong id="selected-count">0</strong> отобранные сверстники
- </div><button class="btn btn-primary btn-small" onclick="BGPApp.selectAlliBGP()" style="margin-bottom: 5px;">Выберите все iBGP</button><div style="border-top: 1px solid #555; margin: 10px 0; padding-top: 10px;"><button class="btn btn-success btn-small" disabled="" id="bulk-md5-btn" onclick="BGPApp.bulkApplyMD5()" style="margin-bottom: 5px;">Применяется MD5</button><button class="btn btn-success btn-small" disabled="" id="bulk-prefix-btn" onclick="BGPApp.bulkSetPrefixLimit()" style="margin-bottom: 5px;">Установите предел префикса</button><button class="btn btn-danger btn-small" disabled="" id="bulk-delete-btn" onclick="BGPApp.bulkDelete()">️ Удалить выбранный</button></div></div>
-<div class="controls"><button class="btn btn-danger" id="delete-btn" onclick="BGPApp.deleteSelected()" style="display: none;">️ Удалить выбранный</button><button class="btn btn-primary" onclick="BGPApp.runSimulation()">← Run Simulation</button><button class="btn btn-secondary" onclick="BGPApp.saveTopology()">Спасти Джона</button><button class="btn btn-success" onclick="BGPApp.showTemplateLibrary()">Пример нагрузки</button><button class="btn btn-danger" onclick="BGPApp.clearMap()">️ Чистая карта</button></div>
+ </div><button class="btn btn-primary btn-small" onclick="BGPApp.selectAlleBGP()" style="margin-bottom: 5px;">Select All eBGP</button><button class="btn btn-primary btn-small" onclick="BGPApp.selectAlliBGP()" style="margin-bottom: 5px;">Выберите все iBGP</button><button class="btn btn-secondary btn-small" onclick="BGPApp.clearBulkSelection()" style="margin-bottom: 10px;">Clear Selection</button><div style="border-top: 1px solid #555; margin: 10px 0; padding-top: 10px;"><button class="btn btn-success btn-small" disabled="" id="bulk-md5-btn" onclick="BGPApp.bulkApplyMD5()" style="margin-bottom: 5px;">Применяется MD5</button><button class="btn btn-success btn-small" disabled="" id="bulk-prefix-btn" onclick="BGPApp.bulkSetPrefixLimit()" style="margin-bottom: 5px;">Установите предел префикса</button><button class="btn btn-danger btn-small" disabled="" id="bulk-delete-btn" onclick="BGPApp.bulkDelete()">️ Удалить выбранный</button></div></div>
+<div class="controls"><button class="btn btn-danger" id="delete-btn" onclick="BGPApp.deleteSelected()" style="display: none;">️ Удалить выбранный</button><button class="btn btn-success" id="peer-btn" onclick="BGPApp.togglePeeringMode()">🔗 Create Peering</button><button class="btn btn-primary" onclick="BGPApp.runSimulation()">← Run Simulation</button><button class="btn btn-secondary" onclick="BGPApp.exportConfig()">📥 Export Config</button><button class="btn btn-secondary" onclick="BGPApp.saveTopology()">Спасти Джона</button><button class="btn btn-secondary" onclick="BGPApp.loadTopology()">📂 Load JSON</button><button class="btn btn-success" onclick="BGPApp.showTemplateLibrary()">Пример нагрузки</button><button class="btn btn-secondary" onclick="BGPApp.exportTopologyImage()">🖼️ Export PNG</button><button class="btn btn-danger" onclick="BGPApp.clearMap()">️ Чистая карта</button></div>
 <div class="edge-legend">
 <h5>Типы соединений</h5>
 <div class="legend-item"><div class="legend-line configured"></div></div>
@@ -1153,7 +1155,7 @@
 <div id="cy"></div>
 </div>
 <div id="looking-glass">
-<div class="tabs"><button class="tab active" onclick="BGPApp.switchTab('summary')">Резюме</button><button class="tab" onclick="BGPApp.switchTab('config')">Конфигурация Preview</button></div>
+<div class="tabs"><button class="tab active" onclick="BGPApp.switchTab('summary')">Резюме</button><button class="tab" onclick="BGPApp.switchTab('rib')">RIB (Routing Table)</button><button class="tab" onclick="BGPApp.switchTab('config')">Конфигурация Preview</button></div>
 <div class="tab-content active" id="summary-tab">
 <div class="info-box"><strong>Быстрый старт:</strong>• Перетаскивание маршрутизаторов/носителей на холст• Нажмите «Создать пиринг», затем нажмите два узлаНажмите « Policy Policy Objects "» для создания префикс-листов и маршрутных карт• Двойной щелчок пира для применения маршрутных карт• Нажмите «▶️ Запустить симуляцию», чтобы увидеть результаты
  </div>
@@ -1171,7 +1173,7 @@
 <div class="modal" id="policy-menu-modal">
 <div class="modal-content" style="max-width: 400px;">
 <h3>Создание объекта политики</h3>
-<div class="modal-section"><button class="btn btn-primary" onclick="BGPApp.openPrefixListModal()">Список префиксов</button><button class="btn btn-primary" onclick="BGPApp.openCommunityListModal()">️ Список сообществ</button></div>
+<div class="modal-section"><button class="btn btn-primary" onclick="BGPApp.openPrefixListModal()">Список префиксов</button><button class="btn btn-primary" onclick="BGPApp.openAsPathListModal()">🛣️ AS-Path List</button><button class="btn btn-primary" onclick="BGPApp.openCommunityListModal()">️ Список сообществ</button><button class="btn btn-success" onclick="BGPApp.openRouteMapModal()">🗺️ Route-Map</button></div>
 <div class="modal-actions"><button class="btn btn-danger" onclick="BGPApp.closePolicyMenu()">Закрыть</button></div>
 </div>
 </div>
@@ -1183,12 +1185,15 @@
 <div class="modal-section">
 <h4>Базовая информация</h4>
 <div class="form-row">
-<div class="form-group"><label>Имя <span class="required">*</span></label></div>
-<div class="form-group"><label>Тип</label></div>
+<div class="form-group"><label>Имя <span class="required">*</span></label><input id="pl-name" placeholder="CUSTOMER-PREFIXES" required="" type="text"/></div>
+<div class="form-group"><label>Тип</label><select id="pl-type">
+<option value="ipv4">IPv4</option>
+<option value="ipv6">IPv6</option>
+</select></div>
 </div>
 </div>
-<div class="modal-section"><h4>Префикс Entries</h4><button class="btn btn-success btn-small" onclick="BGPApp.addPrefixListEntry()" type="button">+ Добавить вход</button></div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit">Сохранить список префиксов</button></div>
+<div class="modal-section"><h4>Префикс Entries</h4><div id="pl-entries-container"></div><button class="btn btn-success btn-small" onclick="BGPApp.addPrefixListEntry()" type="button">+ Добавить вход</button></div>
+<div class="modal-actions"><button class="btn btn-primary" type="submit">Сохранить список префиксов</button><button class="btn btn-danger" onclick="BGPApp.closePrefixListModal()" type="button">Cancel</button></div>
 </form>
 </div>
 </div>
@@ -1199,10 +1204,10 @@
 <form id="aspath-list-form">
 <div class="modal-section">
 <h4>Basic Information</h4>
-<div class="form-group"><label>Имя <span class="required">*</span></label><div class="help-text">Используется для сопоставления путей AS с использованием регулярных выражений</div></div>
+<div class="form-group"><label>Имя <span class="required">*</span></label><input id="aspath-name" placeholder="ALLOW-UPSTREAM" required="" type="text"/><div class="help-text">Используется для сопоставления путей AS с использованием регулярных выражений</div></div>
 </div>
-<div class="modal-section"><h4>AS-Path Entries</h4><div id="aspath-entries-container"></div></div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit">Сохранить список AS-Path</button></div>
+<div class="modal-section"><h4>AS-Path Entries</h4><div id="aspath-entries-container"></div><button class="btn btn-success btn-small" onclick="BGPApp.addAsPathEntry()" type="button">+ Add Entry</button></div>
+<div class="modal-actions"><button class="btn btn-primary" type="submit">Сохранить список AS-Path</button><button class="btn btn-danger" onclick="BGPApp.closeAsPathListModal()" type="button">Cancel</button></div>
 </form>
 </div>
 </div>
@@ -1214,12 +1219,15 @@
 <div class="modal-section">
 <h4>Basic Information</h4>
 <div class="form-row">
-<div class="form-group"><label>Имя <span class="required">*</span></label></div>
-<div class="form-group"><label>Тип</label></div>
+<div class="form-group"><label>Имя <span class="required">*</span></label><input id="comm-name" placeholder="TRANSIT-COMMUNITIES" required="" type="text"/></div>
+<div class="form-group"><label>Тип</label><select id="comm-type">
+<option value="standard">Standard</option>
+<option value="extended">Extended</option>
+</select></div>
 </div>
-<div class="form-group"><label>Общины <span class="optional">(обособленный)</span></label><div class="help-text">Формат: AS: Ценность или хорошо известный (без экспорта, без рекламы, интернет)</div></div>
+<div class="form-group"><label>Общины <span class="optional">(обособленный)</span></label><input id="comm-values" placeholder="3356:70,6461:80,no-export" type="text"/><div class="help-text">Формат: AS: Ценность или хорошо известный (без экспорта, без рекламы, интернет)</div></div>
 </div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit">Сохранить список сообщества</button></div>
+<div class="modal-actions"><button class="btn btn-primary" type="submit">Сохранить список сообщества</button><button class="btn btn-danger" onclick="BGPApp.closeCommunityListModal()" type="button">Cancel</button></div>
 </form>
 </div>
 </div>
@@ -1230,19 +1238,19 @@
 <form id="routemap-form">
 <div class="modal-section">
 <h4>Basic Information</h4>
-<div class="form-group"><label>Имя маршрутной карты <span class="required">*</span></label><div class="help-text">Используется для применения политики к соседям BGP</div></div>
+<div class="form-group"><label>Имя маршрутной карты <span class="required">*</span></label><input id="rm-name" placeholder="RM-CUSTOMER-IN" required="" type="text"/><div class="help-text">Используется для применения политики к соседям BGP</div></div>
 </div>
-<div class="modal-section"><h4>Заявления по карте маршрута</h4><button class="btn btn-success btn-small" onclick="BGPApp.addRouteMapStatement()" type="button">+ Добавить заявление</button></div>
+<div class="modal-section"><h4>Заявления по карте маршрута</h4><div id="rm-statements-container"></div><button class="btn btn-success btn-small" onclick="BGPApp.addRouteMapStatement()" type="button">+ Добавить заявление</button></div>
 <!-- Test Policy Section -->
 <div class="modal-section" style="background: #1a1a1a; padding: 15px; border-radius: 6px; border: 2px solid #4fc3f7;">
 <h4>Тестовая политика</h4>
 <div class="form-row">
-<div class="form-group" style="flex: 2;"><label>Тестовый префикс</label><div class="help-text">Введите префикс, чтобы увидеть, как эта карта маршрута обработает его.</div></div>
+<div class="form-group" style="flex: 2;"><label>Тестовый префикс</label><input id="rm-test-prefix" placeholder="192.168.1.0/24 or 10.0.0.0/8" type="text"/><div class="help-text">Введите префикс, чтобы увидеть, как эта карта маршрута обработает его.</div></div>
 <div class="form-group" style="align-self: flex-end;"><button class="btn btn-success" onclick="BGPApp.testRouteMap()" type="button">▶️ Тест</button></div>
 </div>
 <div id="rm-test-results" style="margin-top: 15px;"></div>
 </div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit">Сохранить карту маршрута</button></div>
+<div class="modal-actions"><button class="btn btn-primary" type="submit">Сохранить карту маршрута</button><button class="btn btn-danger" onclick="BGPApp.closeRouteMapModal()" type="button">Cancel</button></div>
 </form>
 </div>
 </div>
@@ -1254,22 +1262,28 @@
 <div class="modal-section">
 <h4>Basic Information</h4>
 <div class="form-row">
-<div class="form-group"><label>Ассанж <span class="required">*</span></label></div>
-<div class="form-group"><label>Router ID <span class="required">*</span></label></div>
+<div class="form-group"><label>Ассанж <span class="required">*</span></label><input id="node-asn" max="4294967295" min="1" required="" type="number"/></div>
+<div class="form-group"><label>Router ID <span class="required">*</span></label><input id="node-router-id" placeholder="1.1.1.1" required="" type="text"/></div>
 </div>
-<div class="form-group"><label>продавец</label></div>
+<div class="form-group"><label>продавец</label><select id="node-vendor">
+<option value="Cisco">Cisco IOS/IOS-XE</option>
+<option value="Cisco-NXOS">Cisco NX-OS</option>
+<option value="Juniper">Juniper JunOS</option>
+<option value="VyOS">VyOS</option>
+<option value="Aruba">Aruba AOS-CX</option>
+</select></div>
 </div>
 <!-- Phase 3.1: Network Advertisements Section -->
 <div class="modal-section">
 <h4>Сетевая реклама</h4>
 <div class="networks-list" id="node-networks-list"></div>
 <div class="form-row">
-<div class="form-group"><label>Добавить Prefix</label></div>
+<div class="form-group"><label>Добавить Prefix</label><input id="node-network-prefix" placeholder="192.0.2.0/24 or 2001:db8::/32" type="text"/></div>
 <div class="form-group" style="align-self: flex-end;"><button class="btn btn-secondary" onclick="BGPApp.addNetwork()" type="button">Добавить</button></div>
 </div>
 <div class="help-text">Сети, которые этот маршрутизатор будет создавать / рекламировать соседям BGP</div>
 </div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit">Сохранить</button></div>
+<div class="modal-actions"><button class="btn btn-primary" type="submit">Сохранить</button><button class="btn btn-danger" onclick="BGPApp.closeModal()" type="button">Cancel</button></div>
 </form>
 </div>
 </div>
@@ -1280,21 +1294,21 @@
 <form id="edge-form">
 <div class="modal-section">
 <h4>Базовая конфигурация</h4>
-<div class="form-group"><label>Описание</label></div>
+<div class="form-group"><label>Описание</label><input id="edge-description" placeholder="Connection to ISP" type="text"/></div>
 <div class="form-row">
-<div class="form-group"><label>Местный АСС</label></div>
-<div class="form-group"><label>Удаленный ASN</label></div>
+<div class="form-group"><label>Местный АСС</label><input disabled="" id="edge-local-asn" type="text"/></div>
+<div class="form-group"><label>Удаленный ASN</label><input disabled="" id="edge-remote-asn" type="text"/></div>
 </div>
 <div class="form-group advanced-only"><label>Local-AS Override (необязательно)
- <span class="help-icon" data-tooltip="What: Advertise a different AS number to this specific peer instead of the router's global AS. | When: Use during ISP migrations, multi-homing scenarios, or PE-CE deployments. | Example: Migrating from AS 65000 to AS 65001, advertise old AS to legacy peers.">?</span></label></div>
+ <span class="help-icon" data-tooltip="What: Advertise a different AS number to this specific peer instead of the router's global AS. | When: Use during ISP migrations, multi-homing scenarios, or PE-CE deployments. | Example: Migrating from AS 65000 to AS 65001, advertise old AS to legacy peers.">?</span></label><input id="edge-localas-override" max="4294967295" min="1" placeholder="Leave empty to use router's global AS" type="number"/></div>
 </div>
 <div class="modal-section">
 <h4>Конфигурация IPv4</h4>
 <div class="checkbox-group"><input checked="" id="edge-ipv4-enabled" type="checkbox"/></div>
 <div id="ipv4-config">
 <div class="form-row">
-<div class="form-group"><label>Локальный IPv4</label></div>
-<div class="form-group"><label>Удаленный IPv4</label></div>
+<div class="form-group"><label>Локальный IPv4</label><input id="edge-ipv4-local" placeholder="10.0.0.1" type="text"/></div>
+<div class="form-group"><label>Удаленный IPv4</label><input id="edge-ipv4-remote" placeholder="10.0.0.2" type="text"/></div>
 </div>
 </div>
 </div>
@@ -1302,20 +1316,24 @@
 <div class="modal-section">
 <h4>️ Карта маршрута</h4>
 <div class="form-row">
-<div class="form-group"><label>Карта маршрута</label><div class="help-text">Применяется к полученным маршрутам</div></div>
-<div class="form-group"><label>Карта маршрута</label><div class="help-text">Применяется для рекламируемых маршрутов</div></div>
+<div class="form-group"><label>Карта маршрута</label><select id="edge-routemap-in">
+<option value="">-- None --</option>
+</select><div class="help-text">Применяется к полученным маршрутам</div></div>
+<div class="form-group"><label>Карта маршрута</label><select id="edge-routemap-out">
+<option value="">-- None --</option>
+</select><div class="help-text">Применяется для рекламируемых маршрутов</div></div>
 </div>
 </div>
 <div class="collapsible-section advanced-only">
 <div class="collapsible-header" onclick="BGPApp.toggleCollapsible(this)"><span>Безопасность и таймеры</span></div>
 <div class="collapsible-content">
 <div class="form-group"><label>MD5 пароль
- <span class="help-icon" data-tooltip="What: Shared secret password for BGP session authentication (RFC 2385). | When: Always use on eBGP sessions for security. Required by many ISPs. | Example: Generate random 16+ character password. Both peers must configure identical password.">?</span></label></div>
+ <span class="help-icon" data-tooltip="What: Shared secret password for BGP session authentication (RFC 2385). | When: Always use on eBGP sessions for security. Required by many ISPs. | Example: Generate random 16+ character password. Both peers must configure identical password.">?</span></label><input id="edge-md5-password" type="password"/></div>
 <div class="form-row">
 <div class="form-group"><label>поддерживающий
- <span class="help-icon" data-tooltip="What: Frequency (in seconds) that BGP keepalive messages are sent. | When: Default is 60s. Reduce for faster failure detection. | Example: For critical links use 10s keepalive with 30s holdtime.">?</span></label></div>
+ <span class="help-icon" data-tooltip="What: Frequency (in seconds) that BGP keepalive messages are sent. | When: Default is 60s. Reduce for faster failure detection. | Example: For critical links use 10s keepalive with 30s holdtime.">?</span></label><input id="edge-keepalive" type="number" value="60"/></div>
 <div class="form-group"><label>Время ожидания
- <span class="help-icon" data-tooltip="What: Time (in seconds) to wait before declaring peer dead if no messages received. Must be 3x keepalive or higher. | When: Default is 180s. Reduce for faster convergence. | Example: 30s holdtime with 10s keepalive.">?</span></label></div>
+ <span class="help-icon" data-tooltip="What: Time (in seconds) to wait before declaring peer dead if no messages received. Must be 3x keepalive or higher. | When: Default is 180s. Reduce for faster convergence. | Example: 30s holdtime with 10s keepalive.">?</span></label><input id="edge-holdtime" type="number" value="180"/></div>
 </div>
 </div>
 </div>
@@ -1324,10 +1342,10 @@
 <div class="collapsible-content">
 <div class="checkbox-group"><input id="edge-next-hop-self" type="checkbox"/></div>
 <div class="form-group"><label>Max Prefix (0 = неограниченно)
- <span class="help-icon" data-tooltip="What: Maximum number of prefixes to accept from this peer before tearing down session. | When: Always set on eBGP sessions for protection against route leaks/attacks. | Example: Customers: 10-100, Peers: 50-200, Transit: 500-1000. Set 0 for iBGP.">?</span></label></div>
+ <span class="help-icon" data-tooltip="What: Maximum number of prefixes to accept from this peer before tearing down session. | When: Always set on eBGP sessions for protection against route leaks/attacks. | Example: Customers: 10-100, Peers: 50-200, Transit: 500-1000. Set 0 for iBGP.">?</span></label><input id="edge-max-prefix" type="number" value="0"/></div>
 </div>
 </div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit">Спасите пиринг</button></div>
+<div class="modal-actions"><button class="btn btn-primary" type="submit">Спасите пиринг</button><button class="btn btn-danger" onclick="BGPApp.closeEdgeModal()" type="button">Cancel</button></div>
 </form>
 </div>
 </div>

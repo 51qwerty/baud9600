@@ -123,79 +123,215 @@
 
   <!-- ======================================================= INPUT PANEL -->
   <div class="calc-header">
-    <h2>LACP Hash &amp; Verteilungswert Analyzer</h2>
-    <p>Simuliert XOR Hash-Verteilung über LAG / EtherChannel / Bond Mitgliedslinks. Erkennt Fluss-Polarisierung und modelliert die Verkehrszuweisung pro Link.</p>
+<h2>LACP Hash &amp; Verteilungswert Analyzer</h2>
+<p>Simuliert XOR Hash-Verteilung über LAG / EtherChannel / Bond Mitgliedslinks. Erkennt Fluss-Polarisierung und modelliert die Verkehrszuweisung pro Link.</p>
 
     <!-- Mode radio -->
     <div class="mode-radio">
-      <label>
-        <input type="radio" name="input-mode" value="manual" checked
-               onchange="toggleInputMode('manual')">
+<label>
+<input checked="" name="input-mode" onchange="toggleInputMode('manual')" type="radio" value="manual"/>
         Manuelle Konfiguration
       </label>
-      <label>
-        <input type="radio" name="input-mode" value="cli"
-               onchange="toggleInputMode('cli')">
+<label>
+<input name="input-mode" onchange="toggleInputMode('cli')" type="radio" value="cli"/>
         CLI Einfügen (automatisch erkannt)
       </label>
-    </div>
+</div>
 
     <!-- CLI panel (hidden by default) -->
-    <div id="cli-panel" class="mode-panel" style="display:none;">
-      <div class="mode-panel-title">CLI Ausgabe</div>
-      <div class="input-group">
-        <div class="input-field">
-          <label for="cli-vendor">Anbieter</label>
-          <select id="cli-vendor">
-            <option value="auto">Automatisch erkennen</option>
-            <option value="cisco-ios">Cisco IOS / IOS-XE</option>
-            <option value="cisco-nxos">Cisco NX-OS</option>
-            <option value="juniper">Juniper JunOS</option>
-            <option value="sonic">Broadcom SONiC</option>
-          </select>
-        </div>
-        <div class="input-field">
-          <label>&nbsp;</label>
-          <button type="button" onclick="autoDetectFromCLI()"
-                  class="submit-btn" style="background:#607d8b;padding:14px 20px;font-size:14px;">
+    <div class="mode-panel" id="cli-panel" style="display:none;">
+<div class="mode-panel-title">CLI Ausgabe</div>
+<div class="input-group">
+<div class="input-field">
+<label for="cli-vendor">Anbieter</label>
+<select id="cli-vendor">
+<option value="auto">Automatisch erkennen</option>
+<option value="cisco-ios">Cisco IOS / IOS-XE</option>
+<option value="cisco-nxos">Cisco NX-OS</option>
+<option value="juniper">Juniper JunOS</option>
+<option value="sonic">Broadcom SONiC</option>
+</select>
+</div>
+<div class="input-field">
+<label> </label>
+<button class="submit-btn" onclick="autoDetectFromCLI()" style="background:#607d8b;padding:14px 20px;font-size:14px;" type="button">
             Konfiguration automatisch erkennen
           </button>
-        </div>
-      </div>
-      <div class="input-field" style="margin-top:12px;">
-        <label for="cli-textarea">CLI Ausgabe einfügen</label>
-        <textarea id="cli-textarea" rows="7"
-          placeholder="Fügen Sie hier die Ausgabe von 'show etherchannel load-balance' und/oder 'show etherchannel summary' ein..."
-          style="font-family:'Courier New',monospace;font-size:13px;resize:vertical;"></textarea>
-      </div>
-      <div style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.7);">
+</div>
+</div>
+<div class="input-field" style="margin-top:12px;">
+<label for="cli-textarea">CLI Ausgabe einfügen</label>
+<textarea id="cli-textarea" placeholder="Fügen Sie hier die Ausgabe von 'show etherchannel load-balance' und/oder 'show etherchannel summary' ein..." rows="7" style="font-family:'Courier New',monospace;font-size:13px;resize:vertical;"></textarea>
+</div>
+<div style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.7);">
         Tipp: Fügen Sie beide Befehle für beste Ergebnisse ein. Aruba AOS-CX und Extreme ExtremeXOS: Verwenden Sie den manuellen Modus.
       </div>
-    </div>
+</div>
 
     <!-- Hash Config panel -->
     <div class="mode-panel" style="margin-top:15px;">
-      <div class="mode-panel-title">Hash-Konfiguration</div>
-      <div class="input-group">
-        <div class="input-field">
-          <label for="hash-algo">Hash-Algorithmus</label>
-          <select id="hash-alg">
-            <option value="src_dst_port">Quelle/Ziel/Port</option>
-            <option value="src_dst">Quelle/Ziel</option>
-            <option value="ip_only">IP nur</option>
-          </select>
-        </div >
-        <div style="margin-top: 20px;">
-             <label for="num_links">Anzahl Links:</label>
-             <input type="number" id="num_links" value="2" min="1" style="margin-left: 10px;">
-        </div>
-      </div >
-    </div >
-  </div >
-  </div >
-  </div >
-  </div >
+<div class="mode-panel-title">Hash-Konfiguration</div>
+<div class="input-group">
+<div class="input-field">
+<label for="hash-algo">Hash-Algorithmus</label><select id="hash-algo">
+<optgroup label="Layer 3 (IP-based)">
+<option selected="" value="src-dst-ip">src-dst-ip — Src+Dst IP XOR (recommended)</option>
+<option value="src-ip">src-ip — Source IP only</option>
+<option value="dst-ip">dst-ip — Destination IP only</option>
+<option value="src-dst-ip-port">src-dst-ip-port — IP + Port XOR (highest entropy)</option>
+</optgroup>
+<optgroup label="Layer 2 (MAC-based)">
+<option value="src-dst-mac">src-dst-mac — Src+Dst MAC XOR</option>
+<option value="src-mac">src-mac — Source MAC only</option>
+<option value="dst-mac">dst-mac — Destination MAC only</option>
+<option value="src-dst-mac-ip">src-dst-mac-ip — MAC+IP XOR</option>
+</optgroup>
+<optgroup label="Layer 4 (Port-based)">
+<option value="src-dst-port">src-dst-port — Src+Dst Port XOR</option>
+</optgroup>
+</select>
+<select id="hash-alg">
+<option value="src_dst_port">Quelle/Ziel/Port</option>
+<option value="src_dst">Quelle/Ziel</option>
+<option value="ip_only">IP nur</option>
+</select>
+</div><div class="input-field">
+<label for="num-links">Active Member Links</label>
+<select id="num-links">
+<option value="2">2 links</option>
+<option selected="" value="4">4 links</option>
+<option value="8">8 links</option>
+<option value="16">16 links</option>
+<option value="3">3 links (non-power-of-2)</option>
+<option value="6">6 links (non-power-of-2)</option>
+</select>
 </div>
+<div style="margin-top: 20px;">
+<label for="num_links">Anzahl Links:</label>
+<input id="num_links" min="1" style="margin-left: 10px;" type="number" value="2"/>
+</div>
+</div>
+</div><div style="margin-top:15px;">
+<div class="mode-panel-title">Flow Table</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+<button class="submit-btn" onclick="addFlowRow(null)" style="padding:8px 14px;font-size:13px;" type="button">+ Add Flow</button>
+<button class="submit-btn" onclick="loadSampleFlows('web-traffic')" style="background:#607d8b;padding:8px 14px;font-size:13px;" type="button">Load Web Traffic Sample</button>
+<button class="submit-btn" onclick="loadSampleFlows('polarized')" style="background:#607d8b;padding:8px 14px;font-size:13px;" type="button">Load Polarized Sample</button>
+<button class="submit-btn" onclick="clearFlows()" style="background:#e74c3c;padding:8px 14px;font-size:13px;" type="button">Clear Flows</button>
+</div>
+<div class="flow-table-wrapper">
+<table class="flow-table">
+<thead>
+<tr>
+<th style="width:28px;">#</th>
+<th>Src IP</th>
+<th>Dst IP</th>
+<th>Src Port</th>
+<th>Dst Port</th>
+<th>Proto</th>
+<th>Src MAC (optional)</th>
+<th>Dst MAC (optional)</th>
+<th>Description</th>
+<th style="width:36px;">✕</th>
+</tr>
+</thead>
+<tbody id="flow-tbody"></tbody>
+</table>
+</div>
+<div style="margin-top:6px;font-size:12px;color:rgba(255,255,255,0.7);">
+        MAC addresses required only for MAC-based hash algorithms. Ports required for port-based algorithms.
+        Press <kbd style="background:rgba(255,255,255,0.2);border-radius:3px;padding:1px 5px;">Ctrl+Enter</kbd> to simulate.
+      </div>
+</div><div class="button-group">
+<button class="submit-btn" onclick="simulate()" style="font-size:18px;padding:16px 40px;" type="button">
+        Simulate Distribution
+      </button>
+</div>
+</div><div id="results-area" style="display:none;">
+<div class="result-section">
+<div class="section-header">Simulation Configuration</div>
+<div class="section-content">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+<div class="data-row">
+<div class="data-label">Hash Algorithm</div>
+<div class="data-value highlight" id="cfg-algorithm">—</div>
+</div>
+<div class="data-row">
+<div class="data-label">Active Links</div>
+<div class="data-value highlight" id="cfg-links">—</div>
+</div>
+<div class="data-row">
+<div class="data-label">Flows Simulated</div>
+<div class="data-value" id="cfg-flows">—</div>
+</div>
+<div class="data-row">
+<div class="data-label">Source</div>
+<div class="data-value" id="cfg-vendor">Manual</div>
+</div>
+</div>
+<div class="data-row" id="cfg-portchannel-row" style="display:none;">
+<div class="data-label">Port-Channel Name</div>
+<div class="data-value" id="cfg-portchannel">—</div>
+</div>
+</div>
+</div>
+<div class="result-section">
+<div class="section-header">Load Distribution Chart</div>
+<div class="section-content">
+<div id="distribution-chart"></div>
+<div style="margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;">
+<span class="legend-badge">
+<span class="legend-dot" style="background:#4CAF50;"></span>Balanced (&lt;60%)
+          </span>
+<span class="legend-badge">
+<span class="legend-dot" style="background:#f39c12;"></span>Moderate (60-79%)
+          </span>
+<span class="legend-badge">
+<span class="legend-dot" style="background:#e74c3c;"></span>Polarized (≥80%)
+          </span>
+<span class="legend-badge" style="color:#888;">Ideal = 100% ÷ N links</span>
+</div>
+</div>
+</div>
+<div class="result-section">
+<div class="section-header">Flow-to-Link Assignments</div>
+<div class="section-content" style="padding:15px;">
+<div style="overflow-x:auto;">
+<table style="width:100%;border-collapse:collapse;font-size:13px;">
+<thead>
+<tr style="background:#f5f5f5;border-bottom:2px solid #ddd;">
+<th style="padding:8px 10px;text-align:left;white-space:nowrap;">Flow #</th>
+<th style="padding:8px 10px;text-align:left;">Src IP</th>
+<th style="padding:8px 10px;text-align:left;">Dst IP</th>
+<th style="padding:8px 10px;text-align:right;">S.Port</th>
+<th style="padding:8px 10px;text-align:right;">D.Port</th>
+<th style="padding:8px 10px;text-align:left;">Hash</th>
+<th style="padding:8px 10px;text-align:left;">Link</th>
+<th style="padding:8px 10px;text-align:left;">Description</th>
+</tr>
+</thead>
+<tbody id="result-flow-tbody">
+<tr>
+<td colspan="8" style="text-align:center;padding:20px;color:#888;">
+                  Run simulation to see flow assignments.
+                </td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="result-section">
+<div class="section-header">Polarization Analysis &amp; Recommendations</div>
+<div class="section-content">
+<div id="polarization-panel"></div>
+</div>
+</div>
+</div>
+</div>
+
+
+
 
 <style>
     /* Grundlegende Stile zur Verbesserung der Lesbarkeit */
@@ -251,30 +387,6 @@
 </style>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const form = document.querySelector('form');
-    if (!form) return;
-
-    const formGroups = document.querySelectorAll('.form-group');
-
-    // Event Listener für das gesamte Formular (falls Formular-Submit hinzugefügt wird)
-    // Für dieses Beispiel wird nur ein generischer Button verwendet
-    const calculateButton = document.getElementById('calculate-button');
-    if (calculateButton) {
-        calculateButton.addEventListener('click', function() {
-            const hashAlg = document.getElementById('hash-alg').value;
-            const numLinks = parseInt(document.getElementById('num_links').value);
-
-            console.log(`--- Berechnung gestartet ---`);
-            console.log(`Hash Algorithmus gewählt: ${hashAlg}`);
-            console.log(`Anzahl der Links: ${numLinks}`);
-
-            // Hier würde die eigentliche Backend-Logik stehen
-            alert(`Simulation: Berechnung für ${hashAlg} mit ${numLinks} Links gestartet. Ergebnisse im Konsolen-Log.`);
-        });
-    }
-});
-</script><script>
 'use strict';
 
 /* ============================================================

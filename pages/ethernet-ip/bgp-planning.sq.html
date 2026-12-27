@@ -1103,7 +1103,9 @@
 <h2>Mjet Projekti BGP</h2>
 <!-- Mode Toggle -->
 <div class="mode-toggle-container" style="margin-bottom: 15px; padding: 10px; background: #2d2d2d; border-radius: 6px;">
-<div style="display: flex; align-items: center; gap: 10px;"><span style="color: #9e9e9e; font-size: 12px; flex: 1;">Interfaqja:</span></div>
+<div style="display: flex; align-items: center; gap: 10px;"><span style="color: #9e9e9e; font-size: 12px; flex: 1;">Interfaqja:</span><button class="btn btn-primary" id="mode-toggle-btn" onclick="BGPApp.toggleUserMode()" style="padding: 6px 12px; font-size: 11px; margin: 0;">
+<span id="mode-toggle-text">🎓 Beginner Mode</span>
+</button></div>
 <div id="mode-description" style="font-size: 10px; color: #81c784; margin-top: 5px;">Ndërfaqe e thjeshtëzuar me opsionet thelbësore
  </div>
 </div>
@@ -1128,15 +1130,15 @@
 <!-- NEW: Policy Objects Section -->
 <div class="palette-section">
 <h3>Objekte politike
- </h3>
+ <button class="add-btn" onclick="BGPApp.showPolicyMenu()">➕</button></h3>
 <div id="policy-objects-list"></div>
 </div>
 <!-- Phase 3.5: Validation Panel -->
-<div class="palette-section"><h3>Vlefshmëria</h3><div class="validation-panel" id="validation-panel" style="display: none;"><div id="validation-results"></div></div></div>
+<div class="palette-section"><h3>Vlefshmëria</h3><button class="btn btn-primary btn-small validate-btn" onclick="BGPApp.runValidation()">🔍 Run Checks</button><div class="validation-panel" id="validation-panel" style="display: none;"><div id="validation-results"></div></div></div>
 <!-- Bulk Operations Panel -->
 <div class="palette-section advanced-only"><h3>⇩ Operacione të ashpra</h3><div id="bulk-selection-count" style="font-size: 12px; color: #4fc3f7; margin-bottom: 10px; display: none;"><strong id="selected-count">0</strong> Shokët e zgjedhur
- </div><button class="btn btn-primary btn-small" onclick="BGPApp.selectAlliBGP()" style="margin-bottom: 5px;">Zgjidh gjithçka</button><div style="border-top: 1px solid #555; margin: 10px 0; padding-top: 10px;"><button class="btn btn-success btn-small" disabled="" id="bulk-md5-btn" onclick="BGPApp.bulkApplyMD5()" style="margin-bottom: 5px;">Apliko MD5</button><button class="btn btn-success btn-small" disabled="" id="bulk-prefix-btn" onclick="BGPApp.bulkSetPrefixLimit()" style="margin-bottom: 5px;">⇩ Vër kufij prefiksi</button><button class="btn btn-danger btn-small" disabled="" id="bulk-delete-btn" onclick="BGPApp.bulkDelete()">Elemino të zgjedhurit</button></div></div>
-<div class="controls"><button class="btn btn-danger" id="delete-btn" onclick="BGPApp.deleteSelected()" style="display: none;">Elemino të zgjedhurit</button><button class="btn btn-primary" onclick="BGPApp.runSimulation()">⇩ Ekzekuto Simulimin</button><button class="btn btn-secondary" onclick="BGPApp.saveTopology()">⇩ Shpëto JSON</button><button class="btn btn-success" onclick="BGPApp.showTemplateLibrary()">⇩ Ngarko shembullin</button><button class="btn btn-danger" onclick="BGPApp.clearMap()">Harta e qartë</button></div>
+ </div><button class="btn btn-primary btn-small" onclick="BGPApp.selectAlleBGP()" style="margin-bottom: 5px;">Select All eBGP</button><button class="btn btn-primary btn-small" onclick="BGPApp.selectAlliBGP()" style="margin-bottom: 5px;">Zgjidh gjithçka</button><button class="btn btn-secondary btn-small" onclick="BGPApp.clearBulkSelection()" style="margin-bottom: 10px;">Clear Selection</button><div style="border-top: 1px solid #555; margin: 10px 0; padding-top: 10px;"><button class="btn btn-success btn-small" disabled="" id="bulk-md5-btn" onclick="BGPApp.bulkApplyMD5()" style="margin-bottom: 5px;">Apliko MD5</button><button class="btn btn-success btn-small" disabled="" id="bulk-prefix-btn" onclick="BGPApp.bulkSetPrefixLimit()" style="margin-bottom: 5px;">⇩ Vër kufij prefiksi</button><button class="btn btn-danger btn-small" disabled="" id="bulk-delete-btn" onclick="BGPApp.bulkDelete()">Elemino të zgjedhurit</button></div></div>
+<div class="controls"><button class="btn btn-danger" id="delete-btn" onclick="BGPApp.deleteSelected()" style="display: none;">Elemino të zgjedhurit</button><button class="btn btn-success" id="peer-btn" onclick="BGPApp.togglePeeringMode()">🔗 Create Peering</button><button class="btn btn-primary" onclick="BGPApp.runSimulation()">⇩ Ekzekuto Simulimin</button><button class="btn btn-secondary" onclick="BGPApp.exportConfig()">📥 Export Config</button><button class="btn btn-secondary" onclick="BGPApp.saveTopology()">⇩ Shpëto JSON</button><button class="btn btn-secondary" onclick="BGPApp.loadTopology()">📂 Load JSON</button><button class="btn btn-success" onclick="BGPApp.showTemplateLibrary()">⇩ Ngarko shembullin</button><button class="btn btn-secondary" onclick="BGPApp.exportTopologyImage()">🖼️ Export PNG</button><button class="btn btn-danger" onclick="BGPApp.clearMap()">Harta e qartë</button></div>
 <div class="edge-legend">
 <h5>Lloji i lidhjes</h5>
 <div class="legend-item"><div class="legend-line configured"></div></div>
@@ -1153,7 +1155,7 @@
 <div id="cy"></div>
 </div>
 <div id="looking-glass">
-<div class="tabs"><button class="tab active" onclick="BGPApp.switchTab('summary')">Përmbledhja</button><button class="tab" onclick="BGPApp.switchTab('config')">Shikoje</button></div>
+<div class="tabs"><button class="tab active" onclick="BGPApp.switchTab('summary')">Përmbledhja</button><button class="tab" onclick="BGPApp.switchTab('rib')">RIB (Routing Table)</button><button class="tab" onclick="BGPApp.switchTab('config')">Shikoje</button></div>
 <div class="tab-content active" id="summary-tab">
 <div class="info-box"><strong>Fillimi i shpejtë:</strong>• Dragë shoferë/karrierë në telë• Kliko "Galo j• Kliko "Objektet e Politikës ⇩" për të krijuar parafiks-lista dhe udhëzuese• Dopjo-klik sy për të aplikuar planet• Kliko për të parë rezultatet
  </div>
@@ -1171,7 +1173,7 @@
 <div class="modal" id="policy-menu-modal">
 <div class="modal-content" style="max-width: 400px;">
 <h3>⇩ Krijo një objekt politikash</h3>
-<div class="modal-section"><button class="btn btn-primary" onclick="BGPApp.openPrefixListModal()">Lista e prefiksave ⇩</button><button class="btn btn-primary" onclick="BGPApp.openCommunityListModal()">Lista e komunitetit</button></div>
+<div class="modal-section"><button class="btn btn-primary" onclick="BGPApp.openPrefixListModal()">Lista e prefiksave ⇩</button><button class="btn btn-primary" onclick="BGPApp.openAsPathListModal()">🛣️ AS-Path List</button><button class="btn btn-primary" onclick="BGPApp.openCommunityListModal()">Lista e komunitetit</button><button class="btn btn-success" onclick="BGPApp.openRouteMapModal()">🗺️ Route-Map</button></div>
 <div class="modal-actions"><button class="btn btn-danger" onclick="BGPApp.closePolicyMenu()">Mbyll</button></div>
 </div>
 </div>
@@ -1183,12 +1185,15 @@
 <div class="modal-section">
 <h4>Informacione bazë</h4>
 <div class="form-row">
-<div class="form-group"><label>Emri <span class="required">*</span></label></div>
-<div class="form-group"><label>Lloji</label></div>
+<div class="form-group"><label>Emri <span class="required">*</span></label><input id="pl-name" placeholder="CUSTOMER-PREFIXES" required="" type="text"/></div>
+<div class="form-group"><label>Lloji</label><select id="pl-type">
+<option value="ipv4">IPv4</option>
+<option value="ipv6">IPv6</option>
+</select></div>
 </div>
 </div>
-<div class="modal-section"><h4>Prefiksi</h4><button class="btn btn-success btn-small" onclick="BGPApp.addPrefixListEntry()" type="button">Shto</button></div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit">Lista e prefiksave të ruajtura</button></div>
+<div class="modal-section"><h4>Prefiksi</h4><div id="pl-entries-container"></div><button class="btn btn-success btn-small" onclick="BGPApp.addPrefixListEntry()" type="button">Shto</button></div>
+<div class="modal-actions"><button class="btn btn-primary" type="submit">Lista e prefiksave të ruajtura</button><button class="btn btn-danger" onclick="BGPApp.closePrefixListModal()" type="button">Cancel</button></div>
 </form>
 </div>
 </div>
@@ -1199,10 +1204,10 @@
 <form id="aspath-list-form">
 <div class="modal-section">
 <h4>Basic Information</h4>
-<div class="form-group"><label>Emri <span class="required">*</span></label><div class="help-text">Përdorur për të krahasuar pozicionet AS duke përdorur shprehje të rregullta</div></div>
+<div class="form-group"><label>Emri <span class="required">*</span></label><input id="aspath-name" placeholder="ALLOW-UPSTREAM" required="" type="text"/><div class="help-text">Përdorur për të krahasuar pozicionet AS duke përdorur shprehje të rregullta</div></div>
 </div>
-<div class="modal-section"><h4>Entitetet AS-Path</h4><div id="aspath-entries-container"></div></div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit">Ruaj</button></div>
+<div class="modal-section"><h4>Entitetet AS-Path</h4><div id="aspath-entries-container"></div><button class="btn btn-success btn-small" onclick="BGPApp.addAsPathEntry()" type="button">+ Add Entry</button></div>
+<div class="modal-actions"><button class="btn btn-primary" type="submit">Ruaj</button><button class="btn btn-danger" onclick="BGPApp.closeAsPathListModal()" type="button">Cancel</button></div>
 </form>
 </div>
 </div>
@@ -1214,12 +1219,15 @@
 <div class="modal-section">
 <h4>Basic Information</h4>
 <div class="form-row">
-<div class="form-group"><label>Emri <span class="required">*</span></label></div>
-<div class="form-group"><label>Lloji</label></div>
+<div class="form-group"><label>Emri <span class="required">*</span></label><input id="comm-name" placeholder="TRANSIT-COMMUNITIES" required="" type="text"/></div>
+<div class="form-group"><label>Lloji</label><select id="comm-type">
+<option value="standard">Standard</option>
+<option value="extended">Extended</option>
+</select></div>
 </div>
-<div class="form-group"><label>Komunite <span class="optional">(comma-ndarje)</span></label><div class="help-text">Formati</div></div>
+<div class="form-group"><label>Komunite <span class="optional">(comma-ndarje)</span></label><input id="comm-values" placeholder="3356:70,6461:80,no-export" type="text"/><div class="help-text">Formati</div></div>
 </div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit">hynë në listën e komunitetit</button></div>
+<div class="modal-actions"><button class="btn btn-primary" type="submit">hynë në listën e komunitetit</button><button class="btn btn-danger" onclick="BGPApp.closeCommunityListModal()" type="button">Cancel</button></div>
 </form>
 </div>
 </div>
@@ -1230,19 +1238,19 @@
 <form id="routemap-form">
 <div class="modal-section">
 <h4>Basic Information</h4>
-<div class="form-group"><label>Emri <span class="required">*</span></label><div class="help-text">E përdorur për të aplikuar politikën për fqinjët BGP</div></div>
+<div class="form-group"><label>Emri <span class="required">*</span></label><input id="rm-name" placeholder="RM-CUSTOMER-IN" required="" type="text"/><div class="help-text">E përdorur për të aplikuar politikën për fqinjët BGP</div></div>
 </div>
-<div class="modal-section"><h4>Lista</h4><button class="btn btn-success btn-small" onclick="BGPApp.addRouteMapStatement()" type="button">Shto</button></div>
+<div class="modal-section"><h4>Lista</h4><div id="rm-statements-container"></div><button class="btn btn-success btn-small" onclick="BGPApp.addRouteMapStatement()" type="button">Shto</button></div>
 <!-- Test Policy Section -->
 <div class="modal-section" style="background: #1a1a1a; padding: 15px; border-radius: 6px; border: 2px solid #4fc3f7;">
 <h4>▪ Politika e testimit</h4>
 <div class="form-row">
-<div class="form-group" style="flex: 2;"><label>Prefiksi i kontrollit</label><div class="help-text">Shto a nga</div></div>
+<div class="form-group" style="flex: 2;"><label>Prefiksi i kontrollit</label><input id="rm-test-prefix" placeholder="192.168.1.0/24 or 10.0.0.0/8" type="text"/><div class="help-text">Shto a nga</div></div>
 <div class="form-group" style="align-self: flex-end;"><button class="btn btn-success" onclick="BGPApp.testRouteMap()" type="button">hynë në provë</button></div>
 </div>
 <div id="rm-test-results" style="margin-top: 15px;"></div>
 </div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit">Ruaj</button></div>
+<div class="modal-actions"><button class="btn btn-primary" type="submit">Ruaj</button><button class="btn btn-danger" onclick="BGPApp.closeRouteMapModal()" type="button">Cancel</button></div>
 </form>
 </div>
 </div>
@@ -1254,22 +1262,28 @@
 <div class="modal-section">
 <h4>Basic Information</h4>
 <div class="form-row">
-<div class="form-group"><label>ASN <span class="required">*</span></label></div>
-<div class="form-group"><label>ID e file <span class="required">*</span></label></div>
+<div class="form-group"><label>ASN <span class="required">*</span></label><input id="node-asn" max="4294967295" min="1" required="" type="number"/></div>
+<div class="form-group"><label>ID e file <span class="required">*</span></label><input id="node-router-id" placeholder="1.1.1.1" required="" type="text"/></div>
 </div>
-<div class="form-group"><label>Shitësi</label></div>
+<div class="form-group"><label>Shitësi</label><select id="node-vendor">
+<option value="Cisco">Cisco IOS/IOS-XE</option>
+<option value="Cisco-NXOS">Cisco NX-OS</option>
+<option value="Juniper">Juniper JunOS</option>
+<option value="VyOS">VyOS</option>
+<option value="Aruba">Aruba AOS-CX</option>
+</select></div>
 </div>
 <!-- Phase 3.1: Network Advertisements Section -->
 <div class="modal-section">
 <h4>Reklamimet në rrjet</h4>
 <div class="networks-list" id="node-networks-list"></div>
 <div class="form-row">
-<div class="form-group"><label>Shto prefiks</label></div>
+<div class="form-group"><label>Shto prefiks</label><input id="node-network-prefix" placeholder="192.0.2.0/24 or 2001:db8::/32" type="text"/></div>
 <div class="form-group" style="align-self: flex-end;"><button class="btn btn-secondary" onclick="BGPApp.addNetwork()" type="button">⇩ Shto</button></div>
 </div>
 <div class="help-text">Rrjeti do të niset nga fqinjët BGP</div>
 </div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit">⇩ Ruaj</button></div>
+<div class="modal-actions"><button class="btn btn-primary" type="submit">⇩ Ruaj</button><button class="btn btn-danger" onclick="BGPApp.closeModal()" type="button">Cancel</button></div>
 </form>
 </div>
 </div>
@@ -1280,21 +1294,21 @@
 <form id="edge-form">
 <div class="modal-section">
 <h4>Konfigurimi</h4>
-<div class="form-group"><label>Përshkrimi</label></div>
+<div class="form-group"><label>Përshkrimi</label><input id="edge-description" placeholder="Connection to ISP" type="text"/></div>
 <div class="form-row">
-<div class="form-group"><label>ASN lokal</label></div>
-<div class="form-group"><label>Në distancë</label></div>
+<div class="form-group"><label>ASN lokal</label><input disabled="" id="edge-local-asn" type="text"/></div>
+<div class="form-group"><label>Në distancë</label><input disabled="" id="edge-remote-asn" type="text"/></div>
 </div>
 <div class="form-group advanced-only"><label>Mbishkruaj
- <span class="help-icon" data-tooltip="What: Advertise a different AS number to this specific peer instead of the router's global AS. | When: Use during ISP migrations, multi-homing scenarios, or PE-CE deployments. | Example: Migrating from AS 65000 to AS 65001, advertise old AS to legacy peers.">?</span></label></div>
+ <span class="help-icon" data-tooltip="What: Advertise a different AS number to this specific peer instead of the router's global AS. | When: Use during ISP migrations, multi-homing scenarios, or PE-CE deployments. | Example: Migrating from AS 65000 to AS 65001, advertise old AS to legacy peers.">?</span></label><input id="edge-localas-override" max="4294967295" min="1" placeholder="Leave empty to use router's global AS" type="number"/></div>
 </div>
 <div class="modal-section">
 <h4>Konfigurimi i IPv4</h4>
 <div class="checkbox-group"><input checked="" id="edge-ipv4-enabled" type="checkbox"/></div>
 <div id="ipv4-config">
 <div class="form-row">
-<div class="form-group"><label>Lokale IPv4</label></div>
-<div class="form-group"><label>Në distancë IPv4</label></div>
+<div class="form-group"><label>Lokale IPv4</label><input id="edge-ipv4-local" placeholder="10.0.0.1" type="text"/></div>
+<div class="form-group"><label>Në distancë IPv4</label><input id="edge-ipv4-remote" placeholder="10.0.0.2" type="text"/></div>
 </div>
 </div>
 </div>
@@ -1302,20 +1316,24 @@
 <div class="modal-section">
 <h4>Politika</h4>
 <div class="form-row">
-<div class="form-group"><label>Zmadho</label><div class="help-text">Në dispozicion të rrugëve të marra</div></div>
-<div class="form-group"><label>Zvogëlo</label><div class="help-text">Aplikuar me rrugët e njoftuara</div></div>
+<div class="form-group"><label>Zmadho</label><select id="edge-routemap-in">
+<option value="">-- None --</option>
+</select><div class="help-text">Në dispozicion të rrugëve të marra</div></div>
+<div class="form-group"><label>Zvogëlo</label><select id="edge-routemap-out">
+<option value="">-- None --</option>
+</select><div class="help-text">Aplikuar me rrugët e njoftuara</div></div>
 </div>
 </div>
 <div class="collapsible-section advanced-only">
-<div class="collapsible-header" onclick="BGPApp.toggleCollapsible(this)"><span>⇩ Siguria & Timers</span></div>
+<div class="collapsible-header" onclick="BGPApp.toggleCollapsible(this)"><span>⇩ Siguria &amp; Timers</span></div>
 <div class="collapsible-content">
 <div class="form-group"><label>Fjalëkalimi MD5
- <span class="help-icon" data-tooltip="What: Shared secret password for BGP session authentication (RFC 2385). | When: Always use on eBGP sessions for security. Required by many ISPs. | Example: Generate random 16+ character password. Both peers must configure identical password.">?</span></label></div>
+ <span class="help-icon" data-tooltip="What: Shared secret password for BGP session authentication (RFC 2385). | When: Always use on eBGP sessions for security. Required by many ISPs. | Example: Generate random 16+ character password. Both peers must configure identical password.">?</span></label><input id="edge-md5-password" type="password"/></div>
 <div class="form-row">
 <div class="form-group"><label>Ruaj
- <span class="help-icon" data-tooltip="What: Frequency (in seconds) that BGP keepalive messages are sent. | When: Default is 60s. Reduce for faster failure detection. | Example: For critical links use 10s keepalive with 30s holdtime.">?</span></label></div>
+ <span class="help-icon" data-tooltip="What: Frequency (in seconds) that BGP keepalive messages are sent. | When: Default is 60s. Reduce for faster failure detection. | Example: For critical links use 10s keepalive with 30s holdtime.">?</span></label><input id="edge-keepalive" type="number" value="60"/></div>
 <div class="form-group"><label>Ora e pritjes
- <span class="help-icon" data-tooltip="What: Time (in seconds) to wait before declaring peer dead if no messages received. Must be 3x keepalive or higher. | When: Default is 180s. Reduce for faster convergence. | Example: 30s holdtime with 10s keepalive.">?</span></label></div>
+ <span class="help-icon" data-tooltip="What: Time (in seconds) to wait before declaring peer dead if no messages received. Must be 3x keepalive or higher. | When: Default is 180s. Reduce for faster convergence. | Example: 30s holdtime with 10s keepalive.">?</span></label><input id="edge-holdtime" type="number" value="180"/></div>
 </div>
 </div>
 </div>
@@ -1324,10 +1342,10 @@
 <div class="collapsible-content">
 <div class="checkbox-group"><input id="edge-next-hop-self" type="checkbox"/></div>
 <div class="form-group"><label>X
- <span class="help-icon" data-tooltip="What: Maximum number of prefixes to accept from this peer before tearing down session. | When: Always set on eBGP sessions for protection against route leaks/attacks. | Example: Customers: 10-100, Peers: 50-200, Transit: 500-1000. Set 0 for iBGP.">?</span></label></div>
+ <span class="help-icon" data-tooltip="What: Maximum number of prefixes to accept from this peer before tearing down session. | When: Always set on eBGP sessions for protection against route leaks/attacks. | Example: Customers: 10-100, Peers: 50-200, Transit: 500-1000. Set 0 for iBGP.">?</span></label><input id="edge-max-prefix" type="number" value="0"/></div>
 </div>
 </div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit">▪ Shpëtoni moshatarët</button></div>
+<div class="modal-actions"><button class="btn btn-primary" type="submit">▪ Shpëtoni moshatarët</button><button class="btn btn-danger" onclick="BGPApp.closeEdgeModal()" type="button">Cancel</button></div>
 </form>
 </div>
 </div>
