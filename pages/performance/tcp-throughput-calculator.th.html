@@ -247,9 +247,6 @@
 <input id="latency" placeholder="0.01" type="text" value="0.01"/>
 </div>
 </div>
-<div class="button-container">
-<button class="calc-button" onclick="throughputFunction()" type="button">คำนวณปริมาณงาน</button>
-</div>
 <div class="help-text">
 <strong>ค่าตัวอย่าง:</strong>ขนาดหน้าต่างเริ่มต้นคือ 65,536 ไบต์ (64 KB) เวลาแฝง 0.01 วินาที = เวลาไปกลับ 10ms</div>
 </div>
@@ -281,58 +278,5 @@
 <p><strong>บันทึก:</strong>การคำนวณนี้แสดงถึงค่าสูงสุดทางทฤษฎี ปริมาณงานจริงอาจลดลงเนื่องจากแพ็กเก็ตสูญหาย ความแออัด การประมวลผลล่าช้า และโอเวอร์เฮดของโปรโตคอล</p>
 </div>
 </div>
-<script>
-function throughputFunction() {
-    // Set variables from input
-    var tcpwindow = parseFloat(document.getElementById("tcpwindow").value);
-    var latency = parseFloat(document.getElementById("latency").value);
-
-    // Validate inputs
-    if (isNaN(tcpwindow) || tcpwindow <= 0) {
-        alert("Please enter a valid TCP Window Size (positive number)");
-        return;
-    }
-
-    if (isNaN(latency) || latency <= 0) {
-        alert("Please enter a valid Latency (positive number)");
-        return;
-    }
-
-    // Calculate throughput
-    var tcpwindowbits = tcpwindow * 8;
-    var throughput = tcpwindowbits / latency;
-    var mbpsthroughput = throughput / 1000000;
-    var gbpsthroughput = throughput / 1000000000;
-
-    // Format numbers with commas for readability
-    function formatNumber(num) {
-        return num.toLocaleString('en-US', { maximumFractionDigits: 2 });
-    }
-
-    // Update results
-    document.getElementById("maximumthroughput").textContent = formatNumber(throughput) + " bps";
-    document.getElementById("mbpsthroughput").textContent = formatNumber(mbpsthroughput) + " Mbps";
-    document.getElementById("gbpsthroughput").textContent = formatNumber(gbpsthroughput) + " Gbps";
-
-    // Show results section
-    document.getElementById("resultsSection").classList.add("show");
-
-    // Scroll to results
-    document.getElementById("resultsSection").scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-// Add enter key support
-document.addEventListener('DOMContentLoaded', function() {
-    document.getElementById('tcpwindow').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            throughputFunction();
-        }
-    });
-
-    document.getElementById('latency').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            throughputFunction();
-        }
-    });
-});
-</script>
+<script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/tcp-throughput.js"></script>

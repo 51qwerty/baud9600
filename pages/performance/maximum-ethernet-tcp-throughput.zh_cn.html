@@ -237,7 +237,6 @@
 <input id="frame" placeholder="e.g., 1500" type="text" value="1500"/>
 </div>
 </div>
-<button class="calculate-btn" onclick="maxEthernetTCPThroughput()">计算吞吐量</button>
 </div>
 <div class="info-box">
 <strong>关于此计算器：</strong>
@@ -245,7 +244,7 @@
 <li><strong>TCP 窗口大小：</strong>接收窗口大小（以字节为单位）（典型：64KB-16MB）</li>
 <li><strong>延迟：</strong>往返时间 (RTT)（以毫秒为单位）</li>
 <li><strong>框架尺寸：</strong>最大传输单元 (MTU)，通常为 1500 字节</li>
-<li><strong>开销：</strong>包括以太网前导码 (8B)、帧间间隙 (12B)、标头 (38B)、IP (40B) 和 TCP (24B)</li>
+<li><strong>开销：</strong>包括以太网前导码 (8B)、帧间间隙 (12B)、标头 (18B)、IP (20B) 和 TCP (32B)</li>
 </ul>
 </div>
 </div>
@@ -294,66 +293,5 @@
 </div>
 </div>
 </div>
-<script>
-function maxEthernetTCPThroughput() {
-    // Set variables from input
-    var linkSpeed = Number(document.getElementById("linkspeed").value);
-    var tcpwindow = document.getElementById("tcpwindow").value;
-    var latency = document.getElementById("latency").value;
-    var dataFramesize = Number(document.getElementById("frame").value);
-
-    // Convert Link Speed from Mbps to Bps
-    var linkSpeedBps = linkSpeed * 1000000;
-
-    // Convert TCP Window from Bytes to Bits
-    var tcpwindowbits = tcpwindow*8;
-
-    // Calculate Usable Frame Space
-    var framePreamble = 8;
-    var frameGap = 12;
-    var totalFrame = dataFramesize + framePreamble + frameGap;
-    var ethernetOverhead = 38;
-    var ethernetData = totalFrame - ethernetOverhead;
-    var ipOverhead = 40;
-    var tcpOverhead = 24;
-    var maxData = ethernetData - ipOverhead - tcpOverhead;
-
-    // Calculate Transfer Speed
-    var transferSpeed = tcpwindowbits / ((tcpwindowbits / linkSpeedBps)*(totalFrame/maxData)+latency/1000)/1000;
-
-    // Calculate efficiency
-    var efficiency = ((maxData / totalFrame) * 100).toFixed(2);
-
-    // Display results
-    document.getElementById("throughputKbps").innerHTML = transferSpeed.toFixed(2) + " Kbps";
-    document.getElementById("throughputMbps").innerHTML = (transferSpeed / 1000).toFixed(2) + " Mbps";
-    document.getElementById("throughputGbps").innerHTML = (transferSpeed / 1000000).toFixed(4) + " Gbps";
-
-    // Display input parameters
-    var linkSpeedName = document.getElementById("linkspeed").options[document.getElementById("linkspeed").selectedIndex].text;
-    document.getElementById("linkSpeedDisplay").innerHTML = linkSpeedName;
-    document.getElementById("tcpWindowDisplay").innerHTML = Number(tcpwindow).toLocaleString() + " bytes (" + (tcpwindow/1024).toFixed(2) + " KB)";
-    document.getElementById("latencyDisplay").innerHTML = latency + " ms";
-    document.getElementById("frameDisplay").innerHTML = dataFramesize + " bytes (MTU)";
-    document.getElementById("usableDataDisplay").innerHTML = maxData + " bytes per frame (" + totalFrame + " bytes total)";
-    document.getElementById("efficiencyDisplay").innerHTML = efficiency + "% (" + maxData + "/" + totalFrame + " bytes)";
-
-    // Show results section
-    document.getElementById("resultSection").classList.add("show");
-
-    // Scroll to results
-    document.getElementById("resultSection").scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-// Add enter key support for inputs
-document.addEventListener('DOMContentLoaded', function() {
-    var inputs = ['tcpwindow', 'latency', 'frame'];
-    inputs.forEach(function(id) {
-        document.getElementById(id).addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                maxEthernetTCPThroughput();
-            }
-        });
-    });
-});
-</script>
+<script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/max-ethernet-throughput.js"></script>

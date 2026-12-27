@@ -214,7 +214,7 @@
     }
 </style>
 <div class="calc-container">
-<div class="calc-header"><h2>Calculatrice de vitesse de transfert de fichiers</h2><div class="form-grid"><div class="form-group"><label for="fs">Taille du fichier & #160;:</label><input id="fs" type="text" value="100"/></div><div class="form-group"><label for="size">Unité de taille:</label><select id="size"><option value="b">Aubergine</option><option value="kb">Kilooctet (KO)</option><option selected="" value="mb">Megaoctet (MB)</option><option value="gb">Gigaoctet (GB)</option><option value="tb">Téraoctet (TB)</option><option value="pb">Pétaoctet (PB)</option></select></div><div class="form-group"><label for="linkspeed">Vitesse du lien & #160;:</label><input id="linkspeed" type="text" value="1"/></div><div class="form-group"><label for="link">Unité de vitesse:</label><select id="link"><option selected="" value="gbps">Gigabits par seconde (Gbps)</option><option value="mbps">Megabits par seconde (Mbps)</option><option value="kbps">Kilobits par seconde (Kbps)</option><option value="bps">Bits par seconde (bps)</option></select></div></div><div class="help-text"><strong>Remarque:</strong> Cette calculatrice utilise des unités décimales (1 KB = 1000 octets). Les temps de transfert réels peuvent varier en raison des frais généraux du protocole, de la congestion du réseau et d'autres facteurs.
+<div class="calc-header"><h2>Calculatrice de vitesse de transfert de fichiers</h2><div class="form-grid"><div class="form-group"><label for="fs">Taille du fichier &amp; #160;:</label><input id="fs" type="text" value="100"/></div><div class="form-group"><label for="size">Unité de taille:</label><select id="size"><option value="b">Aubergine</option><option value="kb">Kilooctet (KO)</option><option selected="" value="mb">Megaoctet (MB)</option><option value="gb">Gigaoctet (GB)</option><option value="tb">Téraoctet (TB)</option><option value="pb">Pétaoctet (PB)</option></select></div><div class="form-group"><label for="linkspeed">Vitesse du lien &amp; #160;:</label><input id="linkspeed" type="text" value="1"/></div><div class="form-group"><label for="link">Unité de vitesse:</label><select id="link"><option selected="" value="gbps">Gigabits par seconde (Gbps)</option><option value="mbps">Megabits par seconde (Mbps)</option><option value="kbps">Kilobits par seconde (Kbps)</option><option value="bps">Bits par seconde (bps)</option></select></div></div><div class="help-text"><strong>Remarque:</strong> Cette calculatrice utilise des unités décimales (1 KB = 1000 octets). Les temps de transfert réels peuvent varier en raison des frais généraux du protocole, de la congestion du réseau et d'autres facteurs.
  </div></div>
 <div class="result-section" id="resultSection">
 <div class="section-header">
@@ -236,79 +236,6 @@
 </div>
 </div>
 </div>
-<script>
-function fileTransfer() {
-    // Set variables from input
-    var linkspeed = Number(document.getElementById("linkspeed").value);
-    var link = document.getElementById("link").value;
+<script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/file-transfer.js"></script>
 
-    var fs = Number(document.getElementById("fs").value);
-    var size = document.getElementById("size").value;
-
-    // Uses Kilo = 1000
-    // Should add ability for Kilo to be 1024
-    // Convert file to bits
-    var bits = "";
-    switch (size) {
-        case 'b':
-            bits = fs*8;
-            break;
-        case 'kb':
-            bits = fs*8000;
-            break;
-        case 'mb':
-            bits = fs*8000000;
-            break;
-        case 'gb':
-            bits = fs*8000000000;
-            break;
-        case 'tb':
-            bits = fs*8000000000000;
-            break;
-        case 'pb':
-            bits = fs*8000000000000000;
-            break;
-        default : bits = "Invalid";
-    }
-    // Convert Link speed to Bps
-    var bps = "";
-    switch (link) {
-        case 'bps':
-            bps = linkspeed;
-            break;
-        case 'kbps':
-            bps = linkspeed*1000;
-            break;
-        case 'mbps':
-            bps = linkspeed*1000000;
-            break;
-        case 'gbps':
-            bps = linkspeed*1000000000;
-            break;
-        default : bps = "Invalid";
-    }
-
-    // Calculate Transfer time
-    var time = bits/bps;
-
-    //Convert time to HH:MM:SS
-    var hours = Math.floor(time /3600);
-    var minutes = Math.floor((time - (hours * 3600)) / 60);
-    var seconds = time - (hours * 3600) - (minutes * 60);
-    if (hours   < 10) {hours   = "0"+hours;}
-    if (minutes < 10) {minutes = "0"+minutes;}
-    if (seconds < 10) {seconds = "0"+seconds;}
-    var formatTime = hours+':'+minutes+':'+seconds;
-
-    // Display results
-    document.getElementById("transferTime").innerHTML = formatTime;
-    document.getElementById("fileSizeBits").innerHTML = bits.toLocaleString() + " bits";
-    document.getElementById("linkSpeedBps").innerHTML = bps.toLocaleString() + " bps";
-
-    // Show result section
-    document.getElementById("resultSection").classList.add("show");
-
-    // Scroll to results
-    document.getElementById("resultSection").scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-</script>

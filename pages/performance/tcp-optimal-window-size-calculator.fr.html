@@ -289,17 +289,16 @@
 <h2>Calculatrice de la taille optimale de la fenêtre TCP</h2>
 <p>Calculez la taille optimale de la fenêtre TCP nécessaire pour maximiser le débit en fonction de votre vitesse de liaison et de la latence réseau.</p>
 <div class="input-grid">
-<div class="input-group"><label for="linkspeed">Vitesse de liaison (Gbps):</label></div>
-<div class="input-group"><label for="rtt">Temps de tour (deuxièmes):</label></div>
+<div class="input-group"><label for="linkspeed">Vitesse de liaison (Gbps):</label><input id="linkspeed" placeholder="e.g., 1 or 10" type="text" value="1"/></div>
+<div class="input-group"><label for="rtt">Temps de tour (deuxièmes):</label><input id="rtt" placeholder="e.g., 0.01" type="text" value=".01"/></div>
 </div>
-<div class="button-group"><button class="calc-button" onclick="tcpwindowFunction()">Calculer</button></div>
 <div class="help-text"><strong>Conseil :</strong></div>
 </div>
 <div class="result-section" id="resultsSection">
-<div class="section-header" onclick="toggleSection('results')"><h3><span class="icon">(en milliers de dollars)</span> Résultats du calcul</h3></div>
+<div class="section-header" onclick="toggleSection('results')"><h3><span class="icon">(en milliers de dollars)</span> Résultats du calcul</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="resultsContent">
 <div class="data-row">
-<div class="data-label">Taille de la fenêtre TCP & #160;:</div>
+<div class="data-label">Taille de la fenêtre TCP &amp; #160;:</div>
 <div class="data-value highlight" id="tcpwindowBytes">- Oui.</div>
 </div>
 <div class="data-row">
@@ -368,61 +367,5 @@
 </div>
 </div>
 </div>
-<script>
-function tcpwindowFunction() {
-    // Set variables from input
-    var linkspeed = document.getElementById("linkspeed").value;
-    var rtt = document.getElementById("rtt").value;
-
-    // Convert Gbps to bps
-    var bps = linkspeed * 1000000000;
-
-    var tcpwindow = bps * rtt;
-    var tcpwindowBytes = tcpwindow / 8;
-    var tcpwindowKBytes = tcpwindow / 8;
-
-    // Format numbers with commas for readability
-    var tcpwindowBytesResult = tcpwindowBytes.toLocaleString() + " Bytes";
-    var tcpwindowKBytesResult = (tcpwindowBytes/1024).toLocaleString(undefined, {maximumFractionDigits: 2}) + " Kilobytes";
-
-    document.getElementById("tcpwindowBytes").innerHTML = tcpwindowBytesResult;
-    document.getElementById("tcpwindowKBytes").innerHTML = tcpwindowKBytesResult;
-
-    // Show results section
-    document.getElementById("resultsSection").classList.add("show");
-
-    // Scroll to results
-    document.getElementById("resultsSection").scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function toggleSection(sectionId) {
-    const content = document.getElementById(sectionId + 'Content');
-    const header = content.previousElementSibling;
-
-    if (content.classList.contains('collapsed')) {
-        content.classList.remove('collapsed');
-        header.classList.remove('collapsed');
-    } else {
-        content.classList.add('collapsed');
-        header.classList.add('collapsed');
-    }
-}
-
-// Add enter key support
-document.addEventListener('DOMContentLoaded', function() {
-    document.getElementById('linkspeed').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            tcpwindowFunction();
-        }
-    });
-
-    document.getElementById('rtt').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            tcpwindowFunction();
-        }
-    });
-
-    // Auto-focus first input field
-    document.getElementById('linkspeed').focus();
-});
-</script>
+<script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/tcp-window-size.js"></script>
