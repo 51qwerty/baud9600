@@ -61,7 +61,7 @@ code { background: #f0f0f0; padding: 2px 5px; border-radius: 3px; font-family: '
         <p>Interactive <code style="color:rgba(255,255,255,0.9)">net.ipv4.tcp_*</code> la <code style="color:rgba(255,255,255,0.9)">net.core.*</code> parameter guide for iş yükü ön ayarları, toplu aktarım, gecikmeye duyarlı RPC, yüksek bağlantı web sunucusu ve uzun-geniş-boru WAN.</p>
         <div class="input-grid">
             <div class="input-group">
-                <label>Ara / Filtrele</label>
+                <label for="searchInput">Ara / Filtrele</label>
                 <input type="text" id="searchInput" placeholder="Parametre ara..." oninput="filterParams(this.value)">
             </div>
             <div class="input-group">
@@ -277,6 +277,12 @@ function getVal(p) {
     return currentPreset === 'default' ? p.default : (p.presets[currentPreset] || p.default);
 }
 
+// Values with spaces need quotes, or the shell splits them
+function sysctlCommand(p) {
+    const val = getVal(p);
+    return `sysctl -w ${p.name}=${/\s/.test(val) ? `"${val}"` : val}`;
+}
+
 function renderParams() {
     const list = document.getElementById('paramList');
     const filtered = PARAMS.filter(p => {
@@ -293,7 +299,7 @@ function renderParams() {
 
     list.innerHTML = filtered.map((p, idx) => {
         const val = getVal(p);
-        const cmd = `sysctl -w ${p.name}=${val}`;
+        const cmd = sysctlCommand(p);
         const tags = p.tags.map(t => `<span class="param-tag">${t}</span>`).join('');
         const changed = currentPreset !== 'default' && val !== p.default;
         return `<div class="param-card">
@@ -308,7 +314,7 @@ function renderParams() {
                     <span><strong>Range:</strong> ${p.range}</span>
                 </div>
                 <div style="margin-top:8px">${tags}</div>
-                <div class="copy-block">${cmd} <button class="copy-btn" onclick="copyCmd('${cmd}')">Copy</button></div>
+                <div class="copy-block">${cmd} <button class="copy-btn" onclick="copyCmd('${cmd.replace(/"/g, '&quot;')}')">Copy</button></div>
             </div>
         </div>`;
     }).join('');
@@ -326,9 +332,13 @@ function copyAll() {
         if (!searchQuery) return true;
         return p.name.toLowerCase().includes(searchQuery) || p.desc.toLowerCase().includes(searchQuery) || p.tags.some(t => t.includes(searchQuery));
     });
-    const cmds = filtered.map(p => `sysctl -w ${p.name}=${getVal(p)}`).join('\n');
+    const cmds = filtered.map(sysctlCommand).join('\n');
     copyCmd(cmds);
-    alert(`Copied ${filtered.length} sysctl commands to clipboard.`);
+    const btn = document.querySelector('.copy-all-btn');
+    if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+    btn.textContent = `Copied ${filtered.length} commands`;
+    clearTimeout(btn.resetTimer);
+    btn.resetTimer = setTimeout(() => { btn.textContent = btn.dataset.label; }, 1500);
 }
 
 function toggleCard(event) {

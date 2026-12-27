@@ -6,7 +6,8 @@
  *   AutoCalc.error(message, fieldId) for bad input: the message shows beside the
  *   field and the last good result stays on screen, dimmed.
  * AutoCalc.onPaste(selector, run)   Runs `run` right after text is pasted.
- * AutoCalc.notice(message)          Inline replacement for alert().
+ * AutoCalc.notice(message, after)   Inline replacement for alert(), shown after
+ *                                   element `after` or beside the text box.
  */
 (function (root) {
 'use strict';
@@ -35,6 +36,17 @@ function int(id, min, max, name) {
     const n = Number(raw);
     if (raw === '' || !Number.isInteger(n) || n < min || n > max) {
         throw error(name + ' must be a whole number from ' + min + ' to ' + max + '.', id);
+    }
+    return n;
+}
+
+/** Read a number from a field: at least `min` (or above it, if `above`) and at most `max`. */
+function num(id, name, min, max, above) {
+    const raw = document.getElementById(id).value.trim();
+    const n = Number(raw);
+    if (raw === '' || !Number.isFinite(n) || n < min || (above && n === min) || n > max) {
+        throw error(name + ' must be a number ' + (above ? 'greater than ' : 'from ') + min +
+                    (max === Infinity ? '' : (above ? ', up to ' : ' to ') + max.toLocaleString('en-US')) + '.', id);
     }
     return n;
 }
@@ -177,12 +189,23 @@ function bind(options) {
 let lastTextarea = null;
 let noticeBox = null;
 
+let clearsNotices = false;
+
 function clearNotice() { if (noticeBox) { noticeBox.remove(); noticeBox = null; } }
 
-function notice(message) {
+/** A message about old input should not outlive the next action. */
+function clearNoticesOnAction() {
+    if (clearsNotices) return;
+    clearsNotices = true;
+    document.addEventListener('input', clearNotice, true);
+    document.addEventListener('click', clearNotice, true);
+}
+
+function notice(message, after) {
     addStyles();
     clearNotice();
-    const target = lastTextarea && lastTextarea.isConnected ? lastTextarea : document.querySelector('main textarea, textarea');
+    clearNoticesOnAction();
+    const target = after || (lastTextarea && lastTextarea.isConnected ? lastTextarea : document.querySelector('main textarea, textarea'));
     noticeBox = errorBox(message);
     noticeBox.style.whiteSpace = 'pre-line';
     if (target) target.insertAdjacentElement('afterend', noticeBox);
@@ -195,11 +218,9 @@ function onPaste(selector, run) {
         lastTextarea = el;
         setTimeout(function () { if (el.value.trim()) run(); }, 0); // after the text lands
     });
-    // A message about old input should not outlive the next action.
-    document.addEventListener('input', clearNotice, true);
-    document.addEventListener('click', clearNotice, true);
+    clearNoticesOnAction();
 }
 
-root.AutoCalc = { bind: bind, error: error, int: int, parseIPv4: parseIPv4, onPaste: onPaste, notice: notice };
+root.AutoCalc = { bind: bind, error: error, int: int, num: num, copyText: copyText, parseIPv4: parseIPv4, onPaste: onPaste, notice: notice };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.AutoCalc;
 })(typeof window !== 'undefined' ? window : globalThis);

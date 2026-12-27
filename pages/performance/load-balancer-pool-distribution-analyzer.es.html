@@ -628,8 +628,58 @@
 <div class="calc-header">
 <h2>Analizador de distribución de piscina balanceador</h2>
 <p>Simula cómo diferentes algoritmos de equilibrio de carga distribuyen tráfico a través de miembros de la piscina. Modelo de escenarios de falla y comparación de eficiencia de redistribución.</p>
-<div class="header-controls"> Algorithm " Session Count  Conteo de sesión slider <div class="slider-group"><label for="sessionSlider">Sesiones para simular:
- <span id="sessionCountLabel">1000</span></label><input id="sessionSlider" max="10000" min="100" oninput="updateSessionLabel(this.value)" step="100" type="range" value="1000"/></div><div class="control-group-label">Miembros del Grupo</div> simulación de fracaso <button class="submit-btn" onclick="runSimulation()">Corre Simulación</button></div>
+<div class="header-controls"> Algorithm " Session Count  Conteo de sesión slider <div class="form-grid">
+<div class="form-group">
+<label for="algorithmSelect">Load Balancing Algorithm:</label>
+<select id="algorithmSelect">
+<option value="roundRobin">Round Robin</option>
+<option selected="" value="sourceIpHash">Source IP Hash</option>
+<option value="weighted">Weighted</option>
+<option value="consistentHash">Consistent Hashing (Ring)</option>
+</select>
+</div>
+<div class="form-group">
+<label for="virtualNodes">Virtual Nodes (Consistent Hash):</label>
+<select id="virtualNodes">
+<option value="10">10 virtual nodes</option>
+<option selected="" value="50">50 virtual nodes</option>
+<option value="150">150 virtual nodes</option>
+<option value="300">300 virtual nodes</option>
+</select>
+</div>
+</div><div class="slider-group"><label for="sessionSlider">Sesiones para simular:
+ <span id="sessionCountLabel">1000</span></label><input id="sessionSlider" max="10000" min="100" oninput="updateSessionLabel(this.value)" step="100" type="range" value="1000"/></div><div class="control-group-label">Miembros del Grupo</div><div class="add-member-row">
+<div class="form-group">
+<label for="newMemberIp">Member IP Address:</label>
+<input id="newMemberIp" placeholder="10.0.1.10" type="text" value="10.0.1.10"/>
+</div>
+<div class="form-group">
+<label for="newMemberPort">Port:</label>
+<input id="newMemberPort" placeholder="8080" type="text" value="8080"/>
+</div>
+<div class="form-group">
+<label for="newMemberWeight">Weight (1-100):</label>
+<input id="newMemberWeight" max="100" min="1" type="number" value="1"/>
+</div>
+<div class="form-group" style="justify-content: flex-end;">
+<label> </label>
+<button class="secondary-btn" onclick="addMember()">+ Add Member</button>
+</div>
+</div><div class="failure-section">
+<div class="control-group-label">Failure Scenario Simulation</div>
+<div class="failure-row">
+<div class="form-group">
+<label for="failureSelect">Target Member:</label>
+<select id="failureSelect">
+<option value="">-- Select member --</option>
+</select>
+</div>
+<div class="failure-btn-group">
+<button class="secondary-btn" onclick="setMemberDown()" style="background:rgba(229,57,53,0.4); border-color:rgba(229,57,53,0.8);">Mark Down</button>
+<button class="secondary-btn" onclick="setMemberUp()" style="background:rgba(67,160,71,0.4); border-color:rgba(67,160,71,0.8);">Bring Up</button>
+</div>
+</div>
+</div> simulación de fracaso <button class="submit-btn" onclick="runSimulation()">Corre Simulación</button></div>
 </div>
 <!-- ========== MEMBER TABLE ========== -->
 <div class="result-section show" id="memberTableSection">
@@ -733,6 +783,7 @@ siguiente miembro en el anillo — sesiones 1/N perturbado vs. 100% para el cort
 </div>
 </div>
 </div>
+<script src="/assets/js/auto-calc.js"></script>
 <script>
 /* =========================================================
    Load Balancer Pool Distribution Analyzer
@@ -766,7 +817,7 @@ function fnv1a32(str) {
     for (let i = 0; i < str.length; i++) {
         hash ^= str.charCodeAt(i);
         // Multiply by FNV prime (32-bit) using safe integer arithmetic
-        hash = (hash * 16777619) >>> 0;
+        hash = Math.imul(hash, 16777619) >>> 0;
     }
     return hash;
 }
@@ -1099,16 +1150,16 @@ function addMember() {
 
     // Basic IP validation
     const ipParts = ip.split('.');
-    if (ipParts.length !== 4 || ipParts.some(p => isNaN(Number(p)) || Number(p) < 0 || Number(p) > 255)) {
-        alert('Please enter a valid IPv4 address (e.g., 10.0.1.20).');
+    if (AutoCalc.parseIPv4(ip) === null) {
+        AutoCalc.notice('Please enter a valid IPv4 address (e.g., 10.0.1.20).', document.getElementById('newMemberIp').closest('div').parentElement);
         return;
     }
     if (isNaN(port) || port < 1 || port > 65535) {
-        alert('Please enter a valid port number (1–65535).');
+        AutoCalc.notice('Please enter a valid port number (1–65535).', document.getElementById('newMemberIp').closest('div').parentElement);
         return;
     }
     if (members.some(m => m.ip === ip && m.port === port)) {
-        alert(`Member ${ip}:${port} already exists.`);
+        AutoCalc.notice(`Member ${ip}:${port} already exists.`, document.getElementById('newMemberIp').closest('div').parentElement);
         return;
     }
 
@@ -1137,7 +1188,7 @@ function removeMember(id) {
 
 function setMemberDown() {
     const id = document.getElementById('failureSelect').value;
-    if (!id) { alert('Select a member first.'); return; }
+    if (!id) { AutoCalc.notice('Select a member first.', document.getElementById('failureSelect').closest('div')); return; }
     const m = members.find(m => m.id === id);
     if (m) m.status = 'down';
     renderMemberTable();
@@ -1145,7 +1196,7 @@ function setMemberDown() {
 
 function setMemberUp() {
     const id = document.getElementById('failureSelect').value;
-    if (!id) { alert('Select a member first.'); return; }
+    if (!id) { AutoCalc.notice('Select a member first.', document.getElementById('failureSelect').closest('div')); return; }
     const m = members.find(m => m.id === id);
     if (m) m.status = 'up';
     renderMemberTable();
@@ -1363,7 +1414,7 @@ function runSimulation() {
     const activeMembers = members.filter(m => m.status === 'up');
 
     if (activeMembers.length === 0) {
-        alert('No active (up) pool members. Please add members or bring some back up.');
+        AutoCalc.notice('No active (up) pool members. Please add members or bring some back up.', document.querySelector('.submit-btn'));
         return;
     }
 
@@ -1423,7 +1474,7 @@ function runSimulation() {
                 algoNote = `<div style="margin-top:10px;font-size:13px;color:#5d4037;background:#fff8e1;padding:8px 12px;border-radius:4px;border:1px solid #ffe082;">
                     Source IP hash (modulo): removing one member changes the modulo divisor from ${withFailed.length} to ${activeMembers.length},
                     causing ALL sessions to be rehashed — not just those belonging to the failed member.
-                    <strong>~${(((withFailed.length - activeMembers.length) / withFailed.length) * 100).toFixed(0)}% of clients</strong> land on a different member.
+                    <strong>~${((activeMembers.length / withFailed.length) * 100).toFixed(0)}% of clients</strong> land on a different member.
                 </div>`;
             } else if (algorithm === 'roundRobin') {
                 algoNote = `<div style="margin-top:10px;font-size:13px;color:#5d4037;background:#fff8e1;padding:8px 12px;border-radius:4px;border:1px solid #ffe082;">

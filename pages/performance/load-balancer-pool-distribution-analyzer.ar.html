@@ -627,124 +627,155 @@
 
     <!-- ========== HEADER / CONTROLS ========== -->
     <div class="calc-header">
-        <h2>محلل توزيع مجموعة موازن التحميل</h2>
-        <p>محاكاة كيفية توزيع خوارزميات موازنة التحميل المختلفة لحركة المرور عبر أعضاء المجموعة. نمذجة سيناريوهات الفشل ومقارنة كفاءة إعادة التوزيع.</p>
-
-        <div class="header-controls">
+<h2>محلل توزيع مجموعة موازن التحميل</h2>
+<p>محاكاة كيفية توزيع خوارزميات موازنة التحميل المختلفة لحركة المرور عبر أعضاء المجموعة. نمذجة سيناريوهات الفشل ومقارنة كفاءة إعادة التوزيع.</p>
+<div class="header-controls">
 
             <!-- Algorithm & Session Count -->
             <div class="form-grid">
-                <div class="form-group">
-                    <label for="algorithmSelect">خوارزمية موازنة التحميل:</label>
-                    <select id="algorithmSelect">
-                        <option value="roundRobin">جولة التدوير (Round Robin)</option>
-                        <option value="sourceIpHash" selected>تجزئة عنوان IP المصدر</option>
-                        <option value="weighted">الموزون (Weighted)</option>
-                        <option value="consistentHash">التجزئة الثابتة (الحلقة)</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="virtualNodes">العُقد الافتراضية (التجزئة الثابتة):</label>
-                    <select id="virtualNodes">
-                        <option value="10">10 عُقد افتراضية</option>
-                        <option value="50" selected>50 عُقد افتراضية</option>
-                        <option value="150">150 عُقد افتراضية</option>
-                        <option value="300">300 عُقد افتراضية</option>
-                    </select>
-                </div>
-            </div>
+<div class="form-group">
+<label for="algorithmSelect">خوارزمية موازنة التحميل:</label>
+<select id="algorithmSelect">
+<option value="roundRobin">جولة التدوير (Round Robin)</option>
+<option selected="" value="sourceIpHash">تجزئة عنوان IP المصدر</option>
+<option value="weighted">الموزون (Weighted)</option>
+<option value="consistentHash">التجزئة الثابتة (الحلقة)</option>
+</select>
+</div>
+<div class="form-group">
+<label for="virtualNodes">العُقد الافتراضية (التجزئة الثابتة):</label>
+<select id="virtualNodes">
+<option value="10">10 عُقد افتراضية</option>
+<option selected="" value="50">50 عُقد افتراضية</option>
+<option value="150">150 عُقد افتراضية</option>
+<option value="300">300 عُقد افتراضية</option>
+</select>
+</div>
+</div>
 
             <!-- Session count slider -->
             <div class="control-group-label">حجم حركة المرور</div>
-            <div class="slider-group">
-                <label for="sessionSlider">
+<div class="slider-group">
+<label for="sessionSlider">
                     الجلسات لمحاكاتها:
                     <span id="sessionCountLabel">1000</span>
-                </label>
-                <input type="range" id="sessionSlider" min="100" max="10000" step="100" value="1000"
-                       oninput="updateSessionLabel(this.value)">
-            </div>
+</label>
+<input id="sessionSlider" max="10000" min="100" oninput="updateSessionLabel(this.value)" step="100" type="range" value="1000"/>
+</div>
 
             <!-- Pool member management -->
             <div class="control-group-label">أعضاء المجموعة</div>
-            <div class="add-member-row">
-                <div class="form-group">
-                    <label for="newMemberIp">عنوان IP العضو:</label>
-                    <input type="text" id="newMemberIp" placeholder="10.0.1.10" value="10.0.1.10">
-                </div>
-                <div class="form-group">
-                    <label for="newMemberPort">المنفذ:</label>
-                    <input type="text" id="newMemberPort" placeholder="8080" value="8080">
-                </div>
-                <div class="form-group">
-                    <label for="newMemberWeight">الوزن (1-100):</label>
-                    <input type="number" id="newMemberWeight" min="1" max="100" value="1">
-                </div>
-                <div class="form-group" style="justify-content: flex-end;">
-                    <label>&nbsp;</label>
-                    <button class="secondary-btn" onclick="addMember()">+ إضافة عضو</button>
-                </div>
-            </div>
+<div class="add-member-row">
+<div class="form-group">
+<label for="newMemberIp">عنوان IP العضو:</label>
+<input id="newMemberIp" placeholder="10.0.1.10" type="text" value="10.0.1.10"/>
+</div>
+<div class="form-group">
+<label for="newMemberPort">المنفذ:</label>
+<input id="newMemberPort" placeholder="8080" type="text" value="8080"/>
+</div>
+<div class="form-group">
+<label for="newMemberWeight">الوزن (1-100):</label>
+<input id="newMemberWeight" max="100" min="1" type="number" value="1"/>
+</div>
+<div class="form-group" style="justify-content: flex-end;">
+<label> </label>
+<button class="secondary-btn" onclick="addMember()">+ إضافة عضو</button>
+</div>
+</div>
 
             <!-- Failure simulation -->
             <div class="failure-section">
-                <div class="control-group-label">محاكاة سيناريو الفشل</div>
-                <div class="failure-row">
-                    <div class="form-group">
-                        <label for="failureSelect">العضو المستهدف:</label>
-                        <select id="failureSelect">
-                            <option value="">-- اختر عضواً --</option>
-                        </select>
-                    </div>
-                    <div class="failure-btn-group">
-                        <button class="secondary-btn" style="background:rgba(229,57,53,0.4); border-color:rgba(229,57,53,0.8);"
-                               onclick="setMemberDown()">تعيين كعضو غير فعال</button>
-                        <button class="secondary-btn" style="background:rgba(67,160,71,0.4); border-color:rgba(67,160,71,0.8);"
-                               onclick="setMemberUp()">تفعيل العضو</button>
-                    </div>
-                </div>
-            </div>
-
-            <button class="submit-btn" onclick="runSimulation()">تشغيل المحاكاة</button>
-
-            <div class="help-text">
-                <strong>كيف يعمل:</strong> يتم أخذ عينات من عناوين IP للعملاء من شبكة فرعية /16 (10.0.0.0/16).
+<div class="control-group-label">محاكاة سيناريو الفشل</div>
+<div class="failure-row">
+<div class="form-group">
+<label for="failureSelect">العضو المستهدف:</label>
+<select id="failureSelect">
+<option value="">-- اختر عضواً --</option>
+</select>
+</div>
+<div class="failure-btn-group">
+<button class="secondary-btn" onclick="setMemberDown()" style="background:rgba(229,57,53,0.4); border-color:rgba(229,57,53,0.8);">تعيين كعضو غير فعال</button>
+<button class="secondary-btn" onclick="setMemberUp()" style="background:rgba(67,160,71,0.4); border-color:rgba(67,160,71,0.8);">تفعيل العضو</button>
+</div>
+</div>
+</div>
+<button class="submit-btn" onclick="runSimulation()">تشغيل المحاكاة</button>
+<div class="help-text">
+<strong>كيف يعمل:</strong> يتم أخذ عينات من عناوين IP للعملاء من شبكة فرعية /16 (10.0.0.0/16).
                 بالنسبة للتجزئة المستندة إلى المصدر، يتم تعيين كل عنوان IP فريد للعميل بشكل حتمي لعضو معين.
                 تتجاهل جولة التدوير عناوين IP للعملاء وتوزع بالتسلسل. ويستخدم الوزن تعيينًا عشوائيًا متناسبًا.
                 تضع التجزئة الثابتة كلًا من العملاء والأعضاء على حلقة افتراضية.
             </div>
-        </div>
-    </div>
+</div>
+</div>
 
     <!-- ========== MEMBER TABLE ========== -->
-    <div id="memberTableSection" class="result-section show">
-        <div class="section-header">
-            <h3>أعضاء المجموعة</h3>
-        </div>
-        <div class="section-content">
-            <table id="memberTable">
-                <thead>
-                    <tr>
-                        <th>اسم العضو</th>
-                        <th>العنوان</th>
-                        <th>الحالة</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <!-- سيتم ملء الصفوف هنا بواسطة جافاسكريبت -->
-                </tbody>
-            </table>
-        </div>
-    </div>
+    <div class="result-section show" id="memberTableSection">
+<div class="section-header">
+<h3>أعضاء المجموعة</h3>
+</div>
+<div class="section-content"><table class="member-table" id="memberTable">
+<thead>
+<tr>
+<th>ID</th>
+<th>IP:Port</th>
+<th>Weight</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="memberTableBody">
+</tbody>
+</table>
+</div>
+</div><div class="result-section" id="resultsSection">
+<div class="section-header">
+<h3>Distribution Results</h3>
+</div>
+<div class="section-content">
+<div class="balance-score-container" id="balanceScoreContainer"></div>
+<div class="algo-explanation" id="algoExplanation"></div>
+<div class="metrics-grid" id="metricsGrid" style="margin-top: 20px;"></div>
+<div class="chart-wrapper">
+<h4>Session Distribution per Member</h4>
+<canvas height="120" id="distributionChart"></canvas>
+</div>
+<div id="memberDetailRows"></div>
+</div>
+</div><div class="result-section" id="redistributionSection">
+<div class="section-header" style="background: linear-gradient(135deg, #FF6B6B 0%, #C92A2A 100%);">
+<h3>Failure Redistribution Analysis</h3>
+</div>
+<div class="section-content">
+<div id="redistributionContent"></div>
+</div>
+</div><div class="result-section" id="hashRingSection">
+<div class="section-header">
+<h3>Consistent Hash Ring</h3>
+</div>
+<div class="section-content">
+<div class="ring-wrapper">
+<canvas height="260" id="hashRingCanvas" width="260"></canvas>
+<div class="ring-legend" id="ringLegend"></div>
+</div>
+<div class="algo-explanation" style="margin-top: 15px;">
+<strong>Reading the ring:</strong> Each member is placed at multiple points around the ring
+                (virtual nodes). A client IP is hashed to a position on the ring, then the request is sent
+                to the nearest member clockwise. Adding or removing a member only affects the arc of the
+                ring it owned — minimizing session disruption.
+            </div>
+</div>
+</div>
 
     <!-- ملاحظة: تم تعديل الهيكل الداخلي للمحاكاة ليتناسب مع عرض المثال الأصلي -->
     <!-- تم إضافة محتوى وهمي لكي يستمر تدفق المعلومات -->
     <div id="simulationOutput" style="margin-top: 20px; padding: 15px; border: 1px solid #ccc; background-color: #f9f9f9;">
-        <h4>نتائج المحاكاة:</h4>
-        <p>سيتم عرض تفاصيل التوزيع هنا بعد تشغيل المحاكاة، حيث سيتم تفصيل عدد الطلبات التي ذهبت إلى كل عضو بناءً على الخوارزمية المختارة.</p>
-    </div>
-
-</div><script>
+<h4>نتائج المحاكاة:</h4>
+<p>سيتم عرض تفاصيل التوزيع هنا بعد تشغيل المحاكاة، حيث سيتم تفصيل عدد الطلبات التي ذهبت إلى كل عضو بناءً على الخوارزمية المختارة.</p>
+</div>
+</div><script src="/assets/js/auto-calc.js"></script>
+<script>
 /* =========================================================
    Load Balancer Pool Distribution Analyzer
    Algorithms: round robin, source IP hash, weighted,
@@ -777,7 +808,7 @@ function fnv1a32(str) {
     for (let i = 0; i < str.length; i++) {
         hash ^= str.charCodeAt(i);
         // Multiply by FNV prime (32-bit) using safe integer arithmetic
-        hash = (hash * 16777619) >>> 0;
+        hash = Math.imul(hash, 16777619) >>> 0;
     }
     return hash;
 }
@@ -1110,16 +1141,16 @@ function addMember() {
 
     // Basic IP validation
     const ipParts = ip.split('.');
-    if (ipParts.length !== 4 || ipParts.some(p => isNaN(Number(p)) || Number(p) < 0 || Number(p) > 255)) {
-        alert('Please enter a valid IPv4 address (e.g., 10.0.1.20).');
+    if (AutoCalc.parseIPv4(ip) === null) {
+        AutoCalc.notice('Please enter a valid IPv4 address (e.g., 10.0.1.20).', document.getElementById('newMemberIp').closest('div').parentElement);
         return;
     }
     if (isNaN(port) || port < 1 || port > 65535) {
-        alert('Please enter a valid port number (1–65535).');
+        AutoCalc.notice('Please enter a valid port number (1–65535).', document.getElementById('newMemberIp').closest('div').parentElement);
         return;
     }
     if (members.some(m => m.ip === ip && m.port === port)) {
-        alert(`Member ${ip}:${port} already exists.`);
+        AutoCalc.notice(`Member ${ip}:${port} already exists.`, document.getElementById('newMemberIp').closest('div').parentElement);
         return;
     }
 
@@ -1148,7 +1179,7 @@ function removeMember(id) {
 
 function setMemberDown() {
     const id = document.getElementById('failureSelect').value;
-    if (!id) { alert('Select a member first.'); return; }
+    if (!id) { AutoCalc.notice('Select a member first.', document.getElementById('failureSelect').closest('div')); return; }
     const m = members.find(m => m.id === id);
     if (m) m.status = 'down';
     renderMemberTable();
@@ -1156,7 +1187,7 @@ function setMemberDown() {
 
 function setMemberUp() {
     const id = document.getElementById('failureSelect').value;
-    if (!id) { alert('Select a member first.'); return; }
+    if (!id) { AutoCalc.notice('Select a member first.', document.getElementById('failureSelect').closest('div')); return; }
     const m = members.find(m => m.id === id);
     if (m) m.status = 'up';
     renderMemberTable();
@@ -1374,7 +1405,7 @@ function runSimulation() {
     const activeMembers = members.filter(m => m.status === 'up');
 
     if (activeMembers.length === 0) {
-        alert('No active (up) pool members. Please add members or bring some back up.');
+        AutoCalc.notice('No active (up) pool members. Please add members or bring some back up.', document.querySelector('.submit-btn'));
         return;
     }
 
@@ -1434,7 +1465,7 @@ function runSimulation() {
                 algoNote = `<div style="margin-top:10px;font-size:13px;color:#5d4037;background:#fff8e1;padding:8px 12px;border-radius:4px;border:1px solid #ffe082;">
                     Source IP hash (modulo): removing one member changes the modulo divisor from ${withFailed.length} to ${activeMembers.length},
                     causing ALL sessions to be rehashed — not just those belonging to the failed member.
-                    <strong>~${(((withFailed.length - activeMembers.length) / withFailed.length) * 100).toFixed(0)}% of clients</strong> land on a different member.
+                    <strong>~${((activeMembers.length / withFailed.length) * 100).toFixed(0)}% of clients</strong> land on a different member.
                 </div>`;
             } else if (algorithm === 'roundRobin') {
                 algoNote = `<div style="margin-top:10px;font-size:13px;color:#5d4037;background:#fff8e1;padding:8px 12px;border-radius:4px;border:1px solid #ffe082;">

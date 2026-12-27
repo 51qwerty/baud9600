@@ -802,6 +802,7 @@ JS کی طرف سے آباد
 </div>
 </div>
 </div>
+<script src="/assets/js/auto-calc.js"></script>
 <script>
 /* =========================================================
    Load Balancer Pool Distribution Analyzer
@@ -835,7 +836,7 @@ function fnv1a32(str) {
     for (let i = 0; i < str.length; i++) {
         hash ^= str.charCodeAt(i);
         // Multiply by FNV prime (32-bit) using safe integer arithmetic
-        hash = (hash * 16777619) >>> 0;
+        hash = Math.imul(hash, 16777619) >>> 0;
     }
     return hash;
 }
@@ -1168,16 +1169,16 @@ function addMember() {
 
     // Basic IP validation
     const ipParts = ip.split('.');
-    if (ipParts.length !== 4 || ipParts.some(p => isNaN(Number(p)) || Number(p) < 0 || Number(p) > 255)) {
-        alert('Please enter a valid IPv4 address (e.g., 10.0.1.20).');
+    if (AutoCalc.parseIPv4(ip) === null) {
+        AutoCalc.notice('Please enter a valid IPv4 address (e.g., 10.0.1.20).', document.getElementById('newMemberIp').closest('div').parentElement);
         return;
     }
     if (isNaN(port) || port < 1 || port > 65535) {
-        alert('Please enter a valid port number (1–65535).');
+        AutoCalc.notice('Please enter a valid port number (1–65535).', document.getElementById('newMemberIp').closest('div').parentElement);
         return;
     }
     if (members.some(m => m.ip === ip && m.port === port)) {
-        alert(`Member ${ip}:${port} already exists.`);
+        AutoCalc.notice(`Member ${ip}:${port} already exists.`, document.getElementById('newMemberIp').closest('div').parentElement);
         return;
     }
 
@@ -1206,7 +1207,7 @@ function removeMember(id) {
 
 function setMemberDown() {
     const id = document.getElementById('failureSelect').value;
-    if (!id) { alert('Select a member first.'); return; }
+    if (!id) { AutoCalc.notice('Select a member first.', document.getElementById('failureSelect').closest('div')); return; }
     const m = members.find(m => m.id === id);
     if (m) m.status = 'down';
     renderMemberTable();
@@ -1214,7 +1215,7 @@ function setMemberDown() {
 
 function setMemberUp() {
     const id = document.getElementById('failureSelect').value;
-    if (!id) { alert('Select a member first.'); return; }
+    if (!id) { AutoCalc.notice('Select a member first.', document.getElementById('failureSelect').closest('div')); return; }
     const m = members.find(m => m.id === id);
     if (m) m.status = 'up';
     renderMemberTable();
@@ -1432,7 +1433,7 @@ function runSimulation() {
     const activeMembers = members.filter(m => m.status === 'up');
 
     if (activeMembers.length === 0) {
-        alert('No active (up) pool members. Please add members or bring some back up.');
+        AutoCalc.notice('No active (up) pool members. Please add members or bring some back up.', document.querySelector('.submit-btn'));
         return;
     }
 
@@ -1492,7 +1493,7 @@ function runSimulation() {
                 algoNote = `<div style="margin-top:10px;font-size:13px;color:#5d4037;background:#fff8e1;padding:8px 12px;border-radius:4px;border:1px solid #ffe082;">
                     Source IP hash (modulo): removing one member changes the modulo divisor from ${withFailed.length} to ${activeMembers.length},
                     causing ALL sessions to be rehashed — not just those belonging to the failed member.
-                    <strong>~${(((withFailed.length - activeMembers.length) / withFailed.length) * 100).toFixed(0)}% of clients</strong> land on a different member.
+                    <strong>~${((activeMembers.length / withFailed.length) * 100).toFixed(0)}% of clients</strong> land on a different member.
                 </div>`;
             } else if (algorithm === 'roundRobin') {
                 algoNote = `<div style="margin-top:10px;font-size:13px;color:#5d4037;background:#fff8e1;padding:8px 12px;border-radius:4px;border:1px solid #ffe082;">
