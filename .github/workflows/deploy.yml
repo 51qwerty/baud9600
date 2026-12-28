@@ -98,6 +98,22 @@ jobs:
             --dates-from "https://${CUSTOM_DOMAIN}/assets/js/mac_address_vendor_database.json" \
             || echo "::warning::MAC vendor data was not refreshed; using the committed copy"
 
+      # The Traceroute Visualizer's location data. Downloads are kept between builds, so
+      # DB-IP is asked once a month and last month's files are there if it is down.
+      - name: Get the month
+        id: month
+        run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore DB-IP downloads
+        uses: actions/cache@v4
+        with:
+          path: downloads
+          key: dbip-${{ steps.month.outputs.month }}
+          restore-keys: dbip-
+
+      - name: Build traceroute GeoIP data
+        run: python scripts/build_geoip.py
+
       - name: Build site
         run: nikola build
 
