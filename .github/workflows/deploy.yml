@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main]        # PRs build and check only; they never deploy
   workflow_dispatch:
+  schedule:
+    - cron: "17 6 3 * *"     # Monthly, after DB-IP publishes its new data on about the 1st
 
 permissions:
   contents: read
@@ -85,6 +87,22 @@ jobs:
           echo "PLANTUML_JAR=$RUNNER_TEMP/plantuml/plantuml.jar" >> "$GITHUB_ENV"
           java -jar "$RUNNER_TEMP/plantuml/plantuml.jar" -version
           dot -V
+
+      # The Traceroute Visualizer's location data. Downloads are kept between builds, so
+      # DB-IP is asked once a month and last month's files are there if it is down.
+      - name: Get the month
+        id: month
+        run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore DB-IP downloads
+        uses: actions/cache@v4
+        with:
+          path: downloads
+          key: dbip-${{ steps.month.outputs.month }}
+          restore-keys: dbip-
+
+      - name: Build traceroute GeoIP data
+        run: python scripts/build_geoip.py
 
       - name: Build site
         run: nikola build
