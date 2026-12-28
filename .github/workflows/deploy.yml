@@ -106,18 +106,34 @@ jobs:
           key: bgp-data-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: bgp-data-
 
-      - name: Build BGP lookup data
-        run: |
-          python3 scripts/build_bgp_data.py && exit 0
-          [ -f files/data/ip-data-info.json ] || exit 1
-          echo "::warning title=BGP lookup data::Not refreshed. Using $(cat files/data/ip-data-info.json)"
-
       # A failed download keeps the committed copy, so an IEEE outage can't block a deploy.
       - name: Refresh MAC vendor data
         run: |
           python scripts/update_mac_vendors.py \
             --dates-from "https://${CUSTOM_DOMAIN}/assets/js/mac_address_vendor_database.json" \
             || echo "::warning::MAC vendor data was not refreshed; using the committed copy"
+
+      # The Traceroute Visualizer's location data. Downloads are kept between builds, so
+      # DB-IP is asked once a month and last month's files are there if it is down.
+      - name: Get the month
+        id: month
+        run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore DB-IP downloads
+        uses: actions/cache@v4
+        with:
+          path: downloads
+          key: dbip-${{ steps.month.outputs.month }}
+          restore-keys: dbip-
+
+      - name: Build BGP lookup data
+        run: |
+          python3 scripts/build_bgp_data.py && exit 0
+          [ -f files/data/ip-data-info.json ] || exit 1
+          echo "::warning title=BGP lookup data::Not refreshed. Using $(cat files/data/ip-data-info.json)"
+
+      - name: Build traceroute GeoIP data
+        run: python scripts/build_geoip.py
 
       - name: Build site
         run: nikola build

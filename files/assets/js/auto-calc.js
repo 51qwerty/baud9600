@@ -160,11 +160,15 @@ function bind(options) {
         }
     }
 
+    function updateAndShare() {
+        const ok = update();
+        if (ok && options.share !== false) remember(els);
+        return ok;
+    }
+
     function changed(delay) {
         clearTimeout(timer);
-        timer = setTimeout(function () {
-            if (update() && options.share !== false) remember(els);
-        }, delay);
+        timer = setTimeout(updateAndShare, delay);
     }
 
     els.forEach(function (el) {
@@ -181,7 +185,7 @@ function bind(options) {
     if (restored && options.onRestore) options.onRestore();
     if (options.copy !== false) addCopyButton(resultEls);
     update();
-    return { update: update };
+    return { update: updateAndShare };
 }
 
 // ── Paste-and-analyze tools ─────────────────────────────────────────────────
