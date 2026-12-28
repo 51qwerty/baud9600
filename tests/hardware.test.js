@@ -62,3 +62,28 @@ test('BOM CSV import', () => {
     assert.equal(own.length, 1); // components used to become extra devices
     assert.deepEqual([own[0].quantity, own[0].power, own[0].rackUnits], [2, 1160, 2]);
 });
+
+test('BOM catalogs match their vendor files', () => {
+    const base = path.join(__dirname, '../files/data/hardware');
+    const read = (...p) => JSON.parse(fs.readFileSync(path.join(base, ...p)));
+    const { platforms } = read('platforms.json');
+    for (const [category, { vendors }] of Object.entries(bom.CONFIG.categories)) {
+        const files = fs.readdirSync(path.join(base, category)).filter(f => f !== 'catalog.json').map(f => f.replace('.json', ''));
+        assert.deepEqual([...vendors].sort(), files.sort(), `${category}: vendor files loaded by the page`);
+        const details = {};
+        vendors.forEach(v => Object.entries(read(category, `${v}.json`).products).forEach(([key, p]) => {
+            assert.ok(!details[key], `${category}/${key} is defined twice`);
+            details[key] = p;
+        }));
+        const listed = read(category, 'catalog.json').products;
+        assert.deepEqual(listed.map(p => p.key).sort(), Object.keys(details).sort(), `${category}: catalog.json lists every product once`);
+        listed.forEach(entry => {
+            const p = bom.mergeProduct(entry, details[entry.key]);
+            const name = `${category}/${p.key}`;
+            assert.ok(p.vendor && p.name && (p.chassis?.basePower || p.power) > 0, `${name}: vendor, name and power`);
+            assert.ok(!p.chassis?.socket || platforms[p.chassis.socket], `${name}: known socket`);
+            (p.components?.cpu || []).forEach(c => assert.ok(!c.socket || c.socket === p.chassis.socket, `${name}: ${c.id} fits the socket`));
+            Object.values(p.components || {}).flat().forEach(c => assert.ok(c.quantity <= c.maxQuantity, `${name}: ${c.id} quantity`));
+        });
+    }
+});
