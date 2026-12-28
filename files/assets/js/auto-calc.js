@@ -170,7 +170,7 @@ function bind(options) {
     els.forEach(function (el) {
         const instant = el.tagName === 'SELECT' || el.type === 'checkbox';
         el.addEventListener(instant ? 'change' : 'input', function () { changed(instant ? 0 : DELAY_MS); });
-        if (!instant) {
+        if (!instant && el.tagName !== 'TEXTAREA') {
             el.addEventListener('keydown', function (ev) {
                 if (ev.key === 'Enter') { ev.preventDefault(); changed(0); }
             });
