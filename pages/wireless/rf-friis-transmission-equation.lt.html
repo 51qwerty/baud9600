@@ -227,6 +227,21 @@
         <div class="form-section">
             <div class="form-row">
                 <div class="form-group">
+                    <label for="txPower">Galia (dBm):</label>
+                    <input type="text" id="txPower" value="20" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="txGain">Transmitting Antenna Gain (dBi):</label>
+                    <input type="text" id="txGain" value="6" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="rxGain">Receiving Antenna Gain (dBi):</label>
+                    <input type="text" id="rxGain" value="6" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
                     <label for="frequency">Frequency:</label>
                     <input type="text" id="frequency" value="2.4" autocomplete="off">
                 </div>
@@ -255,9 +270,6 @@
                 </div>
             </div>
 
-            <div class="button-group">
-                <button onclick="fresnelZone()" type="button" class="calc-button">Calculate</button>
-            </div>
         </div>
 
         <div class="help-text">
@@ -271,8 +283,16 @@
         </div>
         <div class="section-content">
             <div class="data-row">
+                <div class="data-label">Received Power:</div>
+                <div class="data-value highlight" id="rxPower">-</div>
+            </div>
+            <div class="data-row">
+                <div class="data-label">Free Space Path Loss:</div>
+                <div class="data-value" id="pathLoss">-</div>
+            </div>
+            <div class="data-row">
                 <div class="data-label">Fresnel Zone Radius:</div>
-                <div class="data-value highlight" id="fnr">-</div>
+                <div class="data-value" id="fnr">-</div>
             </div>
             <div class="data-row">
                 <div class="data-label">Center Point:</div>
@@ -302,104 +322,7 @@
     </div>
 </div>
 
-<script>
-/**
- * Friis Transmission Equation Calculator
- * Calculates Fresnel zone radius based on frequency and distance
- *
- * Equation:
- * Pr / Pt = Gt × Gr × (Lambda / 4 × Pi × R)²
- *
- * Where:
- * - Pr: Power at the receiving antenna
- * - Pt: Output power of transmitting antenna
- * - Gr: Gain of the receiving antenna
- * - Gt: Gain of the transmitting antenna
- * - Lambda: Wavelength
- * - R: Distance between antennas
- *
- * Fresnel Zone Calculation:
- * For Miles: radius = 72.05 × √(d1 × d2 / f)
- * For Kilometers: radius = 17.32 × √(d1 × d2 / f)
- * Where d1 and d2 are distances from each antenna to the center point
- */
+<script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/rf-common.js"></script>
+<script src="/assets/js/tools/friis.js"></script>
 
-'use strict';
-
-function fresnelZone() {
-    // Get input values
-    const frequency = Number(document.getElementById("frequency").value);
-    const freunit = document.getElementById("freunit").value;
-    const distance = Number(document.getElementById("distance").value);
-    const unit = document.getElementById("unit").value;
-
-    // Validate inputs
-    if (isNaN(frequency) || frequency <= 0) {
-        alert("Please enter a valid frequency greater than 0");
-        return;
-    }
-
-    if (isNaN(distance) || distance <= 0) {
-        alert("Please enter a valid distance greater than 0");
-        return;
-    }
-
-    // Convert frequency to GHz
-    let sf;
-    if (freunit === "ghz") {
-        sf = frequency;
-    } else if (freunit === "mhz") {
-        sf = frequency / 1000;
-    } else if (freunit === "khz") {
-        sf = frequency / 1000000;
-    } else {
-        sf = frequency / 1000000000;
-    }
-
-    // Calculate center point (halfway)
-    const d1 = distance / 2;
-    const d2 = d1;
-
-    // Calculate Fresnel zone radius based on unit
-    let radius, distunit;
-    if (unit === "feet") {
-        // For miles: radius in feet
-        radius = Math.round(36.03 * Math.sqrt(distance / sf));
-        distunit = "Miles";
-    } else {
-        // For kilometers: radius in meters
-        radius = Math.round(8.657 * Math.sqrt(distance / sf));
-        distunit = "Kilometers";
-    }
-
-    // Display results
-    document.getElementById("fnr").innerHTML = radius + " feet";
-    document.getElementById("center").innerHTML = "The center of the Fresnel Zone is " + d1 + " " + distunit + " from the first antenna.";
-
-    // Show results section
-    document.getElementById("resultsSection").style.display = "block";
-
-    // Scroll to results
-    document.getElementById("resultsSection").scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-    console.log(`Calculation complete: Frequency=${sf}GHz, Distance=${distance}${distunit}, Radius=${radius}ft`);
-}
-
-// Add enter key support for inputs
-document.addEventListener('DOMContentLoaded', function() {
-    console.log('Friis Transmission Equation Calculator initialized');
-
-    // Allow Enter key to trigger calculation
-    const inputs = document.querySelectorAll('#frequency, #distance');
-    inputs.forEach(input => {
-        input.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                fresnelZone();
-            }
-        });
-    });
-
-    // Auto-focus first input
-    document.getElementById('frequency').focus();
-});
-</script>

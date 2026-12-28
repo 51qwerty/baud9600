@@ -246,7 +246,7 @@
         margin-bottom: 15px;
     }
 
-    .layout-diagram image {
+    .layout-diagram img {
         max-width: 100%;
         height: auto;
         display: block;
@@ -270,12 +270,35 @@
     }
 </style>
 <div class="calc-container">
-<div class="calc-header"><h2>RF AP 覆盖范围估計器</h2><p><strong>注:</strong> 此外, 根据您特定的環境調整相關估計 。</p><div class="form-row"><div class="form-group"><label for="width">建築寬度 (英尺) :</label><input id="width" type="text" value="300"/></div><div class="form-group"><label for="length">建築長度 (英尺) :</label><input id="length" type="text" value="150"/></div></div></div>
+<div class="calc-header"><h2>RF AP 覆盖范围估計器</h2><p><strong>注:</strong> 此外, 根据您特定的環境調整相關估計 。</p><div class="form-row">
+<div class="form-group">
+<label for="ieee">IEEE Standard:</label>
+<select id="ieee">
+<option value="n">IEEE 802.11N</option>
+<option value="ac">IEEE 802.11AC</option>
+                    <option value="ax" selected>Wi-Fi 6 (802.11ax)</option>
+                    <option value="axe">Wi-Fi 6E (802.11ax, 6 GHz)</option>
+                    <option value="be">Wi-Fi 7 (802.11be)</option>
+</select>
+</div>
+<div class="form-group">
+<label for="application">Application to Support:</label>
+<select id="application">
+<option value="data">Data Only</option>
+<option value="voice">Data and Voice</option>
+<option value="location">Location Accuracy</option>
+</select>
+</div>
+</div><div class="form-row"><div class="form-group"><label for="width">建築寬度 (英尺) :</label><input id="width" type="text" value="300"/></div><div class="form-group"><label for="length">建築長度 (英尺) :</label><input id="length" type="text" value="150"/></div></div></div>
 <div class="results" id="results">
 <!-- Results Section -->
 <div class="result-section">
-<div class="section-header" onclick="toggleSection('results')"><h3><span class="icon">第 二 部 分</span> 部署</h3></div>
+<div class="section-header" onclick="toggleSection('results')"><h3><span class="icon">📊</span> 部署</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="resultsContent">
+                <div id="coveragePerAp" class="data-row" style="display: none;">
+                    <div class="data-label">Planned coverage per access point:</div>
+                    <div class="data-value" id="coverageValue"></div>
+                </div>
 <div class="data-row" id="radiusOfCell" style="display: none;">
 <div class="data-label">存取點儲存格的半徑 :</div>
 <div class="data-value" id="radiusValue"></div>
@@ -300,7 +323,7 @@
 </div>
 <!-- Notes and Layout Section -->
 <div class="result-section">
-<div class="section-header" onclick="toggleSection('notes')"><h3><span class="icon">第 二 部 分</span> 結果便條和佈局指標</h3></div>
+<div class="section-header" onclick="toggleSection('notes')"><h3><span class="icon">📝</span> 結果便條和佈局指標</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="notesContent">
 <div class="notes-section">
 <h4>二. 了解成果</h4>
@@ -311,140 +334,16 @@
 <div class="layout-diagram">
 <h4>資料和聲音佈局</h4>
 <p>以下為通訊相關資料與聲音佈局. 如果房間是開放的办公用地 就去想一想出出出出出出出出出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自出自 有能把出入口移到相近相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相相去相去相相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相去相相去相去相去相去相去相去相相相去相去相去相去相去相去相相相相相相相去相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相</p>
-<image src="Wifi-Data-and-Voice.svg"/>
+<img src="/Wifi-Data-and-Voice.svg" alt="Access points staggered inside the building for data and voice" loading="lazy">
 </div>
 <div class="layout-diagram">
 <h4>位置佈局</h4>
 <p>有地點相接模式相接相接地點需要被定位到一棟大樓外出地以提升地點精度.</p>
-<image src="WiFi-Location.svg"/>
+<img src="/WiFi-Location.svg" alt="Access points placed around the building edge for location accuracy" loading="lazy">
 </div>
 </div>
 </div>
 </div>
 </div>
-<script>
-	  function apCountEstimator() {
-	    // Set variables from input
-		var ieee = document.getElementById("ieee").value;
-		var application = document.getElementById("application").value;
-		var width = Number(document.getElementById("width").value);
-		var length = Number(document.getElementById("length").value);
-
-		// Determine Cell radius
-		if (ieee == "n" && application == "data") {
-			var radius = Math.sqrt(5000/Math.PI);
-			var type = 5000;
-			console.log(radius);
-		} else if (ieee == "n" && application == "voice") {
-			var radius = Math.sqrt(3000/Math.PI);
-			var type = 3000;
-			console.log(radius);
-		} else if (ieee == "n" && application == "location") {
-			var radius = Math.sqrt(3000/Math.PI);
-			var type = 3000;
-			console.log(radius);
-		} else if (ieee == "ac") {
-			var radius = Math.sqrt(2500/Math.PI);
-			var type = 2500;
-			console.log(radius);
-		}
-		// Determine Cell Diameter
-		var diameter = radius*2;
-		// Determine Square Footage
-		var sqft = length * width;
-		// Determine basic AP count
-		if (application == "data") {
-			if (width <= diameter && length <= diameter) {
-				var apCount = 1;
-				console.log(apCount);
-			} else if (width >= diameter && length <= diameter) {
-				var apCount = width / diameter;
-				console.log(apCount);
-			} else if (length >= diameter &&  width <= diameter) {
-				var apCount = length / diameter;
-				console.log(apCount);
-			} else {
-				var apCount = (length * width) / type;
-				console.log(apCount);
-			}
-		} else if (application == "voice") {
-			if (width <= diameter && length <= diameter) {
-				var apCount = 1;
-				console.log(apCount);
-			} else if (width >= diameter && length <= diameter) {
-				var apCount = width / diameter;
-				console.log(apCount);
-			} else if (length >= diameter &&  width <= diameter) {
-				var apCount = length / diameter;
-				console.log(apCount);
-			} else {
-				var apCount = (length * width) / type;
-				console.log(apCount);
-			}
-		} else if (application == "location") {
-			if (width <= diameter && length <= diameter) {
-				var apCount = 1;
-				console.log(apCount);
-			} else if (width >= diameter && length <= diameter) {
-				var apCount = (width+radius) / diameter;
-				console.log(apCount);
-			} else if (length >= diameter &&  width <= diameter) {
-				var apCount = (length+radius) / diameter;
-				console.log(apCount);
-			} else {
-				var apCount = ((length+radius) * (width+radius)) / type;
-				console.log(apCount);
-			}
-		}
-
-		// Round AP count to closet solid number
-		var apCountFinal = Math.round(apCount);
-		// calculate number of rows and columns and if location accuracy is required add an additional row  and column to account for exterior boarder
-		if (application == "location") {
-			var rows = (width+radius) / diameter;
-			var columns = (length+radius) / diameter;
-		} else {
-			var rows = width / diameter;
-			var columns = length / diameter;
-		}
-
-		// Update the new HTML structure
-		document.getElementById("radiusValue").textContent = radius.toFixed(2) + " feet";
-		document.getElementById("radiusOfCell").style.display = "flex";
-
-		document.getElementById("sqftValue").textContent = sqft.toLocaleString() + " sq ft";
-		document.getElementById("squarefeet").style.display = "flex";
-
-		document.getElementById("apCountValue").textContent = apCountFinal;
-		document.getElementById("numberOfAccessPoints").style.display = "flex";
-
-		document.getElementById("rowsValue").textContent = Math.round(rows);
-		document.getElementById("numOfRows").style.display = "flex";
-
-		document.getElementById("columnsValue").textContent = Math.round(columns);
-		document.getElementById("numOfColumns").style.display = "flex";
-
-		// Show results section
-		document.getElementById("results").classList.add("show");
-
-		// Scroll to results
-		document.getElementById("results").scrollIntoView({ behavior: 'smooth', block: 'start' });
-	  }
-
-	  /**
-	   * Toggle section visibility
-	   * @param {string} sectionId - Section ID (without 'Content' suffix)
-	   */
-	  function toggleSection(sectionId) {
-	      const content = document.getElementById(sectionId + 'Content');
-	      const header = content.previousElementSibling;
-
-	      if (content.classList.contains('collapsed')) {
-	          content.classList.remove('collapsed');
-	          header.classList.remove('collapsed');
-	      } else {
-	          content.classList.add('collapsed');
-	          header.classList.add('collapsed');
-	      }
-	  }
-	  </script>
+<script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/ap-estimator.js"></script>

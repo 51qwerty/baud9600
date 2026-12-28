@@ -977,7 +977,7 @@ const RFTool = {
             // For directional antennas, apply angle-based attenuation
             if (ap.pattern === 'directional') {
                 const angleToPoint = Math.atan2(dy, dx) * 180 / Math.PI;
-                let angleDiff = Math.abs(angleToPoint - ap.orientation);
+                let angleDiff = Math.abs(angleToPoint - ap.orientation) % 360;
 
                 // Normalize angle difference to 0-180
                 if (angleDiff > 180) angleDiff = 360 - angleDiff;
@@ -1624,7 +1624,7 @@ const RFTool = {
         if (txPowerValue) txPowerValue.textContent = ap.txPower;
         if (gain) gain.value = ap.gain;
         if (gainValue) gainValue.textContent = ap.gain;
-        if (frequency) frequency.value = ap.frequency;
+        if (frequency) frequency.value = ap.frequency * 1000; // the menu is in MHz
 
         // Show/hide orientation and beamwidth for directional APs
         if (ap.pattern === 'directional') {
@@ -1697,7 +1697,7 @@ const RFTool = {
         this.state.selectedAP.name = apName ? apName.value : this.state.selectedAP.name;
         this.state.selectedAP.txPower = txPower ? parseFloat(txPower.value) : this.state.selectedAP.txPower;
         this.state.selectedAP.gain = gain ? parseFloat(gain.value) : this.state.selectedAP.gain;
-        this.state.selectedAP.frequency = frequency ? parseInt(frequency.value) : this.state.selectedAP.frequency;
+        this.state.selectedAP.frequency = frequency && frequency.value ? Number(frequency.value) / 1000 : this.state.selectedAP.frequency;
 
         if (this.state.selectedAP.pattern === 'directional') {
             this.state.selectedAP.orientation = orientation ? parseInt(orientation.value) : this.state.selectedAP.orientation;

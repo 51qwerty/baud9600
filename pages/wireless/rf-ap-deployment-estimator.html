@@ -246,7 +246,7 @@
         margin-bottom: 15px;
     }
 
-    .layout-diagram image {
+    .layout-diagram img {
         max-width: 100%;
         height: auto;
         display: block;
@@ -275,6 +275,7 @@
         <h2>RF AP Coverage Estimator</h2>
         <p>This estimator calculates the number of access points needed based on building square footage, IEEE standard, and application requirements. Enter your building dimensions and select your deployment parameters to receive an estimated AP count and layout recommendations.</p>
         <p><strong>Note:</strong> This estimator does not account for building materials (e.g., reinforced concrete walls) or exterior coverage requirements. Adjust estimates based on your specific environment.</p>
+        <p>For Wi-Fi 6, 6E and 7 it plans 2,000 sq ft per access point for data and 1,200 for voice or location, the range <a href="https://documentation.meraki.com/Architectures_and_Best_Practices/Meraki_Wireless_for_Enterprise_Best_Practices-_RF_Design" target="_blank" rel="noopener">Cisco Meraki recommends</a> for 5 and 6 GHz. At 6 GHz, thick walls may call for more.</p>
 
         <div class="form-row">
             <div class="form-group">
@@ -282,6 +283,9 @@
                 <select id="ieee">
                     <option value="n">IEEE 802.11N</option>
                     <option value="ac">IEEE 802.11AC</option>
+                    <option value="ax" selected>Wi-Fi 6 (802.11ax)</option>
+                    <option value="axe">Wi-Fi 6E (802.11ax, 6 GHz)</option>
+                    <option value="be">Wi-Fi 7 (802.11be)</option>
                 </select>
             </div>
             <div class="form-group">
@@ -305,7 +309,6 @@
             </div>
         </div>
 
-        <button id="calculateBtn" onclick="apCountEstimator()">Calculate AP Deployment</button>
     </div>
 
     <div id="results" class="results">
@@ -316,6 +319,10 @@
                 <span class="section-toggle">▼</span>
             </div>
             <div id="resultsContent" class="section-content">
+                <div id="coveragePerAp" class="data-row" style="display: none;">
+                    <div class="data-label">Planned coverage per access point:</div>
+                    <div class="data-value" id="coverageValue"></div>
+                </div>
                 <div id="radiusOfCell" class="data-row" style="display: none;">
                     <div class="data-label">Radius of Access Point Cell:</div>
                     <div class="data-value" id="radiusValue"></div>
@@ -356,141 +363,17 @@
                 <div class="layout-diagram">
                     <h4>Data and Voice Layout</h4>
                     <p>The following is a generalized Data and Voice layout. Please be aware that if the room is open office space, adjust the pattern at the edges of the room. Moving the access points in the center of the room closer to each other can occur but depending on what's selected could result in co-channel interference.</p>
-                    <image src="Wifi-Data-and-Voice.svg" />
+                    <img src="/Wifi-Data-and-Voice.svg" alt="Access points staggered inside the building for data and voice" loading="lazy">
                 </div>
 
                 <div class="layout-diagram">
                     <h4>Location Layout</h4>
                     <p>With location based patterns, the access points need to be positioned around the outside of a building for increased location accuracy.</p>
-                    <image src="WiFi-Location.svg" />
+                    <img src="/WiFi-Location.svg" alt="Access points placed around the building edge for location accuracy" loading="lazy">
                 </div>
             </div>
         </div>
     </div>
 </div>
-	  <script>
-	  function apCountEstimator() {
-	    // Set variables from input
-		var ieee = document.getElementById("ieee").value;
-		var application = document.getElementById("application").value;
-		var width = Number(document.getElementById("width").value);
-		var length = Number(document.getElementById("length").value);
-
-		// Determine Cell radius
-		if (ieee == "n" && application == "data") {
-			var radius = Math.sqrt(5000/Math.PI);
-			var type = 5000;
-			console.log(radius);
-		} else if (ieee == "n" && application == "voice") {
-			var radius = Math.sqrt(3000/Math.PI);
-			var type = 3000;
-			console.log(radius);
-		} else if (ieee == "n" && application == "location") {
-			var radius = Math.sqrt(3000/Math.PI);
-			var type = 3000;
-			console.log(radius);
-		} else if (ieee == "ac") {
-			var radius = Math.sqrt(2500/Math.PI);
-			var type = 2500;
-			console.log(radius);
-		}
-		// Determine Cell Diameter
-		var diameter = radius*2;
-		// Determine Square Footage
-		var sqft = length * width;
-		// Determine basic AP count
-		if (application == "data") {
-			if (width <= diameter && length <= diameter) {
-				var apCount = 1;
-				console.log(apCount);
-			} else if (width >= diameter && length <= diameter) {
-				var apCount = width / diameter;
-				console.log(apCount);
-			} else if (length >= diameter &&  width <= diameter) {
-				var apCount = length / diameter;
-				console.log(apCount);
-			} else {
-				var apCount = (length * width) / type;
-				console.log(apCount);
-			}
-		} else if (application == "voice") {
-			if (width <= diameter && length <= diameter) {
-				var apCount = 1;
-				console.log(apCount);
-			} else if (width >= diameter && length <= diameter) {
-				var apCount = width / diameter;
-				console.log(apCount);
-			} else if (length >= diameter &&  width <= diameter) {
-				var apCount = length / diameter;
-				console.log(apCount);
-			} else {
-				var apCount = (length * width) / type;
-				console.log(apCount);
-			}
-		} else if (application == "location") {
-			if (width <= diameter && length <= diameter) {
-				var apCount = 1;
-				console.log(apCount);
-			} else if (width >= diameter && length <= diameter) {
-				var apCount = (width+radius) / diameter;
-				console.log(apCount);
-			} else if (length >= diameter &&  width <= diameter) {
-				var apCount = (length+radius) / diameter;
-				console.log(apCount);
-			} else {
-				var apCount = ((length+radius) * (width+radius)) / type;
-				console.log(apCount);
-			}
-		}
-
-		// Round AP count to closet solid number
-		var apCountFinal = Math.round(apCount);
-		// calculate number of rows and columns and if location accuracy is required add an additional row  and column to account for exterior boarder
-		if (application == "location") {
-			var rows = (width+radius) / diameter;
-			var columns = (length+radius) / diameter;
-		} else {
-			var rows = width / diameter;
-			var columns = length / diameter;
-		}
-
-		// Update the new HTML structure
-		document.getElementById("radiusValue").textContent = radius.toFixed(2) + " feet";
-		document.getElementById("radiusOfCell").style.display = "flex";
-
-		document.getElementById("sqftValue").textContent = sqft.toLocaleString() + " sq ft";
-		document.getElementById("squarefeet").style.display = "flex";
-
-		document.getElementById("apCountValue").textContent = apCountFinal;
-		document.getElementById("numberOfAccessPoints").style.display = "flex";
-
-		document.getElementById("rowsValue").textContent = Math.round(rows);
-		document.getElementById("numOfRows").style.display = "flex";
-
-		document.getElementById("columnsValue").textContent = Math.round(columns);
-		document.getElementById("numOfColumns").style.display = "flex";
-
-		// Show results section
-		document.getElementById("results").classList.add("show");
-
-		// Scroll to results
-		document.getElementById("results").scrollIntoView({ behavior: 'smooth', block: 'start' });
-	  }
-
-	  /**
-	   * Toggle section visibility
-	   * @param {string} sectionId - Section ID (without 'Content' suffix)
-	   */
-	  function toggleSection(sectionId) {
-	      const content = document.getElementById(sectionId + 'Content');
-	      const header = content.previousElementSibling;
-
-	      if (content.classList.contains('collapsed')) {
-	          content.classList.remove('collapsed');
-	          header.classList.remove('collapsed');
-	      } else {
-	          content.classList.add('collapsed');
-	          header.classList.add('collapsed');
-	      }
-	  }
-	  </script>
+	  <script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/ap-estimator.js"></script>

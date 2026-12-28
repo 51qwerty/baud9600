@@ -51,6 +51,7 @@
     .form-group {
         display: flex;
         flex-direction: column;
+        min-width: 0;
     }
 
     .form-group label {
@@ -235,6 +236,24 @@
 <small>送信機アンテナと受信機アンテナからの合計アンテナ ゲイン。</small>
 </div>
 </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="distance">距離：</label>
+                    <input type="text" id="distance" value="10" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="distanceUnit">距離単位:</label>
+                    <select id="distanceUnit">
+                        <option value="meters">Meters</option>
+                        <option value="feet">Feet</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="frequency">頻度 (GHz)：</label>
+                    <input type="text" id="frequency" value="5" autocomplete="off">
+                </div>
+            </div>
+
 <div class="info-text">以下の選択項目は、データロガー社による試験によるdB減衰量の結果です。</div>
 <div class="form-row">
 <div class="form-group">
@@ -434,9 +453,6 @@
 </select>
 </div>
 </div>
-<div class="button-group">
-<button class="btn" onclick="recievedPower()" type="button">計算する</button>
-</div>
 </div>
 </div>
 <div class="result-section" id="resultsSection" style="display: none;">
@@ -452,10 +468,18 @@
 <div class="data-label">総利益:</div>
 <div class="data-value" id="displayGains">-</div>
 </div>
-<div class="data-row">
-<div class="data-label">総損失:</div>
-<div class="data-value" id="displayLosses">-</div>
-</div>
+            <div class="data-row">
+                <div class="data-label">自由空間経路損失:</div>
+                <div class="data-value" id="displayPathLoss">-</div>
+            </div>
+            <div class="data-row">
+                <div class="data-label">Obstruction Losses:</div>
+                <div class="data-value" id="displayObstructions">-</div>
+            </div>
+            <div class="data-row">
+                <div class="data-label">総損失:</div>
+                <div class="data-value" id="displayLosses">-</div>
+            </div>
 <div class="data-row">
 <div class="data-label">受信信号強度:</div>
 <div class="data-value highlight" id="displayRxPower">-</div>
@@ -463,34 +487,6 @@
 </div>
 </div>
 </div>
-<script>
-function recievedPower() {
-    // Set variables from input
-    var txPower = Number(document.getElementById("txDB").value);
-    var gains = Number(document.getElementById("gainDB").value);
-    var firstdb = Number(document.getElementById("first").value);
-    var seconddb = Number(document.getElementById("second").value);
-    var thirddb = Number(document.getElementById("third").value);
-    var fourthdb = Number(document.getElementById("fourth").value);
-    var fifthdb = Number(document.getElementById("fifth").value);
-    var sixthdb = Number(document.getElementById("sixth").value);
-
-    // Calculate total losses
-    var totalLosses = firstdb + seconddb + thirddb + fourthdb + fifthdb + sixthdb;
-
-    // Received Power (dB) = Transmitted Power (dBm) + Gains (dB) - Losses (dB).
-    var rxpower = txPower + (gains - totalLosses);
-
-    // Display results
-    document.getElementById("displayTxPower").innerHTML = txPower + " dBm";
-    document.getElementById("displayGains").innerHTML = gains + " dB";
-    document.getElementById("displayLosses").innerHTML = totalLosses + " dB";
-    document.getElementById("displayRxPower").innerHTML = rxpower + " dBm";
-
-    // Show results section
-    document.getElementById("resultsSection").style.display = "block";
-
-    // Scroll to results
-    document.getElementById("resultsSection").scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-</script>
+<script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/rf-common.js"></script>
+<script src="/assets/js/tools/rss-path-loss.js"></script>

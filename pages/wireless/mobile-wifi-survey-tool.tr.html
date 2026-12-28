@@ -709,13 +709,15 @@
 <!-- Header -->
 <div class="survey-header">
 <h1>Mobile WiFi Survey</h1>
-<div class="header-actions"><button class="header-btn" id="pointsBtn" title="View Points"><span id="pointsBadge">0 0 0 0</span></button></div>
+<div class="header-actions"><button class="header-btn" id="pointsBtn" title="View Points"><span id="pointsBadge">0 0 0 0</span></button><button class="header-btn" id="settingsBtn" title="Settings">
+                ⚙
+            </button></div>
 </div>
 <!-- Canvas Area -->
 <div class="canvas-wrapper" id="canvasWrapper">
 <canvas id="surveyCanvas"></canvas>
 <!-- Upload Overlay -->
-<div class="upload-overlay" id="uploadOverlay"><div class="upload-icon"></div><div class="upload-hint">PNG, JPG destekledi</div><input accept="image/*" id="fileInput" style="display: none;" type="file"/></div>
+<div class="upload-overlay" id="uploadOverlay"><div class="upload-icon">&#128506;</div><div class="upload-hint">PNG, JPG destekledi</div><button class="upload-btn" id="uploadBtn">Choose Image</button><input accept="image/*" id="fileInput" style="display: none;" type="file"/></div>
 <!-- Status Bar -->
 <div class="status-bar" id="statusBar">
 <div class="status-pill" id="statusPill">Puan eklemek için Tap</div>
@@ -731,47 +733,62 @@
 </div>
 </div>
 <!-- Floating Controls -->
-<div class="floating-controls" id="floatingControls"><button class="floating-btn" id="zoomOutBtn" title="Zoom Out">-</button><button class="floating-btn" id="heatmapBtn" title="Toggle Heatmap"></button><button class="floating-btn" id="resetBtn" title="Reset View"></button></div>
+<div class="floating-controls" id="floatingControls"><button class="floating-btn" id="zoomOutBtn" title="Zoom Out">-</button><button class="floating-btn" id="zoomInBtn" title="Zoom In">+</button><button class="floating-btn" id="heatmapBtn" title="Toggle Heatmap"></button><button class="floating-btn" id="calibrateBtn" title="Calibrate Scale">📏</button><button class="floating-btn" id="resetBtn" title="Reset View"></button></div>
 </div>
 <!-- Signal Selector Modal -->
 <div class="signal-modal-overlay" id="signalModal">
 <div class="signal-modal">
-<div class="signal-modal-header"><h3>Signal Strength seçin</h3></div>
+<div class="signal-modal-header"><h3>Signal Strength seçin</h3><button class="modal-close-btn" id="modalCloseBtn">×</button></div>
 <!-- WiFi Guide -->
 <div class="wifi-guide">
-<div class="wifi-guide-icon"></div>
+<div class="wifi-guide-icon">&#128246;</div>
 <div class="wifi-guide-text">Bak bak,  Telefonunuzun durumu barında, hücresel sinyal barları değil.
  </div>
 </div>
 <!-- Signal Buttons -->
-<div class="signal-buttons" id="signalButtons"><button class="signal-btn" data-signal="3"><span class="signal-btn-icon"></span><span class="signal-btn-label">Full Full Full Full Full Full Full Full</span></button><button class="signal-btn" data-signal="1"><span class="signal-btn-icon"></span><span class="signal-btn-label">Weak</span></button><button class="signal-btn" data-signal="-1"><span class="signal-btn-icon"></span><span class="signal-btn-label">Hiçbir şey yok</span></button></div>
+<div class="signal-buttons" id="signalButtons"><button class="signal-btn" data-signal="3"><span class="signal-btn-icon">&#9679;&#9679;&#9679;</span><span class="signal-btn-label">Full Full Full Full Full Full Full Full</span></button><button class="signal-btn" data-signal="1"><span class="signal-btn-icon">&#9679;&#9679;&#9675;</span><span class="signal-btn-label">Weak</span></button><button class="signal-btn" data-signal="-1"><span class="signal-btn-icon">&#9679;&#9675;&#9675;</span><span class="signal-btn-label">Hiçbir şey yok</span></button><button class="signal-btn" data-signal="0">
+<span class="signal-btn-icon">&#9675;&#9675;&#9675;</span>
+<span class="signal-btn-label">Poor</span>
+</button><button class="signal-btn" data-signal="-1">
+<span class="signal-btn-icon">&#10005;</span>
+<span class="signal-btn-label">None</span>
+</button></div>
 <!-- Point Label -->
-<div class="label-input-group"><label for="pointLabel">Point Label (optional)</label></div>
+<div class="label-input-group"><label for="pointLabel">Point Label (optional)</label><input class="label-input" id="pointLabel" placeholder="e.g., Living Room, Hallway..." type="text"/></div>
 <!-- Actions -->
-<div class="modal-actions"><button class="modal-btn cancel" id="modalCancelBtn">Cancel Cancel Cancel Cancel</button></div>
+<div class="modal-actions"><button class="modal-btn cancel" id="modalCancelBtn">Cancel Cancel Cancel Cancel</button><button class="modal-btn save" disabled="" id="modalSaveBtn">Add Point</button></div>
 </div>
 </div>
 <!-- Settings Panel -->
 <div class="settings-panel" id="settingsPanel">
 <div class="settings-content">
-<div class="settings-header"><h3>Ayarlar</h3></div>
+<div class="settings-header"><h3>Ayarlar</h3><button class="modal-close-btn" id="settingsCloseBtn">×</button></div>
 <!-- Calibration Section -->
-<div class="settings-section"><div class="settings-section-title">Scale Kalibrasyon</div><div class="settings-row"><span class="settings-label">Bilinen Mesafe</span><input class="settings-input" id="calibrationDistance" min="0.1" placeholder="10" step="0.1" type="number"/></div><button class="settings-btn secondary" id="startCalibrationBtn">Başlangıç</button></div>
+<div class="settings-section"><div class="settings-section-title">Scale Kalibrasyon</div><div class="settings-row" id="calibrationStatus" style="display: none;">
+<span class="settings-label">Current Scale</span>
+<span class="settings-value" id="calibrationValue">Not calibrated</span>
+</div><div class="settings-row"><span class="settings-label">Bilinen Mesafe</span><input class="settings-input" id="calibrationDistance" min="0.1" placeholder="10" step="0.1" type="number"/></div><div class="settings-row">
+<span class="settings-label">Unit</span>
+<select class="settings-select" id="calibrationUnit">
+<option value="feet">Feet</option>
+<option value="meters">Meters</option>
+</select>
+</div><button class="settings-btn secondary" id="startCalibrationBtn">Başlangıç</button><button class="settings-btn secondary" id="clearCalibrationBtn" style="display: none;">Clear Calibration</button></div>
 <!-- Heatmap Section -->
 <div class="settings-section">
 <div class="settings-section-title">Heatmap Ayarları</div>
-<div class="settings-row"><span class="settings-label">Grid Çözümü</span></div>
-<div class="settings-row"><span class="settings-label">Show Legend</span></div>
+<div class="settings-row"><span class="settings-label">Grid Çözümü</span><input id="gridResolution" max="50" min="10" style="width: 100px;" type="range" value="20"/></div>
+<div class="settings-row"><span class="settings-label">Show Legend</span><div class="settings-toggle" id="showLegendToggle"></div></div>
 </div>
 <!-- Data Section -->
-<div class="settings-section"><div class="settings-section-title">Data Data Data Data</div><button class="settings-btn secondary" id="importBtn">İthalat Anketi</button><button class="settings-btn danger" id="clearAllBtn">Clear All Points</button></div>
+<div class="settings-section"><div class="settings-section-title">Data Data Data Data</div><button class="settings-btn secondary" id="exportBtn">Export Survey (JSON)</button><button class="settings-btn secondary" id="importBtn">İthalat Anketi</button><input accept=".json" id="importInput" style="display: none;" type="file"/><button class="settings-btn danger" id="clearAllBtn">Clear All Points</button></div>
 <!-- Floor Plan Section -->
-<div class="settings-section"><div class="settings-section-title">Kat Planı</div></div>
+<div class="settings-section"><div class="settings-section-title">Kat Planı</div><button class="settings-btn secondary" id="changeFloorPlanBtn">Change Floor Plan</button></div>
 </div>
 </div>
 <!-- Points Panel -->
 <div class="points-panel" id="pointsPanel">
-<div class="points-panel-header"><h3>Anket Noktaları</h3></div>
+<div class="points-panel-header"><h3>Anket Noktaları</h3><button class="modal-close-btn" id="pointsPanelCloseBtn">×</button></div>
 <div class="points-list" id="pointsList">
 <div class="points-empty">Henüz puan yok.Anket puanlarını eklemek için haritaya dokunun.</div>
 </div>
