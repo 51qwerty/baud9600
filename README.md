@@ -33,7 +33,7 @@ This repository uses nikola (https://getnikola.com/) to build the static content
    ```bash
    python3 scripts/build_bgp_data.py
    ```
-   It downloads about 200 MB and takes about two minutes. The website build runs it too, on every deploy and every Monday. The sources and file format are described at the top of the script.
+   It downloads about 200 MB and takes about two minutes. The website build runs it too, on every deploy. The sources and file format are described at the top of the script.
 
 ## Contributing
 
