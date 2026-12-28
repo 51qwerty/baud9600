@@ -81,6 +81,7 @@ test('BOM catalogs match their vendor files', () => {
             const p = bom.mergeProduct(entry, details[entry.key]);
             const name = `${category}/${p.key}`;
             assert.ok(p.vendor && p.name && (p.chassis?.basePower || p.power) > 0, `${name}: vendor, name and power`);
+            assert.ok(p.powerBasis || p.chassis?.powerBasis, `${name}: says what its power figure means`);
             assert.ok(!p.chassis?.socket || platforms[p.chassis.socket], `${name}: known socket`);
             (p.components?.cpu || []).forEach(c => assert.ok(!c.socket || c.socket === p.chassis.socket, `${name}: ${c.id} fits the socket`));
             Object.values(p.components || {}).flat().forEach(c => assert.ok(c.quantity <= c.maxQuantity, `${name}: ${c.id} quantity`));
