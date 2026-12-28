@@ -45,6 +45,11 @@ function formatMac(mac) {
     return formatted.toUpperCase();
 }
 
+// Vendor names come from a downloaded list, so never insert them as HTML
+function escapeHtml(text) {
+    return String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
 // Search for MAC address in database
 function searchMAC() {
     const input = document.getElementById('macInput').value.trim();
@@ -103,7 +108,7 @@ function searchMAC() {
                 ${index === 0 ? '<h3>Match Found</h3>' : '<h4>Alternative Match</h4>'}
                 <div><span class="result-label">MAC Address Entered:</span><span class="result-value mac">${formatMac(normalized)}</span></div>
                 <div><span class="result-label">Prefix:</span><span class="result-value mac">${match.macPrefix}</span></div>
-                <div><span class="result-label">Vendor:</span><span class="result-value">${match.vendorName || 'N/A'}${isPrivate}</span></div>
+                <div><span class="result-label">Vendor:</span><span class="result-value">${escapeHtml(match.vendorName || 'N/A')}${isPrivate}</span></div>
                 <div><span class="result-label">Block Type:</span><span class="result-value">${match.blockType}</span></div>
                 <div><span class="result-label">Last Updated:</span><span class="result-value">${match.lastUpdate}</span></div>
             </div>
