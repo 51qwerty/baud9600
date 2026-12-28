@@ -4,15 +4,15 @@
 // Configuration
 const CONFIG = {
     categories: {
-        servers: { vendors: ['cisco', 'dell', 'hpe', 'supermicro'], label: 'Servers', icon: '🖥️' },
+        servers: { vendors: ['cisco', 'dell', 'hpe', 'lenovo', 'supermicro'], label: 'Servers', icon: '🖥️' },
         switches: { vendors: ['cisco', 'edgecore'], label: 'Switches', icon: '🔌' },
         routers: { vendors: ['cisco'], label: 'Routers', icon: '🌐' },
-        firewalls: { vendors: ['paloalto'], label: 'Firewalls', icon: '🔥' },
+        firewalls: { vendors: ['fortinet', 'paloalto'], label: 'Firewalls', icon: '🔥' },
         desktops: { vendors: ['dell', 'lenovo'], label: 'Desktops', icon: '🖱️' },
         laptops: { vendors: ['dell', 'lenovo'], label: 'Laptops', icon: '💻' },
-        storage: { vendors: ['synology', 'qnap'], label: 'Storage Arrays', icon: '💾' },
-        'wireless-controllers': { vendors: [], label: 'Wireless Controllers', icon: '📡' },
-        'load-balancers': { vendors: [], label: 'Load Balancers', icon: '⚖️' }
+        storage: { vendors: ['dell', 'hpe', 'netapp', 'purestorage', 'qnap', 'synology'], label: 'Storage Arrays', icon: '💾' },
+        'wireless-controllers': { vendors: ['cisco', 'hpe'], label: 'Wireless Controllers', icon: '📡' },
+        'load-balancers': { vendors: ['f5', 'kemp'], label: 'Load Balancers', icon: '⚖️' }
     },
     cacheEnabled: true,
     cacheTTL: 3600000,
@@ -609,7 +609,7 @@ function exportToCSV() {
         return;
     }
 
-    const headers = ['Category', 'Vendor', 'Make', 'Model', 'Component', 'Device Qty', 'Component Qty', 'Power(W)', 'BTU', 'TDP', 'Rack Units', 'Datasheet URL'];
+    const headers = ['Category', 'Vendor', 'Make', 'Model', 'Component', 'Device Qty', 'Component Qty', 'Power(W)', 'BTU', 'TDP', 'Rack Units', 'Datasheet URL', 'Part Number'];
     const rows = [];
 
     bomState.devices.forEach(device => {
@@ -634,7 +634,8 @@ function exportToCSV() {
                 chassisBTU,
                 chassisTDP,
                 chassisRackUnits,
-                device.chassis?.datasheet || ''
+                device.chassis?.datasheet || '',
+                device.partNumber || ''
             ]);
 
             // Component rows
@@ -659,7 +660,8 @@ function exportToCSV() {
                                     compBTU,
                                     compTDP,
                                     0,
-                                    ''
+                                    '',
+                                    comp.partNumber || ''
                                 ]);
                             }
                         });
@@ -685,7 +687,8 @@ function exportToCSV() {
                 btu,
                 tdp,
                 rackUnits,
-                device.datasheet || ''
+                device.datasheet || '',
+                device.partNumber || ''
             ]);
         }
     });
@@ -887,7 +890,7 @@ function filterAndRenderProducts() {
     browserState.filteredProducts = browserState.allProducts.filter(product => {
         // Search filter
         if (searchTerm) {
-            const searchableText = `${product.name} ${product.vendor} ${product.model || ''}`.toLowerCase();
+            const searchableText = `${product.name} ${product.vendor} ${product.model || ''} ${product.partNumber || ''}`.toLowerCase();
             if (!searchableText.includes(searchTerm)) return false;
         }
 
@@ -897,6 +900,7 @@ function filterAndRenderProducts() {
         }
 
         // Price filter
+        if ((priceMin !== null || priceMax !== null) && !product.minPrice) return false; // no price yet
         if (priceMin !== null && product.minPrice < priceMin) return false;
         if (priceMax !== null && product.minPrice > priceMax) return false;
 
@@ -930,6 +934,7 @@ function sortProducts(sortBy) {
                 bVal = (b.vendor || '').toLowerCase();
                 break;
             case 'price':
+                if (!a.minPrice !== !b.minPrice) return a.minPrice ? -1 : 1; // no price yet: always last
                 aVal = a.minPrice || 0;
                 bVal = b.minPrice || 0;
                 break;
@@ -1136,6 +1141,7 @@ function renderProductSpecs(product) {
     specs.push(['Vendor', product.vendor]);
     specs.push(['Category', formatCategory(browserState.currentCategory)]);
     if (product.model) specs.push(['Model', product.model]);
+    if (product.partNumber) specs.push(['Part Number', product.partNumber]);
 
     if (product.chassis) {
         const socket = product.chassis.socket;
@@ -1146,6 +1152,10 @@ function renderProductSpecs(product) {
         if (product.chassis.cpuSockets) specs.push(['CPU Sockets', product.chassis.cpuSockets]);
         if (product.chassis.memorySlots) specs.push(['Memory Slots', product.chassis.memorySlots]);
         if (platform) specs.push(['Memory Type', platform.memoryType + (platform.eccRequired ? ' ECC' : '')]);
+        if (product.chassis.driveBays?.description) specs.push(['Drive Bays', product.chassis.driveBays.description]);
+        if (product.chassis.pcieDescription) specs.push(['PCIe Slots', product.chassis.pcieDescription]);
+        if (product.chassis.psuConfig) specs.push(['Power Supplies', product.chassis.psuConfig]);
+        if (product.chassis.powerBasis) specs.push(['Base Power', `${product.chassis.basePower}W (${product.chassis.powerBasis})`]);
         if (product.chassis.maxPower) specs.push(['Max Power', product.chassis.maxPower + 'W']);
         if (product.chassis.weight?.kg) specs.push(['Weight', `${product.chassis.weight.kg} kg (${product.chassis.weight.lbs} lbs)`]);
     } else {
@@ -1170,10 +1180,16 @@ function renderProductSpecs(product) {
             if (product.ports.poe) specs.push(['PoE Support', product.ports.poe]);
         }
         if (product.weight?.kg) specs.push(['Weight', `${product.weight.kg} kg (${product.weight.lbs} lbs)`]);
-        if (product.power) specs.push(['Power', product.power + 'W']);
+        if (product.throughput) specs.push(['Throughput', product.throughput]);
+        if (product.ipsec) specs.push(['IPsec VPN', product.ipsec]);
+        if (product.maxSessions) specs.push(['Max Sessions', product.maxSessions.toLocaleString()]);
+        if (product.maxAccessPoints) specs.push(['Max Access Points', product.maxAccessPoints.toLocaleString()]);
+        if (product.maxClients) specs.push(['Max Clients', product.maxClients.toLocaleString()]);
+        if (product.power) specs.push(['Power', product.power + 'W' + (product.powerBasis ? ` (${product.powerBasis})` : '')]);
         if (product.tdp) specs.push(['TDP', product.tdp + 'W']);
         if (product.driveBays) specs.push(['Drive Bays', `${product.driveBays}x ${product.driveBayType || 'SATA'}`]);
         if (product.maxRawCapacityTb) specs.push(['Max Raw Capacity', `${product.maxRawCapacityTb} TB`]);
+        if (product.usableCapacity) specs.push(['Usable Capacity', product.usableCapacity]);
         if (product.networkPorts) specs.push(['Network Ports', product.networkPorts]);
     }
 
@@ -1491,7 +1507,7 @@ function createComponentOption(componentType, component, index) {
             ${warningHtml}
         </div>
         <div class="component-controls">
-            <div class="component-price">$${unitPrice.toLocaleString()}</div>
+            <div class="component-price">${unitPrice ? '$' + unitPrice.toLocaleString() : '-'}</div>
             <div class="qty-control">
                 <button class="qty-btn" onclick="decrementComponent('${componentType}', ${index})" ${component.quantity <= 0 ? 'disabled' : ''}>-</button>
                 <input type="number" class="qty-input"
@@ -1576,6 +1592,7 @@ function updateWizardSummary() {
     let totalPower = chassis?.basePower || 0;
     let totalTDP = chassis?.baseTDP || 0;
     let totalPrice = chassis?.price || 0;
+    let hasUnpriced = !chassis?.price;
 
     // Add component values
     ['cpu', 'ram', 'storage', 'nic', 'gpu'].forEach(compType => {
@@ -1585,6 +1602,7 @@ function updateWizardSummary() {
                 totalPower += (comp.power || 0) * qty;
                 totalTDP += (comp.tdp || comp.power || 0) * qty;
                 totalPrice += (comp.price || 0) * qty;
+                if (qty > 0 && !comp.price) hasUnpriced = true;
             });
         }
     });
@@ -1595,7 +1613,9 @@ function updateWizardSummary() {
     document.getElementById('summaryPower').textContent = `${Math.round(totalPower).toLocaleString()} W`;
     document.getElementById('summaryBTU').textContent = `${Math.round(totalBTU).toLocaleString()} BTU/hr`;
     document.getElementById('summaryTDP').textContent = `${Math.round(totalTDP).toLocaleString()} W`;
-    document.getElementById('summaryPrice').textContent = `$${Math.round(totalPrice).toLocaleString()}`;
+    document.getElementById('summaryPrice').textContent = totalPrice > 0
+        ? `$${Math.round(totalPrice).toLocaleString()}${hasUnpriced ? ' + unpriced items' : ''}`
+        : 'Contact for pricing';
 
     // Update requirements
     updateRequirements();
@@ -1607,7 +1627,9 @@ function updateWizardSummary() {
         const selectedCpuCount = (wizardState.configuration.components?.cpu || [])
             .reduce((sum, c) => sum + (c.quantity || 0), 0);
         const activeCpus = Math.max(selectedCpuCount, 1);
-        const maxMemoryGb = activeCpus * platform.maxMemoryGbPerCpu;
+        const maxMemoryGb = chassis.maxMemoryGb
+            ? chassis.maxMemoryGb * Math.min(activeCpus / chassis.cpuSockets, 1)
+            : activeCpus * platform.maxMemoryGbPerCpu;
         const installedMemoryGb = (wizardState.configuration.components?.ram || [])
             .reduce((sum, r) => sum + ((r.capacityGb || 0) * (r.quantity || 0)), 0);
 
@@ -1715,6 +1737,7 @@ function addConfiguredServerToBOM() {
         vendor: wizardState.currentProduct.vendor,
         name: wizardState.currentProduct.name,
         key: wizardState.currentProduct.key,
+        partNumber: wizardState.currentProduct.partNumber,
         chassis: wizardState.configuration.chassis,
         components: {}
     };
@@ -1902,4 +1925,4 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
     // Load from permalink if present
     await loadFromPermalink();
 });
-if (typeof document === 'undefined') module.exports = { devicesFromCsv, mergeProduct, encodeBuild, applySharedComponents };
+if (typeof document === 'undefined') module.exports = { CONFIG, devicesFromCsv, mergeProduct, encodeBuild, applySharedComponents };
