@@ -1,13 +1,14 @@
+<!--
+.. title: Simulator Konvergensi STP/RSTP
+.. slug: stp-convergence-simulator
+.. date: 2026-03-26 10:00:00 UTC
+.. tags: networking, stp, rstp, spanning-tree, simulator, tool
+.. category: Tools
+.. link:
+.. description: Simulator konvergensi STP dan RSTP interaktif - memvisualisasikan pemilihan jembatan akar, status port, dan perubahan topologi dengan diagram animasi
+.. type: text
+-->
 
-
-.. judul: Simulator Konvergensi STP/RSTP
-.. siput: stp-konvergensi-simulator
-.. tanggal: 26-03-2026 10:00:00 UTC
-.. tag: jaringan, stp, rstp, spanning-tree, simulator, alat
-.. kategori: Alat
-..tautan:
-.. deskripsi: Simulator konvergensi STP dan RSTP interaktif - memvisualisasikan pemilihan jembatan akar, status port, dan perubahan topologi dengan diagram animasi
-.. ketik: teks
 <style>
     * {
         box-sizing: border-box;
@@ -687,18 +688,18 @@
     }
 </style>
 <div class="calc-container">
-═════════════════════════════ ══════════════════════════════
-         KEPALA / KONFIGURASI
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="calc-header">
 <h2>Simulator Konvergensi STP / RSTP</h2>
 <p>Bangun topologi jaringan, jalankan STP atau RSTP, dan periksa pemilihan jembatan akar, status port, dan garis waktu konvergensi.</p>
-Pemilih mode protokol
+
 <div aria-label="Protocol mode" class="mode-toggle" role="group">
 <button class="mode-btn active" id="btnSTP" onclick="setMode('STP')">STP (802.1D)</button>
 <button class="mode-btn" id="btnRSTP" onclick="setMode('RSTP')">RSTP (802.1w)</button>
 </div>
-Tambahkan formulir peralihan
+
 <div style="margin-top: 20px;">
 <div style="color: white; font-weight: 600; font-size: 15px; margin-bottom: 10px;">Tambahkan Beralih</div>
 <div class="form-grid">
@@ -736,7 +737,7 @@ Tambahkan formulir peralihan
 </div>
 </div>
 </div>
-Tambahkan formulir tautan
+
 <div style="margin-top: 18px;">
 <div style="color: white; font-weight: 600; font-size: 15px; margin-bottom: 10px;">Tambahkan Tautan</div>
 <div class="form-grid">
@@ -765,7 +766,7 @@ Tambahkan formulir tautan
 </div>
 </div>
 </div>
-Skenario kegagalan
+
 <div style="margin-top: 18px;">
 <div class="scenario-bar">
 <label for="scenarioSelect">Skenario Kegagalan:</label>
@@ -783,7 +784,7 @@ Skenario kegagalan
 <div class="help-text">
 <strong>Tip:</strong>Tambahkan setidaknya 3 sakelar dengan tautan redundan (segitiga atau cincin) untuk melihat port yang diblokir.
             Muat preset dengan tombol di bawah atau buat topologi Anda sendiri.</div>
-Topologi yang telah ditetapkan
+
 <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
 <button class="btn btn-secondary btn-sm" onclick="loadPreset('triangle')">Beban: Segitiga</button>
 <button class="btn btn-secondary btn-sm" onclick="loadPreset('ring4')">Beban: Cincin 4 Saklar</button>
@@ -791,10 +792,10 @@ Topologi yang telah ditetapkan
 <button class="btn btn-secondary btn-sm" onclick="loadPreset('mesh')">Beban: Jaring (6 SW)</button>
 <button class="btn btn-danger btn-sm" onclick="clearTopology()">Hapus Semua</button>
 </div>
-</div>/.calc-header
-═════════════════════════════ ══════════════════════════════
-         DAFTAR TOPOLOGI SAAT INI
-    ═════════════════════════════ ══════════════════════════════
+</div>
+
+         
+    
 <div class="result-section show" id="topologyListSection">
 <div class="section-header blue">
 <h3>Topologi Saat Ini</h3>
@@ -817,9 +818,9 @@ Topologi yang telah ditetapkan
 <div class="msg msg-error" id="topoError" style="display:none;"></div>
 </div>
 </div>
-═════════════════════════════ ══════════════════════════════
-         VISUALISASI TOPOLOGI
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="result-section" id="vizSection">
 <div class="section-header blue">
 <h3>Diagram Topologi</h3>
@@ -828,7 +829,7 @@ Topologi yang telah ditetapkan
 <div id="cy-container">
 <div id="cy"></div>
 </div>
-Legenda
+
 <div class="legend" style="margin-top:12px;">
 <div class="legend-item"><div class="legend-dot" style="background:#FFC107;"></div>Jembatan Akar</div>
 <div class="legend-item"><div class="legend-dot" style="background:#4CAF50;"></div>Pelabuhan Penerusan</div>
@@ -839,45 +840,45 @@ Legenda
 </div>
 </div>
 </div>
-═════════════════════════════ ══════════════════════════════
-         PEMILU JEMBATAN AKAR
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="result-section" id="rootSection">
 <div class="section-header">
 <h3>Pemilihan Jembatan Akar</h3>
 </div>
 <div class="section-content" id="rootContent"></div>
 </div>
-═════════════════════════════ ══════════════════════════════
-         NEGARA PELABUHAN
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="result-section" id="portSection">
 <div class="section-header">
 <h3>Negara Bagian Pelabuhan</h3>
 </div>
 <div class="section-content" id="portContent"></div>
 </div>
-═════════════════════════════ ══════════════════════════════
-         INSPEKTUR BPDU
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="result-section" id="bpduSection">
 <div class="section-header orange">
 <h3>Inspektur BPDU</h3>
 </div>
 <div class="section-content" id="bpduContent"></div>
 </div>
-═════════════════════════════ ══════════════════════════════
-         WAKTU KONVERGENSI
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="result-section" id="timelineSection">
 <div class="section-header purple">
 <h3>Garis Waktu Konvergensi</h3>
 </div>
 <div class="section-content" id="timelineContent"></div>
 </div>
-═════════════════════════════ ══════════════════════════════
-         KONSEP STP
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="result-section show" id="conceptSection">
 <div class="section-header" style="background:linear-gradient(135deg,#546E7A 0%,#37474F 100%);">
 <h3>Konsep STP/RSTP</h3>
@@ -919,8 +920,8 @@ Legenda
 </div>
 </div>
 </div>
-</div>/.calc-container
-CDN Cytoscape.js
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.29.2/cytoscape.min.js"></script>
 <script>
 /* ================================================================

@@ -207,19 +207,19 @@ tr:nth-child(even) {
 <h1>Metodologi Masalah Jaringan: Pendekatan Sistemtik</h1>
 <div class="intro-box">
 <h2>Mengapa Methodology Matters</h2>
-<p><strong>Masalahnya:</strong></p>
-<p><strong>Solusi:</strong></p>
-<p><strong>The Cost of Haphazard Troublessing:</strong></p>
+<p><strong>The Problem:</strong> A database application is "slow." The network team blames the server team. The server team blames the network. Meanwhile, users are frustrated, and hours are wasted in circular debugging.</p>
+<p><strong>The Solution:</strong> A systematic, scientific approach to troubleshooting that uses evidence, not assumptions, to identify root causes.</p>
+<p><strong>The Cost of Haphazard Troubleshooting:</strong> Wasted time, incorrect fixes that mask real problems, finger-pointing between teams, and degraded user experience.</p>
 </div>
 <h2>Pengantar: Metode Ilmiah Terapan pada Jaringan</h2>
 <p>Pembobolan jaringan pada dasarnya adalah latihan dalam metode ilmiah:</p>
 <ol>
-<li><strong>Amati</strong></li>
-<li><strong>Bentuk hipotesis</strong></li>
-<li><strong>Uji hipotesis</strong></li>
-<li><strong>Analisa hasil</strong></li>
-<li><strong>Implikasi perbaikan</strong></li>
-<li><strong>Verifikasi</strong></li>
+<li><strong>Observe</strong> the symptoms and gather data</li>
+<li><strong>Form a hypothesis</strong> about the root cause</li>
+<li><strong>Test the hypothesis</strong> with diagnostic tools</li>
+<li><strong>Analyze results</strong> and confirm or reject the hypothesis</li>
+<li><strong>Implement a fix</strong> based on confirmed root cause</li>
+<li><strong>Verify</strong> the problem is resolved</li>
 </ol>
 <p>Artikel ini menyediakan kerangka yang terstruktur untuk network discohooting yang mencegah perangkap umum seperti:</p>
 <ul>
@@ -231,67 +231,106 @@ tr:nth-child(even) {
 <h2>Lima Pertanyaan Kunci</h2>
 <p>Sebelum menyelam ke dalam diagnosis teknis, menjawab lima pertanyaan kritis untuk mempersempit lingkup penyelidikan Anda:</p>
 <div class="flowchart">
-<div class="flowchart-step decision"><strong>Pertanyaan 1: Apa yang berubah baru-baru ini?</strong><ul><li>Periksa log manajemen perubahan</li><li>Ulasan baru-baru ini dilakukan dalam sistem manajemen konfigurasi</li><li>Tanyakan: "Apakah itu bekerja kemarin?"</li></ul></div>
+<div class="flowchart-step decision"><strong>Pertanyaan 1: Apa yang berubah baru-baru ini?</strong>
+<p>Configuration changes? New hardware? Software updates? Topology modifications?</p><ul><li>Periksa log manajemen perubahan</li><li>Ulasan baru-baru ini dilakukan dalam sistem manajemen konfigurasi</li><li>Tanyakan: "Apakah itu bekerja kemarin?"</li></ul></div>
 <div class="flowchart-arrow">♫</div>
-<div class="flowchart-step decision"><strong>Pertanyaan ke-2, siapa yang terlibat?</strong><ul><li><strong>Satu perangkat:</strong> Kemungkinan isu lokal (NIC, kabel, konfigurasi)</li><li><strong>Satu subnet:</strong> Gateway, DHCP, atau masalah switch</li><li><strong>Semuanya:</strong> Infrastruktur inti, ISP, atau isu yang tersebar</li><li><strong>Aplikasi khusus:</strong> Server aplikasi, aturan firewall, atau DNS</li></ul></div>
+<div class="flowchart-step decision"><strong>Pertanyaan ke-2, siapa yang terlibat?</strong>
+<p>One user? One building? Everyone? Specific application only?</p><ul><li><strong>Satu perangkat:</strong> Kemungkinan isu lokal (NIC, kabel, konfigurasi)</li><li><strong>Satu subnet:</strong> Gateway, DHCP, atau masalah switch</li><li><strong>Semuanya:</strong> Infrastruktur inti, ISP, atau isu yang tersebar</li><li><strong>Aplikasi khusus:</strong> Server aplikasi, aturan firewall, atau DNS</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Pertanyaan 3: apakah itu konstan atau intermiten?</strong><ul><li><strong>Konstan:</strong> Kegagalan keras (kabel dipotong, salah konfigurasi, turun layanan)</li><li><strong>Waktu - berbasis:</strong> Konsumsi selama jam kerja, proses yang dijadwalkan</li><li><strong>Intermiten / Acak:</strong> Duplex tidak cocok, perangkat keras gagal, link intermiten</li></ul></div>
+<div class="flowchart-step decision"><strong>Pertanyaan 3: apakah itu konstan atau intermiten?</strong>
+<p>Happens all the time? Only during certain hours? Random occurrences?</p><ul><li><strong>Konstan:</strong> Kegagalan keras (kabel dipotong, salah konfigurasi, turun layanan)</li><li><strong>Waktu - berbasis:</strong> Konsumsi selama jam kerja, proses yang dijadwalkan</li><li><strong>Intermiten / Acak:</strong> Duplex tidak cocok, perangkat keras gagal, link intermiten</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Pertanyaan 4: bisakah kau memproduksinya?</strong><ul><li><strong>Ya:</strong> Jauh lebih mudah untuk mendiagnosa (dapat menguji hipotesis)</li><li><strong>Tidak:</strong> Atur pemantauan / log dan tunggu pengulangan</li></ul></div>
+<div class="flowchart-step decision"><strong>Pertanyaan 4: bisakah kau memproduksinya?</strong>
+<p>Can you trigger the problem on demand?</p><ul><li><strong>Ya:</strong> Jauh lebih mudah untuk mendiagnosa (dapat menguji hipotesis)</li><li><strong>Tidak:</strong> Atur pemantauan / log dan tunggu pengulangan</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Pertanyaan 5: apa yang dilihat Sisi Lain?</strong><ul><li>perspektif klien vs. perspektif server</li><li>Penangkapan paket pada sumber vs tujuan</li><li>Routing asimetris? Jalan yang berbeda untuk mengirim vs menerima?</li></ul></div>
+<div class="flowchart-step decision"><strong>Pertanyaan 5: apa yang dilihat Sisi Lain?</strong>
+<p>Check both ends of the connection</p><ul><li>perspektif klien vs. perspektif server</li><li>Penangkapan paket pada sumber vs tujuan</li><li>Routing asimetris? Jalan yang berbeda untuk mengirim vs menerima?</li></ul></div>
 </div>
 <h2>Mode OSI Berdasarkan Pendekatan Diagnostik</h2>
 <p>Model OSI menyediakan kerangka kerja terstruktur untuk discovery hooting. Bekerja dari Lapisan 1 (Fisik) ke atas, atau dari Lapisan 7 (Aplikasi) ke bawah, tergantung pada gejala.</p>
 <h3>Bottom- Pendekatan Naik (Lapis 1 Lapis 7)</h3>
-<p><strong>Kapan akan digunakan:</strong></p>
+<p><strong>When to use:</strong> Complete connectivity loss, no link light, or physical layer symptoms</p>
 <div class="flowchart">
-<div class="flowchart-step"><strong>Lapis 1: Fisik</strong></div>
+<div class="flowchart-step"><strong>Lapis 1: Fisik</strong>
+<ul>
+            <li>Check: Cable connected? Link lights on? Fiber clean?</li>
+            <li>Commands: <code>show interfaces</code>, <code>ethtool eth0</code></li>
+            <li>Look for: CRC errors, collisions, late collisions, runts, giants</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Lapis 2: Link Data</strong></div>
+<div class="flowchart-step"><strong>Lapis 2: Link Data</strong>
+<ul>
+            <li>Check: Correct VLAN? Port enabled? STP blocking?</li>
+            <li>Commands: <code>show mac address-table</code>, <code>show spanning-tree</code></li>
+            <li>Look for: MAC flapping, STP topology changes, VLAN mismatches</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Lapisan 3: Jaringan</strong></div>
+<div class="flowchart-step"><strong>Lapisan 3: Jaringan</strong>
+<ul>
+            <li>Check: Can ping default gateway? Routing table correct?</li>
+            <li>Commands: <code>ping</code>, <code>traceroute</code>, <code>show ip route</code></li>
+            <li>Look for: Missing routes, incorrect next-hop, routing loops</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Lapis 4: Transportasi</strong></div>
+<div class="flowchart-step"><strong>Lapis 4: Transportasi</strong>
+<ul>
+            <li>Check: Can establish TCP connection? Firewall blocking port?</li>
+            <li>Commands: <code>telnet host port</code>, <code>netstat -an</code>, packet capture</li>
+            <li>Look for: TCP retransmissions, zero windows, RST packets</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Lapis 5-7: Sesi / Presentasi / Aplikasi</strong></div>
+<div class="flowchart-step"><strong>Lapis 5-7: Sesi / Presentasi / Aplikasi</strong>
+<ul>
+            <li>Check: DNS resolving? Application responding? Authentication working?</li>
+            <li>Commands: <code>nslookup</code>, <code>dig</code>, <code>curl -v</code></li>
+            <li>Look for: DNS failures, application errors, timeout issues</li>
+        </ul></div>
 </div>
 <h3>Pendekatan Top- Down (Lapis 7 Lapis 1)</h3>
-<p><strong>Kapan akan digunakan:</strong></p>
+<p><strong>When to use:</strong> Application-specific problems where basic connectivity exists</p>
 <div class="info-box"><strong>Contoh:</strong><p>Mulai di Lapis 7 (Apakah layanan SharePoint berjalan? DNS memecahkan untuk memperbaiki IP?) dan bekerja ke bawah hanya jika diperlukan.</p></div>
 <h2>Pohon Keputusan: ini Lapis 1, 2, atau 3?</h2>
 <p>Gunakan pohon diagnostik cepat ini untuk mengidentifikasi lapis mana yang gagal:</p>
 <div class="flowchart">
 <div class="flowchart-step decision"><strong>Dapatkah Anda ping localhost (127.0.0.1)?</strong></div>
 <div class="flowchart-arrow">Tidak</div>
-<div class="flowchart-step danger"><strong>Masalah: Isu Sistem Operasi / Perangkat Lunak</strong></div>
+<div class="flowchart-step danger"><strong>Masalah: Isu Sistem Operasi / Perangkat Lunak</strong>
+<p>TCP/IP stack not functioning. Check OS services, reinstall network drivers.</p></div>
 <div class="flowchart-arrow">Ya</div>
 <div class="flowchart-step decision"><strong>Dapatkah Anda ping alamat IP Anda sendiri?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Masalah: Lapis 1 / 2 - Antarmuka Jaringan Lokal</strong></div>
+<div class="flowchart-step danger"><strong>Masalah: Lapis 1 / 2 - Antarmuka Jaringan Lokal</strong>
+<p>NIC disabled, wrong driver, cable unplugged. Check: <code>ip link show</code> or Device Manager</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Dapatkah Anda ping gateway baku?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Masalah: Lapis 1 / 2 - Jaringan Lokal</strong></div>
+<div class="flowchart-step danger"><strong>Masalah: Lapis 1 / 2 - Jaringan Lokal</strong>
+<p>Check: Physical cable, switch port status, VLAN assignment, ARP table</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Dapatkah Anda ping remote host oleh alamat IP?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Masalah: Lapis 3 - Routing</strong></div>
+<div class="flowchart-step danger"><strong>Masalah: Lapis 3 - Routing</strong>
+<p>Check: Routing table, firewall rules, ACLs. Use <code>traceroute</code> to find where packets stop</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Dapatkah Anda menyelesaikan DNS (nslookup nama host)?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Masalah: Konfigurasi DNS</strong></div>
+<div class="flowchart-step danger"><strong>Masalah: Konfigurasi DNS</strong>
+<p>Check: DNS server settings, DNS server availability, firewall blocking port 53</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Dapatkah Anda mencapai port aplikasi (telnet host port)?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Masalah: Firewall / Port Blocking</strong></div>
+<div class="flowchart-step danger"><strong>Masalah: Firewall / Port Blocking</strong>
+<p>Check: Firewall rules, security groups, service listening on port</p></div>
 <div class="flowchart-arrow">↓ YES</div>
-<div class="flowchart-step success"><strong>Jaringan OK - Aplikasi Lapis Isu</strong></div>
+<div class="flowchart-step success"><strong>Jaringan OK - Aplikasi Lapis Isu</strong>
+<p>Problem is with the application itself, authentication, or application configuration</p></div>
 </div>
 <h2>Teknik Isolasi</h2>
 <p>Ketika Anda memiliki hipotesis tentang akar penyebab, gunakan teknik isolasi untuk mengkonfirmasi atau menolaknya:</p>
 <h3>Ganti Komponen Secara Sistis</h3>
-<div class="tip-box"><strong>Tip:</strong></div>
+<div class="tip-box">
+    <strong>Tip:</strong> Change ONE variable at a time. If you swap both the cable AND the switch port, you won't know which fixed it.
+</div>
 <ul class="checklist">
 <li>Swap patch kabel dengan known- baik kabel</li>
 <li>Uji pada port switch berbeda</li>
@@ -299,7 +338,7 @@ tr:nth-child(even) {
 <li>Uji dari perangkat klien yang berbeda</li>
 <li>Pindah ke VLAN / subnet berbeda</li>
 </ul>
-<h3>2.</h3>
+<h3>2. Packet Captures at Multiple Points</h3>
 <p>Menangkap lalu lintas pada sumber, titik menengah, dan tujuan untuk mengidentifikasi di mana paket dijatuhkan atau diubah:</p>
 <div class="command-box">
 <code># Capture on client
@@ -315,7 +354,7 @@ tcpdump -i eth0 -w server.pcap host client.example.com
 # - If yes/yes but server doesn't respond: server-side issue
 </code>
 </div>
-<h3>3.</h3>
+<h3>3. Loopback Testing</h3>
 <p>Hilangkan variabel eksternal dengan menguji konektivitas dalam satu perangkat:</p>
 <div class="command-box">
 <code># Test TCP stack without network
@@ -328,7 +367,7 @@ telnet localhost 80
 # Some NICs support physical loopback for Layer 1 testing
 </code>
 </div>
-<h3>4.</h3>
+<h3>4. Known-Good Baseline Comparisons</h3>
 <p>Bandingkan konfigurasi dan perilaku terhadap sistem kerja:</p>
 <div class="command-box">
 <code># Compare interface settings
@@ -380,7 +419,9 @@ with no errors.
 <strong>Time to Resolution:</strong> 25 minutes
 </code>
 </div>
-<div class="warning-box"><strong>Mengapa Matters Dokumentasi:</strong></div>
+<div class="warning-box">
+    <strong>Why Documentation Matters:</strong> Without this record, the next time someone sees CRC errors on that switch, they might waste time replacing cables and testing ports instead of immediately checking fiber cleanliness.
+</div>
 <h2>Real- Studi Kasus Dunia</h2>
 <h3>Studi Kasus 1: "Jaringan Lambat" (Sebenarnya: TCP Jendela Exhaustion)</h3>
 <div class="case-study">
@@ -394,10 +435,10 @@ with no errors.
 </ul>
 <h3>Proses Diagnostik</h3>
 <ol>
-<li><strong>Tes ping:</strong></li>
-<li><strong>Uji Bandwidth (iperf):</strong></li>
-<li><strong>Penangkapan paket:</strong></li>
-<li><strong>Inspeksi server:</strong></li>
+<li><strong>Ping test:</strong> RTT = 2ms (excellent, rules out Layer 3 latency)</li>
+<li><strong>Bandwidth test (iperf):</strong> 950 Mbps on 1 Gbps link (no congestion)</li>
+<li><strong>Packet capture:</strong> Revealed TCP Zero Window packets from database server</li>
+<li><strong>Server inspection:</strong> Database server receive buffers = 64KB (tiny!)</li>
 </ol>
 <h3>Akar Penyebab</h3>
 <p>Penyangga OS server basis data terlalu kecil untuk produk berkecepatan tinggi × penundaan. Jendela TCP akan mengisi, memaksa pengirim untuk menunggu.</p>
@@ -409,7 +450,7 @@ sysctl -w net.core.rmem_max=16777216
 </code>
 </div>
 <h3>Pelajaran yang Dipelajari</h3>
-<p><strong>Jangan berasumsi:</strong></p>
+<p><strong>Don't assume:</strong> "Slow" doesn't always mean "network latency." Always gather evidence (ping for latency, packet capture for behavior) before jumping to conclusions.</p>
 </div>
 <h3>Studi Kasus 2: Konektivitas Intermiten (Sebenarnya: Duplex Mismatch)</h3>
 <div class="case-study">
@@ -423,9 +464,9 @@ sysctl -w net.core.rmem_max=16777216
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>Inspeksi antar muka:</strong></li>
-<li><strong>Penghitung galat:</strong></li>
-<li><strong>Tabrakan terakhir:</strong></li>
+<li><strong>Interface inspection:</strong> Server NIC = 1000/Full, Switch port = 1000/Half (mismatch!)</li>
+<li><strong>Error counters:</strong> Massive collision count on switch port</li>
+<li><strong>Late collisions:</strong> Indicator of duplex mismatch</li>
 </ol>
 <h3>Root Cause</h3>
 <p>Negosiasi otomatis gagal. Server bernegosiasi penuh - duplex, switch jatuh kembali ke setengah - duplex. Tabrakan hanya terjadi di bawah beban ketika kedua belah pihak mencoba untuk mengirimkan secara bersamaan.</p>
@@ -438,7 +479,7 @@ interface GigabitEthernet1/0/10
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>Periksa kedua ujungnya:</strong></p>
+<p><strong>Check both ends:</strong> Interface status shows the negotiated settings. A mismatch means auto-negotiation failed. Always hard-code speed/duplex for servers.</p>
 </div>
 <h3>Case Study 3: "Can 't Reach Certain Website" (Sebenarnya: MTU / PMTUD Black Hole)</h3>
 <div class="case-study">
@@ -452,12 +493,12 @@ interface GigabitEthernet1/0/10
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>Resolusi DNS:</strong></li>
-<li><strong>Tes ping:</strong></li>
-<li><strong>Permintaan HTTP kecil (curl):</strong></li>
-<li><strong>Pengunduhan besar:</strong></li>
+<li><strong>DNS resolution:</strong> Works fine for all sites</li>
+<li><strong>Ping test:</strong> Can ping the "unreachable" sites</li>
+<li><strong>Small HTTP request (curl):</strong> Works for small pages</li>
+<li><strong>Large download:</strong> Stalls after TCP handshake</li>
 <li><strong>Tes MTU:</strong><code>ping -M do -s 1472</code><code>ping -M do -s 1473</code></li>
-<li><strong>Pemantauan ICMP:</strong></li>
+<li><strong>ICMP monitoring:</strong> No "Fragmentation Needed" (Type 3 Code 4) messages received</li>
 </ol>
 <h3>Root Cause</h3>
 <p>Terowongan VPN mengurangi MTU hingga 1400, tapi firewall menghalangi pesan ICMP "Fragmentasi Diperlukan". Path MTU Discovery (PMTUD) tidak dapat bekerja, membuat lubang hitam MTU. Paket kecil cocok, paket besar dengan DF bit set diam-diam dijatuhkan.</p>
@@ -472,7 +513,7 @@ access-list 101 permit icmp any any packet-too-big
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>Ukuran penting:</strong></p>
+<p><strong>Size matters:</strong> If small requests work but large transfers fail, suspect MTU/fragmentation issues. Use ping with DF bit to test path MTU.</p>
 </div>
 <h3>Kasus Studi 4: Masalah Kualitas VoIP (sebenarnya: Kesalahan Qos)</h3>
 <div class="case-study">
@@ -486,10 +527,10 @@ access-list 101 permit icmp any any packet-too-big
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>Tes Bandwidth:</strong></li>
-<li><strong>Inspeksi Qos:</strong></li>
-<li><strong>Pemeriksaan Antrian:</strong></li>
-<li><strong>Penangkapan paket:</strong></li>
+<li><strong>Bandwidth test:</strong> Link only 40% utilized during busy hour</li>
+<li><strong>QoS inspection:</strong> Voice traffic marked with DSCP EF (46) correctly</li>
+<li><strong>Queue inspection:</strong> Voice queue had only 5% bandwidth allocation (should be 33%)</li>
+<li><strong>Packet capture:</strong> Voice packets being dropped during congestion</li>
 </ol>
 <h3>Root Cause</h3>
 <p>Kebijakan Qos ada tapi alokasi bandwidth terbalik: Usaha-terbaik mendapat 60%, suara mendapat 5%. Selama jam kerja ketika lalu lintas data meningkat, paket suara dijatuhkan karena antrian overflow.</p>
@@ -508,7 +549,7 @@ policy-map WAN-QOS
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>Masalah berbasis waktu = kapasitas:</strong></p>
+<p><strong>Time-based issues = capacity:</strong> If problems only occur during busy hours, it's not a hard failure but a capacity/QoS issue. Check queue statistics, not just total bandwidth.</p>
 </div>
 <h2>Referensi Perintah oleh Symptom</h2>
 <table>
@@ -607,7 +648,7 @@ policy-map WAN-QOS
 # - Related tickets/documentation
 </code>
 </div>
-<h3>2.</h3>
+<h3>2. Build a Command Cheat Sheet</h3>
 <p>Organisasi sering digunakan perintah oleh skenario untuk referensi cepat selama penyerapan.</p>
 <h3>Dokumen Jaringan Anda</h3>
 <ul>
@@ -666,7 +707,7 @@ policy-map WAN-QOS
 <h2>Kesimpulan</h2>
 <p>Jaringan memisahkan ilmu pengetahuan dan seni. Ilmu pengetahuan mengikuti metodologi sistematis, menggunakan alat diagnostik dengan benar, dan protokol pemahaman. Seni adalah mengetahui tes mana yang dijalankan pertama berdasarkan gejala, mengenali pola dari pengalaman, dan mengetahui kapan untuk meningkat.</p>
 <p>Dengan mengikuti pendekatan sistematis yang diuraikan di artikel ini - mengajukan pertanyaan yang tepat, bekerja dengan metodis melalui model OSI, mendokumentasikan langkah-langkah Anda, dan belajar dari setiap isu - Anda akan menjadi lebih efisien pada pemecahan dan menghindari perangkap umum yang menyebabkan hilangnya waktu dan perbaikan yang salah.</p>
-<p><strong>Ingat:</strong></p>
+<p><strong>Remember:</strong> The goal isn't just to restore service, but to understand WHY it failed so you can prevent it from happening again.</p>
 <hr style="margin-top: 40px;"/>
 <p style="text-align: center; color: #6c757d;"><em>Pemutakhiran Terakhir: 2 Februari 2026 12.4; Penulis: Tim Teknis Baud9600</em></p>
 </div>

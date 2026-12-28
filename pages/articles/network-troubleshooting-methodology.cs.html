@@ -207,19 +207,19 @@ tr:nth-child(even) {
 <h1>Metodika řešení problémů sítě: Systematický přístup</h1>
 <div class="intro-box">
 <h2>Proč je metodika důležitá</h2>
-<p><strong>Problém:</strong></p>
-<p><strong>Řešení:</strong></p>
-<p><strong>Náklady na haphazard řešení problémů:</strong></p>
+<p><strong>The Problem:</strong> A database application is "slow." The network team blames the server team. The server team blames the network. Meanwhile, users are frustrated, and hours are wasted in circular debugging.</p>
+<p><strong>The Solution:</strong> A systematic, scientific approach to troubleshooting that uses evidence, not assumptions, to identify root causes.</p>
+<p><strong>The Cost of Haphazard Troubleshooting:</strong> Wasted time, incorrect fixes that mask real problems, finger-pointing between teams, and degraded user experience.</p>
 </div>
 <h2>Úvod: Vědecká metoda aplikovaná na síť</h2>
 <p>Řešení síťových problémů je v zásadě cvičení ve vědecké metodě:</p>
 <ol>
-<li><strong>Sledujte.</strong></li>
-<li><strong>Vytvořit hypotézu</strong></li>
-<li><strong>Otestujte hypotézu</strong></li>
-<li><strong>Analyzovat výsledky</strong></li>
-<li><strong>Provést opravu</strong></li>
-<li><strong>Ověřit</strong></li>
+<li><strong>Observe</strong> the symptoms and gather data</li>
+<li><strong>Form a hypothesis</strong> about the root cause</li>
+<li><strong>Test the hypothesis</strong> with diagnostic tools</li>
+<li><strong>Analyze results</strong> and confirm or reject the hypothesis</li>
+<li><strong>Implement a fix</strong> based on confirmed root cause</li>
+<li><strong>Verify</strong> the problem is resolved</li>
 </ol>
 <p>Tento článek poskytuje strukturovaný rámec pro řešení problémů v síti, který zabraňuje společným úskalím jako:</p>
 <ul>
@@ -231,67 +231,106 @@ tr:nth-child(even) {
 <h2>Pět klíčových otázek</h2>
 <p>Než se ponoříte do technické diagnostiky, odpovězte na těchto pět kritických otázek, abyste zúžili svůj rozsah vyšetřování:</p>
 <div class="flowchart">
-<div class="flowchart-step decision"><strong>Otázka 1: Co se v poslední době změnilo?</strong><ul><li>Kontrolovat protokoly o správě změn</li><li>Přezkum nedávných závazků v systémech řízení konfigurace</li><li>Zeptej se: "Fungovalo to včera?"</li></ul></div>
+<div class="flowchart-step decision"><strong>Otázka 1: Co se v poslední době změnilo?</strong>
+<p>Configuration changes? New hardware? Software updates? Topology modifications?</p><ul><li>Kontrolovat protokoly o správě změn</li><li>Přezkum nedávných závazků v systémech řízení konfigurace</li><li>Zeptej se: "Fungovalo to včera?"</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Otázka 2: Kdo je postižen?</strong><ul><li><strong>Jedno zařízení:</strong> Pravděpodobně místní problém (NIC, kabel, konfigurace)</li><li><strong>Jedna podsíť:</strong> Gateway, DHCP, nebo spínací problém</li><li><strong>Všichni:</strong> Základní infrastruktura, ISP nebo rozšířená problematika</li><li><strong>Zvláštní aplikace:</strong> Aplikační server, pravidlo firewall, nebo DNS</li></ul></div>
+<div class="flowchart-step decision"><strong>Otázka 2: Kdo je postižen?</strong>
+<p>One user? One building? Everyone? Specific application only?</p><ul><li><strong>Jedno zařízení:</strong> Pravděpodobně místní problém (NIC, kabel, konfigurace)</li><li><strong>Jedna podsíť:</strong> Gateway, DHCP, nebo spínací problém</li><li><strong>Všichni:</strong> Základní infrastruktura, ISP nebo rozšířená problematika</li><li><strong>Zvláštní aplikace:</strong> Aplikační server, pravidlo firewall, nebo DNS</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Otázka 3: Je to konstantní nebo přerušované?</strong><ul><li><strong>Konstanta:</strong> Tvrdé selhání (řezání kabelu, chybná konfigurace, downservice)</li><li><strong>Časový základ:</strong> Přerušení během pracovní doby, plánované procesy</li><li><strong>Intermitent / Random:</strong> Duplex nesoulad, selhání hardware, přerušovaný odkaz</li></ul></div>
+<div class="flowchart-step decision"><strong>Otázka 3: Je to konstantní nebo přerušované?</strong>
+<p>Happens all the time? Only during certain hours? Random occurrences?</p><ul><li><strong>Konstanta:</strong> Tvrdé selhání (řezání kabelu, chybná konfigurace, downservice)</li><li><strong>Časový základ:</strong> Přerušení během pracovní doby, plánované procesy</li><li><strong>Intermitent / Random:</strong> Duplex nesoulad, selhání hardware, přerušovaný odkaz</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Otázka 4: Můžete to předělat?</strong><ul><li><strong>Ano:</strong> Mnohem jednodušší diagnostika (může testovat hypotézy)</li><li><strong>Ne:</strong> Nastavit monitorování / logování a čekat na obnovení</li></ul></div>
+<div class="flowchart-step decision"><strong>Otázka 4: Můžete to předělat?</strong>
+<p>Can you trigger the problem on demand?</p><ul><li><strong>Ano:</strong> Mnohem jednodušší diagnostika (může testovat hypotézy)</li><li><strong>Ne:</strong> Nastavit monitorování / logování a čekat na obnovení</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Otázka 5: Co vidí druhá strana?</strong><ul><li>Náhled klienta vs. pohled serveru</li><li>Zachycení balíku u zdroje vs. cíl</li><li>Asymetrické směrování? Různé cesty pro odeslání vs. příjem?</li></ul></div>
+<div class="flowchart-step decision"><strong>Otázka 5: Co vidí druhá strana?</strong>
+<p>Check both ends of the connection</p><ul><li>Náhled klienta vs. pohled serveru</li><li>Zachycení balíku u zdroje vs. cíl</li><li>Asymetrické směrování? Různé cesty pro odeslání vs. příjem?</li></ul></div>
 </div>
 <h2>Diagnostický přístup založený na OSI modelech</h2>
 <p>Model OSI poskytuje strukturovaný rámec pro řešení problémů. Práce od vrstvy 1 (Fyzikální) nahoru, nebo od vrstvy 7 (Aplikace) dolů, v závislosti na symptomech.</p>
 <h3>Bottom- up approach (vrstva 1 → vrstva 7)</h3>
-<p><strong>Při použití:</strong></p>
+<p><strong>When to use:</strong> Complete connectivity loss, no link light, or physical layer symptoms</p>
 <div class="flowchart">
-<div class="flowchart-step"><strong>Vrstva 1: Fyzikální</strong></div>
+<div class="flowchart-step"><strong>Vrstva 1: Fyzikální</strong>
+<ul>
+            <li>Check: Cable connected? Link lights on? Fiber clean?</li>
+            <li>Commands: <code>show interfaces</code>, <code>ethtool eth0</code></li>
+            <li>Look for: CRC errors, collisions, late collisions, runts, giants</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Vrstva 2: Datový odkaz</strong></div>
+<div class="flowchart-step"><strong>Vrstva 2: Datový odkaz</strong>
+<ul>
+            <li>Check: Correct VLAN? Port enabled? STP blocking?</li>
+            <li>Commands: <code>show mac address-table</code>, <code>show spanning-tree</code></li>
+            <li>Look for: MAC flapping, STP topology changes, VLAN mismatches</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Vrstva 3: Síť</strong></div>
+<div class="flowchart-step"><strong>Vrstva 3: Síť</strong>
+<ul>
+            <li>Check: Can ping default gateway? Routing table correct?</li>
+            <li>Commands: <code>ping</code>, <code>traceroute</code>, <code>show ip route</code></li>
+            <li>Look for: Missing routes, incorrect next-hop, routing loops</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Vrstva 4: Doprava</strong></div>
+<div class="flowchart-step"><strong>Vrstva 4: Doprava</strong>
+<ul>
+            <li>Check: Can establish TCP connection? Firewall blocking port?</li>
+            <li>Commands: <code>telnet host port</code>, <code>netstat -an</code>, packet capture</li>
+            <li>Look for: TCP retransmissions, zero windows, RST packets</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Vrstva 5-7: Sezení / Prezentace / Aplikace</strong></div>
+<div class="flowchart-step"><strong>Vrstva 5-7: Sezení / Prezentace / Aplikace</strong>
+<ul>
+            <li>Check: DNS resolving? Application responding? Authentication working?</li>
+            <li>Commands: <code>nslookup</code>, <code>dig</code>, <code>curl -v</code></li>
+            <li>Look for: DNS failures, application errors, timeout issues</li>
+        </ul></div>
 </div>
 <h3>Top- Down approach (Layer 7 → Layer 1)</h3>
-<p><strong>Při použití:</strong></p>
+<p><strong>When to use:</strong> Application-specific problems where basic connectivity exists</p>
 <div class="info-box"><strong>Příklad:</strong><p>Začít na Layer 7 (Je SharePoint služba běží? DNS řešení opravy IP?) a pracovat dolů pouze v případě potřeby.</p></div>
 <h2>Rozhodovací strom: je to vrstva 1, 2 nebo 3?</h2>
 <p>Použijte tento rychlý diagnostický strom k určení, která vrstva selhává:</p>
 <div class="flowchart">
 <div class="flowchart-step decision"><strong>Můžete ping localhost (127.0.0.1)?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problém: Operační systém / Vydání softwaru</strong></div>
+<div class="flowchart-step danger"><strong>Problém: Operační systém / Vydání softwaru</strong>
+<p>TCP/IP stack not functioning. Check OS services, reinstall network drivers.</p></div>
 <div class="flowchart-arrow">↓ ANO</div>
 <div class="flowchart-step decision"><strong>Můžete napíchnout vlastní IP adresu?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problém: Vrstva 1 / 2 - Rozhraní lokální sítě</strong></div>
+<div class="flowchart-step danger"><strong>Problém: Vrstva 1 / 2 - Rozhraní lokální sítě</strong>
+<p>NIC disabled, wrong driver, cable unplugged. Check: <code>ip link show</code> or Device Manager</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Můžete ping výchozí brána?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problém: Vrstva 1 / 2 - Lokální síť</strong></div>
+<div class="flowchart-step danger"><strong>Problém: Vrstva 1 / 2 - Lokální síť</strong>
+<p>Check: Physical cable, switch port status, VLAN assignment, ARP table</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Můžete ping vzdálený hostitel pomocí IP adresy?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problém: Vrstva 3 - Směrování</strong></div>
+<div class="flowchart-step danger"><strong>Problém: Vrstva 3 - Směrování</strong>
+<p>Check: Routing table, firewall rules, ACLs. Use <code>traceroute</code> to find where packets stop</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Můžete vyřešit DNS (nslookup hostname)?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problém: Konfigurace DNS</strong></div>
+<div class="flowchart-step danger"><strong>Problém: Konfigurace DNS</strong>
+<p>Check: DNS server settings, DNS server availability, firewall blocking port 53</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Dosáhnete aplikačního portu (telnet host port)?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problém: Firewall / Port Blocking</strong></div>
+<div class="flowchart-step danger"><strong>Problém: Firewall / Port Blocking</strong>
+<p>Check: Firewall rules, security groups, service listening on port</p></div>
 <div class="flowchart-arrow">↓ YES</div>
-<div class="flowchart-step success"><strong>Síť je OK - Vydání vrstvy aplikace</strong></div>
+<div class="flowchart-step success"><strong>Síť je OK - Vydání vrstvy aplikace</strong>
+<p>Problem is with the application itself, authentication, or application configuration</p></div>
 </div>
 <h2>Izolační techniky</h2>
 <p>Pokud máte hypotézu o kořenové příčiny, použijte tyto techniky izolace potvrdit nebo odmítnout:</p>
 <h3>1. Systematicky nahrazovat komponenty</h3>
-<div class="tip-box"><strong>Tip:</strong></div>
+<div class="tip-box">
+    <strong>Tip:</strong> Change ONE variable at a time. If you swap both the cable AND the switch port, you won't know which fixed it.
+</div>
 <ul class="checklist">
 <li>Swap patch kabel s known- dobrý kabel</li>
 <li>Zkouška na jiném přepínacím portu</li>
@@ -380,7 +419,9 @@ with no errors.
 <strong>Time to Resolution:</strong> 25 minutes
 </code>
 </div>
-<div class="warning-box"><strong>Proč dokumentace záleží:</strong></div>
+<div class="warning-box">
+    <strong>Why Documentation Matters:</strong> Without this record, the next time someone sees CRC errors on that switch, they might waste time replacing cables and testing ports instead of immediately checking fiber cleanliness.
+</div>
 <h2>Real- World Case Studies</h2>
 <h3>Case Study 1: "The Network is Slow" (Vlastně: TCP Window Exhaustion)</h3>
 <div class="case-study">
@@ -394,10 +435,10 @@ with no errors.
 </ul>
 <h3>Diagnostický proces</h3>
 <ol>
-<li><strong>Ping test:</strong></li>
-<li><strong>Zkouška šířky pásma (iperf):</strong></li>
-<li><strong>Zachycení balíčku:</strong></li>
-<li><strong>Kontrola serveru:</strong></li>
+<li><strong>Ping test:</strong> RTT = 2ms (excellent, rules out Layer 3 latency)</li>
+<li><strong>Bandwidth test (iperf):</strong> 950 Mbps on 1 Gbps link (no congestion)</li>
+<li><strong>Packet capture:</strong> Revealed TCP Zero Window packets from database server</li>
+<li><strong>Server inspection:</strong> Database server receive buffers = 64KB (tiny!)</li>
 </ol>
 <h3>Kořenová příčina</h3>
 <p>Databázové servery OS buffery byly příliš malé pro high-šířka pásma × zpoždění produktu. Okno TCP by se naplnilo, nutilo odesílatele čekat.</p>
@@ -409,7 +450,7 @@ sysctl -w net.core.rmem_max=16777216
 </code>
 </div>
 <h3>Poučení</h3>
-<p><strong>Nepředpokládejte:</strong></p>
+<p><strong>Don't assume:</strong> "Slow" doesn't always mean "network latency." Always gather evidence (ping for latency, packet capture for behavior) before jumping to conclusions.</p>
 </div>
 <h3>Case Study 2: Intermitentní konektivita (Vlastně: Duplex Mismatch)</h3>
 <div class="case-study">
@@ -423,9 +464,9 @@ sysctl -w net.core.rmem_max=16777216
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>Kontrola rozhraní:</strong></li>
-<li><strong>Chybové čítače:</strong></li>
-<li><strong>Pozdní kolize:</strong></li>
+<li><strong>Interface inspection:</strong> Server NIC = 1000/Full, Switch port = 1000/Half (mismatch!)</li>
+<li><strong>Error counters:</strong> Massive collision count on switch port</li>
+<li><strong>Late collisions:</strong> Indicator of duplex mismatch</li>
 </ol>
 <h3>Root Cause</h3>
 <p>Automatické vyjednávání selhalo. Server vyjednal fullduplex, přepínač spadl zpět do poloduplexu. Ke srážkám došlo při zatížení pouze tehdy, když se obě strany snažily vysílat současně.</p>
@@ -438,7 +479,7 @@ interface GigabitEthernet1/0/10
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>Zkontrolujte oba konce:</strong></p>
+<p><strong>Check both ends:</strong> Interface status shows the negotiated settings. A mismatch means auto-negotiation failed. Always hard-code speed/duplex for servers.</p>
 </div>
 <h3>Case Study 3: "Can 't Reach určité webové stránky" (Vlastně: MTU / PMTUD Black Hole)</h3>
 <div class="case-study">
@@ -452,12 +493,12 @@ interface GigabitEthernet1/0/10
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>DNS rozlišení:</strong></li>
-<li><strong>Ping test:</strong></li>
-<li><strong>Malý HTTP požadavek (curl):</strong></li>
-<li><strong>Velké stažení:</strong></li>
+<li><strong>DNS resolution:</strong> Works fine for all sites</li>
+<li><strong>Ping test:</strong> Can ping the "unreachable" sites</li>
+<li><strong>Small HTTP request (curl):</strong> Works for small pages</li>
+<li><strong>Large download:</strong> Stalls after TCP handshake</li>
 <li><strong>Zkouška MTU:</strong><code>ping -M do -s 1472</code><code>ping -M do -s 1473</code></li>
-<li><strong>Monitorování ICMP:</strong></li>
+<li><strong>ICMP monitoring:</strong> No "Fragmentation Needed" (Type 3 Code 4) messages received</li>
 </ol>
 <h3>Root Cause</h3>
 <p>VPN tunel snížil MTU na 1400, ale firewall blokoval ICMP zprávy "Fragmentace potřebná". Cesta MTU Discovery (PMTUD) nemohl fungovat, vytvoření černé díry MTU. Malé pakety sedí, velké pakety s bitem DF byly tiše staženy.</p>
@@ -472,7 +513,7 @@ access-list 101 permit icmp any any packet-too-big
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>Na velikosti záleží:</strong></p>
+<p><strong>Size matters:</strong> If small requests work but large transfers fail, suspect MTU/fragmentation issues. Use ping with DF bit to test path MTU.</p>
 </div>
 <h3>Case Study 4: Otázky kvality VoIP (Ve skutečnosti: QoS chybná konfigurace)</h3>
 <div class="case-study">
@@ -486,10 +527,10 @@ access-list 101 permit icmp any any packet-too-big
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>Zkouška šířky pásma:</strong></li>
-<li><strong>Kontrola QoS:</strong></li>
-<li><strong>Kontrola fronty:</strong></li>
-<li><strong>Zachycení balíčku:</strong></li>
+<li><strong>Bandwidth test:</strong> Link only 40% utilized during busy hour</li>
+<li><strong>QoS inspection:</strong> Voice traffic marked with DSCP EF (46) correctly</li>
+<li><strong>Queue inspection:</strong> Voice queue had only 5% bandwidth allocation (should be 33%)</li>
+<li><strong>Packet capture:</strong> Voice packets being dropped during congestion</li>
 </ol>
 <h3>Root Cause</h3>
 <p>QoS politika existovala, ale rozdělení šířky pásma bylo obráceně: best- úsilí dostalo 60%, hlas dostal 5%. Během pracovní doby, kdy se zvýšil datový provoz, byly hlasové pakety upuštěny kvůli přetečení fronty.</p>
@@ -508,7 +549,7 @@ policy-map WAN-QOS
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>Časové otázky = kapacita:</strong></p>
+<p><strong>Time-based issues = capacity:</strong> If problems only occur during busy hours, it's not a hard failure but a capacity/QoS issue. Check queue statistics, not just total bandwidth.</p>
 </div>
 <h2>Odkaz na příkaz pomocí příznaků</h2>
 <table>
@@ -666,7 +707,7 @@ policy-map WAN-QOS
 <h2>Závěr</h2>
 <p>Síťové řešení problémů je věda i umění. Věda se řídí systematickou metodikou, pomocí diagnostických nástrojů správně, a porozumění protokoly. Umění je vědět, které testy spustit jako první na základě příznaků, rozpoznat vzory ze zkušenosti, a vědět, kdy se stupňovat.</p>
 <p>Následováním systematického přístupu uvedeného v tomto článku - pokládání správných otázek, metodicky práce prostřednictvím modelu OSI, dokumentování vašich kroků a učení se z každého problému - se stanete účinnějšími při řešení problémů a vyhnout se společným nástrahám, které vedou k plýtvání časem a nesprávným opravám.</p>
-<p><strong>Pamatujte:</strong></p>
+<p><strong>Remember:</strong> The goal isn't just to restore service, but to understand WHY it failed so you can prevent it from happening again.</p>
 <hr style="margin-top: 40px;"/>
 <p style="text-align: center; color: #6c757d;"><em>Aktualizováno: 2. února 2026</em></p>
 </div>

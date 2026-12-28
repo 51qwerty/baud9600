@@ -740,69 +740,70 @@
                 font-size: 14px;
             }
         }
-    </style></head>
+    </style>
+</head>
 <body>
     <div class="calc-container">
         <div class="calc-header">
-            <h2>🎯 計算 QoS DSCP 計算器和配置生成器</h2>
-            <p>轉換 DSCP 值，設計 QoS 策略，並為收斂網路生成多供應商配置</p>
+            <h2>🎯 QoS DSCP Calculator & Configuration Generator</h2>
+            <p>Convert DSCP values, design QoS policies, and generate multi-vendor configurations for converged networks</p>
 
             <!-- Getting Started Section -->
             <div class="getting-started" id="gettingStarted">
-                <h3 style="color: #333;">👋 您想做些什麼？</h3>
+                <h3 style="color: #333;">👋 What would you like to do?</h3>
                 <div class="pathway-cards">
-                    <button class="pathway-card" onclick="selectPathway('template')" aria-label="使用預建 QoS 範本">
+                    <button class="pathway-card" onclick="selectPathway('template')" aria-label="Start with a pre-built QoS template">
                         <div class="pathway-icon">📋</div>
-                        <div class="pathway-title">使用範本</div>
-                        <div class="pathway-desc">從醫療、教育或企業範本開始</div>
+                        <div class="pathway-title">Use a Template</div>
+                        <div class="pathway-desc">Start with Healthcare, Education, or Enterprise templates</div>
                     </button>
-                    <button class="pathway-card" onclick="selectPathway('converter')" aria-label="轉換不同格式的 DSCP 值">
+                    <button class="pathway-card" onclick="selectPathway('converter')" aria-label="Convert DSCP values between formats">
                         <div class="pathway-icon">🔄</div>
-                        <div class="pathway-title">轉換 DSCP 值</div>
-                        <div class="pathway-desc">快速在十進制、十六進制和二進制之間轉換</div>
+                        <div class="pathway-title">Convert DSCP Values</div>
+                        <div class="pathway-desc">Quick conversion between decimal, hex, and binary</div>
                     </button>
-                    <button class="pathway-card" onclick="selectPathway('design')" aria-label="設計自定義 QoS 策略">
+                    <button class="pathway-card" onclick="selectPathway('design')" aria-label="Design a custom QoS policy">
                         <div class="pathway-icon">🎨</div>
-                        <div class="pathway-title">設計自定義策略</div>
-                        <div class="pathway-desc">從頭開始構建您的 QoS 配置</div>
+                        <div class="pathway-title">Design Custom Policy</div>
+                        <div class="pathway-desc">Build your own QoS configuration from scratch</div>
                     </button>
                 </div>
             </div>
 
             <!-- Collapsible DSCP Converter -->
             <button class="dscp-converter-toggle" id="converterToggle" onclick="toggleConverter()" aria-expanded="false" aria-controls="converterContent" style="display: none;">
-                <span>🔄 快速 DSCP 轉換器</span>
+                <span>🔄 Quick DSCP Converter</span>
                 <span class="toggle-icon" id="toggleIcon">▼</span>
             </button>
             <div class="dscp-converter-content" id="converterContent">
                 <div class="dscp-converter-compact">
                 <div class="input-group">
-                    <label for="dscpDecimal">十進制 (0-63):</label>
+                    <label for="dscpDecimal">Decimal (0-63):</label>
                     <input type="number" id="dscpDecimal" min="0" max="63" value="46">
                 </div>
                 <div class="input-group">
-                    <label for="dscpHex">十六進制:</label>
+                    <label for="dscpHex">Hexadecimal:</label>
                     <input type="text" id="dscpHex" value="0x2E" maxlength="4">
                 </div>
                 <div class="input-group">
-                    <label for="dscpBinary">二進制 (6 位):</label>
+                    <label for="dscpBinary">Binary (6 bits):</label>
                     <input type="text" id="dscpBinary" value="101110" maxlength="6">
                 </div>
                 <div class="input-group">
-                    <label for="dscpName">標準名稱:</label>
+                    <label for="dscpName">Standard Name:</label>
                     <select id="dscpName">
-                        <option value="">選擇...</option>
+                        <option value="">Select...</option>
                     </select>
                 </div>
             </div>
 
             <div class="dscp-info">
-                <strong>當前值:</strong> <span id="currentValue">DSCP 46 (EF - 優先轉發)</span><br>
-                <strong>用例:</strong> <span id="useCase">語音流量 (VoIP)</span>
+                <strong>Current Value:</strong> <span id="currentValue">DSCP 46 (EF - Expedited Forwarding)</span><br>
+                <strong>Use Case:</strong> <span id="useCase">Voice traffic (VoIP)</span>
             </div>
 
             <div id="tosDisplay" style="margin-top: 15px; padding: 12px; background: #f0f0f0; border-radius: 6px; font-family: monospace;">
-                <strong>IP ToS 位元分解:</strong><br>
+                <strong>IP ToS Byte Breakdown:</strong><br>
                 <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; margin-top: 8px;">
                     <div style="border: 1px solid #999; padding: 4px; text-align: center; background: #e3f2fd; font-weight: bold;">D</div>
                     <div style="border: 1px solid #999; padding: 4px; text-align: center; background: #e3f2fd; font-weight: bold;">D</div>
@@ -816,37 +817,37 @@
                 <div style="font-size: 12px; margin-top: 8px; color: #666;">
                     DSCP (bits 7-2): <strong id="tosDisplayDscp"></strong> = <strong id="tosDisplayDscpDec"></strong> |
                     ECN (bits 1-0): <strong id="tosDisplayEcn"></strong> |
-                    IP 優先級: <strong id="tosDisplayIpp"></strong>
+                    IP Precedence: <strong id="tosDisplayIpp"></strong>
                 </div>
             </div>
 
             <!-- Quick Common Values -->
             <div style="margin-top: 15px;">
-                <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px;">快速選擇的常見值：</label>
-                <div class="quick-reference" role="group" aria-label="快速 DSCP 值選擇">
-                    <button class="dscp-chip" onclick="setDSCP(46)" aria-label="選擇 EF - 優先轉發，DSCP 46，適用於語音流量">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px;">Quick Select Common Values:</label>
+                <div class="quick-reference" role="group" aria-label="Quick DSCP value selection">
+                    <button class="dscp-chip" onclick="setDSCP(46)" aria-label="Select EF - Expedited Forwarding, DSCP 46, for Voice traffic">
                         <div class="name">EF</div>
-                        <div class="value">46 / 語音</div>
+                        <div class="value">46 / Voice</div>
                     </button>
-                    <button class="dscp-chip" onclick="setDSCP(34)" aria-label="選擇 AF41 - 保證轉發 41，DSCP 34，適用於視訊流量">
+                    <button class="dscp-chip" onclick="setDSCP(34)" aria-label="Select AF41 - Assured Forwarding 41, DSCP 34, for Video traffic">
                         <div class="name">AF41</div>
-                        <div class="value">34 / 視訊</div>
+                        <div class="value">34 / Video</div>
                     </button>
-                    <button class="dscp-chip" onclick="setDSCP(26)" aria-label="選擇 AF31 - 保證轉發 31，DSCP 26，適用於串流流量">
+                    <button class="dscp-chip" onclick="setDSCP(26)" aria-label="Select AF31 - Assured Forwarding 31, DSCP 26, for Streaming traffic">
                         <div class="name">AF31</div>
-                        <div class="value">26 / 串流</div>
+                        <div class="value">26 / Streaming</div>
                     </button>
-                    <button class="dscp-chip" onclick="setDSCP(24)" aria-label="選擇 CS3 - 類別選擇器 3，DSCP 24，適用於信令流量">
+                    <button class="dscp-chip" onclick="setDSCP(24)" aria-label="Select CS3 - Class Selector 3, DSCP 24, for Signaling traffic">
                         <div class="name">CS3</div>
-                        <div class="value">24 / 信令</div>
+                        <div class="value">24 / Signaling</div>
                     </button>
-                    <button class="dscp-chip" onclick="setDSCP(18)" aria-label="選擇 AF21 - 保證轉發 21，DSCP 18，適用於高數據流量">
+                    <button class="dscp-chip" onclick="setDSCP(18)" aria-label="Select AF21 - Assured Forwarding 21, DSCP 18, for High Data traffic">
                         <div class="name">AF21</div>
-                        <div class="value">18 / 高數據</div>
+                        <div class="value">18 / High Data</div>
                     </button>
-                    <button class="dscp-chip" onclick="setDSCP(0)" aria-label="選擇 BE - 最佳努力，DSCP 0，適用於最佳努力流量">
+                    <button class="dscp-chip" onclick="setDSCP(0)" aria-label="Select BE - Best Effort, DSCP 0, for Best Effort traffic">
                         <div class="name">BE</div>
-                        <div class="value">0 / 最佳努力</div>
+                        <div class="value">0 / Best Effort</div>
                     </button>
                 </div>
             </div>
@@ -854,39 +855,39 @@
 
             <!-- Tabs for Additional Features -->
             <div class="tabs">
-                <button class="tab active" data-tab="policy">策略設計器</button>
-                <button class="tab" data-tab="config">配置生成器</button>
-                <button class="tab" data-tab="reference">完整參考</button>
+                <button class="tab active" data-tab="policy">Policy Designer</button>
+                <button class="tab" data-tab="config">Config Generator</button>
+                <button class="tab" data-tab="reference">Full Reference</button>
             </div>
         </div>
 
         <!-- Session Controls -->
         <div class="session-controls" id="sessionControls">
-            <span class="session-status" id="sessionStatus">未儲存</span>
-            <button class="btn btn-small btn-secondary" onclick="clearSession()">清除已儲存資料</button>
+            <span class="session-status" id="sessionStatus">Not saved</span>
+            <button class="btn btn-small btn-secondary" onclick="clearSession()">Clear Saved Data</button>
         </div>
 
         <!-- Restore Banner -->
         <div id="restoreBanner" class="alert alert-info" style="display: none;" role="status" aria-live="polite">
-            <strong>找到先前會話！</strong>
-            <button class="btn btn-small btn-primary" onclick="restoreSession()" style="margin: 0 10px;">恢復</button>
-            <button class="btn btn-small btn-secondary" onclick="dismissRestore()">從頭開始</button>
+            <strong>Previous session found!</strong>
+            <button class="btn btn-small btn-primary" onclick="restoreSession()" style="margin: 0 10px;">Restore</button>
+            <button class="btn btn-small btn-secondary" onclick="dismissRestore()">Start Fresh</button>
         </div>
 
         <!-- How to Use Panel -->
         <div class="how-to-use">
             <div class="how-to-use-header">
-                <span class="how-to-use-title">📖 如何使用此工具</span>
+                <span>📖 How to Use This Tool</span>
                 <span class="toggle-icon">▼</span>
             </div>
             <div class="how-to-use-content">
-                <ul class="how-to-use-list">
-                    <li><strong class="how-to-use-term">DSCP 轉換器：</strong> 可以在標頭中轉換十進制、十六進制、二進制和標準名稱</li>
-                    <li><strong class="how-to-use-term">策略範本：</strong> 載入適用於常見場景（醫療、教育、企業）的預配置策略</li>
-                    <li><strong class="how-to-use-term">策略設計器：</strong> 建立流量類別，分配 DSCP 值和頻寬百分比</li>
-                    <li><strong class="how-to-use-term">延遲計算器：</strong> 調整每個流量類別的隊列深度以查看最差情況下的隊列延遲</li>
-                    <li><strong class="how-to-use-term">配置生成器：</strong> 為 Cisco、Juniper、Arista 和 Aruba 生成路由器/交換機配置</li>
-                    <li><strong class="how-to-use-term">完整參考：</strong> 所有標準 DSCP 值和用例的快速查找表</li>
+                <ul>
+                    <li><strong>DSCP Converter:</strong> Convert between decimal, hex, binary, and standard names in the header</li>
+                    <li><strong>Policy Templates:</strong> Load pre-configured policies for common scenarios (Healthcare, Education, Enterprise)</li>
+                    <li><strong>Policy Designer:</strong> Create traffic classes, assign DSCP values, and allocate bandwidth percentages</li>
+                    <li><strong>Latency Calculator:</strong> Adjust queue depth to see real-time latency impact for each class</li>
+                    <li><strong>Config Generator:</strong> Generate router/switch configurations for Cisco, Juniper, Arista, and Aruba</li>
+                    <li><strong>Full Reference:</strong> Quick lookup table of all standard DSCP values and use cases</li>
                 </ul>
             </div>
         </div>
@@ -894,31 +895,31 @@
         <!-- Tab 1: Policy Designer -->
         <div class="tab-content active" id="policy">
             <div class="section">
-                <h3>QoS 策略設計器</h3>
+                <h3>QoS Policy Designer</h3>
                 <div class="alert alert-info">
-                    <strong>ℹ️ 資訊：</strong> 定義您的流量類別和頻寬分配。總和不得超過 100%。圖表將自動更新。
+                    <strong>ℹ️ Info:</strong> Define your traffic classes and bandwidth allocation. Total must not exceed 100%. The chart updates automatically.
                 </div>
 
                 <!-- Policy Templates (P0 Feature) -->
                 <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
                     <label style="display: block; margin-bottom: 10px; font-weight: 600;">
-                        載入策略範本：
-                        <span class="tooltip-trigger" data-tooltip="為常見網路場景優化的預配置策略。">?</span>
+                        Load Policy Template:
+                        <span class="tooltip-trigger" data-tooltip="Pre-configured policies optimized for common network scenarios.">?</span>
                     </label>
                     <select id="templateSelect" onchange="loadTemplate(this.value)" style="width: 100%; max-width: 400px; padding: 10px; border: 2px solid #ced4da; border-radius: 6px;">
-                        <option value="">-- 選擇範本 --</option>
-                        <option value="healthcare">醫療 (語音關鍵)</option>
-                        <option value="education">教育 (視訊密集)</option>
-                        <option value="enterprise">企業 (平衡)</option>
-                        <option value="retail">零售 (訪客 + 公司)</option>
-                        <option value="datacenter">數據中心 (東西向)</option>
+                        <option value="">-- Select a Template --</option>
+                        <option value="healthcare">Healthcare (Voice-Critical)</option>
+                        <option value="education">Education (Video-Heavy)</option>
+                        <option value="enterprise">Enterprise (Balanced)</option>
+                        <option value="retail">Retail (Guest + Corporate)</option>
+                        <option value="datacenter">Data Center (East-West)</option>
                     </select>
                 </div>
 
                 <div style="margin-bottom: 20px;">
                     <label style="display: block; margin-bottom: 10px; font-weight: 600;">
-                        鏈路速率 (Mbps):
-                        <span class="tooltip-trigger" data-tooltip="網路鏈路容量 - 用於頻寬計算。">?</span>
+                        Link Speed (Mbps):
+                        <span class="tooltip-trigger" data-tooltip="Network link capacity - used for bandwidth calculations.">?</span>
                     </label>
                     <input type="number" id="linkSpeed" value="1000" min="1" max="100000" style="width: 200px; padding: 10px; border: 2px solid #ced4da; border-radius: 6px;">
                 </div>
@@ -926,31 +927,31 @@
                 <div id="trafficClasses"></div>
 
                 <div style="margin-top: 20px;">
-                    <button class="btn btn-primary" id="addClass">+ 添加流量類別</button>
+                    <button class="btn btn-primary" id="addClass">+ Add Traffic Class</button>
                 </div>
 
                 <div class="bandwidth-summary" id="bandwidthSummary" style="display: none;">
-                    <h4 style="margin-top: 0;">頻寬分配</h4>
+                    <h4 style="margin-top: 0;">Bandwidth Allocation</h4>
 
                     <div id="totalWarning" class="alert alert-warning hidden" role="alert" aria-live="assertive">
-                        <strong>⚠️ 警告：</strong> 總頻寬分配超過 100%！請調整您的百分比。
+                        <strong>⚠️ Warning:</strong> Total bandwidth allocation exceeds 100%! Adjust your percentages.
                     </div>
 
                     <div id="totalSuccess" class="alert alert-success hidden" role="status" aria-live="polite">
-                        <strong>✅ 有效：</strong> 總分配為 <span id="totalPercent">0</span>% - 在限制範圍內。
+                        <strong>✅ Valid:</strong> Total allocation is <span id="totalPercent">0</span>% - within limits.
                     </div>
 
                     <div class="bandwidth-bar-container" aria-live="polite" aria-atomic="true">
-                        <div class="bandwidth-bar" id="bandwidthBar" role="img" aria-label="頻寬分配可視化"></div>
+                        <div class="bandwidth-bar" id="bandwidthBar" role="img" aria-label="Bandwidth allocation visualization"></div>
                     </div>
 
                     <div style="margin-top: 20px;">
                         <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
-                            <strong>總分配：</strong>
+                            <strong>Total Allocated:</strong>
                             <span id="totalAllocated">0 Mbps (0%)</span>
                         </div>
                         <div style="display: flex; justify-content: space-between;">
-                            <strong>剩餘：</strong>
+                            <strong>Remaining:</strong>
                             <span id="remaining">1000 Mbps (100%)</span>
                         </div>
                     </div>
@@ -958,20 +959,20 @@
 
                 <!-- Latency Impact Calculator -->
                 <div class="latency-calculator" id="latencyCalculator" style="display: none;" aria-live="polite" aria-atomic="true">
-                    <h4 style="margin-top: 0;">⏱️ 延遲影響計算器</h4>
+                    <h4 style="margin-top: 0;">⏱️ Latency Impact Calculator</h4>
                     <div class="alert alert-info">
-                        <strong>ℹ️ 資訊：</strong> 調整每個流量類別的隊列深度，以查看最差情況下的隊列延遲。語音應保持在 20ms 以下，視訊應保持在 50ms 以下。
+                        <strong>ℹ️ Info:</strong> Adjust queue depth for each traffic class to see worst-case queuing delay. Voice should stay under 20ms, video under 50ms.
                     </div>
 
                     <div id="latencyClasses"></div>
 
                     <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 6px;">
-                        <h5 style="margin-top: 0;">計算公式：</h5>
+                        <h5 style="margin-top: 0;">Calculation Formula:</h5>
                         <code style="background: white; padding: 10px; display: block; border-radius: 4px;">
-                            延遲 (ms) = (隊列深度 × 封包大小 × 8) / (鏈路速率 × 1,000,000)
+                            Delay (ms) = (Queue Depth × Packet Size × 8) / (Link Speed × 1,000,000)
                         </code>
                         <p style="margin-bottom: 0; margin-top: 10px; font-size: 14px; color: #666;">
-                            假設最差情況：所有在隊列中的封包必須在您的封包傳輸之前傳輸。
+                            Assumes worst-case scenario where all packets in queue must be transmitted before your packet.
                         </p>
                     </div>
                 </div>
@@ -981,14 +982,14 @@
         <!-- Tab 2: Config Generator -->
         <div class="tab-content" id="config">
             <div class="section">
-                <h3>配置生成器</h3>
+                <h3>Configuration Generator</h3>
                 <div class="alert alert-warning">
-                    <strong>⚠️ 注意：</strong> 生成的配置為範本。部署到生產環境前，務必在實驗室環境中審查和測試。
+                    <strong>⚠️ Note:</strong> Generated configurations are templates. Always review and test in a lab environment before deploying to production.
                 </div>
 
-                <p style="margin-bottom: 20px;">在策略設計器標籤頁設計您的策略，然後選擇下方的供應商平台以生成配置。</p>
+                <p style="margin-bottom: 20px;">Design your policy in the Policy Designer tab, then select your vendor platform below to generate configuration.</p>
 
-                <h4 style="margin-bottom: 15px;">選擇供應商平台：</h4>
+                <h4 style="margin-bottom: 15px;">Select Vendor Platform:</h4>
                 <div class="vendor-selector">
                     <button class="vendor-btn active" data-vendor="cisco-ios">Cisco IOS/IOS-XE</button>
                     <button class="vendor-btn" data-vendor="cisco-nxos">Cisco NXOS</button>
@@ -997,11 +998,11 @@
                     <button class="vendor-btn" data-vendor="aruba">Aruba AOS-CX</button>
                 </div>
 
-                <button class="btn btn-primary" id="generateConfig">生成配置</button>
+                <button class="btn btn-primary" id="generateConfig">Generate Configuration</button>
 
                 <div id="configOutput" class="hidden" aria-live="polite" aria-atomic="false">
                     <div class="config-output" id="configText"></div>
-                    <button class="copy-btn" onclick="copyConfig()">📋 複製到剪貼簿</button>
+                    <button class="copy-btn" onclick="copyConfig()">📋 Copy to Clipboard</button>
                 </div>
             </div>
         </div>
@@ -1009,16 +1010,16 @@
         <!-- Tab 3: Full Reference -->
         <div class="tab-content" id="reference">
             <div class="section">
-                <h3>DSCP 快速參考表</h3>
+                <h3>DSCP Quick Reference Table</h3>
                 <div style="overflow-x: auto;">
                     <table style="width: 100%; border-collapse: collapse;">
                         <thead>
                             <tr style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
-                                <th style="padding: 12px; text-align: left;">名稱</th>
-                                <th style="padding: 12px; text-align: left;">十進制</th>
-                                <th style="padding: 12px; text-align: left;">十六進制</th>
-                                <th style="padding: 12px; text-align: left;">二進制</th>
-                                <th style="padding: 12px; text-align: left;">用例</th>
+                                <th style="padding: 12px; text-align: left;">Name</th>
+                                <th style="padding: 12px; text-align: left;">Decimal</th>
+                                <th style="padding: 12px; text-align: left;">Hex</th>
+                                <th style="padding: 12px; text-align: left;">Binary</th>
+                                <th style="padding: 12px; text-align: left;">Use Case</th>
                             </tr>
                         </thead>
                         <tbody id="referenceTable"></tbody>
@@ -1026,7 +1027,9 @@
                 </div>
             </div>
         </div>
-    </div><script>
+    </div>
+
+    <script>
     let calculationTimeout;
     let trafficClassesData = [];
     let selectedVendor = 'cisco-ios';

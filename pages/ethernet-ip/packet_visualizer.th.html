@@ -624,32 +624,38 @@
     }
 </style>
 <div class="packet-viz-container">
-<div class="calc-header"><h2>ส่วนหัวจดหมาย</h2><div class="config-grid"><div class="config-panel"><h4>ปรับแต่งเฟรมภาพ</h4><div class="input-row"><div class="input-group"><label for="mtuInput">MTU (ไบต์):</label><input id="mtuInput" max="65535" min="576" step="1" type="number" value="1500"/></div><div class="input-group"><label for="mtuPreset">MTUs ทั่วไป:</label><select id="mtuPreset" onchange="applyMtuPreset()"><option value="">กําหนดเอง</option><option selected="" value="1500">Etronet (1500)</option><option value="1492">PPPE (1492)</option><option value="1480">GRE อุโมงค์ (1480)</option><option value="1450">VXLAN (1450)</option><option value="1400">IPSec (1,400)</option><option value="9000">เฟรมจัมโบ้ (9000)</option><option value="9216">Jumbo Max (9216)</option></select></div></div><div class="preset-section"><h4>ชุดสําเร็จแบบเร็ว</h4><div class="preset-buttons"><button class="preset-btn" onclick="applyPreset('standard')" type="button">ขนาดมาตรฐาน TCP/IP</button><button class="preset-btn" onclick="applyPreset('vxlan')" type="button">โอเวอร์เลย์ของ VXLAN</button><button class="preset-btn" onclick="applyPreset('ipsec')" type="button">IPsec VPN</button><button class="preset-btn" onclick="applyPreset('gre')" type="button">อุโมงค์</button><button class="preset-btn" onclick="applyPreset('double-vxlan')" type="button">ดับเบิ้ล VXLAN</button><button class="preset-btn" onclick="applyPreset('vxlan-gre')" type="button">วี.</button><button class="preset-btn" onclick="applyPreset('clear')" type="button">ล้างทั้งหมด</button></div></div></div><div class="config-panel"><h4>ตัวสร้างหัวกระดาษ</h4><div class="stack-builder"><div class="add-header-row"><select id="headerSelect"><optgroup label="Layer 2 - Data Link"><option value="ethernet">Etronet II (14 bytes)</option><option value="vlan">802. 1Q แท็ก VANA (4 ไบต์)</option><option value="qinq">Q-in-Q ดับเบิ้ลวิลาน (8 ไบต์)</option><option value="pppoe">PPPE (8 ไบต์)</option></optgroup><optgroup label="Layer 2.5 - MPLS"><option value="mpls">ป้าย MPLS (4 ไบต์)</option></optgroup><optgroup label="Layer 3 - Network"><option value="ipv4">IPv4 (20 ไบต์)</option><option value="ipv6">IPv6 (40 ไบต์)</option></optgroup><optgroup label="Layer 4 - Transport"><option value="tcp">TCP( 20)</option><option value="udp">UDP (8 ไบต์)</option></optgroup><optgroup label="Tunnel Protocols"><option value="vxlan">VXLAN (8 ไบต์)</option><option value="geneve">อินโดนีเซีย (8 ไบต์)</option><option value="gre">GRE (4 ไบต์)</option><option value="gre-key">GRE กับคีย์ (8 ไบต์)</option><option value="nvgre">NVGRE (8 ไบต์)</option><option value="ipsec">IPSec ESP (~50 ไบต์)</option><option value="l2tp">L2TP (8 ไบต์)</option><option value="gtp">แบบ GTP- U (8 ไบต์)</option><option value="wireguard">ป้องกันระบบไร้สาย (32 ไบต์)</option><option value="erspan">ESPAN ประเภท II (8 ไบต์)</option></optgroup></select><button class="add-btn" onclick="addHeader()" type="button">เพิ่ม</button></div><div class="tunnel-shortcuts"><span style="color: rgba(255,255,255,0.7); font-size: 11px; margin-right: 5px;">เพิ่มเร็ว:</span><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('vxlan')" type="button">+ กลุ่ม VXLAN</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('geneve')" type="button">เพิ่มกลุ่ม</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('gre')" type="button">ตั้งค่าโครงการ</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('ipsec')" type="button">เพิ่มกลุ่ม IPsec</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('inner-tcp')" type="button">แก้ไขโครงการหลัก...</button></div><div class="header-stack" id="headerStack"><div class="stack-empty">คลิก "เพิ่ม" หรือใช้ชุดสําเร็จในการสร้างหัวกระดาษ</div></div><div class="stack-summary" id="stackSummary"><span>ส่วนหัว: <strong id="summaryCount">0</strong></span><span>หัวเรื่องทั้งหมด: <strong id="summaryOverhead">0</strong> ไบต์</span></div></div></div></div><button class="calc-button" onclick="visualizePacket()" type="button">Visualize Packet Structure</button></div>
+<div class="calc-header"><h2>ส่วนหัวจดหมาย</h2>
+<p>Visualize the impact of network encapsulation on your payload. Build a custom header stack to see how MTU is consumed by protocol overhead. Supports nested tunnels (VXLAN inside VXLAN, GRE inside IPsec, etc.).</p><div class="config-grid"><div class="config-panel"><h4>ปรับแต่งเฟรมภาพ</h4><div class="input-row"><div class="input-group"><label for="mtuInput">MTU (ไบต์):</label><input id="mtuInput" max="65535" min="576" step="1" type="number" value="1500"/></div><div class="input-group"><label for="mtuPreset">MTUs ทั่วไป:</label><select id="mtuPreset" onchange="applyMtuPreset()"><option value="">กําหนดเอง</option><option selected="" value="1500">Etronet (1500)</option><option value="1492">PPPE (1492)</option><option value="1480">GRE อุโมงค์ (1480)</option><option value="1450">VXLAN (1450)</option><option value="1400">IPSec (1,400)</option><option value="9000">เฟรมจัมโบ้ (9000)</option><option value="9216">Jumbo Max (9216)</option></select></div></div><div class="preset-section"><h4>ชุดสําเร็จแบบเร็ว</h4><div class="preset-buttons"><button class="preset-btn" onclick="applyPreset('standard')" type="button">ขนาดมาตรฐาน TCP/IP</button><button class="preset-btn" onclick="applyPreset('vxlan')" type="button">โอเวอร์เลย์ของ VXLAN</button><button class="preset-btn" onclick="applyPreset('ipsec')" type="button">IPsec VPN</button><button class="preset-btn" onclick="applyPreset('gre')" type="button">อุโมงค์</button><button class="preset-btn" onclick="applyPreset('double-vxlan')" type="button">ดับเบิ้ล VXLAN</button><button class="preset-btn" onclick="applyPreset('vxlan-gre')" type="button">วี.</button><button class="preset-btn" onclick="applyPreset('clear')" type="button">ล้างทั้งหมด</button></div></div></div><div class="config-panel"><h4>ตัวสร้างหัวกระดาษ</h4><div class="stack-builder"><div class="add-header-row"><select id="headerSelect"><optgroup label="Layer 2 - Data Link"><option value="ethernet">Etronet II (14 bytes)</option><option value="vlan">802. 1Q แท็ก VANA (4 ไบต์)</option><option value="qinq">Q-in-Q ดับเบิ้ลวิลาน (8 ไบต์)</option><option value="pppoe">PPPE (8 ไบต์)</option></optgroup><optgroup label="Layer 2.5 - MPLS"><option value="mpls">ป้าย MPLS (4 ไบต์)</option></optgroup><optgroup label="Layer 3 - Network"><option value="ipv4">IPv4 (20 ไบต์)</option><option value="ipv6">IPv6 (40 ไบต์)</option></optgroup><optgroup label="Layer 4 - Transport"><option value="tcp">TCP( 20)</option><option value="udp">UDP (8 ไบต์)</option></optgroup><optgroup label="Tunnel Protocols"><option value="vxlan">VXLAN (8 ไบต์)</option><option value="geneve">อินโดนีเซีย (8 ไบต์)</option><option value="gre">GRE (4 ไบต์)</option><option value="gre-key">GRE กับคีย์ (8 ไบต์)</option><option value="nvgre">NVGRE (8 ไบต์)</option><option value="ipsec">IPSec ESP (~50 ไบต์)</option><option value="l2tp">L2TP (8 ไบต์)</option><option value="gtp">แบบ GTP- U (8 ไบต์)</option><option value="wireguard">ป้องกันระบบไร้สาย (32 ไบต์)</option><option value="erspan">ESPAN ประเภท II (8 ไบต์)</option></optgroup></select><button class="add-btn" onclick="addHeader()" type="button">เพิ่ม</button></div><div class="tunnel-shortcuts"><span style="color: rgba(255,255,255,0.7); font-size: 11px; margin-right: 5px;">เพิ่มเร็ว:</span><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('vxlan')" type="button">+ กลุ่ม VXLAN</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('geneve')" type="button">เพิ่มกลุ่ม</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('gre')" type="button">ตั้งค่าโครงการ</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('ipsec')" type="button">เพิ่มกลุ่ม IPsec</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('inner-tcp')" type="button">แก้ไขโครงการหลัก...</button></div><div class="header-stack" id="headerStack"><div class="stack-empty">คลิก "เพิ่ม" หรือใช้ชุดสําเร็จในการสร้างหัวกระดาษ</div></div><div class="stack-summary" id="stackSummary"><span>ส่วนหัว: <strong id="summaryCount">0</strong></span><span>หัวเรื่องทั้งหมด: <strong id="summaryOverhead">0</strong> ไบต์</span></div></div></div></div><button class="calc-button" onclick="visualizePacket()" type="button">Visualize Packet Structure</button></div>
 <div class="results-section" id="resultsSection" style="display: none;">
 <div class="summary-cards" id="summaryCards">
 <div class="summary-card" id="cardMtu">
 <div class="card-label">ขนาดรวม MTU</div>
-<div class="card-value"><span id="valueMtu">1500</span></div>
+<div class="card-value"><span id="valueMtu">1500</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">ขนาดเฟรมภาพ</div>
 </div>
 <div class="summary-card" id="cardOverhead">
 <div class="card-label">หัวจดหมาย</div>
-<div class="card-value"><span id="valueOverhead">54</span></div>
+<div class="card-value"><span id="valueOverhead">54</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext" id="subtextOverhead">ส่วนหัวทั้งหมดรวมกัน</div>
 </div>
 <div class="summary-card" id="cardPayload">
 <div class="card-label">การดาวน์โหลดที่มีอยู่</div>
-<div class="card-value"><span id="valuePayload">1446</span></div>
+<div class="card-value"><span id="valuePayload">1446</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">สําหรับข้อมูลโปรแกรม</div>
 </div>
 <div class="summary-card" id="cardEfficiency">
 <div class="card-label">ความเปรียบต่าง</div>
-<div class="card-value"><span id="valueEfficiency">96.4</span></div>
+<div class="card-value"><span id="valueEfficiency">96.4</span>
+<span class="card-unit">%</span></div>
 <div class="card-subtext">โหลด / MTU</div>
 </div>
 <div class="summary-card" id="cardMss">
 <div class="card-label">Inner TCP MSS</div>
-<div class="card-value"><span id="valueMss">1406</span></div>
+<div class="card-value"><span id="valueMss">1406</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">MS ที่แนะนํา</div>
 </div>
 </div>
@@ -693,23 +699,23 @@
 <p>การเข้าใจวิธีการใช้หัวของโพรโตคอลใช้ MTU ของคุณมีความสําคัญมากในการทําให้มีประสิทธิภาพของเครือข่ายดีขึ้น แต่ ละ ชั้น ของ การ จัด การ เพิ่ม ค่าใช้จ่าย ซึ่ง ลด พื้น ที่ ที่ มี อยู่ สําหรับ ข้อมูล ที่ แท้ จริง ของ โปรแกรม (รับ ภาระ).</p>
 <p><strong>ทําไม เรื่อง นี้ สําคัญ?</strong></p>
 <ul>
-<li><strong>การแยกส่วน:</strong></li>
-<li><strong>รหัสผ่าน:</strong></li>
-<li><strong>MSTuning:</strong></li>
-<li><strong>อุโมงค์ที่ตั้ง:</strong></li>
+<li><strong>Fragmentation:</strong> If your packet exceeds the path MTU, it will be fragmented (IPv4) or dropped (IPv6), causing retransmissions and latency</li>
+<li><strong>Throughput:</strong> More overhead means less payload per packet, reducing effective throughput</li>
+<li><strong>MSS Tuning:</strong> TCP's Maximum Segment Size should account for all encapsulation to avoid fragmentation</li>
+<li><strong>Nested Tunnels:</strong> Technologies like VXLAN, GRE, and IPsec can be stacked, compounding overhead significantly</li>
 </ul>
 <p><strong>ขนาดหัวจดหมาย:</strong></p>
 <ul>
-<li><strong>อีเทอร์เน็ตที่ 2</strong></li>
+<li><strong>Ethernet II:</strong> 14 bytes (Dst MAC 6 + Src MAC 6 + EtherType 2)</li>
 <li><strong>802.1Q VANAN: สืบค้นเมื่อ ค.ศ.</strong></li>
-<li><strong>MPLS:</strong></li>
-<li><strong>IPv4:</strong></li>
-<li><strong>IPv6:</strong></li>
-<li><strong>TCP:</strong></li>
+<li><strong>MPLS:</strong> 4 bytes per label</li>
+<li><strong>IPv4:</strong> 20 bytes (minimum, up to 60 with options)</li>
+<li><strong>IPv6:</strong> 40 bytes (fixed base header)</li>
+<li><strong>TCP:</strong> 20 bytes (minimum, up to 60 with options)</li>
 <li><strong>USDP:</strong></li>
-<li><strong>VXLAN/BENEEEEEEST:</strong></li>
-<li><strong>- ใช่</strong></li>
-<li><strong>IPsec ESP:</strong></li>
+<li><strong>VXLAN/GENEVE:</strong> 8 bytes (tunnel header only)</li>
+<li><strong>GRE:</strong> 4 bytes basic, 8 bytes with key</li>
+<li><strong>IPsec ESP:</strong> ~50 bytes typical (varies by cipher)</li>
 </ul>
 </div>
 </div>

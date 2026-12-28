@@ -877,12 +877,12 @@
 <div class="how-to-use-header"><span>How to use this tool.</span><span class="toggle-icon">▼</span></div>
 <div class="how-to-use-content">
 <ul>
-<li><strong>त्वरित प्रारंभ:</strong></li>
-<li><strong>कस्टम गणना:</strong></li>
-<li><strong>परिणाम:</strong></li>
+<li><strong>Quick Start:</strong> Click a preset button (Internet, PPPoE, Azure, etc.) to load common scenarios</li>
+<li><strong>Custom Calculation:</strong> Set your Base MTU and add encapsulation layers one at a time</li>
+<li><strong>Results:</strong> See your effective payload MTU, recommended TCP MSS, and overhead breakdown</li>
 <li><strong>Fragmentation:</strong></li>
-<li><strong>समस्या निवारण:</strong></li>
-<li><strong>प्रदर्शन प्रभाव:</strong></li>
+<li><strong>Troubleshooting:</strong> Use the PMTUD flowchart to diagnose Path MTU Discovery issues</li>
+<li><strong>Performance Impact:</strong> The bandwidth waste calculator shows the real cost of fragmentation</li>
 </ul>
 </div>
 </div>
@@ -911,7 +911,8 @@
 <div class="data-row"><span class="data-label">बेस MTU:</span><span class="data-value" id="displayBaseMtu">1500 bytes</span></div>
 <div class="data-row"><span class="data-label">एनकैप्सुलेशन ओवरहेड:</span><span class="data-value" id="displayOverhead">0 bytes</span></div>
 <div class="data-row"><span class="data-label">प्रभावी MTU:</span><span class="data-value" id="displayEffective">1500 bytes</span></div>
-<div class="data-row"><span class="data-label">आईपी + टीसीपी हेडर:</span></div>
+<div class="data-row"><span class="data-label">आईपी + टीसीपी हेडर:</span>
+<span class="data-value">40 bytes (20 IP + 20 TCP)</span></div>
 <div class="data-row"><span class="data-label">अधिकतम टीसीपी पेलोड:</span><span class="data-value" id="displayPayload">1460 bytes</span></div>
 <div class="data-row"><span class="data-label">दक्षता:</span><span class="data-value" id="displayEfficiency">97.3%</span></div>
 </div>
@@ -919,19 +920,26 @@
 <!-- Fragmentation Visualization -->
 <div class="section hidden" id="fragmentationSection">
 <h3>The act of Fragmentation Visualization.</h3>
-<div class="alert alert-warning"><strong>Fragmentation पता लगाया:</strong></div>
+<div class="alert alert-warning">
+                <strong>⚠️ Fragmentation Detected:</strong> Your current MTU configuration will cause IP fragmentation, impacting performance.
+            </div>
 <div id="fragmentationDetails"></div>
 <div class="packet-diagram" id="packetDiagram"></div>
 </div>
 <!-- Bandwidth Waste Calculator (P0 Feature) -->
-<div class="section" id="bandwidthWasteSection"><h3>A number of अपशिष्ट कैलक्यूलेटर</h3><div class="input-grid"><div class="input-group"><label for="packetsPerSec">प्रति सेकंड पैकेट:
+<div class="section" id="bandwidthWasteSection"><h3>A number of अपशिष्ट कैलक्यूलेटर</h3>
+<div class="alert alert-info">
+                <strong>ℹ️ Performance Impact:</strong> Calculate the real cost of fragmentation on your network bandwidth.
+            </div><div class="input-grid"><div class="input-group"><label for="packetsPerSec">प्रति सेकंड पैकेट:
  <span class="tooltip-trigger" data-tooltip="Expected packet rate. For example, a 1Gbps link at 1500-byte MTU can handle ~82,000 pps.">?</span></label><input id="packetsPerSec" max="1000000" min="1" type="number" value="10000"/></div><div class="input-group"><label for="avgPacketSize">औसत पैकेट आकार (बाइट):
  <span class="tooltip-trigger" data-tooltip="Average size of packets on your network. Web traffic is often 1200-1500 bytes.">?</span></label><input id="avgPacketSize" max="9000" min="64" type="number" value="1400"/></div><div class="input-group"><label for="linkSpeed">लिंक स्पीड (एमपीएस):
  <span class="tooltip-trigger" data-tooltip="Your network link capacity (e.g., 1000 for 1 Gigabit).">?</span></label><input id="linkSpeed" max="100000" min="1" type="number" value="1000"/></div></div><button class="btn btn-primary" onclick="calculateBandwidthWaste()">Calculate Impact</button><div aria-atomic="true" aria-live="polite" class="hidden" id="bandwidthWasteResults" style="margin-top: 20px;"><div aria-label="Bandwidth waste analysis results" class="result-grid" role="region"><div class="result-card warning"><div class="result-label">A-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D-D- <span class="status-text">(Warning)</span></div><div class="result-value" id="wastedMbps">0</div><div class="result-detail">एमबीपीएस ने विखंडन ओवरहेड को खो दिया</div></div><div class="result-card error"><div class="result-label">To make up of percentage. <span class="status-text">(Critical)</span></div><div class="result-value" id="wastedPercent">0%</div><div class="result-detail">कुल बैंडविड्थ बर्बाद</div></div><div class="result-card warning"><div class="result-label">Affecting of the affragment. <span class="status-text">(Warning)</span></div><div class="result-value" id="extraFragments">0</div><div class="result-detail">प्रति सेकंड अतिरिक्त पैकेट</div></div></div><div class="data-row"><span class="data-label">प्रति मूल पैकेट फ्रैगमेंट:</span><span class="data-value" id="fragmentsPerPacket">1</span></div><div class="data-row"><span class="data-label">प्रति पैकेट ओवरहेड:</span><span class="data-value" id="overheadPerPacket">0 bytes</span></div><div class="data-row"><span class="data-label">प्रति सेकंड कुल उपरि:</span><span class="data-value" id="totalOverheadPerSec">0 bytes</span></div><div class="data-row"><span class="data-label">सिफारिश की कार्रवाई:</span><span class="data-value" id="recommendation">MTU बढ़ाएं या PMTUD को सक्षम करें</span></div></div></div>
 <!-- PMTUD Interactive Troubleshooter -->
 <div class="section">
 <h3>PTU डिस्कवरी (PMTUD) इंटरएक्टिव Troubleshooter</h3>
-<div class="alert alert-info"><strong>i7 इंटरएक्टिव फ्लोचार्ट:</strong></div>
+<div class="alert alert-info">
+                <strong>ℹ️ Interactive Flowchart:</strong> Click through the diagnostic steps below to troubleshoot PMTUD issues.
+            </div>
 <div class="flowchart" id="pmtudFlowchart">
 <div class="flow-node decision" id="step1" onclick="showStep(2)">
 <div class="flow-node-title">शुरू करें: एक पैकेट हानि या धीमी गति से प्रदर्शन?</div>
@@ -942,12 +950,16 @@
 <div class="flow-arrow hidden" id="arrow1">↓</div>
 <div class="flow-node decision hidden" id="step2">
 <div class="flow-node-title">क्या आप छोटे पैकेट (64 बाइट्स) के साथ पिंग कर सकते हैं?</div>
-<div class="flow-node-content">टेस्ट:  (Linux)  (Windows)
- </div>
+<div class="flow-node-content">
+                        Test: <code>ping -s 64 destination</code> (Linux) or <code>ping -l 64 destination</code> (Windows)
+                    </div>
 <div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(2.1)">हाँ</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(2.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow2">↓</div>
-<div class="flow-node problem hidden" id="step2.2"><div class="flow-node-title">To make a problem, to be a problem.</div><div class="solution-box"><h4>समस्या निवारण चरण:</h4><ul><li>भौतिक कनेक्शन और केबल अखंडता की जांच करें</li><li>इंटरफ़ेस स्थिति सत्यापित करें: <code>show interface</code></li><li>इंटरफेस पर त्रुटियों / डिकार्ड की जाँच करें</li><li>रूटिंग और ARP टेबल सत्यापित करें</li><li>फ़ायरवॉल नियमों और ACL की जाँच करें</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
+<div class="flow-node problem hidden" id="step2.2"><div class="flow-node-title">To make a problem, to be a problem.</div>
+<div class="flow-node-content">
+                        If small packets fail, this is a connectivity issue, not MTU/fragmentation.
+                    </div><div class="solution-box"><h4>समस्या निवारण चरण:</h4><ul><li>भौतिक कनेक्शन और केबल अखंडता की जांच करें</li><li>इंटरफ़ेस स्थिति सत्यापित करें: <code>show interface</code></li><li>इंटरफेस पर त्रुटियों / डिकार्ड की जाँच करें</li><li>रूटिंग और ARP टेबल सत्यापित करें</li><li>फ़ायरवॉल नियमों और ACL की जाँच करें</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
 <div class="flow-node decision hidden" id="step2.1">
 <div class="flow-node-title">क्या आप बड़े पैकेट (1472 बाइट्स) के साथ पिंग कर सकते हैं?</div>
 <div class="flow-node-content">टेस्ट:  (Linux)  (Windows)
@@ -955,33 +967,46 @@
 <div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(3.1)">हाँ</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(3.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow3">↓</div>
-<div class="flow-node success hidden" id="step3.1"><div class="flow-node-title">✅ नहीं MTU मुद्दे का पता लगाया</div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
+<div class="flow-node success hidden" id="step3.1"><div class="flow-node-title">✅ नहीं MTU मुद्दे का पता लगाया</div>
+<div class="flow-node-content">
+                        Large packets work fine. Your MTU configuration is correct. Look for other performance issues.
+                    </div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
 <div class="flow-node decision hidden" id="step3.2">
 <div class="flow-node-title">क्या आप DF (Fragment) बिट सेट के साथ पिंग कर सकते हैं?</div>
-<div class="flow-node-content">टेस्ट:  (Linux)  (Windows)
- </div>
+<div class="flow-node-content">
+                        Test: <code>ping -M do -s 1472 destination</code> (Linux) or <code>ping -f -l 1472 destination</code> (Windows)
+                    </div>
 <div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(4.1)">हाँ</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(4.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow4">↓</div>
-<div class="flow-node problem hidden" id="step4.2"><div class="flow-node-title">PMTUD ब्लैक होल डिटेक्टेड!</div><div class="solution-box"><h4>समाधान:</h4><strong>1. टीसीपी एमएसएस क्लैंपिंग (अनुशंसित):</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">सिस्को IOS/IOS-XE
+<div class="flow-node problem hidden" id="step4.2"><div class="flow-node-title">PMTUD ब्लैक होल डिटेक्टेड!</div>
+<div class="flow-node-content">
+                        ICMP "Fragmentation Needed" (Type 3, Code 4) messages are being filtered somewhere in the path.
+                    </div><div class="solution-box"><h4>समाधान:</h4><strong>1. टीसीपी एमएसएस क्लैंपिंग (अनुशंसित):</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">सिस्को IOS/IOS-XE
 इंटरफ़ेस गीगाबिट ईथरनेट0/0
 आईपी tcp समायोजन-ms <span id="clampMss" style="color: #ce9178;">1460</span>जुनिपर जूनोस
 सेट इंटरफेस ge-0/0/0 इकाई 0 परिवार inet tcp-ms <span style="color: #ce9178;">1460</span># लिनक्स आईपीटेबल
 iptables -t mangle -A FORWARD -p tcp - tcp-flags SYN, RST SYN \\
--j TCPMSS - सेट-ms <span style="color: #ce9178;">1460</span></pre><strong>2. ICMP टाइप 3 कोड 4 की अनुमति दें:</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">सिस्को ACL
-किसी भी पैकेट-टू-बिग की अनुमति देता है
+-j TCPMSS - सेट-ms <span style="color: #ce9178;">1460</span></pre><strong>2. ICMP टाइप 3 कोड 4 की अनुमति दें:</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">
+! Cisco ACL
+permit icmp any any packet-too-big
 
-#iptables
-IPtables -A INPUT -p icmp --icmp प्रकार विखंडन-need -j ACCEPT</pre><strong>3. इंटरफ़ेस MTU को कम करें:</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">सिस्को
+# iptables
+iptables -A INPUT -p icmp --icmp-type fragmentation-needed -j ACCEPT</pre><strong>3. इंटरफ़ेस MTU को कम करें:</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">सिस्को
 इंटरफ़ेस गीगाबिट ईथरनेट0/0
 ip mtu <span id="reducedMtu" style="color: #ce9178;">1400</span></pre></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
-<div class="flow-node success hidden" id="step4.1"><div class="flow-node-title">PMTUD कार्य Correctly</div><div class="solution-box"><h4>अनुशंसित कार्य:</h4><ul><li>इष्टतम प्रदर्शन के लिए टीसीपी एमएसएस क्लैंपिंग का उपयोग करें</li><li>यदि आवश्यक हो तो MTU को इंटरफेस पर कम करने पर विचार करें</li><li>पैकेट हानि और retransmission के लिए मॉनिटर</li><li>भविष्य के संदर्भ के लिए अपनी MTU सेटिंग्स को दस्तावेज़ करें</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
+<div class="flow-node success hidden" id="step4.1"><div class="flow-node-title">PMTUD कार्य Correctly</div>
+<div class="flow-node-content">
+                        Path MTU Discovery is functioning properly. ICMP messages are not being filtered.
+                    </div><div class="solution-box"><h4>अनुशंसित कार्य:</h4><ul><li>इष्टतम प्रदर्शन के लिए टीसीपी एमएसएस क्लैंपिंग का उपयोग करें</li><li>यदि आवश्यक हो तो MTU को इंटरफेस पर कम करने पर विचार करें</li><li>पैकेट हानि और retransmission के लिए मॉनिटर</li><li>भविष्य के संदर्भ के लिए अपनी MTU सेटिंग्स को दस्तावेज़ करें</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
 </div>
 </div>
 <!-- Configuration Examples -->
 <div class="section">
 <h3>🔧 विन्यास उदाहरण</h3>
-<div class="alert alert-info"><strong>I️ TCP MSS clamping:</strong></div>
+<div class="alert alert-info">
+                <strong>ℹ️ TCP MSS Clamping:</strong> Configure these on your routers to prevent fragmentation.
+            </div>
 <div style="background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 6px; margin-bottom: 15px;">
 <div style="color: #6a9955; margin-bottom: 10px;">सिस्को IOS/IOS-XE</div>
 <code style="display: block; font-family: 'Courier New', monospace;">
@@ -1006,21 +1031,25 @@ iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss
 <!-- Jumbo Frame Analysis -->
 <div class="section">
 <h3>A Objection of Jumbo फ्रेम विश्लेषण</h3>
-<div class="alert alert-info"><strong>I️ जंबो फ्रेम्स:</strong></div>
+<div class="alert alert-info">
+                <strong>ℹ️ Jumbo Frames:</strong> Larger MTU sizes improve throughput for storage and datacenter networks.
+            </div>
 <div style="margin-top: 20px;">
 <div class="data-row"><span class="data-label">मानक फ्रेम दक्षता:</span><span class="data-value" id="stdEfficiency">97.3% (1460/1500)</span></div>
-<div class="data-row"><span class="data-label">जंबो फ्रेम (9000 MTU):</span></div>
+<div class="data-row"><span class="data-label">जंबो फ्रेम (9000 MTU):</span>
+<span class="data-value">99.6% efficiency (8960/9000)</span></div>
 <div class="data-row"><span class="data-label">प्रति जीबी फ्रेम (वर्तमान):</span><span class="data-value" id="framesPerGb">~731,000 frames</span></div>
-<div class="data-row"><span class="data-label">प्रति जीबी फ्रेम (जूम्बो 9000):</span></div>
+<div class="data-row"><span class="data-label">प्रति जीबी फ्रेम (जूम्बो 9000):</span>
+<span class="data-value">~119,000 frames (84% reduction)</span></div>
 <div class="data-row"><span class="data-label">CPU बचत (Jumbo बनाम Std):</span><span class="data-value" id="cpuSavings">~84% fewer interrupts</span></div>
 </div>
 <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 6px;">
 <h4 style="margin-top: 0;">सिफारिश:</h4>
 <ul style="margin: 10px 0; padding-left: 20px; line-height: 1.8;">
-<li><strong>स्टैंडर्ड 1500 MTU:</strong></li>
-<li><strong>बेबी जुम्बॉस (2000):</strong></li>
-<li><strong>जंबो फ्रेम्स (9000):</strong></li>
-<li><strong>सुपर जुम्बोस (9216):</strong></li>
+<li><strong>Standard 1500 MTU:</strong> Internet, general campus networks, mixed environments</li>
+<li><strong>Baby Jumbos (2000):</strong> Metro Ethernet, some MPLS networks</li>
+<li><strong>Jumbo Frames (9000):</strong> iSCSI, NFS, server-to-server, datacenter fabrics</li>
+<li><strong>Super Jumbos (9216):</strong> Storage networks, 10GbE+ datacenter</li>
 </ul>
 </div>
 </div>

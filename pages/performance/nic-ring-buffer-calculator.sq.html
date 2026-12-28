@@ -46,13 +46,15 @@ tr:hover td { background: #f8fff8; }
 .metric-label { font-weight: bold; color: #555; font-size: 13px; margin-bottom: 6px; text-transform: uppercase; }
 .metric-value { color: #4CAF50; font-family: 'Courier New', monospace; font-size: 18px; font-weight: bold; }
 .result-highlight { color: #4CAF50; font-weight: bold; font-size: 1.2em; }
-</style><div class="calc-container">
+</style>
+
+<div class="calc-container">
     <div class="calc-header">
-        <h2>NIC Ring Buffer e Afinitate IRQ Calculateur</h2>
-        <p>Calculer les tailles de tampon en anneau, le compte de file d'attente RSS et la stratégie de pinage d'affinité CPU/irqbalance.</p>
+        <h2>NIC Ring Buffer &amp; IRQ Affinity Calculator</h2>
+        <p>Calculate <code style="color:rgba(255,255,255,0.9);background:rgba(0,0,0,0.2);padding:2px 6px;border-radius:3px">ethtool -G</code> ring buffer sizes, RSS queue count, and CPU affinity/irqbalance pinning strategy.</p>
         <div class="input-grid">
             <div class="input-group">
-                <label for="linkSpeed">Vitesse de l'interface</label>
+                <label for="linkSpeed">Interface Speed</label>
                 <select id="linkSpeed">
                     <option value="1">1 Gbps</option>
                     <option value="10" selected>10 Gbps</option>
@@ -62,23 +64,23 @@ tr:hover td { background: #f8fff8; }
                 </select>
             </div>
             <div class="input-group">
-                <label for="cpuCount">Cœurs CPU disponibles</label>
+                <label for="cpuCount">CPU Cores Available</label>
                 <input type="number" id="cpuCount" value="8" min="1" max="256">
             </div>
             <div class="input-group">
-                <label for="trafficProfile">Profil de trafic</label>
+                <label for="trafficProfile">Traffic Profile</label>
                 <select id="trafficProfile">
-                    <option value="bulk">Bulk / streaming (grands trames)</option>
-                    <option value="rpc" selected>Mixte / RPC (taille de trame variable)</option>
-                    <option value="pps">PPS élevé (petites trames)</option>
+                    <option value="bulk">Bulk / streaming (large frames)</option>
+                    <option value="rpc" selected>Mixed / RPC (varied frame size)</option>
+                    <option value="pps">High PPS (small frames)</option>
                 </select>
             </div>
             <div class="input-group">
-                <label for="coalesceUs">Cible de regroupement d'interruptions (μs)</label>
+                <label for="coalesceUs">Interrupt Coalescing Target (μs)</label>
                 <input type="number" id="coalesceUs" value="50" min="1" max="1000">
             </div>
             <div class="input-group">
-                <label for="ifName">Nom de l'interface</label>
+                <label for="ifName">Interface Name</label>
                 <input type="text" id="ifName" value="eth0" placeholder="eth0">
             </div>
         </div>
@@ -87,18 +89,20 @@ tr:hover td { background: #f8fff8; }
     <div id="nicResult" style="display:none"></div>
 
     <div class="result-section">
-        <div class="section-header">Compromis entre tampon en anneau et taux de perte</div>
+        <div class="section-header">Ring Buffer vs Drop Rate Trade-off</div>
         <div class="section-content">
             <table>
-                <tr><th>Taille du tampon</th><th>Impact sur la latence</th><th>Risque de perte</th><th>Cas d'utilisation</th></tr>
-                <tr><td>256</td><td>Très faible</td><td>Élevé (pertes en rafales)</td><td>Priorité temps réel, faible latence</td></tr>
-                <tr><td>512</td><td>Faible</td><td>Moyen</td><td>RPC sensible à la latence</td></tr>
-                <tr><td>1024</td><td>Moyen</td><td>Faible</td><td>Usage général</td></tr>
-                <tr><td>2048</td><td>Moyen-élevé</td><td>Très faible</td><td>Transfert de masse, 10Gbps+</td></tr>
-                <tr><td>4096</td><td>Élevé (ajoute de la latence)</td><td>Minimal</td><td>100Gbps, PPS soutenu</td></tr>
+                <tr><th>Ring Size</th><th>Latency Impact</th><th>Drop Risk</th><th>Use Case</th></tr>
+                <tr><td>256</td><td>Very low</td><td>High (burst drops)</td><td>Real-time, low latency priority</td></tr>
+                <tr><td>512</td><td>Low</td><td>Medium</td><td>Latency-sensitive RPC</td></tr>
+                <tr><td>1024</td><td>Medium</td><td>Low</td><td>General purpose</td></tr>
+                <tr><td>2048</td><td>Medium-high</td><td>Very low</td><td>Bulk transfer, 10Gbps+</td></tr>
+                <tr><td>4096</td><td>High (adds latency)</td><td>Minimal</td><td>100Gbps, sustained PPS</td></tr>
             </table>
         </div>
     </div>
-</div><script src="/assets/js/auto-calc.js"></script>
+</div>
+
+<script src="/assets/js/auto-calc.js"></script>
 <script src="/assets/js/tools/nic-ring-buffer.js"></script>
 

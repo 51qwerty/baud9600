@@ -1,14 +1,12 @@
-
-
 <!--
-.. כותרת: אפשרות DHCP 52
-.. שבלול: dhcp-option53_ipv6capwap
-.. תאריך: 2025-12-26 15:00:00 UTC
-.. תגיות: רשת, מחשבון, כלי
-.. קטגוריה:
-.. קישור:
-.. תיאור: אפשרות DHCP 52 - מאמר עזר לרשת
-.. סוג: טקסט
+.. title: אפשרות DHCP 52
+.. slug: dhcp-option53_ipv6capwap
+.. date: 2025-12-26 15:00:00 UTC
+.. tags: networking, calculator, tool
+.. category:
+.. link:
+.. description: אפשרות DHCP 52 - מאמר עזר לרשת
+.. type: text
 -->
 
 ### תצורה מפורטת

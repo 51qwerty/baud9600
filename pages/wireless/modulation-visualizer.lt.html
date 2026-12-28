@@ -441,41 +441,43 @@
         0% { transform: rotate(0deg); }
         100% { transform: rotate(360deg); }
     }
-</style><div class="modulation-container">
+</style>
+
+<div class="modulation-container">
     <div class="calc-header">
-        <h2>📡 시변 변조 시각화기</h2>
-        <p>아날로그 및 디지털 변조 방식에 대한 대화형 시각화. 텍스트를 입력하고 다양한 변조 기술이 데이터를 반송파에 인코딩하는 방식을 확인하세요. 실시간 파형, 컨스텔레이션 다이어그램을 보고 무선 통신 뒤에 숨겨진 수학적 원리를 이해하세요.</p>
+        <h2>📡 Modulation Visualizer</h2>
+        <p>Interactive visualization of analog and digital modulation schemes. Enter text and watch how different modulation techniques encode data onto carrier waves. See real-time waveforms, constellation diagrams, and understand the mathematics behind wireless communication.</p>
 
         <div class="control-grid">
             <div class="control-group">
-                <label for="inputText">입력 텍스트 (최대 100자):</label>
-                <input type="text" id="inputText" value="Hello World" maxlength="100" placeholder="변조할 텍스트를 입력하세요...">
+                <label for="inputText">Input Text (max 100 characters):</label>
+                <input type="text" id="inputText" value="Hello World" maxlength="100" placeholder="Enter text to modulate...">
             </div>
 
             <div class="control-group">
-                <label for="modulationType">변조 방식:</label>
+                <label for="modulationType">Modulation Type:</label>
                 <select id="modulationType">
-                    <optgroup label="아날로그 변조">
-                        <option value="AM">AM - 진폭 변조</option>
-                        <option value="FM">FM - 주파수 변조</option>
-                        <option value="PM">PM - 위상 변조</option>
+                    <optgroup label="Analog Modulation">
+                        <option value="AM">AM - Amplitude Modulation</option>
+                        <option value="FM">FM - Frequency Modulation</option>
+                        <option value="PM">PM - Phase Modulation</option>
                     </optgroup>
-                    <optgroup label="디지털 변조">
-                        <option value="ASK">ASK - 진폭 편이 키잉</option>
-                        <option value="FSK">FSK - 주파수 편이 키잉</option>
-                        <option value="PSK" selected>PSK - 위상 편이 키잉</option>
+                    <optgroup label="Digital Modulation">
+                        <option value="ASK">ASK - Amplitude Shift Keying</option>
+                        <option value="FSK">FSK - Frequency Shift Keying</option>
+                        <option value="PSK" selected>PSK - Phase Shift Keying</option>
                     </optgroup>
-                    <optgroup label="직교 진폭 변조">
-                        <option value="QAM-4">QAM-4 (2 비트/심볼)</option>
-                        <option value="QAM-16">QAM-16 (4 비트/심볼)</option>
-                        <option value="QAM-64">QAM-64 (6 비트/심볼)</option>
-                        <option value="QAM-256">QAM-256 (8 비트/심볼)</option>
+                    <optgroup label="Quadrature Amplitude Modulation">
+                        <option value="QAM-4">QAM-4 (2 bits/symbol)</option>
+                        <option value="QAM-16">QAM-16 (4 bits/symbol)</option>
+                        <option value="QAM-64">QAM-64 (6 bits/symbol)</option>
+                        <option value="QAM-256">QAM-256 (8 bits/symbol)</option>
                     </optgroup>
                 </select>
             </div>
 
             <div class="control-group">
-                <label for="speedControl">애니메이션 속도:</label>
+                <label for="speedControl">Animation Speed:</label>
                 <div class="speed-control">
                     <input type="range" id="speedControl" min="0.1" max="2" step="0.1" value="1">
                     <span class="speed-value" id="speedValue">1.0x</span>
@@ -485,41 +487,41 @@
 
         <div class="button-group">
             <button class="control-button btn-run" id="runButton" onclick="runSimulation()">
-                ▶ 시뮬레이션 실행
+                ▶ Run Simulation
             </button>
             <button class="control-button btn-stop" id="stopButton" onclick="stopSimulation()" disabled>
-                ⏹ 중지
+                ⏹ Stop
             </button>
             <button class="control-button btn-step" id="stepButton" onclick="stepSimulation()">
-                ⏭ 단계별 진행
+                ⏭ Step
             </button>
         </div>
     </div>
 
     <div class="visualization-section" id="visualizationSection" style="display: none;">
         <div class="wave-panel">
-            <div class="wave-header">반송파 (순수 사인파)</div>
+            <div class="wave-header">Carrier Wave (Pure Sine Wave)</div>
             <div class="wave-content">
                 <svg id="carrierWave" width="100%" height="160"></svg>
             </div>
         </div>
 
         <div class="wave-panel">
-            <div class="wave-header">변조 신호 (데이터)</div>
+            <div class="wave-header">Modulating Signal (Data)</div>
             <div class="wave-content">
                 <svg id="modulatingSignal" width="100%" height="160"></svg>
             </div>
         </div>
 
         <div class="wave-panel">
-            <div class="wave-header">변조된 신호 (결과)</div>
+            <div class="wave-header">Modulated Signal (Result)</div>
             <div class="wave-content">
                 <svg id="modulatedSignal" width="100%" height="160"></svg>
             </div>
         </div>
 
         <div class="constellation-panel" id="constellationPanel">
-            <div class="wave-header">컨스텔레이션 다이어그램</div>
+            <div class="wave-header">Constellation Diagram</div>
             <div class="wave-content">
                 <svg id="constellationDiagram" width="100%" height="400"></svg>
             </div>
@@ -528,106 +530,108 @@
         <div class="info-panel">
             <div class="info-grid">
                 <div class="info-item">
-                    <div class="info-label">현재 심볼</div>
+                    <div class="info-label">Current Symbol</div>
                     <div class="info-value" id="currentSymbol">0/0</div>
                 </div>
                 <div class="info-item">
-                    <div class="info-label">반송파 주파수</div>
+                    <div class="info-label">Carrier Frequency</div>
                     <div class="info-value" id="carrierFreq">10 Hz</div>
                 </div>
                 <div class="info-item">
-                    <div class="info-label">심볼 전송률</div>
+                    <div class="info-label">Symbol Rate</div>
                     <div class="info-value" id="symbolRate">2 sym/s</div>
                 </div>
                 <div class="info-item">
-                    <div class="info-label">비트/심볼</div>
+                    <div class="info-label">Bits/Symbol</div>
                     <div class="info-value" id="bitsPerSymbol">1</div>
                 </div>
             </div>
 
             <div class="binary-display" id="binaryDisplay">
-                이진수: <span id="binaryText">-</span>
+                Binary: <span id="binaryText">-</span>
             </div>
 
             <div class="formula-panel" id="formulaPanel">
-                <h4>현재 변조 공식</h4>
+                <h4>Current Modulation Formula</h4>
                 <div class="formula-text" id="formulaText">
-                    변조 방식을 선택하고 시뮬레이션을 실행하여 공식을 확인하세요.
+                    Select a modulation type and run simulation to see the formula
                 </div>
             </div>
         </div>
     </div>
 
     <div class="description-section">
-        <h3>변조 방식 이해하기</h3>
-        <p>변조(Modulation)는 정보(정보)를 반송파의 특정 속성(진폭, 주파수 또는 위상)을 변경하여 실어 보내는 과정입니다. 이 도구는 다양한 변조 방식이 실시간으로 어떻게 작동하는지 시각화합니다.</p>
+        <h3>About Modulation Schemes</h3>
+        <p>Modulation is the process of encoding information onto a carrier wave by varying one or more of its properties (amplitude, frequency, or phase). This tool visualizes how different modulation schemes work in real-time.</p>
 
         <div class="modulation-types">
             <div class="modulation-card">
-                <h4>진폭 변조 (AM)</h4>
-                <p><strong>공식:</strong> s(t) = [A + m(t)] · cos(2πfₒt)</p>
-                <p>변조 신호에 따라 반송파의 진폭을 변화시킵니다.</p>
+                <h4>Amplitude Modulation (AM)</h4>
+                <p><strong>Formula:</strong> s(t) = [A + m(t)] · cos(2πfₒt)</p>
+                <p>Varies the amplitude of the carrier wave based on the message signal.</p>
             </div>
 
             <div class="modulation-card">
-                <h4>주파수 변조 (FM)</h4>
-                <p><strong>공식:</strong> s(t) = A · cos(2πfₒt + β∫m(t)dt)</p>
-                <p>변조 신호에 따라 반송파의 주파수를 변화시킵니다.</p>
+                <h4>Frequency Modulation (FM)</h4>
+                <p><strong>Formula:</strong> s(t) = A · cos(2πfₒt + β∫m(t)dt)</p>
+                <p>Varies the frequency of the carrier wave based on the message signal.</p>
             </div>
 
             <div class="modulation-card">
-                <h4>위상 변조 (PM)</h4>
-                <p><strong>공식:</strong> s(t) = A · cos(2πfₒt + kₚm(t))</p>
-                <p>변조 신호에 따라 반송파의 위상을 변화시킵니다.</p>
+                <h4>Phase Modulation (PM)</h4>
+                <p><strong>Formula:</strong> s(t) = A · cos(2πfₒt + kₚm(t))</p>
+                <p>Varies the phase of the carrier wave based on the message signal.</p>
             </div>
 
             <div class="modulation-card">
-                <h4>진폭 편이 키잉 (ASK)</h4>
-                <p><strong>공식:</strong> s(t) = A₁ · cos(2πfₒt) (비트 1일 때), A₀ · cos(2πfₒt) (비트 0일 때)</p>
-                <p>두 개의 진폭 레벨 사이를 전환하는 디지털 변조 방식입니다.</p>
+                <h4>Amplitude Shift Keying (ASK)</h4>
+                <p><strong>Formula:</strong> s(t) = A₁ · cos(2πfₒt) for bit 1, A₀ · cos(2πfₒt) for bit 0</p>
+                <p>Digital modulation that switches between two amplitude levels.</p>
             </div>
 
             <div class="modulation-card">
-                <h4>주파수 편이 키잉 (FSK)</h4>
-                <p><strong>공식:</strong> s(t) = A · cos(2πf₁t) (비트 1일 때), A · cos(2πf₀t) (비트 0일 때)</p>
-                <p>두 개의 주파수 사이를 전환하는 디지털 변조 방식입니다.</p>
+                <h4>Frequency Shift Keying (FSK)</h4>
+                <p><strong>Formula:</strong> s(t) = A · cos(2πf₁t) for bit 1, A · cos(2πf₀t) for bit 0</p>
+                <p>Digital modulation that switches between two frequencies.</p>
             </div>
 
             <div class="modulation-card">
-                <h4>위상 편이 키잉 (PSK)</h4>
-                <p><strong>공식:</strong> s(t) = A · cos(2πfₒt + φ), 여기서 φ = 0° 또는 180°</p>
-                <p>위상 상태 사이를 전환하는 디지털 변조 방식입니다.</p>
+                <h4>Phase Shift Keying (PSK)</h4>
+                <p><strong>Formula:</strong> s(t) = A · cos(2πfₒt + φ), where φ = 0° or 180°</p>
+                <p>Digital modulation that switches between phase states.</p>
             </div>
 
             <div class="modulation-card">
-                <h4>직교 진폭 변조 (QAM)</h4>
-                <p><strong>공식:</strong> s(t) = I(t)cos(2πfₒt) - Q(t)sin(2πfₒt)</p>
-                <p>높은 데이터 전송률을 위해 진폭과 위상 변조를 결합합니다. 심볼당 다수의 비트를 인코딩합니다.</p>
+                <h4>Quadrature Amplitude Modulation (QAM)</h4>
+                <p><strong>Formula:</strong> s(t) = I(t)cos(2πfₒt) - Q(t)sin(2πfₒt)</p>
+                <p>Combines amplitude and phase modulation for high data rates. Multiple bits encoded per symbol.</p>
             </div>
         </div>
 
-        <h3 style="margin-top: 30px;">사용 방법</h3>
-        <ul class="modulation-usage-list">
-            <li><strong class="usage-label">텍스트 입력:</strong> 최대 100자까지 아무 텍스트나 입력하세요.</li>
-            <li><strong class="usage-label">변조 방식 선택:</strong> 아날로그(AM/FM/PM), 디지털(ASK/FSK/PSK), 또는 QAM 방식 중 하나를 선택하세요.</li>
-            <li><strong class="usage-label">속도 조정:</strong> 슬라이더를 사용하여 애니메이션 속도를 늦추거나 빠르게 조정하세요 (0.1배 ~ 2배).</li>
-            <li><strong class="usage-label">시뮬레이션 실행:</strong> 클릭하여 시각화를 시작하고 텍스트가 어떻게 인코딩되는지 확인하세요.</li>
-            <li><strong class="usage-label">단계별 진행:</strong> '단계별 진행' 버튼을 사용하여 상세 분석을 위해 심볼을 하나씩 전진시키세요.</li>
+        <h3 style="margin-top: 30px;">How to Use</h3>
+        <ul>
+            <li><strong>Enter Text:</strong> Type any text up to 100 characters</li>
+            <li><strong>Select Modulation:</strong> Choose from analog (AM/FM/PM), digital (ASK/FSK/PSK), or QAM schemes</li>
+            <li><strong>Adjust Speed:</strong> Use the slider to slow down or speed up the animation (0.1x to 2x)</li>
+            <li><strong>Run Simulation:</strong> Click to start the visualization and watch how your text is encoded</li>
+            <li><strong>Step Mode:</strong> Use the Step button to advance one symbol at a time for detailed analysis</li>
         </ul>
 
-        <p><strong class="educational-feature-label">학습 기능:</strong></p>
-        <ul class="educational-feature-list">
-            <li>반송파, 변조 신호, 변조된 신호의 실시간 시각화</li>
-            <li>I/Q 성분을 보여주는 QAM 컨스텔레이션 다이어그램</li>
-            <li>입력 텍스트 데이터의 이진수 표현</li>
-            <li>각 변조 방식에 대한 수학 공식 제공</li>
-            <li>타이밍 이해를 돕는 심볼별 애니메이션</li>
+        <p><strong>Educational Features:</strong></p>
+        <ul>
+            <li>Real-time visualization of carrier, modulating, and modulated signals</li>
+            <li>Constellation diagrams for QAM showing I/Q components</li>
+            <li>Binary representation of your text data</li>
+            <li>Mathematical formulas for each modulation type</li>
+            <li>Symbol-by-symbol animation to understand timing</li>
         </ul>
-    </div >
-</div >
+    </div>
+</div>
 
 <!-- D3.js Library -->
-<script src="https://d3js.org/d3.v7.min.js"></script><script src="/assets/js/auto-calc.js"></script>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+
+<script src="/assets/js/auto-calc.js"></script>
 <script>
 'use strict';
 

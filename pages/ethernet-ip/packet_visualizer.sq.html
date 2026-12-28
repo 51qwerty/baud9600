@@ -624,32 +624,38 @@
     }
 </style>
 <div class="packet-viz-container">
-<div class="calc-header"><h2>Shfaqës i Headers të Paketëve</h2><div class="config-grid"><div class="config-panel"><h4>Korniza Konfigurimi</h4><div class="input-row"><div class="input-group"><label for="mtuInput">MTU ( bytes):</label><input id="mtuInput" max="65535" min="576" step="1" type="number" value="1500"/></div><div class="input-group"><label for="mtuPreset">MTUS e përbashkët:</label><select id="mtuPreset" onchange="applyMtuPreset()"><option value="">E personalizuar</option><option selected="" value="1500">Ethernet (1500)</option><option value="1492">PPPE (1492)</option><option value="1480">Tuneli GRE (1480)</option><option value="1450">VXLAN (1450)</option><option value="1400">IPex (1400)</option><option value="9000">Jumbo Frame (9000)</option><option value="9216">Jumbo Max (9216)</option></select></div></div><div class="preset-section"><h4>Presets i shpejtë</h4><div class="preset-buttons"><button class="preset-btn" onclick="applyPreset('standard')" type="button">Standart TCP/IP</button><button class="preset-btn" onclick="applyPreset('vxlan')" type="button">Sipërfaqja VXLAN</button><button class="preset-btn" onclick="applyPreset('ipsec')" type="button">IP</button><button class="preset-btn" onclick="applyPreset('gre')" type="button">Tuneli GRE</button><button class="preset-btn" onclick="applyPreset('double-vxlan')" type="button">Dyfish VXLAN</button><button class="preset-btn" onclick="applyPreset('vxlan-gre')" type="button">VXLAN në GRE</button><button class="preset-btn" onclick="applyPreset('clear')" type="button">Pastro gjithçka</button></div></div></div><div class="config-panel"><h4>Formulues i TitullStak</h4><div class="stack-builder"><div class="add-header-row"><select id="headerSelect"><optgroup label="Layer 2 - Data Link"><option value="ethernet">Ethernet II (14 bytes)</option><option value="vlan">802.1Q VLAN Tag (4 bytes)</option><option value="qinq">Q-in-Q Dyfish VLAN (8 bytes)</option><option value="pppoe">PPPE (8 bytes)</option></optgroup><optgroup label="Layer 2.5 - MPLS"><option value="mpls">Etiketa MPLS (4 bytes)</option></optgroup><optgroup label="Layer 3 - Network"><option value="ipv4">IP4 (20 bytes)</option><option value="ipv6">IPv6 (40 bytes)</option></optgroup><optgroup label="Layer 4 - Transport"><option value="tcp">TCP (20 bytes)</option><option value="udp">UDP (8 bytes)</option></optgroup><optgroup label="Tunnel Protocols"><option value="vxlan">VXLAN (8 bytes)</option><option value="geneve">GJENEVE (8 bytes)</option><option value="gre">GRE (4 bytes)</option><option value="gre-key">GRE me Key (8 bytes)</option><option value="nvgre">NVGRE (8 bytes)</option><option value="ipsec">IPose ESP ( ~50 bytes)</option><option value="l2tp">L2TP (8 bytes)</option><option value="gtp">GTP-U (8 bytes)</option><option value="wireguard">Wire Guard (32 bytes)</option><option value="erspan">Lloji II ERSPAN (8 bytes)</option></optgroup></select><button class="add-btn" onclick="addHeader()" type="button">+ Shto</button></div><div class="tunnel-shortcuts"><span style="color: rgba(255,255,255,0.7); font-size: 11px; margin-right: 5px;">Shto:</span><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('vxlan')" type="button">Grupi</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('geneve')" type="button">Grupi</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('gre')" type="button">+ GRE Group</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('ipsec')" type="button">Grupi</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('inner-tcp')" type="button">+Tner TCP/IP</button></div><div class="header-stack" id="headerStack"><div class="stack-empty">Kliko "Shto" ose përdor parametrat për të ndërtuar lackët e titullit</div></div><div class="stack-summary" id="stackSummary"><span>Headers <strong id="summaryCount">0</strong></span><span>Totali Overhead: <strong id="summaryOverhead">0</strong> bytes</span></div></div></div></div><button class="calc-button" onclick="visualizePacket()" type="button">Visualize Packet Structure</button></div>
+<div class="calc-header"><h2>Shfaqës i Headers të Paketëve</h2>
+<p>Visualize the impact of network encapsulation on your payload. Build a custom header stack to see how MTU is consumed by protocol overhead. Supports nested tunnels (VXLAN inside VXLAN, GRE inside IPsec, etc.).</p><div class="config-grid"><div class="config-panel"><h4>Korniza Konfigurimi</h4><div class="input-row"><div class="input-group"><label for="mtuInput">MTU ( bytes):</label><input id="mtuInput" max="65535" min="576" step="1" type="number" value="1500"/></div><div class="input-group"><label for="mtuPreset">MTUS e përbashkët:</label><select id="mtuPreset" onchange="applyMtuPreset()"><option value="">E personalizuar</option><option selected="" value="1500">Ethernet (1500)</option><option value="1492">PPPE (1492)</option><option value="1480">Tuneli GRE (1480)</option><option value="1450">VXLAN (1450)</option><option value="1400">IPex (1400)</option><option value="9000">Jumbo Frame (9000)</option><option value="9216">Jumbo Max (9216)</option></select></div></div><div class="preset-section"><h4>Presets i shpejtë</h4><div class="preset-buttons"><button class="preset-btn" onclick="applyPreset('standard')" type="button">Standart TCP/IP</button><button class="preset-btn" onclick="applyPreset('vxlan')" type="button">Sipërfaqja VXLAN</button><button class="preset-btn" onclick="applyPreset('ipsec')" type="button">IP</button><button class="preset-btn" onclick="applyPreset('gre')" type="button">Tuneli GRE</button><button class="preset-btn" onclick="applyPreset('double-vxlan')" type="button">Dyfish VXLAN</button><button class="preset-btn" onclick="applyPreset('vxlan-gre')" type="button">VXLAN në GRE</button><button class="preset-btn" onclick="applyPreset('clear')" type="button">Pastro gjithçka</button></div></div></div><div class="config-panel"><h4>Formulues i TitullStak</h4><div class="stack-builder"><div class="add-header-row"><select id="headerSelect"><optgroup label="Layer 2 - Data Link"><option value="ethernet">Ethernet II (14 bytes)</option><option value="vlan">802.1Q VLAN Tag (4 bytes)</option><option value="qinq">Q-in-Q Dyfish VLAN (8 bytes)</option><option value="pppoe">PPPE (8 bytes)</option></optgroup><optgroup label="Layer 2.5 - MPLS"><option value="mpls">Etiketa MPLS (4 bytes)</option></optgroup><optgroup label="Layer 3 - Network"><option value="ipv4">IP4 (20 bytes)</option><option value="ipv6">IPv6 (40 bytes)</option></optgroup><optgroup label="Layer 4 - Transport"><option value="tcp">TCP (20 bytes)</option><option value="udp">UDP (8 bytes)</option></optgroup><optgroup label="Tunnel Protocols"><option value="vxlan">VXLAN (8 bytes)</option><option value="geneve">GJENEVE (8 bytes)</option><option value="gre">GRE (4 bytes)</option><option value="gre-key">GRE me Key (8 bytes)</option><option value="nvgre">NVGRE (8 bytes)</option><option value="ipsec">IPose ESP ( ~50 bytes)</option><option value="l2tp">L2TP (8 bytes)</option><option value="gtp">GTP-U (8 bytes)</option><option value="wireguard">Wire Guard (32 bytes)</option><option value="erspan">Lloji II ERSPAN (8 bytes)</option></optgroup></select><button class="add-btn" onclick="addHeader()" type="button">+ Shto</button></div><div class="tunnel-shortcuts"><span style="color: rgba(255,255,255,0.7); font-size: 11px; margin-right: 5px;">Shto:</span><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('vxlan')" type="button">Grupi</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('geneve')" type="button">Grupi</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('gre')" type="button">+ GRE Group</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('ipsec')" type="button">Grupi</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('inner-tcp')" type="button">+Tner TCP/IP</button></div><div class="header-stack" id="headerStack"><div class="stack-empty">Kliko "Shto" ose përdor parametrat për të ndërtuar lackët e titullit</div></div><div class="stack-summary" id="stackSummary"><span>Headers <strong id="summaryCount">0</strong></span><span>Totali Overhead: <strong id="summaryOverhead">0</strong> bytes</span></div></div></div></div><button class="calc-button" onclick="visualizePacket()" type="button">Visualize Packet Structure</button></div>
 <div class="results-section" id="resultsSection" style="display: none;">
 <div class="summary-cards" id="summaryCards">
 <div class="summary-card" id="cardMtu">
 <div class="card-label">Gjithsej MTU</div>
-<div class="card-value"><span id="valueMtu">1500</span></div>
+<div class="card-value"><span id="valueMtu">1500</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">Madhësia e frame</div>
 </div>
 <div class="summary-card" id="cardOverhead">
 <div class="card-label">Kreu i faqes</div>
-<div class="card-value"><span id="valueOverhead">54</span></div>
+<div class="card-value"><span id="valueOverhead">54</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext" id="subtextOverhead">Të gjithë header</div>
 </div>
 <div class="summary-card" id="cardPayload">
 <div class="card-label">Në dispozicion</div>
-<div class="card-value"><span id="valuePayload">1446</span></div>
+<div class="card-value"><span id="valuePayload">1446</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">Për të dhënat e aplikativit</div>
 </div>
 <div class="summary-card" id="cardEfficiency">
 <div class="card-label">Efikasiteti</div>
-<div class="card-value"><span id="valueEfficiency">96.4</span></div>
+<div class="card-value"><span id="valueEfficiency">96.4</span>
+<span class="card-unit">%</span></div>
 <div class="card-subtext">Pagload / MTU</div>
 </div>
 <div class="summary-card" id="cardMss">
 <div class="card-label">TCP MSS</div>
-<div class="card-value"><span id="valueMss">1406</span></div>
+<div class="card-value"><span id="valueMss">1406</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">Rekomandohet MSS</div>
 </div>
 </div>
@@ -693,23 +699,23 @@
 <p>Duke kuptuar se si headers protokolli konsumojnë MTU-në tuaj është kritike për optimizimin e performancës së rrjetit. Çdo shtresë e amplikimit shton mbi kokë që redukton hapësirën në dispozicion për të dhënat aktuale të aplikativit (paguaj).</p>
 <p><strong>Pse ka rëndësi kjo?</strong></p>
 <ul>
-<li><strong>Fragmentimi:</strong></li>
-<li><strong>Forput:</strong></li>
-<li><strong>MSS Tuning:</strong></li>
-<li><strong>Tuneli i mbivendosur:</strong></li>
+<li><strong>Fragmentation:</strong> If your packet exceeds the path MTU, it will be fragmented (IPv4) or dropped (IPv6), causing retransmissions and latency</li>
+<li><strong>Throughput:</strong> More overhead means less payload per packet, reducing effective throughput</li>
+<li><strong>MSS Tuning:</strong> TCP's Maximum Segment Size should account for all encapsulation to avoid fragmentation</li>
+<li><strong>Nested Tunnels:</strong> Technologies like VXLAN, GRE, and IPsec can be stacked, compounding overhead significantly</li>
 </ul>
 <p><strong>Madhësia e header:</strong></p>
 <ul>
-<li><strong>Ethernet II:</strong></li>
-<li><strong>802.1Q VLAN:</strong></li>
-<li><strong>MLS:</strong></li>
-<li><strong>IPv4:</strong></li>
-<li><strong>IPv6:</strong></li>
-<li><strong>TCP:</strong></li>
+<li><strong>Ethernet II:</strong> 14 bytes (Dst MAC 6 + Src MAC 6 + EtherType 2)</li>
+<li><strong>802.1Q VLAN:</strong> 4 bytes per tag</li>
+<li><strong>MPLS:</strong> 4 bytes per label</li>
+<li><strong>IPv4:</strong> 20 bytes (minimum, up to 60 with options)</li>
+<li><strong>IPv6:</strong> 40 bytes (fixed base header)</li>
+<li><strong>TCP:</strong> 20 bytes (minimum, up to 60 with options)</li>
 <li><strong>UDP:</strong></li>
-<li><strong>VXLAN/GENEVE:</strong></li>
-<li><strong>Gregory:</strong></li>
-<li><strong>IPose ESP:</strong></li>
+<li><strong>VXLAN/GENEVE:</strong> 8 bytes (tunnel header only)</li>
+<li><strong>GRE:</strong> 4 bytes basic, 8 bytes with key</li>
+<li><strong>IPsec ESP:</strong> ~50 bytes typical (varies by cipher)</li>
 </ul>
 </div>
 </div>

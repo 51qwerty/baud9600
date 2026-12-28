@@ -287,15 +287,17 @@
 <div class="calc-container">
 <div class="calc-header">
 <h2>TCP Optimalus lango dydžio skaičiuoklė</h2>
-<p>@ info: whatsthis</p>
+<p>Calculate the optimal TCP window size needed to maximize throughput based on your link speed and network latency.</p>
 <div class="input-grid">
 <div class="input-group"><label for="linkspeed">Jungiamasis greitis (Gbps):</label><input id="linkspeed" placeholder="e.g., 1 or 10" type="text" value="1"/></div>
 <div class="input-group"><label for="rtt">Trip laikas (sekundės):</label><input id="rtt" placeholder="e.g., 0.01" type="text" value=".01"/></div>
 </div>
-<div class="help-text"><strong>Patarimas:</strong></div>
+<div class="help-text">
+            <strong>Tip:</strong> Common RTT values: Local network (0.001s), Regional (0.01s), Cross-country (0.05s), International (0.1s)
+        </div>
 </div>
 <div class="result-section" id="resultsSection">
-<div class="section-header" onclick="toggleSection('results')"><h3><span class="icon">®</span> apskaičiavimo rezultatai</h3><span class="section-toggle">▼</span></div>
+<div class="section-header" onclick="toggleSection('results')"><h3><span class="icon">📊</span> apskaičiavimo rezultatai</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="resultsContent">
 <div class="data-row">
 <div class="data-label">TCP lango dydis:</div>
@@ -305,7 +307,9 @@
 <div class="data-label">TCP Window Size:</div>
 <div class="data-value highlight" id="tcpwindowKBytes">-</div>
 </div>
-<div class="formula-box"><strong>formulė:</strong></div>
+<div class="formula-box">
+                <strong>Formula:</strong> Bandwidth (bps) × RTT (seconds) ÷ 8 = TCP Window (Bytes)
+            </div>
 </div>
 </div>
 <div class="info-section">
@@ -315,14 +319,14 @@
 <h4>Windows XP</h4>
 <ul>
 <li>Open </li>
-<li>Naršyti į </li>
+<li>Browse to <code>HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters</code></li>
 <li>Jūs galite pakeisti  ir </li>
 </ul>
 <p>Prašome atkreipti dėmesį, kad kai kurie kiti veiksniai perkėlimo veiklos gali būti koreguojami tame pačiame puslapyje. Prašome apsilankyti "Microsoft" dėl papildomos informacijos.</p>
 <h4>Windows 7, 8 ir 10</h4>
 <ul>
 <li>Open <code>regedit.exe</code></li>
-<li>Naršyti į </li>
+<li>Browse to <code>HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters</code></li>
 <li>Jūs galite pakeisti </li>
 </ul>
 <p>Please note that several other factors in transfer performance can be adjusted on the same page. Please visit Microsoft for additional details.</p>
@@ -336,7 +340,7 @@
 <li><code>cat /proc/sys/net/core/wmem_max</code></li>
 <li><code>cat /proc/sys/net/core/optmem_max</code></li>
 </ul>
-<p>Name</p>
+<p>To edit the configuration:</p>
 <ul>
 <li><code>sysctl -p /etc/sysctl.conf</code></li>
 </ul>
@@ -363,7 +367,7 @@
 </li>
 </ul>
 <p>Atkreipkite dėmesį, kad šios reikšmės nebūtinai yra galutiniai nustatymai, kuriuos norite naudoti. Jūs turite Redhat įmonės paramą arba Ubuntu įmonės paramą jie gali padėti toliau.</p>
-<p><strong>Pastaba:</strong></p>
+<p><strong>Note:</strong> 65,535 bytes is historically the maximum value. However IETF RFC 1323 accommodates larger sizes.</p>
 </div>
 </div>
 </div>

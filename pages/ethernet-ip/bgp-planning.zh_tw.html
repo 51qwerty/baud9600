@@ -1,6 +1,7 @@
 <!--
 .. title: BGP Network Design & Simulation Tool
 .. slug: bgp-planning
+.. hide_ads: true
 .. date: 2025-02-03 16:00:00 UTC
 .. tags: networking, bgp, routing, simulation, design, tool
 .. category: Tools
@@ -1098,319 +1099,597 @@
         z-index: 1001;
     }
 </style>
+
 <div id="bgp-app">
-<div id="bgp-sidebar">
-<h2>BGP 設計工具</h2>
-<!-- Mode Toggle -->
-<div class="mode-toggle-container" style="margin-bottom: 15px; padding: 10px; background: #2d2d2d; border-radius: 6px;">
-<div style="display: flex; align-items: center; gap: 10px;"><span style="color: #9e9e9e; font-size: 12px; flex: 1;">介面 :</span><button class="btn btn-primary" id="mode-toggle-btn" onclick="BGPApp.toggleUserMode()" style="padding: 6px 12px; font-size: 11px; margin: 0;">
-<span id="mode-toggle-text">🎓 Beginner Mode</span>
-</button></div>
-<div id="mode-description" style="font-size: 10px; color: #81c784; margin-top: 5px;">已簡化的介面中只包含必要選項
- </div>
+    <div id="bgp-sidebar">
+        <h2>🛠️ BGP Design Tool</h2>
+
+        <!-- Mode Toggle -->
+        <div class="mode-toggle-container" style="margin-bottom: 15px; padding: 10px; background: #2d2d2d; border-radius: 6px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="color: #9e9e9e; font-size: 12px; flex: 1;">Interface:</span>
+                <button id="mode-toggle-btn" class="btn btn-primary" onclick="BGPApp.toggleUserMode()" style="padding: 6px 12px; font-size: 11px; margin: 0;">
+                    <span id="mode-toggle-text">🎓 Beginner Mode</span>
+                </button>
+            </div>
+            <div id="mode-description" style="font-size: 10px; color: #81c784; margin-top: 5px;">
+                Simplified interface with essential options only
+            </div>
+        </div>
+
+        <div class="palette-section">
+            <h3>Routers</h3>
+            <div class="palette-item router" draggable="true" data-type="router" data-vendor="Cisco">
+                🔷 Generic Router
+            </div>
+        </div>
+
+        <div class="palette-section">
+            <h3>Carriers</h3>
+            <div class="palette-item carrier" draggable="true" data-type="carrier" data-carrier="Lumen" data-asn="3356">
+                ☁️ Lumen (AS3356)
+            </div>
+            <div class="palette-item carrier" draggable="true" data-type="carrier" data-carrier="Zayo" data-asn="6461">
+                ☁️ Zayo (AS6461)
+            </div>
+            <div class="palette-item carrier" draggable="true" data-type="carrier" data-carrier="GTT" data-asn="3257">
+                ☁️ GTT (AS3257)
+            </div>
+            <div class="palette-item carrier" draggable="true" data-type="carrier" data-carrier="HE" data-asn="6939">
+                ☁️ HE (AS6939)
+            </div>
+            <div class="palette-item carrier" draggable="true" data-type="carrier" data-carrier="NTT" data-asn="2914">
+                ☁️ NTT (AS2914)
+            </div>
+        </div>
+
+        <!-- NEW: Policy Objects Section -->
+        <div class="palette-section">
+            <h3>
+                📋 Policy Objects
+                <button class="add-btn" onclick="BGPApp.showPolicyMenu()">➕</button>
+            </h3>
+            <div id="policy-objects-list"></div>
+        </div>
+
+        <!-- Phase 3.5: Validation Panel -->
+        <div class="palette-section">
+            <h3>⚠️ Validation</h3>
+            <button class="btn btn-primary btn-small validate-btn" onclick="BGPApp.runValidation()">🔍 Run Checks</button>
+            <div id="validation-panel" class="validation-panel" style="display: none;">
+                <div id="validation-results"></div>
+            </div>
+        </div>
+
+        <!-- Bulk Operations Panel -->
+        <div class="palette-section advanced-only">
+            <h3>⚡ Bulk Operations</h3>
+            <div style="font-size: 11px; color: #9e9e9e; margin-bottom: 10px;">
+                Ctrl+Click edges to select multiple
+            </div>
+            <div id="bulk-selection-count" style="font-size: 12px; color: #4fc3f7; margin-bottom: 10px; display: none;">
+                <strong id="selected-count">0</strong> peers selected
+            </div>
+            <button class="btn btn-primary btn-small" onclick="BGPApp.selectAlleBGP()" style="margin-bottom: 5px;">Select All eBGP</button>
+            <button class="btn btn-primary btn-small" onclick="BGPApp.selectAlliBGP()" style="margin-bottom: 5px;">Select All iBGP</button>
+            <button class="btn btn-secondary btn-small" onclick="BGPApp.clearBulkSelection()" style="margin-bottom: 10px;">Clear Selection</button>
+            <div style="border-top: 1px solid #555; margin: 10px 0; padding-top: 10px;">
+                <button class="btn btn-success btn-small" onclick="BGPApp.bulkApplyMD5()" style="margin-bottom: 5px;" id="bulk-md5-btn" disabled>🔒 Apply MD5</button>
+                <button class="btn btn-success btn-small" onclick="BGPApp.bulkSetPrefixLimit()" style="margin-bottom: 5px;" id="bulk-prefix-btn" disabled>📊 Set Prefix Limit</button>
+                <button class="btn btn-danger btn-small" onclick="BGPApp.bulkDelete()" id="bulk-delete-btn" disabled>🗑️ Delete Selected</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-danger" id="delete-btn" style="display: none;" onclick="BGPApp.deleteSelected()">🗑️ Delete Selected</button>
+            <button class="btn btn-success" id="peer-btn" onclick="BGPApp.togglePeeringMode()">🔗 Create Peering</button>
+            <button class="btn btn-primary" onclick="BGPApp.runSimulation()">▶️ Run Simulation</button>
+            <button class="btn btn-secondary" onclick="BGPApp.exportConfig()">📥 Export Config</button>
+            <button class="btn btn-secondary" onclick="BGPApp.saveTopology()">💾 Save JSON</button>
+            <button class="btn btn-secondary" onclick="BGPApp.loadTopology()">📂 Load JSON</button>
+            <button class="btn btn-success" onclick="BGPApp.showTemplateLibrary()">📚 Load Example</button>
+            <button class="btn btn-secondary" onclick="BGPApp.exportTopologyImage()">🖼️ Export PNG</button>
+            <button class="btn btn-danger" onclick="BGPApp.clearMap()">🗑️ Clear Map</button>
+        </div>
+
+        <div class="edge-legend">
+            <h5>🔗 Connection Types</h5>
+            <div class="legend-item">
+                <div class="legend-line configured"></div>
+                <span>Configured</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-line ibgp"></div>
+                <span>iBGP (Dashed)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-line ebgp"></div>
+                <span>eBGP</span>
+            </div>
+            <h5 style="margin-top: 15px;">📊 Simulation Status</h5>
+            <div class="legend-item">
+                <div class="legend-line best-path"></div>
+                <span>Best Path (Green)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-line backup-path"></div>
+                <span>Backup Path (Yellow)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-line filtered-path"></div>
+                <span>Filtered (Red)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-line has-localas"></div>
+                <span>Local-AS (Purple)</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="canvas-container">
+        <div id="cy"></div>
+    </div>
+
+    <div id="looking-glass">
+        <div class="tabs">
+            <button class="tab active" onclick="BGPApp.switchTab('summary')">Summary</button>
+            <button class="tab" onclick="BGPApp.switchTab('rib')">RIB (Routing Table)</button>
+            <button class="tab" onclick="BGPApp.switchTab('config')">Config Preview</button>
+        </div>
+        <div id="summary-tab" class="tab-content active">
+            <div class="info-box">
+                <strong>💡 Quick Start:</strong><br>
+                • Drag routers/carriers onto canvas<br>
+                • Click "🔗 Create Peering" then click two nodes<br>
+                • Click "📋 Policy Objects ➕" to create prefix-lists & route-maps<br>
+                • Double-click peer to apply route-maps<br>
+                • Click "▶️ Run Simulation" to see results
+            </div>
+            <div id="summary-content"></div>
+        </div>
+        <div id="rib-tab" class="tab-content">
+            <div id="rib-content"></div>
+        </div>
+        <div id="config-tab" class="tab-content">
+            <div id="config-content" class="config-preview">No router selected</div>
+        </div>
+    </div>
 </div>
-<div class="palette-section">
-<h3>路由器</h3>
-<div class="palette-item router" data-type="router" data-vendor="Cisco" draggable="true">普通路由器
- </div>
-</div>
-<div class="palette-section">
-<h3>承运人</h3>
-<div class="palette-item carrier" data-asn="3356" data-carrier="Lumen" data-type="carrier" draggable="true">* Lumen (AS3356)
- </div>
-<div class="palette-item carrier" data-asn="6461" data-carrier="Zayo" data-type="carrier" draggable="true">(AS6461)
- </div>
-<div class="palette-item carrier" data-asn="3257" data-carrier="GTT" data-type="carrier" draggable="true">* 格特(AS3257)
- </div>
-<div class="palette-item carrier" data-asn="6939" data-carrier="HE" data-type="carrier" draggable="true">(AS6939)
- </div>
-<div class="palette-item carrier" data-asn="2914" data-carrier="NTT" data-type="carrier" draggable="true">(AS2914)
- </div>
-</div>
-<!-- NEW: Policy Objects Section -->
-<div class="palette-section">
-<h3>政策物件
- <button class="add-btn" onclick="BGPApp.showPolicyMenu()">➕</button></h3>
-<div id="policy-objects-list"></div>
-</div>
-<!-- Phase 3.5: Validation Panel -->
-<div class="palette-section"><h3>校正</h3><button class="btn btn-primary btn-small validate-btn" onclick="BGPApp.runValidation()">🔍 Run Checks</button><div class="validation-panel" id="validation-panel" style="display: none;"><div id="validation-results"></div></div></div>
-<!-- Bulk Operations Panel -->
-<div class="palette-section advanced-only"><h3>* * * * Bulk 操作</h3><div id="bulk-selection-count" style="font-size: 12px; color: #4fc3f7; margin-bottom: 10px; display: none;"><strong id="selected-count">0</strong> 已選擇相關相關人
- </div><button class="btn btn-primary btn-small" onclick="BGPApp.selectAlleBGP()" style="margin-bottom: 5px;">Select All eBGP</button><button class="btn btn-primary btn-small" onclick="BGPApp.selectAlliBGP()" style="margin-bottom: 5px;">選擇所有 iBGP</button><button class="btn btn-secondary btn-small" onclick="BGPApp.clearBulkSelection()" style="margin-bottom: 10px;">Clear Selection</button><div style="border-top: 1px solid #555; margin: 10px 0; padding-top: 10px;"><button class="btn btn-success btn-small" disabled="" id="bulk-md5-btn" onclick="BGPApp.bulkApplyMD5()" style="margin-bottom: 5px;">使用 MD5</button><button class="btn btn-success btn-small" disabled="" id="bulk-prefix-btn" onclick="BGPApp.bulkSetPrefixLimit()" style="margin-bottom: 5px;">QQ 設定前置限制</button><button class="btn btn-danger btn-small" disabled="" id="bulk-delete-btn" onclick="BGPApp.bulkDelete()">刪除所選取的</button></div></div>
-<div class="controls"><button class="btn btn-danger" id="delete-btn" onclick="BGPApp.deleteSelected()" style="display: none;">刪除所選取的</button><button class="btn btn-success" id="peer-btn" onclick="BGPApp.togglePeeringMode()">🔗 Create Peering</button><button class="btn btn-primary" onclick="BGPApp.runSimulation()">* * * * 執行模擬</button><button class="btn btn-secondary" onclick="BGPApp.exportConfig()">📥 Export Config</button><button class="btn btn-secondary" onclick="BGPApp.saveTopology()">拯救 JSON</button><button class="btn btn-secondary" onclick="BGPApp.loadTopology()">📂 Load JSON</button><button class="btn btn-success" onclick="BGPApp.showTemplateLibrary()">* * * * 載入示例</button><button class="btn btn-secondary" onclick="BGPApp.exportTopologyImage()">🖼️ Export PNG</button><button class="btn btn-danger" onclick="BGPApp.clearMap()">清除地圖</button></div>
-<div class="edge-legend">
-<h5>相接型態</h5>
-<div class="legend-item"><div class="legend-line configured"></div></div>
-<div class="legend-item"><div class="legend-line ibgp"></div></div>
-<div class="legend-item"><div class="legend-line ebgp"></div></div>
-<h5 style="margin-top: 15px;">模拟狀態</h5>
-<div class="legend-item"><div class="legend-line best-path"></div></div>
-<div class="legend-item"><div class="legend-line backup-path"></div></div>
-<div class="legend-item"><div class="legend-line filtered-path"></div></div>
-<div class="legend-item"><div class="legend-line has-localas"></div></div>
-</div>
-</div>
-<div id="canvas-container">
-<div id="cy"></div>
-</div>
-<div id="looking-glass">
-<div class="tabs"><button class="tab active" onclick="BGPApp.switchTab('summary')">摘要</button><button class="tab" onclick="BGPApp.switchTab('rib')">RIB (Routing Table)</button><button class="tab" onclick="BGPApp.switchTab('config')">配置預覽</button></div>
-<div class="tab-content active" id="summary-tab">
-<div class="info-box"><strong>QQ快起步:</strong>· 在帆布上拖取路由器/拖取器相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相相接相接相接相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相關相關相關相關相關相關相關相關相關相關相• 雙擊端口以应用路由圖• 點擊"QQ跑模擬"以看到結果
- </div>
-<div id="summary-content"></div>
-</div>
-<div class="tab-content" id="rib-tab">
-<div id="rib-content"></div>
-</div>
-<div class="tab-content" id="config-tab">
-<div class="config-preview" id="config-content">未選擇路由器</div>
-</div>
-</div>
-</div>
+
 <!-- Policy Menu Modal -->
-<div class="modal" id="policy-menu-modal">
-<div class="modal-content" style="max-width: 400px;">
-<h3>* * * * 建立政策物件</h3>
-<div class="modal-section"><button class="btn btn-primary" onclick="BGPApp.openPrefixListModal()">* * * * 前缀列表</button><button class="btn btn-primary" onclick="BGPApp.openAsPathListModal()">🛣️ AS-Path List</button><button class="btn btn-primary" onclick="BGPApp.openCommunityListModal()">QQ 社區名單</button><button class="btn btn-success" onclick="BGPApp.openRouteMapModal()">🗺️ Route-Map</button></div>
-<div class="modal-actions"><button class="btn btn-danger" onclick="BGPApp.closePolicyMenu()">關閉</button></div>
+<div id="policy-menu-modal" class="modal">
+    <div class="modal-content" style="max-width: 400px;">
+        <h3>📋 Create Policy Object</h3>
+        <div class="modal-section">
+            <button class="btn btn-primary" onclick="BGPApp.openPrefixListModal()">📝 Prefix List</button>
+            <button class="btn btn-primary" onclick="BGPApp.openAsPathListModal()">🛣️ AS-Path List</button>
+            <button class="btn btn-primary" onclick="BGPApp.openCommunityListModal()">🏷️ Community List</button>
+            <button class="btn btn-success" onclick="BGPApp.openRouteMapModal()">🗺️ Route-Map</button>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-danger" onclick="BGPApp.closePolicyMenu()">Close</button>
+        </div>
+    </div>
 </div>
-</div>
+
 <!-- Prefix List Modal -->
-<div class="modal" id="prefix-list-modal">
-<div class="modal-content">
-<h3>* * * * 前置清單配置</h3>
-<form id="prefix-list-form">
-<div class="modal-section">
-<h4>基本信息</h4>
-<div class="form-row">
-<div class="form-group"><label>姓名 <span class="required">*</span></label><input id="pl-name" placeholder="CUSTOMER-PREFIXES" required="" type="text"/></div>
-<div class="form-group"><label>類型</label><select id="pl-type">
-<option value="ipv4">IPv4</option>
-<option value="ipv6">IPv6</option>
-</select></div>
+<div id="prefix-list-modal" class="modal">
+    <div class="modal-content">
+        <h3>📝 Prefix List Configuration</h3>
+        <form id="prefix-list-form">
+            <div class="modal-section">
+                <h4>Basic Information</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Name <span class="required">*</span></label>
+                        <input type="text" id="pl-name" required placeholder="CUSTOMER-PREFIXES">
+                    </div>
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select id="pl-type">
+                            <option value="ipv4">IPv4</option>
+                            <option value="ipv6">IPv6</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-section">
+                <h4>Prefix Entries</h4>
+                <div id="pl-entries-container"></div>
+                <button type="button" class="btn btn-success btn-small" onclick="BGPApp.addPrefixListEntry()">+ Add Entry</button>
+            </div>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-primary">💾 Save Prefix List</button>
+                <button type="button" class="btn btn-danger" onclick="BGPApp.closePrefixListModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
 </div>
-</div>
-<div class="modal-section"><h4>前置項目</h4><div id="pl-entries-container"></div><button class="btn btn-success btn-small" onclick="BGPApp.addPrefixListEntry()" type="button">+ 添加項目</button></div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit">* * * 保存前缀列表</button><button class="btn btn-danger" onclick="BGPApp.closePrefixListModal()" type="button">Cancel</button></div>
-</form>
-</div>
-</div>
+
 <!-- AS-Path List Modal -->
-<div class="modal" id="aspath-list-modal">
-<div class="modal-content">
-<h3>“ AS- Path 存取清單</h3>
-<form id="aspath-list-form">
-<div class="modal-section">
-<h4>Basic Information</h4>
-<div class="form-group"><label>姓名 <span class="required">*</span></label><input id="aspath-name" placeholder="ALLOW-UPSTREAM" required="" type="text"/><div class="help-text">曾用正規表示式相配 AS 路徑</div></div>
+<div id="aspath-list-modal" class="modal">
+    <div class="modal-content">
+        <h3>🛣️ AS-Path Access List</h3>
+        <form id="aspath-list-form">
+            <div class="modal-section">
+                <h4>Basic Information</h4>
+                <div class="form-group">
+                    <label>Name <span class="required">*</span></label>
+                    <input type="text" id="aspath-name" required placeholder="ALLOW-UPSTREAM">
+                    <div class="help-text">Used to match AS paths using regular expressions</div>
+                </div>
+            </div>
+
+            <div class="modal-section">
+                <h4>AS-Path Entries</h4>
+                <div class="info-box">
+                    <strong>Examples:</strong><br>
+                    <code>^65001_</code> - Originated from AS65001<br>
+                    <code>_65002$</code> - Received from AS65002<br>
+                    <code>_65003_</code> - Transited through AS65003
+                </div>
+                <div id="aspath-entries-container"></div>
+                <button type="button" class="btn btn-success btn-small" onclick="BGPApp.addAsPathEntry()">+ Add Entry</button>
+            </div>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-primary">💾 Save AS-Path List</button>
+                <button type="button" class="btn btn-danger" onclick="BGPApp.closeAsPathListModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
 </div>
-<div class="modal-section"><h4>AS- Path 項目</h4><div id="aspath-entries-container"></div><button class="btn btn-success btn-small" onclick="BGPApp.addAsPathEntry()" type="button">+ Add Entry</button></div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit">QQ 儲存 AS- Path 清單</button><button class="btn btn-danger" onclick="BGPApp.closeAsPathListModal()" type="button">Cancel</button></div>
-</form>
-</div>
-</div>
+
 <!-- Community List Modal -->
-<div class="modal" id="community-list-modal">
-<div class="modal-content">
-<h3>QQ 社區名單</h3>
-<form id="community-list-form">
-<div class="modal-section">
-<h4>Basic Information</h4>
-<div class="form-row">
-<div class="form-group"><label>姓名 <span class="required">*</span></label><input id="comm-name" placeholder="TRANSIT-COMMUNITIES" required="" type="text"/></div>
-<div class="form-group"><label>類型</label><select id="comm-type">
-<option value="standard">Standard</option>
-<option value="extended">Extended</option>
-</select></div>
+<div id="community-list-modal" class="modal">
+    <div class="modal-content">
+        <h3>🏷️ Community List</h3>
+        <form id="community-list-form">
+            <div class="modal-section">
+                <h4>Basic Information</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Name <span class="required">*</span></label>
+                        <input type="text" id="comm-name" required placeholder="TRANSIT-COMMUNITIES">
+                    </div>
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select id="comm-type">
+                            <option value="standard">Standard</option>
+                            <option value="extended">Extended</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Communities <span class="optional">(comma-separated)</span></label>
+                    <input type="text" id="comm-values" placeholder="3356:70,6461:80,no-export">
+                    <div class="help-text">Format: AS:Value or well-known (no-export, no-advertise, internet)</div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-primary">💾 Save Community List</button>
+                <button type="button" class="btn btn-danger" onclick="BGPApp.closeCommunityListModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
 </div>
-<div class="form-group"><label>族群 <span class="optional">(相分相分相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相</span></label><input id="comm-values" placeholder="3356:70,6461:80,no-export" type="text"/><div class="help-text">有: AS: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有: 有</div></div>
-</div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit">QQ 儲存群組清單</button><button class="btn btn-danger" onclick="BGPApp.closeCommunityListModal()" type="button">Cancel</button></div>
-</form>
-</div>
-</div>
+
 <!-- Route-Map Modal -->
-<div class="modal" id="routemap-modal">
-<div class="modal-content">
-<h3>* * * * 路由-映射建立器</h3>
-<form id="routemap-form">
-<div class="modal-section">
-<h4>Basic Information</h4>
-<div class="form-group"><label>路由映射名稱 <span class="required">*</span></label><input id="rm-name" placeholder="RM-CUSTOMER-IN" required="" type="text"/><div class="help-text">曾對 BGP 相邻相邻相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相相相關相關相關相相關相關相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相</div></div>
+<div id="routemap-modal" class="modal">
+    <div class="modal-content">
+        <h3>🗺️ Route-Map Builder</h3>
+        <form id="routemap-form">
+            <div class="modal-section">
+                <h4>Basic Information</h4>
+                <div class="form-group">
+                    <label>Route-Map Name <span class="required">*</span></label>
+                    <input type="text" id="rm-name" required placeholder="RM-CUSTOMER-IN">
+                    <div class="help-text">Used to apply policy to BGP neighbors</div>
+                </div>
+            </div>
+
+            <div class="modal-section">
+                <h4>Route-Map Statements</h4>
+                <div id="rm-statements-container"></div>
+                <button type="button" class="btn btn-success btn-small" onclick="BGPApp.addRouteMapStatement()">+ Add Statement</button>
+            </div>
+
+            <!-- Test Policy Section -->
+            <div class="modal-section" style="background: #1a1a1a; padding: 15px; border-radius: 6px; border: 2px solid #4fc3f7;">
+                <h4>🧪 Test Policy</h4>
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label>Test Prefix</label>
+                        <input type="text" id="rm-test-prefix" placeholder="192.168.1.0/24 or 10.0.0.0/8">
+                        <div class="help-text">Enter a prefix to see how this route-map will process it</div>
+                    </div>
+                    <div class="form-group" style="align-self: flex-end;">
+                        <button type="button" class="btn btn-success" onclick="BGPApp.testRouteMap()">▶️ Test</button>
+                    </div>
+                </div>
+                <div id="rm-test-results" style="margin-top: 15px;"></div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-primary">💾 Save Route-Map</button>
+                <button type="button" class="btn btn-danger" onclick="BGPApp.closeRouteMapModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
 </div>
-<div class="modal-section"><h4>路由圖說明</h4><div id="rm-statements-container"></div><button class="btn btn-success btn-small" onclick="BGPApp.addRouteMapStatement()" type="button">+ 添加语句</button></div>
-<!-- Test Policy Section -->
-<div class="modal-section" style="background: #1a1a1a; padding: 15px; border-radius: 6px; border: 2px solid #4fc3f7;">
-<h4>测试政策</h4>
-<div class="form-row">
-<div class="form-group" style="flex: 2;"><label>測試前置字串</label><input id="rm-test-prefix" placeholder="192.168.1.0/24 or 10.0.0.0/8" type="text"/><div class="help-text">輸入前缀以查看路由圖會如何處理它</div></div>
-<div class="form-group" style="align-self: flex-end;"><button class="btn btn-success" onclick="BGPApp.testRouteMap()" type="button">* * * * 測試</button></div>
-</div>
-<div id="rm-test-results" style="margin-top: 15px;"></div>
-</div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit">QQ 儲存路由圖</button><button class="btn btn-danger" onclick="BGPApp.closeRouteMapModal()" type="button">Cancel</button></div>
-</form>
-</div>
-</div>
+
 <!-- Node Modal -->
-<div class="modal" id="node-modal">
-<div class="modal-content">
-<h3>配置節點</h3>
-<form id="node-form">
-<div class="modal-section">
-<h4>Basic Information</h4>
-<div class="form-row">
-<div class="form-group"><label>ASN (ASN) <span class="required">*</span></label><input id="node-asn" max="4294967295" min="1" required="" type="number"/></div>
-<div class="form-group"><label>路由器代碼 <span class="required">*</span></label><input id="node-router-id" placeholder="1.1.1.1" required="" type="text"/></div>
+<div id="node-modal" class="modal">
+    <div class="modal-content">
+        <h3>⚙️ Configure Node</h3>
+        <form id="node-form">
+            <div class="modal-section">
+                <h4>Basic Information</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>ASN <span class="required">*</span></label>
+                        <input type="number" id="node-asn" required min="1" max="4294967295">
+                    </div>
+                    <div class="form-group">
+                        <label>Router ID <span class="required">*</span></label>
+                        <input type="text" id="node-router-id" placeholder="1.1.1.1" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Vendor</label>
+                    <select id="node-vendor">
+                        <option value="Cisco">Cisco IOS/IOS-XE</option>
+                        <option value="Cisco-NXOS">Cisco NX-OS</option>
+                        <option value="Juniper">Juniper JunOS</option>
+                        <option value="VyOS">VyOS</option>
+                        <option value="Aruba">Aruba AOS-CX</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Phase 3.1: Network Advertisements Section -->
+            <div class="modal-section">
+                <h4>📡 Network Advertisements</h4>
+                <div id="node-networks-list" class="networks-list"></div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Add Prefix</label>
+                        <input type="text" id="node-network-prefix" placeholder="192.0.2.0/24 or 2001:db8::/32">
+                    </div>
+                    <div class="form-group" style="align-self: flex-end;">
+                        <button type="button" class="btn btn-secondary" onclick="BGPApp.addNetwork()">➕ Add</button>
+                    </div>
+                </div>
+                <div class="help-text">Networks this router will originate/advertise to BGP neighbors</div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-primary">💾 Save</button>
+                <button type="button" class="btn btn-danger" onclick="BGPApp.closeModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
 </div>
-<div class="form-group"><label>供应商</label><select id="node-vendor">
-<option value="Cisco">Cisco IOS/IOS-XE</option>
-<option value="Cisco-NXOS">Cisco NX-OS</option>
-<option value="Juniper">Juniper JunOS</option>
-<option value="VyOS">VyOS</option>
-<option value="Aruba">Aruba AOS-CX</option>
-</select></div>
-</div>
-<!-- Phase 3.1: Network Advertisements Section -->
-<div class="modal-section">
-<h4>* * 網路廣告</h4>
-<div class="networks-list" id="node-networks-list"></div>
-<div class="form-row">
-<div class="form-group"><label>新增前缀</label><input id="node-network-prefix" placeholder="192.0.2.0/24 or 2001:db8::/32" type="text"/></div>
-<div class="form-group" style="align-self: flex-end;"><button class="btn btn-secondary" onclick="BGPApp.addNetwork()" type="button">添加</button></div>
-</div>
-<div class="help-text">網路此路由器會發出/ 廣告到 BGP 鄰居</div>
-</div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit">* 保存</button><button class="btn btn-danger" onclick="BGPApp.closeModal()" type="button">Cancel</button></div>
-</form>
-</div>
-</div>
+
 <!-- Enhanced Edge Modal with Route-Map dropdowns -->
-<div class="modal" id="edge-modal">
-<div class="modal-content">
-<h3>配置 BGP 對等</h3>
-<form id="edge-form">
-<div class="modal-section">
-<h4>基本配置</h4>
-<div class="form-group"><label>描述</label><input id="edge-description" placeholder="Connection to ISP" type="text"/></div>
-<div class="form-row">
-<div class="form-group"><label>本地 ASN</label><input disabled="" id="edge-local-asn" type="text"/></div>
-<div class="form-group"><label>遠端 ASN</label><input disabled="" id="edge-remote-asn" type="text"/></div>
+<div id="edge-modal" class="modal">
+    <div class="modal-content">
+        <h3>🔗 Configure BGP Peering</h3>
+        <form id="edge-form">
+            <div class="modal-section">
+                <h4>Basic Configuration</h4>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="edge-description" placeholder="Connection to ISP">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Local ASN</label>
+                        <input type="text" id="edge-local-asn" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label>Remote ASN</label>
+                        <input type="text" id="edge-remote-asn" disabled>
+                    </div>
+                </div>
+                <div class="form-group advanced-only">
+                    <label>
+                        Local-AS Override (Optional)
+                        <span class="help-icon" data-tooltip="What: Advertise a different AS number to this specific peer instead of the router's global AS. | When: Use during ISP migrations, multi-homing scenarios, or PE-CE deployments. | Example: Migrating from AS 65000 to AS 65001, advertise old AS to legacy peers.">?</span>
+                    </label>
+                    <input type="number" id="edge-localas-override" placeholder="Leave empty to use router's global AS" min="1" max="4294967295">
+                </div>
+            </div>
+
+            <div class="modal-section">
+                <h4>IPv4 Configuration</h4>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="edge-ipv4-enabled" checked>
+                    <label for="edge-ipv4-enabled">Enable IPv4</label>
+                </div>
+                <div id="ipv4-config">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Local IPv4</label>
+                            <input type="text" id="edge-ipv4-local" placeholder="10.0.0.1">
+                        </div>
+                        <div class="form-group">
+                            <label>Remote IPv4</label>
+                            <input type="text" id="edge-ipv4-remote" placeholder="10.0.0.2">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NEW: Route-Map Policy Section -->
+            <div class="modal-section">
+                <h4>🗺️ Route-Map Policy</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Route-Map In</label>
+                        <select id="edge-routemap-in">
+                            <option value="">-- None --</option>
+                        </select>
+                        <div class="help-text">Applied to received routes</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Route-Map Out</label>
+                        <select id="edge-routemap-out">
+                            <option value="">-- None --</option>
+                        </select>
+                        <div class="help-text">Applied to advertised routes</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="collapsible-section advanced-only">
+                <div class="collapsible-header" onclick="BGPApp.toggleCollapsible(this)">
+                    <span>🔒 Security & Timers</span>
+                    <span class="arrow">▶</span>
+                </div>
+                <div class="collapsible-content">
+                    <div class="form-group">
+                        <label>
+                            MD5 Password
+                            <span class="help-icon" data-tooltip="What: Shared secret password for BGP session authentication (RFC 2385). | When: Always use on eBGP sessions for security. Required by many ISPs. | Example: Generate random 16+ character password. Both peers must configure identical password.">?</span>
+                        </label>
+                        <input type="password" id="edge-md5-password">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>
+                                Keepalive
+                                <span class="help-icon" data-tooltip="What: Frequency (in seconds) that BGP keepalive messages are sent. | When: Default is 60s. Reduce for faster failure detection. | Example: For critical links use 10s keepalive with 30s holdtime.">?</span>
+                            </label>
+                            <input type="number" id="edge-keepalive" value="60">
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                Holdtime
+                                <span class="help-icon" data-tooltip="What: Time (in seconds) to wait before declaring peer dead if no messages received. Must be 3x keepalive or higher. | When: Default is 180s. Reduce for faster convergence. | Example: 30s holdtime with 10s keepalive.">?</span>
+                            </label>
+                            <input type="number" id="edge-holdtime" value="180">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="collapsible-section advanced-only">
+                <div class="collapsible-header" onclick="BGPApp.toggleCollapsible(this)">
+                    <span>⚡ Advanced Options</span>
+                    <span class="arrow">▶</span>
+                </div>
+                <div class="collapsible-content">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="edge-next-hop-self">
+                        <label for="edge-next-hop-self">
+                            Next-Hop-Self
+                            <span class="help-icon" data-tooltip="What: Change next-hop to own IP address when advertising routes to this peer. | When: Required for iBGP peers when route reflectors are not used. Prevents next-hop reachability issues. | Example: Enable on all iBGP sessions in non-route-reflector topologies.">?</span>
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            Max Prefix (0=unlimited)
+                            <span class="help-icon" data-tooltip="What: Maximum number of prefixes to accept from this peer before tearing down session. | When: Always set on eBGP sessions for protection against route leaks/attacks. | Example: Customers: 10-100, Peers: 50-200, Transit: 500-1000. Set 0 for iBGP.">?</span>
+                        </label>
+                        <input type="number" id="edge-max-prefix" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-primary">💾 Save Peering</button>
+                <button type="button" class="btn btn-danger" onclick="BGPApp.closeEdgeModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
 </div>
-<div class="form-group advanced-only"><label>(可選)
- <span class="help-icon" data-tooltip="What: Advertise a different AS number to this specific peer instead of the router's global AS. | When: Use during ISP migrations, multi-homing scenarios, or PE-CE deployments. | Example: Migrating from AS 65000 to AS 65001, advertise old AS to legacy peers.">有活干?</span></label><input id="edge-localas-override" max="4294967295" min="1" placeholder="Leave empty to use router's global AS" type="number"/></div>
-</div>
-<div class="modal-section">
-<h4>IPv4 配置</h4>
-<div class="checkbox-group"><input checked="" id="edge-ipv4-enabled" type="checkbox"/></div>
-<div id="ipv4-config">
-<div class="form-row">
-<div class="form-group"><label>本地IPv4</label><input id="edge-ipv4-local" placeholder="10.0.0.1" type="text"/></div>
-<div class="form-group"><label>遠端 IPv4</label><input id="edge-ipv4-remote" placeholder="10.0.0.2" type="text"/></div>
-</div>
-</div>
-</div>
-<!-- NEW: Route-Map Policy Section -->
-<div class="modal-section">
-<h4>* 路由映射政策</h4>
-<div class="form-row">
-<div class="form-group"><label>路由映射入</label><select id="edge-routemap-in">
-<option value="">-- None --</option>
-</select><div class="help-text">已套用到收取的路由</div></div>
-<div class="form-group"><label>路由映射出</label><select id="edge-routemap-out">
-<option value="">-- None --</option>
-</select><div class="help-text">被用到公示的路由上</div></div>
-</div>
-</div>
-<div class="collapsible-section advanced-only">
-<div class="collapsible-header" onclick="BGPApp.toggleCollapsible(this)"><span>* * * * 安全及定時器</span></div>
-<div class="collapsible-content">
-<div class="form-group"><label>MD5 密碼
- <span class="help-icon" data-tooltip="What: Shared secret password for BGP session authentication (RFC 2385). | When: Always use on eBGP sessions for security. Required by many ISPs. | Example: Generate random 16+ character password. Both peers must configure identical password.">有活干?</span></label><input id="edge-md5-password" type="password"/></div>
-<div class="form-row">
-<div class="form-group"><label>有活性
- <span class="help-icon" data-tooltip="What: Frequency (in seconds) that BGP keepalive messages are sent. | When: Default is 60s. Reduce for faster failure detection. | Example: For critical links use 10s keepalive with 30s holdtime.">有活干?</span></label><input id="edge-keepalive" type="number" value="60"/></div>
-<div class="form-group"><label>持續時間
- <span class="help-icon" data-tooltip="What: Time (in seconds) to wait before declaring peer dead if no messages received. Must be 3x keepalive or higher. | When: Default is 180s. Reduce for faster convergence. | Example: 30s holdtime with 10s keepalive.">有活干?</span></label><input id="edge-holdtime" type="number" value="180"/></div>
-</div>
-</div>
-</div>
-<div class="collapsible-section advanced-only">
-<div class="collapsible-header" onclick="BGPApp.toggleCollapsible(this)"><span>高级選項</span></div>
-<div class="collapsible-content">
-<div class="checkbox-group"><input id="edge-next-hop-self" type="checkbox"/></div>
-<div class="form-group"><label>最大前缀 (0 = 无限)
- <span class="help-icon" data-tooltip="What: Maximum number of prefixes to accept from this peer before tearing down session. | When: Always set on eBGP sessions for protection against route leaks/attacks. | Example: Customers: 10-100, Peers: 50-200, Transit: 500-1000. Set 0 for iBGP.">有活干?</span></label><input id="edge-max-prefix" type="number" value="0"/></div>
-</div>
-</div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit">* 保存相對相關</button><button class="btn btn-danger" onclick="BGPApp.closeEdgeModal()" type="button">Cancel</button></div>
-</form>
-</div>
-</div>
+
 <!-- Template Library Modal -->
-<div class="modal" id="template-library-modal">
-<div class="modal-content" style="max-width: 700px;">
-<h3>BGP 地貌樣本</h3>
-<div class="modal-section">
-<p style="color: #9e9e9e; font-size: 13px; margin-bottom: 20px;">載入已預建的 BGP 地質以快速啟動 。 每个模板都包含最佳做法配置.
- </p>
-<div class="template-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-<!-- Template 1: Single ISP Edge -->
-<div class="template-card" onclick="BGPApp.loadTemplate('single-isp')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
-<h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">* 單一ISP邊緣</h4>
-<p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">有一通ISP接通的基本網絡邊緣. 在小分行或學取 BGP 基本相關
- </p>
-<div style="font-size: 10px; color: #81c784;">一 二 二 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三 三
- </div>
+<div id="template-library-modal" class="modal">
+    <div class="modal-content" style="max-width: 700px;">
+        <h3>📚 BGP Topology Templates</h3>
+        <div class="modal-section">
+            <p style="color: #9e9e9e; font-size: 13px; margin-bottom: 20px;">
+                Load pre-built BGP topologies to get started quickly. Each template includes best-practice configurations.
+            </p>
+
+            <div class="template-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <!-- Template 1: Single ISP Edge -->
+                <div class="template-card" onclick="BGPApp.loadTemplate('single-isp')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
+                    <h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">🌐 Single ISP Edge</h4>
+                    <p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">
+                        Basic internet edge with one ISP connection. Ideal for small branch offices or learning BGP basics.
+                    </p>
+                    <div style="font-size: 10px; color: #81c784;">
+                        ✓ 1 Router • 1 Carrier • eBGP Session • Basic Route-Maps
+                    </div>
+                </div>
+
+                <!-- Template 2: Dual-Homed ISP -->
+                <div class="template-card" onclick="BGPApp.loadTemplate('dual-homed')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
+                    <h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">🔄 Dual-Homed ISP</h4>
+                    <p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">
+                        Redundant internet with two ISP connections. Active/backup using Local-Preference manipulation.
+                    </p>
+                    <div style="font-size: 10px; color: #81c784;">
+                        ✓ 1 Router • 2 Carriers • Load Balancing • Failover
+                    </div>
+                </div>
+
+                <!-- Template 3: Route Reflector -->
+                <div class="template-card" onclick="BGPApp.loadTemplate('route-reflector')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
+                    <h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">🔁 Route Reflector Topology</h4>
+                    <p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">
+                        Scalable iBGP design with route reflectors. Avoids full mesh requirement for large networks.
+                    </p>
+                    <div style="font-size: 10px; color: #81c784;">
+                        ✓ 4 Routers • RR Cluster • Client Peers • eBGP Exit
+                    </div>
+                </div>
+
+                <!-- Template 4: Multi-Site WAN -->
+                <div class="template-card" onclick="BGPApp.loadTemplate('multi-site')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
+                    <h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">🏢 Multi-Site Enterprise</h4>
+                    <p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">
+                        Three sites with redundant internet and MPLS backbone. Demonstrates complex BGP policy.
+                    </p>
+                    <div style="font-size: 10px; color: #81c784;">
+                        ✓ 6 Routers • 3 Sites • MPLS • Redundant Internet
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-danger" onclick="BGPApp.closeTemplateLibrary()">Close</button>
+        </div>
+    </div>
 </div>
-<!-- Template 2: Dual-Homed ISP -->
-<div class="template-card" onclick="BGPApp.loadTemplate('dual-homed')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
-<h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">二相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相</h4>
-<p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">有兩個ISP連接的冗余網路. 使用地區偏好操作的活性/ 備份 。
- </p>
-<div style="font-size: 10px; color: #81c784;">* 1台路由器;
- </div>
-</div>
-<!-- Template 3: Route Reflector -->
-<div class="template-card" onclick="BGPApp.loadTemplate('route-reflector')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
-<h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">路由反射地貌</h4>
-<p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">有路由反射器的可縮放 iBGP 設計 。 避免了大型網路的全网要求.
- </p>
-<div style="font-size: 10px; color: #81c784;">· 4 路由器; RR 群集;
- </div>
-</div>
-<!-- Template 4: Multi-Site WAN -->
-<div class="template-card" onclick="BGPApp.loadTemplate('multi-site')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
-<h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">* *多地企業</h4>
-<p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">有相當多的網路和MPLS主干站。 有相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相
- </p>
-<div style="font-size: 10px; color: #81c784;">• 三站:MPLS;
- </div>
-</div>
-</div>
-</div>
-<div class="modal-actions"><button class="btn btn-danger" onclick="BGPApp.closeTemplateLibrary()">關閉</button></div>
-</div>
-</div>
+
 <!-- BGP Decision Process Viewer Modal -->
-<div class="modal" id="decision-process-modal">
-<div class="modal-content" style="max-width: 800px;">
-<h3>BGP 最佳路由決定流程</h3>
-<div class="modal-section">
-<div id="decision-route-info" style="background: #2d2d2d; padding: 12px; border-radius: 4px; margin-bottom: 15px;">
-<div id="decision-prefix" style="font-size: 13px; color: #4fc3f7; font-weight: bold;"></div>
-<div id="decision-router" style="font-size: 11px; color: #9e9e9e; margin-top: 5px;"></div>
+<div id="decision-process-modal" class="modal">
+    <div class="modal-content" style="max-width: 800px;">
+        <h3>🔍 BGP Best Path Decision Process</h3>
+        <div class="modal-section">
+            <div id="decision-route-info" style="background: #2d2d2d; padding: 12px; border-radius: 4px; margin-bottom: 15px;">
+                <div style="font-size: 13px; color: #4fc3f7; font-weight: bold;" id="decision-prefix"></div>
+                <div style="font-size: 11px; color: #9e9e9e; margin-top: 5px;" id="decision-router"></div>
+            </div>
+            <div id="decision-steps" style="max-height: 500px; overflow-y: auto;">
+                <!-- Decision steps will be populated here -->
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-danger" onclick="BGPApp.closeDecisionViewer()">Close</button>
+        </div>
+    </div>
 </div>
-<div id="decision-steps" style="max-height: 500px; overflow-y: auto;">
-<!-- Decision steps will be populated here -->
-</div>
-</div>
-<div class="modal-actions"><button class="btn btn-danger" onclick="BGPApp.closeDecisionViewer()">關閉</button></div>
-</div>
-</div>
+
 <div id="notification"></div>
+
 <script>
 const BGPApp = {
     cy: null,

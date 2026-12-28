@@ -9,9 +9,13 @@
 .. type: text
 -->
 
-<p>RFC 791 buvo parašyta 1981 už DARPA (Defence Advanced Research Projects Agency) Pietų Kalifornijos informacinių mokslų instituto universiteto. Dokumentas suskirstytas į tris dalis: Įvadas, apžvalga ir specifikacijos. Nors įvadas ir apžvalga turi labai gerą informaciją, šioje santraukoje dėmesys bus sutelktas į specifikacijas, bet bus išskirti keli skyriai iš apžvalgos.</p>
-<h4>Antraštė</h4>
-<p>Name</p>
+
+RFC 791 was written in 1981 for DARPA (Defense Advanced Research Projects Agency) by the Information Sciences Institute University of Southern California. The document is broken into three sections, Introduction, Overview, and Specifications. Although the Introduction and Overview have very good information this summary will focus on the specifications but will highlight afew sections from the overview.
+
+#### Header
+
+As seen in the Frames and Packets article on this site the IP header looks like:
+
 <table style="width:100%" border="1px solid black">
   <tr>
     <td colspan="33" class="text-center">IPv4 Header (32 bits)</td>
@@ -89,49 +93,44 @@
     <td class="text-center" colspan="32">IP Option (Variable Length, Optional, not common)</td>
   </tr>
 </table>
-<h4>Antraštės detalės</h4>
-<p>Jūs galite pamatyti Datagram yra keletas elementų. kiekvieno elemento funkcija:</p>
-<ul>
-<li>Versija - RFC 791 konkrečiai nurodo 4 versiją</li>
-<li>Internet Header Ilgis (IHL) - Informuoti gaunančias sistemas antraštės ilgis ir kai duomenys prasideda</li>
-<li>Tarnybos tipas (TOS) - ši 8 bitų reikšmė naudojama paslaugos kokybei.
-<ul>
-<li>bit 0- - Precedence
-<ul>
-<li>000 - Rutina</li>
-<li>001 - Prioritetas</li>
-<li>070-080</li>
-<li>011 - Flash</li>
-<li>100 - Flash Override</li>
-<li>101 - CRITIC / ECP</li>
-<li>110 - Internetwork Control</li>
-<li>111 - Tinklo kontrolė</li>
-</ul>
-</li>
-<li>bit 3 yra Normalus vėlavimas (0) arba mažas vėlavimas (1)</li>
-<li>bit 4 yra Normalus pralaidumas (0) arba didelis pralaidumas (1)</li>
-<li>bit 5 yra Normalus patikimumas (0) arba didelis patikimumas (1)</li>
-<li>RFC 791 buvo parašyta 6-7, kur rezervuota naudojimui ateityje</li>
-</ul>
-</li>
-<li>Bendras ilgis: NAME OF TRANSLATORS sistemoje turi būti galimybė priimti ne mažiau kaip 567 oktetus.</li>
-<li>Identifikacija - naudojama iš naujo surinkti fragmentuotas duomenų diagramas</li>
-<li>Požymiai - naudojamas su Datagram fragmentacijos
-<ul>
-<li>bit 0 yra rezervuotas ir turi būti 0</li>
-<li>bitų 1, jei nustatyti 0 leidžia datagram turi būti suskaidytas. @ info: whatsthis</li>
-<li>bit 2, jei nustatyta 0 rodo paskutinį sutapimą. @ info: whatsthis</li>
-</ul>
-</li>
-<li>Flagment Offset - Tapa sistemos, atliekančios Datagram fragmentacija, kur ji gali fragmentuoti</li>
-<li>Laikas Live - Nurodyta, kiek laiko datagram gali tęstis tinkle. NAME OF TRANSLATORS</li>
-<li>Protokolas - Rodo kito lygio protokolas naudojamas datagram</li>
-<li>Header Checksum - tvirtina datagram kiekvieno taško per tinklą</li>
-<li>Šaltinio adresas - 32 bitai</li>
-<li>Paskirties adresas - 32 bitai</li>
-<li>Parinktys - IPv4 variantų, kurie gali būti arba negali būti taikomi, yra daug. Detalesnė informacija pateikta išsamiame RFC puslapyje 15 - 22</li>
-<li>Galų gale datagrama yra pridėta su 0 's, kol jis baigiasi 32 bitų Boundry</li>
-</ul>
-<h4>RFC santrauka</h4>
-<p>RFC reikalauja, kad bet kuris indivdual, kuri įgyvendina IP Datagram suderinti su standartu, kad bet kuri šalis gali sąveikauti su įvairių sistemų Datagram. 3 skirsnyje IPv4 adresavimo schema, kaip ir pirmiau apibendrintos funkcijos, yra aptariama ilgai. IPv4 atžvilgiu RFC apibrėžia A, B ir C klasių tinklo dydžius. A klasei priskiriami 7 bitai tinklui ir 24 bitai mazgams. B klasė skirta 14 bitų tinklui ir 16 bitų mazgams. C klasė skirta 21 bitui tinklui ir 8 bitams mazgams. RFC ne tik nagrinėja schemas, bet ir išsamiai aptaria konkrečias Datagram fragmentacijos ir pakartotinio surinkimo funkcijas. Nurodant, kad kai kurios galimybės gali būti arba negali būti įtrauktos, kai paketas yra suskaidytas.</p>
-<p>Grįžtant prie ankstesnio potvarkio dėl IP Datagram įgyvendinimo RFC taip pat pateikia pavyzdžių, kas turėtų būti pateikta viršutinio lygmens protokolų konfigūracijos elementų, siekiant palengvinti ryšį tarp sistemų ir konfigūracijos. Šie elementai yra tie patys elementai, naudojami statant Datagram.</p>
+  
+#### Header Details
+
+As you can see the datagram contains several elements. The function for each element is:
+
+  * Version - RFC 791 specifically refers to version 4
+  * Internet Header Length (IHL) - Informs the recieving systems the length of the header and when data begins
+  * Type of Service (TOS) - This 8 bit value is used for quality of service.
+    * bit 0-2 are for Precedence
+      * 000 - Routine
+      * 001 - Priority
+      * 010 - Immediate
+      * 011 - Flash
+      * 100 - Flash Override
+      * 101 - CRITIC/ECP
+      * 110 - Internetwork Control
+      * 111 - Network Control
+    * bit 3 is for Normal delay (0) or low delay (1)
+    * bit 4 is for Normal throughput (0) or High throughput (1)
+    * bit 5 is for Normal reliability (0) or High reliability (1)
+    * When RFC 791 was written bit 6 and 7 where reservered for future use
+  * Total Length - Is the total length of the datagram in bytes up to 65535 octets. However a system must be able to accept a minimum of 567 octets.
+  * Identification - Used in re-assembling fragmented datagrams
+  * Flags - used with datagram fragmentation
+    * bit 0 is reserved and must be 0
+    * bit 1 if set to 0 allows a datagram to be fragemented. If set to 1 the datagram cannot be fragmented
+    * bit 2 if set to 0 indicated the last fragement. If set to 1 more fragments are coming
+  * Fragment Offset - Tells the systems performing the datagram fragementation where it can fragment
+  * Time to Live - Indicated how long the datagram can persist on the network. If it reaches 0 the datagram must be discarded
+  * Protocol - Indicates the next level protocol used in the datagram
+  * Header Checksum - Validates the datagram at each point through the network
+  * Source Address - 32 bits
+  * Destination Address - 32 bits
+  * Options - There are lots of IPv4 options that may or may not be applied. For additional details please read the full RFC specifically page 15 - 22
+  * At the end of the header the datagram is padded with 0's until it ends on a 32 bit boundry
+
+#### RFC summary
+
+As with all RFC's this RFC requires that any indivdual that implements the IP datagram align with the standard such that any party may interact with the datagram on diverse systems. In Section 3 the IPv4 addressing schema is discussed in length as are the functions summarized above. In relation to IPv4 this RFC defines Class A, B, and C network sizes. Class A allocates 7 bits for network and 24 bits for hosts. Class B allocates 14 bits for network and 16 bits for hosts. Class C allocates 21 bits for network and 8 bits for hosts. In addition to addressing schemes the specific functions of datagram fragmentation and re-assembly are discussed in great detail within the RFC. Specifying that some options may or may not be included when a packet is fragmented.
+
+Refering back to a previous statment about implementing the IP Datagram the RFC also gives examples about what should be presented to upper layer protocols for configuration elements to faciliate an easier communication and configuration between systems. These elemenets are the same elements used to construct the datagram.

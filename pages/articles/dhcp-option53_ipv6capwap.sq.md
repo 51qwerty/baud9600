@@ -9,11 +9,11 @@
 .. type: text
 -->
 
-### Configuración Detallada
+### Detailed Configuration
 
-Tenga en cuenta que la siguiente configuración asume que los sistemas ya han sido configurados siguiendo la documentación de implementación del proveedor.
+Please note, the following configuration assumes the systems are already configured following vendor deployment documentation.
 
-#### Conmutador Cisco IOS: Servidor DHCP
+#### Cisco IOS Switch: DHCP Server
 
 ```sh
 configure terminal
@@ -34,52 +34,54 @@ suboption [number 1-65535] [IPv6 Address or ASCII text or HEX string *dependant 
 end
 ```
 
-La configuración anterior asume que una interfaz ya ha sido configurada para responder a solicitudes DHCP.
 
-#### Windows Server 2008 - 2012: Servidor DHCP
+The above configuration assumes an interface has already been configured to answer DHCP requests.
 
-Abrir Administrador de DHCP
+#### Windows Server 2008 - 2012: DHCP Server
 
-Clic derecho en IPv6
+Open DHCP Manager
 
-Seleccionar "Establecer Opciones Predefinidas
+Right Click IPv6
 
-Desde "Clase de Opciones" seleccionar "Opciones Estándar DHCP" y hacer clic en "Agregar"
+Select "Set Predefined Options
 
-En la ventana "Tipo de Opción"
+From "Options Class" select "DHCP Standard Options" and click "Add"
 
-  * Introducir un Nombre para la nueva Opción (ej: capwap-ac-v6)
-  * Establecer el Tipo de Datos en "Dirección IPv6"
-  * Introducir el Código "52"
-  * hacer clic en "Aceptar" y "Aceptar"
+In the "Option Type" window
 
-Para asignar la nueva opción a un alcance
+  * Enter a Name for the new Option (ie: capwap-ac-v6)
+  * Set the Data Type to "IPv6 Address"
+  * Enter the Code of "52"
+  * click "OK and "OK"
 
-  * Expandir Alcance IPv6
-  * Clic derecho en "Opciones de Alcance"
-  * Seleccionar "Configurar Opciones"
-    * En la Ventana de Opciones de Alcance
-    * lista de Opciones Disponibles - seleccionar la opción "00052 capwap-ac-v6"
-    * En el campo "Dirección IPv6 nueva" introducir las Direcciones IPv6 MGMT para los controladores primario, secundario y terciario.
-    * Hacer clic en Agregar
+To assign the new option to a scope
 
-#### Servidor DHCP Linux ISC (fabricantes de BIND)
+  * Expand IPv6 Scope
+  * Right Click "Scope Options"
+  * Select "Configure Options"
+    * In the Scope Options Window
+    * Available Options list - select option "00052 capwap-ac-v6"
+    * In the "New IPv6 address" field enter the MGMT IPv6 Addresses for the primary, secondary, tertiary controllers.
+    * Click Add
 
-Abrir "dhcpd6.conf
+#### Linux ISC (makers of BIND) DHCP Server
 
-definir la nueva opción
+Open "dhcpd6.conf
 
-```sh
-option dhcp6.capwap-ac-v6 code 52 = [Controller IPv6 Addresses in an array seperated by , and line terminated by ; ]
-```
-
-Ubicar el Alcance IPv6
+define the new option
 
 ```sh
 option dhcp6.capwap-ac-v6 code 52 = [Controller IPv6 Addresses in an array seperated by , and line terminated by ; ]
 ```
 
-Reiniciar el Servicio DHCPv6
+Located the IPv6 Scope
+
+```sh
+option dhcp6.capwap-ac-v6 code 52 = [Controller IPv6 Addresses in an array seperated by , and line terminated by ; ]
+```
+
+Restart the DHCPv6 Service
 
 ```sh
 service isc-dhcp-server6 restart
+```

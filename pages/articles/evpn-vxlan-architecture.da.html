@@ -37,9 +37,11 @@ tr:nth-child(even) td { background: #f5f5f5; }
 <div class="result-section">
 <div class="section-content article-body">
 <h3 id="why-vxlan">1. Hvorfor VXLAN?</h3>
-<p>IEEE 802.1Q VLANs er begrænset til 4,094 ID 'er pr udsendelse domæne - en hård begrænsning i multi-lejer datacentre, hvor tusindvis af kundesegmenter skal sameksistere på delt infrastruktur. VXLAN (virtuel eXtensible LAN, ) løser dette ved at indkapsle Ethernet rammer inde UDP / IP, ved hjælp af en 24- bit VNI (VXLAN Network Identifier) til at understøtte op til 16,7 millioner logiske segmenter.</p>
-<p>VXLAN afkobler det virtuelle lag 2-topologi fra det fysiske lag 3-underlag, hvilket muliggør standard IP-routing (ECMP, OSPF, BGP) mellem VXLAN Tunnel Endpoints (VTEP) uden at strække VLANs. Den ydre UDP-header bruger destinationsport  (IANA-tildelt; tidlige installationer brugt 8472). Total indkapsling overhead er ~ 50 bytes over IPv4, ~ 70 bytes over IPv6.</p>
-<div class="callout"><strong>Enkapselstak (RFC 7348):</strong></div>
+<p>IEEE 802.1Q VLANs are capped at 4,094 IDs per broadcast domain — a hard constraint in multi-tenant data centers where thousands of customer segments must coexist on shared infrastructure. VXLAN (Virtual eXtensible LAN, <a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a>) solves this by encapsulating Ethernet frames inside UDP/IP, using a 24-bit VNI (VXLAN Network Identifier) to support up to 16.7 million logical segments.</p>
+<p>VXLAN decouples the virtual Layer 2 topology from the physical Layer 3 underlay, allowing standard IP routing (ECMP, OSPF, BGP) between VXLAN Tunnel Endpoints (VTEPs) without stretching VLANs. The outer UDP header uses destination port <strong>4789</strong> (IANA-assigned; early deployments used 8472). Total encapsulation overhead is ~50 bytes over IPv4, ~70 bytes over IPv6.</p>
+<div class="callout">
+        <strong>Encapsulation stack (RFC 7348):</strong> Outer Ethernet (14 B) + Outer IPv4 header (20 B) + Outer UDP header (8 B, dst port 4789) + VXLAN header (8 B, includes 24-bit VNI in bits 32–55) + original inner Ethernet frame.
+      </div>
 <h3 id="vtep-discovery">2. VTEP Discovery Metoder</h3>
 <p>VTEP 'er skal opdage peer VTEP' er for at opsætte tunneller og distribuere BUM-trafik (Broadcast, Ukendt unicast, Multicast). Der anvendes tre mekanismer i praksis:</p>
 <table>
@@ -50,20 +52,22 @@ tr:nth-child(even) td { background: #f5f5f5; }
 </table>
 <p>Moderne greenfield datacentre bruger udelukkende BGP EVPN. Multicast og ingres- replikation er arv tilgange, der stadig findes i brownfield miljøer.</p>
 <h3 id="bgp-evpn">3. BGP EVPN Route Typer</h3>
-<p>BGP EVPN () bruger AFI 25 (L2VPN) / SAFI 70 (EVPN) til at distribuere fem rutetyper. RT- 5 blev defineret separat i  (oktober 2021).</p>
+<p>BGP EVPN (<a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a>) uses AFI 25 (L2VPN) / SAFI 70 (EVPN) to distribute five route types. RT-5 was defined separately in <a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136</a> (October 2021).</p>
 <table>
 <tr><th>RT</th><th>Navn</th><th>Formål</th><th>Nøglefelter i NLRI</th></tr>
 <tr><td><strong>1</strong></td><td>Ethernet Auto- Discovery</td><td>Per- ES og per- EVI masse- repulsion ved linkfejl; aliasing for all- active multi- homing load- balancering</td><td>RD, ESI, Ethernet Tag ID, MPLS etiket</td></tr>
 <tr><td><strong>2</strong></td><td>MAC / IP-reklame</td><td>Fordel MAC adresser (og eventuelt den bundne IP) for at muliggøre ARP undertrykkelse og fjerne flood- and - learn</td><td>RD, ESI, VLAN tag, MAC adresse, IP adresse (valgfri), L2VNI + L3VNI etiketter</td></tr>
 <tr><td><strong>3</strong></td><td>Inclusive multicast Ethernet Tag (IMET)</td><td>Annoncer VTEP adgang per VNI; bruges til at bygge ingress- replikation lister og udløse BUM videresendelse</td><td>RD, Ethernet Tag ID, med oprindelse i Router IP (VTEP adresse); PMSI Tunnel attribut bærer VNI og tunnel type</td></tr>
 <tr><td><strong>4</strong></td><td>Ethernetsegmentrute</td><td>Udpegede Forwarder (DF) valg blandt PEs deler et Ethernet Segment; sikrer kun én PE videresender BUM til CE-segmentet</td><td>RD, ESI, Original Router IP</td></tr>
-<tr><td><strong>5</strong></td><td>IP- præfiks rute </td><td>Annoncer IP-præfikser i EVPN-overspillet for inter- subnet routing; kræver en dedikeret L3VNI (transit VNI)</td><td>RD, Ethernet Tag ID, IP præfiks længde, IP præfiks, GW IP adresse, L3VNI etiket</td></tr>
+<tr><td><strong>5</strong></td><td>IP Prefix Route <em>(RFC 9136)</em></td><td>Annoncer IP-præfikser i EVPN-overspillet for inter- subnet routing; kræver en dedikeret L3VNI (transit VNI)</td><td>RD, Ethernet Tag ID, IP præfiks længde, IP præfiks, GW IP adresse, L3VNI etiket</td></tr>
 </table>
-<div class="callout warn"><strong>Fælles dokumentationsfejl:</strong></div>
+<div class="callout warn">
+        <strong>Common documentation error:</strong> Many vendor guides cite RFC 7432 for all five route types. RT-5 (IP Prefix) was not in the original RFC 7432 — it was added in RFC 9136 (October 2021). If your device software predates that publication, RT-5 behavior may differ from the final RFC.
+      </div>
 <h3 id="irb">4. Symmetrisk vs Asymmetrisk IRB</h3>
-<p>Integreret rute- og brolægning (IRB) beskriver, hvordan VTEP-rutetrafikken mellem overlay-undernet. To modeller er defineret i :</p>
-<p><strong>Asymmetrisk IRB:</strong><em>Bestemmelsessted</em></p>
-<p><strong>Synmetrisk IRB:</strong><em>L3VNI</em></p>
+<p>Integrated Routing and Bridging (IRB) describes how VTEPs route traffic between overlay subnets. Two models are defined in <a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a>:</p>
+<p><strong>Asymmetric IRB:</strong> The ingress VTEP performs L3 routing (TTL decrement, next-hop rewrite) into the <em>destination</em> L2VNI before encapsulating and sending. The egress VTEP only bridges — it sees the inner frame already addressed to the final MAC. Every VTEP must have every VNI (subnet) programmed locally, even those with no local hosts, which limits scale.</p>
+<p><strong>Symmetric IRB:</strong> The ingress VTEP routes from the source L2VNI into a shared <em>L3VNI</em> (transit VNI, one per VRF). The egress VTEP routes out of the L3VNI into the local destination L2VNI. Both endpoints perform routing. Each VTEP only needs its own local L2VNIs; the single L3VNI is universal. This is the recommended model for large fabrics.</p>
 <table>
 <tr><th></th><th>Asymmetrisk IRB</th><th>Synmetrisk IRB</th></tr>
 <tr><td>L2VN er nødvendig pr. VTEP</td><td>Alle VNI 'er i stoffet</td><td>Kun lokalt fastgjort undernet</td></tr>
@@ -78,8 +82,8 @@ tr:nth-child(even) td { background: #f5f5f5; }
 <h3 id="multihoming">6. Multi- Homing og ESI</h3>
 <p>En Ethernet Segment Identifier (ESI) er en 10- byte identifikator tildelt den logiske bundt forbinder en CE-enhed til flere PE VTEPs. Der findes to fremsendelsesmåder:</p>
 <ul>
-<li><strong>Single- Aktiv</strong></li>
-<li><strong>All- Aktiv</strong></li>
+<li><strong>Single-Active</strong>: One PE forwards at a time. The DF election (using RT-4 routes) picks the Designated Forwarder for each Ethernet Tag. The non-DF PE blocks BUM forwarding into the segment but can still receive unicast.</li>
+<li><strong>All-Active</strong>: All PEs forward simultaneously, enabling ECMP across the bundle (like a port-channel with remote legs). RT-1 "aliasing" routes allow remote VTEPs to load-balance traffic toward the ESI across all attached PEs. MAC mobility is handled via the MAC Mobility extended community in RT-2.</li>
 </ul>
 <h3 id="vendor-cli">7. Vender CLI Quick Reference</h3>
 <table>
@@ -93,12 +97,12 @@ tr:nth-child(even) td { background: #f5f5f5; }
 </table>
 <h3 id="references">Henvisninger</h3>
 <ul>
-<li><a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8365" target="_blank">RFC 8365</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136</a></li>
-<li><a href="https://datatracker.ietf.org/wg/bess/documents/" target="_blank">Arbejdsgruppen vedrørende IETF BES</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a> — VXLAN: A Framework for Overlaying Virtualized Layer 2 Networks over Layer 3 Networks (2014)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a> — BGP MPLS-Based Ethernet VPN (BGP EVPN) (2015)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8365" target="_blank">RFC 8365</a> — A Network Virtualization Overlay Solution Using Ethernet VPN (EVPN) (2018)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a> — Integrated Routing and Bridging in Ethernet VPN (EVPN) (2021)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136</a> — IP Prefix Advertisement in Ethernet VPN (EVPN) (2021)</li>
+<li><a href="https://datatracker.ietf.org/wg/bess/documents/" target="_blank">IETF BESS Working Group</a> — BGP Enabled ServiceS (active EVPN drafts)</li>
 </ul>
 </div>
 </div>

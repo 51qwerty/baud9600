@@ -624,32 +624,38 @@
     }
 </style>
 <div class="packet-viz-container">
-<div class="calc-header"><h2>Visualiseur d'en-tête de paquets</h2><div class="config-grid"><div class="config-panel"><h4>Configuration du cadre</h4><div class="input-row"><div class="input-group"><label for="mtuInput">MTU (octets):</label><input id="mtuInput" max="65535" min="576" step="1" type="number" value="1500"/></div><div class="input-group"><label for="mtuPreset">Fréquents:</label><select id="mtuPreset" onchange="applyMtuPreset()"><option value="">Personnalisé</option><option selected="" value="1500">Ethernet (1500)</option><option value="1492">PPPoE (1492)</option><option value="1480">tunnel du GRE (1480)</option><option value="1450">VXLAN (1450)</option><option value="1400">IPsec (1400)</option><option value="9000">Cadre Jumbo (9000)</option><option value="9216">Jumbo Max (9216)</option></select></div></div><div class="preset-section"><h4>Préréglage rapide</h4><div class="preset-buttons"><button class="preset-btn" onclick="applyPreset('standard')" type="button">Norme TCP/IP</button><button class="preset-btn" onclick="applyPreset('vxlan')" type="button">Superposition VXLAN</button><button class="preset-btn" onclick="applyPreset('ipsec')" type="button">IPsec VPN</button><button class="preset-btn" onclick="applyPreset('gre')" type="button">Tunnel GRE</button><button class="preset-btn" onclick="applyPreset('double-vxlan')" type="button">Double VXLAN</button><button class="preset-btn" onclick="applyPreset('vxlan-gre')" type="button">VXLAN en GRE</button><button class="preset-btn" onclick="applyPreset('clear')" type="button">Tout effacer</button></div></div></div><div class="config-panel"><h4>En-tête Stack Builder</h4><div class="stack-builder"><div class="add-header-row"><select id="headerSelect"><optgroup label="Layer 2 - Data Link"><option value="ethernet">Ethernet II (14 octets)</option><option value="vlan">802.1Q Étiquette VLAN (4 octets)</option><option value="qinq">Double VLAN Q-in-Q (8 octets)</option><option value="pppoe">PPPoE (8 octets)</option></optgroup><optgroup label="Layer 2.5 - MPLS"><option value="mpls">Étiquette MPLS (4 octets)</option></optgroup><optgroup label="Layer 3 - Network"><option value="ipv4">IPv4 (20 octets)</option><option value="ipv6">IPv6 (40 octets)</option></optgroup><optgroup label="Layer 4 - Transport"><option value="tcp">TCP (20 octets)</option><option value="udp">UDP (8 octets)</option></optgroup><optgroup label="Tunnel Protocols"><option value="vxlan">VXLAN (8 octets)</option><option value="geneve">GENÈVE (8 octets)</option><option value="gre">GRE (4 octets)</option><option value="gre-key">GRE avec clé (8 octets)</option><option value="nvgre">NVGRE (8 octets)</option><option value="ipsec">IPsec ESP (~50 octets)</option><option value="l2tp">L2TP (8 octets)</option><option value="gtp">GTP-U (8 octets)</option><option value="wireguard">Garde-fils (32 octets)</option><option value="erspan">ERSPAN de type II (8 octets)</option></optgroup></select><button class="add-btn" onclick="addHeader()" type="button">+ Ajouter</button></div><div class="tunnel-shortcuts"><span style="color: rgba(255,255,255,0.7); font-size: 11px; margin-right: 5px;">Ajouter rapidement :</span><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('vxlan')" type="button">+ Groupe VXLAN</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('geneve')" type="button">+ Groupe GENEVE</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('gre')" type="button">+ Groupe GRE</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('ipsec')" type="button">+ Groupe IPsec</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('inner-tcp')" type="button">+ TCP/IP intérieur</button></div><div class="header-stack" id="headerStack"><div class="stack-empty">Cliquez sur "Ajouter" ou utilisez des presets pour construire votre pile d'en-tête</div></div><div class="stack-summary" id="stackSummary"><span>En-têtes: <strong id="summaryCount">0</strong></span><span>Total des frais généraux : <strong id="summaryOverhead">0</strong> octets</span></div></div></div></div><button class="calc-button" onclick="visualizePacket()" type="button">Visualize Packet Structure</button></div>
+<div class="calc-header"><h2>Visualiseur d'en-tête de paquets</h2>
+<p>Visualize the impact of network encapsulation on your payload. Build a custom header stack to see how MTU is consumed by protocol overhead. Supports nested tunnels (VXLAN inside VXLAN, GRE inside IPsec, etc.).</p><div class="config-grid"><div class="config-panel"><h4>Configuration du cadre</h4><div class="input-row"><div class="input-group"><label for="mtuInput">MTU (octets):</label><input id="mtuInput" max="65535" min="576" step="1" type="number" value="1500"/></div><div class="input-group"><label for="mtuPreset">Fréquents:</label><select id="mtuPreset" onchange="applyMtuPreset()"><option value="">Personnalisé</option><option selected="" value="1500">Ethernet (1500)</option><option value="1492">PPPoE (1492)</option><option value="1480">tunnel du GRE (1480)</option><option value="1450">VXLAN (1450)</option><option value="1400">IPsec (1400)</option><option value="9000">Cadre Jumbo (9000)</option><option value="9216">Jumbo Max (9216)</option></select></div></div><div class="preset-section"><h4>Préréglage rapide</h4><div class="preset-buttons"><button class="preset-btn" onclick="applyPreset('standard')" type="button">Norme TCP/IP</button><button class="preset-btn" onclick="applyPreset('vxlan')" type="button">Superposition VXLAN</button><button class="preset-btn" onclick="applyPreset('ipsec')" type="button">IPsec VPN</button><button class="preset-btn" onclick="applyPreset('gre')" type="button">Tunnel GRE</button><button class="preset-btn" onclick="applyPreset('double-vxlan')" type="button">Double VXLAN</button><button class="preset-btn" onclick="applyPreset('vxlan-gre')" type="button">VXLAN en GRE</button><button class="preset-btn" onclick="applyPreset('clear')" type="button">Tout effacer</button></div></div></div><div class="config-panel"><h4>En-tête Stack Builder</h4><div class="stack-builder"><div class="add-header-row"><select id="headerSelect"><optgroup label="Layer 2 - Data Link"><option value="ethernet">Ethernet II (14 octets)</option><option value="vlan">802.1Q Étiquette VLAN (4 octets)</option><option value="qinq">Double VLAN Q-in-Q (8 octets)</option><option value="pppoe">PPPoE (8 octets)</option></optgroup><optgroup label="Layer 2.5 - MPLS"><option value="mpls">Étiquette MPLS (4 octets)</option></optgroup><optgroup label="Layer 3 - Network"><option value="ipv4">IPv4 (20 octets)</option><option value="ipv6">IPv6 (40 octets)</option></optgroup><optgroup label="Layer 4 - Transport"><option value="tcp">TCP (20 octets)</option><option value="udp">UDP (8 octets)</option></optgroup><optgroup label="Tunnel Protocols"><option value="vxlan">VXLAN (8 octets)</option><option value="geneve">GENÈVE (8 octets)</option><option value="gre">GRE (4 octets)</option><option value="gre-key">GRE avec clé (8 octets)</option><option value="nvgre">NVGRE (8 octets)</option><option value="ipsec">IPsec ESP (~50 octets)</option><option value="l2tp">L2TP (8 octets)</option><option value="gtp">GTP-U (8 octets)</option><option value="wireguard">Garde-fils (32 octets)</option><option value="erspan">ERSPAN de type II (8 octets)</option></optgroup></select><button class="add-btn" onclick="addHeader()" type="button">+ Ajouter</button></div><div class="tunnel-shortcuts"><span style="color: rgba(255,255,255,0.7); font-size: 11px; margin-right: 5px;">Ajouter rapidement :</span><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('vxlan')" type="button">+ Groupe VXLAN</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('geneve')" type="button">+ Groupe GENEVE</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('gre')" type="button">+ Groupe GRE</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('ipsec')" type="button">+ Groupe IPsec</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('inner-tcp')" type="button">+ TCP/IP intérieur</button></div><div class="header-stack" id="headerStack"><div class="stack-empty">Cliquez sur "Ajouter" ou utilisez des presets pour construire votre pile d'en-tête</div></div><div class="stack-summary" id="stackSummary"><span>En-têtes: <strong id="summaryCount">0</strong></span><span>Total des frais généraux : <strong id="summaryOverhead">0</strong> octets</span></div></div></div></div><button class="calc-button" onclick="visualizePacket()" type="button">Visualize Packet Structure</button></div>
 <div class="results-section" id="resultsSection" style="display: none;">
 <div class="summary-cards" id="summaryCards">
 <div class="summary-card" id="cardMtu">
 <div class="card-label">Total des TUM</div>
-<div class="card-value"><span id="valueMtu">1500</span></div>
+<div class="card-value"><span id="valueMtu">1500</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">Taille du cadre</div>
 </div>
 <div class="summary-card" id="cardOverhead">
 <div class="card-label">En-tête</div>
-<div class="card-value"><span id="valueOverhead">54</span></div>
+<div class="card-value"><span id="valueOverhead">54</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext" id="subtextOverhead">Tous les en-têtes combinés</div>
 </div>
 <div class="summary-card" id="cardPayload">
 <div class="card-label">Charge utile disponible</div>
-<div class="card-value"><span id="valuePayload">1446</span></div>
+<div class="card-value"><span id="valuePayload">1446</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">Pour les données d'application</div>
 </div>
 <div class="summary-card" id="cardEfficiency">
 <div class="card-label">Efficacité</div>
-<div class="card-value"><span id="valueEfficiency">96,4</span></div>
+<div class="card-value"><span id="valueEfficiency">96,4</span>
+<span class="card-unit">%</span></div>
 <div class="card-subtext">Charge utile / MTU</div>
 </div>
 <div class="summary-card" id="cardMss">
 <div class="card-label">MSS TCP intérieur</div>
-<div class="card-value"><span id="valueMss">1406</span></div>
+<div class="card-value"><span id="valueMss">1406</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">MSS recommandé</div>
 </div>
 </div>
@@ -671,7 +677,7 @@
 <table class="breakdown-table">
 <thead>
 <tr>
-<th>♪</th>
+<th>#</th>
 <th>Calque</th>
 <th>Protocole</th>
 <th>Taille</th>
@@ -693,23 +699,23 @@
 <p>Comprendre comment les en-têtes de protocole consomment votre MTU est essentiel pour optimiser les performances du réseau. Chaque couche d'encapsulation ajoute des frais généraux qui réduisent l'espace disponible pour les données d'application réelles (charge utile).</p>
 <p><strong>Pourquoi est-ce important ?</strong></p>
 <ul>
-<li><strong>Fragmentation:</strong></li>
-<li><strong>Débit :</strong></li>
-<li><strong>Tuning MSS :</strong></li>
-<li><strong>Tunnels isolés :</strong></li>
+<li><strong>Fragmentation:</strong> If your packet exceeds the path MTU, it will be fragmented (IPv4) or dropped (IPv6), causing retransmissions and latency</li>
+<li><strong>Throughput:</strong> More overhead means less payload per packet, reducing effective throughput</li>
+<li><strong>MSS Tuning:</strong> TCP's Maximum Segment Size should account for all encapsulation to avoid fragmentation</li>
+<li><strong>Nested Tunnels:</strong> Technologies like VXLAN, GRE, and IPsec can be stacked, compounding overhead significantly</li>
 </ul>
 <p><strong>Taille de l'en-tête Référence:</strong></p>
 <ul>
-<li><strong>Ethernet II:</strong></li>
-<li><strong>802.1Q VLAN:</strong></li>
-<li><strong>MPLS:</strong></li>
-<li><strong>IPv4 :</strong></li>
-<li><strong>IPv6 :</strong></li>
-<li><strong>TCP :</strong></li>
+<li><strong>Ethernet II:</strong> 14 bytes (Dst MAC 6 + Src MAC 6 + EtherType 2)</li>
+<li><strong>802.1Q VLAN:</strong> 4 bytes per tag</li>
+<li><strong>MPLS:</strong> 4 bytes per label</li>
+<li><strong>IPv4:</strong> 20 bytes (minimum, up to 60 with options)</li>
+<li><strong>IPv6:</strong> 40 bytes (fixed base header)</li>
+<li><strong>TCP:</strong> 20 bytes (minimum, up to 60 with options)</li>
 <li><strong>UDP :</strong></li>
-<li><strong>VXLAN/GENEVE:</strong></li>
-<li><strong>- Oui.</strong></li>
-<li><strong>IPsec ESP :</strong></li>
+<li><strong>VXLAN/GENEVE:</strong> 8 bytes (tunnel header only)</li>
+<li><strong>GRE:</strong> 4 bytes basic, 8 bytes with key</li>
+<li><strong>IPsec ESP:</strong> ~50 bytes typical (varies by cipher)</li>
 </ul>
 </div>
 </div>

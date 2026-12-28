@@ -1,13 +1,14 @@
+<!--
+.. title: Инструмент для опроса мобильных сетей Wi-Fi
+.. slug: mobile-wifi-survey-tool
+.. date: 2026-01-28 12:00:00 UTC
+.. tags: networking, calculator, tool, wifi, rf, wireless, survey, mobile
+.. category:
+.. link:
+.. description: Инструмент для исследования Wi-Fi-сайтов, удобный для мобильных устройств: нажимайте на местоположения и выбирайте полосы сигналов для создания тепловых карт покрытия.
+.. type: text
+-->
 
-
-.. название: Инструмент для опроса мобильных сетей Wi-Fi
-.. слизень: инструмент для опроса мобильных Wi-Fi
-.. дата: 28.01.2026 12:00:00 UTC
-.. теги: сеть, калькулятор, инструмент, Wi-Fi, RF, беспроводная связь, опрос, мобильный
-.. категория:
-.. ссылка:
-.. описание: Инструмент для исследования Wi-Fi-сайтов, удобный для мобильных устройств: нажимайте на местоположения и выбирайте полосы сигналов для создания тепловых карт покрытия.
-.. тип: текст
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
 <style>
 /* Mobile WiFi Survey Tool Styles */
@@ -705,7 +706,7 @@
 }
 </style>
 <div class="mobile-survey-container" id="surveyContainer">
-Заголовок
+
 <div class="survey-header">
 <h1>Опрос мобильного Wi-Fi</h1>
 <div class="header-actions">
@@ -717,10 +718,10 @@
             </button>
 </div>
 </div>
-Область холста
+
 <div class="canvas-wrapper" id="canvasWrapper">
 <canvas id="surveyCanvas"></canvas>
-Загрузить наложение
+
 <div class="upload-overlay" id="uploadOverlay">
 <div class="upload-icon">&#128506;</div>
 <div class="upload-text">Загрузить план этажа</div>
@@ -728,12 +729,12 @@
 <button class="upload-btn" id="uploadBtn">Выберите изображение</button>
 <input accept="image/*" id="fileInput" style="display: none;" type="file"/>
 </div>
-Строка состояния
+
 <div class="status-bar" id="statusBar">
 <div class="status-pill" id="statusPill">Нажмите, чтобы добавить баллы</div>
 <div class="status-pill" id="zoomPill">100%</div>
 </div>
-Легенда
+
 <div class="legend hidden" id="legend">
 <div class="legend-title">Уровень сигнала</div>
 <div class="legend-item">
@@ -754,7 +755,7 @@
 </div>
 </div>
 </div>
-Плавающие элементы управления
+
 <div class="floating-controls" id="floatingControls">
 <button class="floating-btn" id="zoomOutBtn" title="Zoom Out">-</button>
 <button class="floating-btn" id="zoomInBtn" title="Zoom In">+</button>
@@ -763,19 +764,19 @@
 <button class="floating-btn" id="resetBtn" title="Reset View">↺</button>
 </div>
 </div>
-Модальный переключатель сигнала
+
 <div class="signal-modal-overlay" id="signalModal">
 <div class="signal-modal">
 <div class="signal-modal-header">
 <h3>Выберите уровень сигнала</h3>
 <button class="modal-close-btn" id="modalCloseBtn">×</button>
 </div>
-Руководство по Wi-Fi
+
 <div class="wifi-guide">
 <div class="wifi-guide-icon">&#128246;</div>
 <div class="wifi-guide-text">Посмотрите на<strong>Значок Wi-Fi</strong>в строке состояния вашего телефона, а не на полосах сигнала сотовой связи.</div>
 </div>
-Сигнальные кнопки
+
 <div class="signal-buttons" id="signalButtons">
 <button class="signal-btn" data-signal="3">
 <span class="signal-btn-icon">&#9679;&#9679;&#9679;</span>
@@ -798,26 +799,26 @@
 <span class="signal-btn-label">Никто</span>
 </button>
 </div>
-Метка точки
+
 <div class="label-input-group">
 <label for="pointLabel">Метка точки (необязательно)</label>
 <input class="label-input" id="pointLabel" placeholder="e.g., Living Room, Hallway..." type="text"/>
 </div>
-Действия
+
 <div class="modal-actions">
 <button class="modal-btn cancel" id="modalCancelBtn">Отмена</button>
 <button class="modal-btn save" disabled="" id="modalSaveBtn">Добавить точку</button>
 </div>
 </div>
 </div>
-Панель настроек
+
 <div class="settings-panel" id="settingsPanel">
 <div class="settings-content">
 <div class="settings-header">
 <h3>Настройки</h3>
 <button class="modal-close-btn" id="settingsCloseBtn">×</button>
 </div>
-Раздел калибровки
+
 <div class="settings-section">
 <div class="settings-section-title">Калибровка весов</div>
 <div class="settings-row" id="calibrationStatus" style="display: none;">
@@ -838,7 +839,7 @@
 <button class="settings-btn secondary" id="startCalibrationBtn">Начать калибровку</button>
 <button class="settings-btn secondary" id="clearCalibrationBtn" style="display: none;">Очистить калибровку</button>
 </div>
-Раздел тепловой карты
+
 <div class="settings-section">
 <div class="settings-section-title">Настройки тепловой карты</div>
 <div class="settings-row">
@@ -850,7 +851,7 @@
 <div class="settings-toggle" id="showLegendToggle"></div>
 </div>
 </div>
-Раздел данных
+
 <div class="settings-section">
 <div class="settings-section-title">Данные</div>
 <button class="settings-btn secondary" id="exportBtn">Экспортный опрос (JSON)</button>
@@ -858,14 +859,14 @@
 <input accept=".json" id="importInput" style="display: none;" type="file"/>
 <button class="settings-btn danger" id="clearAllBtn">Очистить все точки</button>
 </div>
-Раздел плана этажа
+
 <div class="settings-section">
 <div class="settings-section-title">План этажа</div>
 <button class="settings-btn secondary" id="changeFloorPlanBtn">Изменить план этажа</button>
 </div>
 </div>
 </div>
-Панель очков
+
 <div class="points-panel" id="pointsPanel">
 <div class="points-panel-header">
 <h3>Точки съемки</h3>
@@ -875,6 +876,6 @@
 <div class="points-empty">Баллы пока не добавлены.<br/>Нажмите на карту, чтобы добавить точки съемки.</div>
 </div>
 </div>
-Фон для панно
+
 <div id="panelBackdrop" onclick="MobileWiFiSurvey.closePointsPanel()" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 85;"></div>
 <script src="/assets/js/mobile-wifi-survey-tool.js"></script>

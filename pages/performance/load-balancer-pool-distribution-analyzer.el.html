@@ -1,13 +1,14 @@
+<!--
+.. title: Load Balancer Pool Distribution Analyzer
+.. slug: load-balancer-pool-distribution-analyzer
+.. date: 2026-03-26 12:00:00 UTC
+.. tags: networking, load-balancer, tool, calculator
+.. category: Tools
+.. link:
+.. description: Οραματιστείτε πώς οι αλγόριθμοι εξισορρόπησης φορτίου κατανέμουν την κίνηση στα μέλη της ομάδας. Προσομοίωση round robin, κατακερματισμός IP πηγής, σταθμισμένος και συνεπής κατακερματισμός υπό κανονικές συνθήκες και συνθήκες αποτυχίας.
+.. type: text
+-->
 
-
-.. τίτλος: Load Balancer Pool Distribution Analyzer
-.. γυμνοσάλιαγκας: load-balancer-pool-distribution-analyzer
-.. ημερομηνία: 26-03-2026 12:00:00 UTC
-.. ετικέτες: δικτύωση, load-balancer, εργαλείο, αριθμομηχανή
-.. κατηγορία: Εργαλεία
-.. σύνδεσμος:
-.. περιγραφή: Οραματιστείτε πώς οι αλγόριθμοι εξισορρόπησης φορτίου κατανέμουν την κίνηση στα μέλη της ομάδας. Προσομοίωση round robin, κατακερματισμός IP πηγής, σταθμισμένος και συνεπής κατακερματισμός υπό κανονικές συνθήκες και συνθήκες αποτυχίας.
-.. τύπος: κείμενο
 <style>
     .calc-container {
         max-width: 900px;
@@ -620,15 +621,15 @@
         }
     }
 </style>
-Chart.js CDN
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <div class="calc-container">
-========== ΚΕΦΑΛΙΑ / ΕΛΕΓΧΟΣ ===========
+
 <div class="calc-header">
 <h2>Load Balancer Pool Distribution Analyzer</h2>
 <p>Προσομοιώστε τον τρόπο με τον οποίο διαφορετικοί αλγόριθμοι εξισορρόπησης φορτίου κατανέμουν την κυκλοφορία στα μέλη της ομάδας. Μοντελοποίηση σεναρίων αποτυχίας και σύγκριση της αποδοτικότητας ανακατανομής.</p>
 <div class="header-controls">
-Αλγόριθμος &amp; Πλήθος συνεδριών
+
 <div class="form-grid">
 <div class="form-group">
 <label for="algorithmSelect">Αλγόριθμος εξισορρόπησης φορτίου:</label>
@@ -649,14 +650,14 @@ Chart.js CDN
 </select>
 </div>
 </div>
-Ρυθμιστικό πλήθους συνεδριών
+
 <div class="control-group-label">Όγκος κυκλοφορίας</div>
 <div class="slider-group">
 <label for="sessionSlider">Συνεδρίες για προσομοίωση:<span id="sessionCountLabel">1000</span>
 </label>
 <input id="sessionSlider" max="10000" min="100" oninput="updateSessionLabel(this.value)" step="100" type="range" value="1000"/>
 </div>
-Διαχείριση μελών της πισίνας
+
 <div class="control-group-label">Μέλη του Pool</div>
 <div class="add-member-row">
 <div class="form-group">
@@ -676,7 +677,7 @@ Chart.js CDN
 <button class="secondary-btn" onclick="addMember()">+ Προσθήκη μέλους</button>
 </div>
 </div>
-Προσομοίωση αποτυχίας
+
 <div class="failure-section">
 <div class="control-group-label">Προσομοίωση Σεναρίου Αποτυχίας</div>
 <div class="failure-row">
@@ -700,7 +701,7 @@ Chart.js CDN
                 τυχαία ανάθεση. Ο συνεπής κατακερματισμός τοποθετεί τόσο τους πελάτες όσο και τα μέλη σε έναν εικονικό δακτύλιο.</div>
 </div>
 </div>
-========== ΠΙΝΑΚΑΣ ΜΕΛΩΝ ===========
+
 <div class="result-section show" id="memberTableSection">
 <div class="section-header">
 <h3>Μέλη του Pool</h3>
@@ -722,27 +723,27 @@ Chart.js CDN
 </table>
 </div>
 </div>
-========== ΑΠΟΤΕΛΕΣΜΑΤΑ ΔΙΑΝΟΜΗΣ ==========
+
 <div class="result-section" id="resultsSection">
 <div class="section-header">
 <h3>Αποτελέσματα Διανομής</h3>
 </div>
 <div class="section-content">
-Βαθμολογία ισορροπίας + επεξήγηση αλγορίθμου
+
 <div class="balance-score-container" id="balanceScoreContainer"></div>
 <div class="algo-explanation" id="algoExplanation"></div>
-Πλέγμα μετρήσεων
+
 <div class="metrics-grid" id="metricsGrid" style="margin-top: 20px;"></div>
-Γράφημα ράβδων
+
 <div class="chart-wrapper">
 <h4>Κατανομή συνεδρίας ανά μέλος</h4>
 <canvas height="120" id="distributionChart"></canvas>
 </div>
-Σειρές λεπτομερειών μέλους
+
 <div id="memberDetailRows"></div>
 </div>
 </div>
-========== ΑΠΟΤΥΧΙΑ ΕΠΑΝΚΑΤΑΝΟΜΗ ===========
+
 <div class="result-section" id="redistributionSection">
 <div class="section-header" style="background: linear-gradient(135deg, #FF6B6B 0%, #C92A2A 100%);">
 <h3>Ανάλυση ανακατανομής αποτυχίας</h3>
@@ -751,7 +752,7 @@ Chart.js CDN
 <div id="redistributionContent"></div>
 </div>
 </div>
-========== ΟΠΤΙΚΟΠΟΙΗΣΗ ΔΑΧΤΥΛΙΟΥ ΧΑΣ ==========
+
 <div class="result-section" id="hashRingSection">
 <div class="section-header">
 <h3>Συνεπής δακτύλιος κατακερματισμού</h3>
@@ -768,7 +769,7 @@ Chart.js CDN
                 τηλεφωνήστε στην ιδιοκτησία — ελαχιστοποίηση της διακοπής της συνεδρίας.</div>
 </div>
 </div>
-========== ΒΟΗΘΕΙΑ / ΕΝΝΟΙΕΣ ==========
+
 <div class="result-section show" style="margin-top: 20px;">
 <div class="section-header">
 <h3>Αναφορά αλγορίθμου</h3>

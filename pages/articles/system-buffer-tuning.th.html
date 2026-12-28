@@ -78,10 +78,10 @@ pre {
 <p>TCP ใช้กลไกควบคุมการไหล ซึ่งตัวรับโฆษณาขนาด "หน้าต่าง" ระบุว่าสามารถรับข้อมูลได้มากแค่ไหน เมื่อบัฟเฟอร์ของระบบเติมบ่งหน้าต่างนี้ให้เหลือศูนย์ ให้บังคับให้ผู้ส่งรอ นี้ปรากฏเป็นปัญหาเครือข่าย แต่จริง ๆ แล้วเป็นปัญหาทรัพยากรโฮสต์</p>
 <h3>ที่ ที่ มี ความ สําคัญ</h3>
 <ul>
-<li><strong>Group Broffs (SO SDBUF/SO RVBUF):</strong></li>
-<li><strong>บัฟเฟอร์ของหน้าต่าง TCP:</strong></li>
-<li><strong>บัฟเฟอร์อุปกรณ์เครือข่าย:</strong></li>
-<li><strong>หน่วยความจําทั้งระบบ:</strong></li>
+<li><strong>Socket Buffers (SO_SNDBUF/SO_RCVBUF):</strong> Per-socket send and receive buffers</li>
+<li><strong>TCP Window Buffers:</strong> Maximum TCP window size for connections</li>
+<li><strong>Network Device Buffers:</strong> NIC ring buffers for packet queuing</li>
+<li><strong>System-wide Memory:</strong> Overall memory allocated for networking</li>
 </ul>
 <h2>คําสั่งการตรวจสอบ</h2>
 <div class="diagnostic-box">
@@ -144,7 +144,7 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>net.core.rmem ค่าปริยาย</td>
-<td>124928 (122KB) พ.ศ.</td>
+<td>124928 (122KB)</td>
 <td>ลบทั้งเธรด</td>
 </tr>
 <tr>
@@ -184,7 +184,7 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>net.core.optmem max</td>
-<td>10240 (10KB) พ.ศ.</td>
+<td>10240 (10KB)</td>
 <td>ขนาดบัฟเฟอร์สูงสุดต่อซ็อกเก็ต</td>
 </tr>
 </table>
@@ -197,7 +197,7 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>net.core.rmem_default</td>
-<td>16777216 (16MB) พ.ศ.</td>
+<td>16777216 (16MB)</td>
 <td>Default receive socket buffer size</td>
 </tr>
 <tr>
@@ -217,12 +217,12 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>net.ipv4.tcp_rmem</td>
-<td>4096 87380 134217728 (พ.ศ.</td>
+<td>4096 87380 134217728</td>
 <td>รับบัฟเฟอร์ TCP: นาที, ค่าปริยาย, ค่าสูงสุด (128MB)</td>
 </tr>
 <tr>
 <td>net.ipv4.tcp_wmem</td>
-<td>4096 65536 134217728 (พ.ศ.</td>
+<td>4096 65536 134217728</td>
 <td>ตัฟเฟอร์สําหรับส่ง TCP: นาที, ค่าปริยาย, ค่าสูงสุด (128MB)</td>
 </tr>
 <tr>
@@ -237,7 +237,7 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>net.core.optmem_max</td>
-<td>65536 (64KB) พ.ศ.</td>
+<td>65536 (64KB)</td>
 <td>Maximum ancillary buffer size per socket</td>
 </tr>
 <tr>
@@ -267,7 +267,7 @@ netstat -an -p tcp
 </tr>
 </table>
 <h3>โปรแกรมปรับแต่งลินุกซ์</h3>
-<p>เพิ่มการตั้งค่าเหล่านี้ไปยัง  หรือสร้างแฟ้มใหม่ -</p>
+<p>Add these settings to <code>/etc/sysctl.conf</code> or create a new file <code>/etc/sysctl.d/99-network-tuning.conf</code>:</p>
 <pre>
 # Network Buffer Tuning for High-Performance Applications
 # Optimized for 10GbE+ networks with RTT up to 300ms
@@ -322,7 +322,7 @@ ethtool -G eth0 rx 4096 tx 4096
 </tr>
 <tr>
 <td>ขนาด TcpWindowsize</td>
-<td>65535 (64KB) พ.ศ.</td>
+<td>65535 (64KB)</td>
 <td>การลงทะเบียน: HKLM / System\ September Control Pet\ Serviews\ Tcpip/Parmeters</td>
 </tr>
 <tr>
@@ -367,7 +367,7 @@ ethtool -G eth0 rx 4096 tx 4096
 <tr>
 <td>รับ- Side Scaling (RSS)</td>
 <td>เปิด</td>
-<td>เซ็กเมนต์:</td>
+<td>Distribute network processing across CPUs</td>
 </tr>
 <tr>
 <td>การโหลดของคิมนีย์</td>
@@ -465,7 +465,9 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 # Number of TCP Timed Wait Delay
 # TcpTimedWaitDelay = 30 - REG_DWORD (default 240)
 </pre>
-<div class="warning-box"><strong>คําเตือน:</strong></div>
+<div class="warning-box">
+        <strong>Warning:</strong> On modern Windows (10/11/Server 2019+), avoid manual registry modifications unless auto-tuning is causing issues. The auto-tuning algorithms are generally superior to static settings.
+    </div>
 </div>
 <h2>MacOS Broffing</h2>
 <div class="os-section">
@@ -478,12 +480,12 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 </tr>
 <tr>
 <td>Kern.pc.maxccccobf</td>
-<td>262144 (256KB) พ.ศ.</td>
+<td>262144 (256KB)</td>
 <td>ขนาดบัฟเฟอร์ของซ็อกเก็ตสูงสุด</td>
 </tr>
 <tr>
 <td>net.inet.tcp.sendspace</td>
-<td>32768 (32KB) พ.ศ.</td>
+<td>32768 (32KB)</td>
 <td>บัฟเฟอร์ปริยายของ TCP</td>
 </tr>
 <tr>
@@ -516,7 +518,7 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 </tr>
 <tr>
 <td>kern.ipc.maxsockbuf</td>
-<td>8388608 (8 MB) พ.ศ.</td>
+<td>8388608 (8MB)</td>
 <td>Maximum socket buffer size</td>
 </tr>
 <tr>
@@ -579,7 +581,7 @@ sudo sysctl -w net.inet.tcp.rfc1323=1
 sudo sysctl -w net.inet.tcp.sack=1
 
 # Make settings persistent (create /etc/sysctl.conf)
-sudo tee /etc/sysctl.conf <<EOF
+sudo tee /etc/sysctl.conf &lt;&lt;EOF
 kern.ipc.maxsockbuf=8388608
 net.inet.tcp.sendspace=131072
 net.inet.tcp.recvspace=131072
@@ -597,29 +599,31 @@ EOF
 <h3>กําลังสร้างเด็มมอนสําหรับการตั้งค่าความต่อเนื่อง</h3>
 <pre>
 # Create /Library/LaunchDaemons/com.local.sysctl.plist
-sudo tee /Library/LaunchDaemons/com.local.sysctl.plist <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>Label</key>
-    <string>com.local.sysctl</string>
-    <key>ProgramArguments</key>
-    <array>
-        <string>/usr/sbin/sysctl</string>
-        <string>-w</string>
-        <string>kern.ipc.maxsockbuf=8388608</string>
-    </array>
-    <key>RunAtLoad</key>
-    <true/>
-</dict>
-</plist>
+sudo tee /Library/LaunchDaemons/com.local.sysctl.plist &lt;&lt;EOF
+&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"&gt;
+&lt;plist version="1.0"&gt;
+&lt;dict&gt;
+    &lt;key&gt;Label&lt;/key&gt;
+    &lt;string&gt;com.local.sysctl&lt;/string&gt;
+    &lt;key&gt;ProgramArguments&lt;/key&gt;
+    &lt;array&gt;
+        &lt;string&gt;/usr/sbin/sysctl&lt;/string&gt;
+        &lt;string&gt;-w&lt;/string&gt;
+        &lt;string&gt;kern.ipc.maxsockbuf=8388608&lt;/string&gt;
+    &lt;/array&gt;
+    &lt;key&gt;RunAtLoad&lt;/key&gt;
+    &lt;true/&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;
 EOF
 
 sudo chmod 644 /Library/LaunchDaemons/com.local.sysctl.plist
 sudo launchctl load /Library/LaunchDaemons/com.local.sysctl.plist
 </pre>
-<div class="warning-box"><strong>คําเตือน:</strong></div>
+<div class="warning-box">
+        <strong>Warning:</strong> macOS Ventura (13) and later have System Integrity Protection (SIP) restrictions. Some kernel parameters may not be modifiable even with sudo. Test settings in your specific environment.
+    </div>
 </div>
 <h2>การทดสอบและตรวจสอบความถูกต้อง</h2>
 <h3>เครื่องมือสําหรับทดสอบประสิทธิภาพการบัฟเฟอร์</h3>
@@ -725,24 +729,24 @@ This is why modern settings recommend 128MB maximum buffers.
 <div class="warning-box">
 <h3>ข้อ ผิด พลาด ที่ ควร หลีก เลี่ยง</h3>
 <ul>
-<li><strong>การดูดข้อมูลมากเกินไป:</strong></li>
-<li><strong>การละเลยเงื่อนไขหน่วยความจํา:</strong></li>
-<li><strong>ยกเลิกการเปิดใช้งานอัตโนมัติโดยไม่มีเหตุผล:</strong></li>
-<li><strong>ไม่ต้องทดสอบหลังจากมีการเปลี่ยนแปลง:</strong></li>
-<li><strong>การลืม NIC Bluffys:</strong></li>
-<li><strong>ตั้งค่าไม่สอดคล้องกัน:</strong></li>
-<li><strong>การ ละเลย การ ควบคุม การ จราจร:</strong></li>
+<li><strong>Over-buffering:</strong> Excessively large buffers can cause bufferbloat, increasing latency</li>
+<li><strong>Ignoring memory constraints:</strong> Large buffers multiply by connection count; a server with 10,000 connections and 128MB buffers needs 1.25TB of RAM</li>
+<li><strong>Disabling auto-tuning without reason:</strong> Modern OS auto-tuning is usually better than static settings</li>
+<li><strong>Not testing after changes:</strong> Always validate performance improvements with real workloads</li>
+<li><strong>Forgetting NIC buffers:</strong> Ring buffer exhaustion can occur independently of socket buffers</li>
+<li><strong>Inconsistent settings:</strong> Client and server should have compatible buffer configurations</li>
+<li><strong>Ignoring congestion control:</strong> BBR and CUBIC are significantly better than older algorithms</li>
 </ul>
 </div>
 <h2>งาน ที่ ยุ่ง ยาก</h2>
 <ol>
-<li><strong>สร้างเส้นฐาน:</strong></li>
-<li><strong>แพ็กเกตจับภาพ:</strong></li>
-<li><strong>ตรวจสอบสถิติของระบบ:</strong></li>
-<li><strong>คํานวณ BDP:</strong></li>
-<li><strong>ปรับใช้การเปลี่ยนแปลงเพิ่ม:</strong></li>
-<li><strong>ทดสอบและตรวจสอบ:</strong></li>
-<li><strong>ติดตามเวลา:</strong></li>
+<li><strong>Establish baseline:</strong> Measure current performance with iperf3 or similar tools</li>
+<li><strong>Capture packets:</strong> Use tcpdump/Wireshark to identify TCP window behavior</li>
+<li><strong>Check system statistics:</strong> Look for drops, buffer exhaustion, retransmissions</li>
+<li><strong>Calculate BDP:</strong> Determine theoretically optimal buffer sizes</li>
+<li><strong>Apply incremental changes:</strong> Don't change everything at once</li>
+<li><strong>Test and validate:</strong> Measure actual performance improvement</li>
+<li><strong>Monitor over time:</strong> Ensure settings remain optimal under varying loads</li>
 </ol>
 <h2>ข้อ อ้างอิง และ การ อ่าน เพิ่ม เติม</h2>
 <ul>

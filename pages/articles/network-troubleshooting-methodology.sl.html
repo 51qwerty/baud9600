@@ -207,19 +207,19 @@ tr:nth-child(even) {
 <h1>Metodologija za odpravljanje težav v omrežju: sistemski pristop</h1>
 <div class="intro-box">
 <h2>Zakaj je metodologija pomembna</h2>
-<p><strong>Problem:</strong></p>
-<p><strong>Rešitev:</strong></p>
-<p><strong>Stroški reševanja težav z nevarnostmi:</strong></p>
+<p><strong>The Problem:</strong> A database application is "slow." The network team blames the server team. The server team blames the network. Meanwhile, users are frustrated, and hours are wasted in circular debugging.</p>
+<p><strong>The Solution:</strong> A systematic, scientific approach to troubleshooting that uses evidence, not assumptions, to identify root causes.</p>
+<p><strong>The Cost of Haphazard Troubleshooting:</strong> Wasted time, incorrect fixes that mask real problems, finger-pointing between teams, and degraded user experience.</p>
 </div>
 <h2>Uvod: Znanstvena metoda, ki se uporablja za mrežno povezovanje</h2>
 <p>Odpravljanje težav z omrežjem je v osnovi vaja znanstvene metode:</p>
 <ol>
-<li><strong>Opazuj</strong></li>
-<li><strong>Oblikujte hipotezo</strong></li>
-<li><strong>Preizkusite hipotezo</strong></li>
-<li><strong>Analiziraj rezultate</strong></li>
-<li><strong>Izvajati fiks</strong></li>
-<li><strong>Preveri</strong></li>
+<li><strong>Observe</strong> the symptoms and gather data</li>
+<li><strong>Form a hypothesis</strong> about the root cause</li>
+<li><strong>Test the hypothesis</strong> with diagnostic tools</li>
+<li><strong>Analyze results</strong> and confirm or reject the hypothesis</li>
+<li><strong>Implement a fix</strong> based on confirmed root cause</li>
+<li><strong>Verify</strong> the problem is resolved</li>
 </ol>
 <p>Ta članek zagotavlja strukturiran okvir za reševanje težav v omrežju, ki preprečuje skupne pasti, kot so:</p>
 <ul>
@@ -231,67 +231,106 @@ tr:nth-child(even) {
 <h2>Pet ključnih vprašanj</h2>
 <p>Preden se potopite v tehnično diagnostiko, odgovorite na teh pet kritičnih vprašanj za zmanjšanje obsega vaše preiskave:</p>
 <div class="flowchart">
-<div class="flowchart-step decision"><strong>Vprašanje 1: Kaj se je pred kratkim spremenilo?</strong><ul><li>Dnevniki upravljanja sprememb</li><li>Pregled nedavnih zavez v sistemih upravljanja konfiguracij</li><li>Vprašaj: "Je včeraj delovalo?"</li></ul></div>
+<div class="flowchart-step decision"><strong>Vprašanje 1: Kaj se je pred kratkim spremenilo?</strong>
+<p>Configuration changes? New hardware? Software updates? Topology modifications?</p><ul><li>Dnevniki upravljanja sprememb</li><li>Pregled nedavnih zavez v sistemih upravljanja konfiguracij</li><li>Vprašaj: "Je včeraj delovalo?"</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Vprašanje 2: Koga to zadeva?</strong><ul><li><strong>Ena naprava:</strong> Verjetno lokalna številka (NIC, kabel, konfiguracija)</li><li><strong>Ena podmreža:</strong> Prehod, DHCP, ali stikalo vprašanje</li><li><strong>Vsi:</strong> Osrednja infrastruktura, ISP ali razširjeno vprašanje</li><li><strong>Posebna aplikacija:</strong> Programski strežnik, pravilo požarnega zidu ali DNS</li></ul></div>
+<div class="flowchart-step decision"><strong>Vprašanje 2: Koga to zadeva?</strong>
+<p>One user? One building? Everyone? Specific application only?</p><ul><li><strong>Ena naprava:</strong> Verjetno lokalna številka (NIC, kabel, konfiguracija)</li><li><strong>Ena podmreža:</strong> Prehod, DHCP, ali stikalo vprašanje</li><li><strong>Vsi:</strong> Osrednja infrastruktura, ISP ali razširjeno vprašanje</li><li><strong>Posebna aplikacija:</strong> Programski strežnik, pravilo požarnega zidu ali DNS</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Vprašanje 3: Ali je stalno ali trajno?</strong><ul><li><strong>Constant:</strong> Trda napaka (kabelski izrez, napačna nastavitev, navzdol storitev)</li><li><strong>Časovni okvir:</strong> Zastoj med delovnim časom, načrtovani procesi</li><li><strong>Intermitent/ Random:</strong> Dupleksno neskladje, okvara strojne opreme, prekinjena povezava</li></ul></div>
+<div class="flowchart-step decision"><strong>Vprašanje 3: Ali je stalno ali trajno?</strong>
+<p>Happens all the time? Only during certain hours? Random occurrences?</p><ul><li><strong>Constant:</strong> Trda napaka (kabelski izrez, napačna nastavitev, navzdol storitev)</li><li><strong>Časovni okvir:</strong> Zastoj med delovnim časom, načrtovani procesi</li><li><strong>Intermitent/ Random:</strong> Dupleksno neskladje, okvara strojne opreme, prekinjena povezava</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Vprašanje 4: Ali ga lahko ponovite?</strong><ul><li><strong>Da:</strong> Veliko lažje diagnosticirati (lahko test hipoteze)</li><li><strong>Št.:</strong> Nastavite spremljanje/logging in počakajte na ponovitev</li></ul></div>
+<div class="flowchart-step decision"><strong>Vprašanje 4: Ali ga lahko ponovite?</strong>
+<p>Can you trigger the problem on demand?</p><ul><li><strong>Da:</strong> Veliko lažje diagnosticirati (lahko test hipoteze)</li><li><strong>Št.:</strong> Nastavite spremljanje/logging in počakajte na ponovitev</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Vprašanje 5: Kaj vidi druga stran?</strong><ul><li>Perspektiva odjemalca proti perspektivi strežnika</li><li>Zajemanje paketa pri viru proti cilju</li><li>Asimetrična pot? Drugačne poti za pošiljanje proti prejemu?</li></ul></div>
+<div class="flowchart-step decision"><strong>Vprašanje 5: Kaj vidi druga stran?</strong>
+<p>Check both ends of the connection</p><ul><li>Perspektiva odjemalca proti perspektivi strežnika</li><li>Zajemanje paketa pri viru proti cilju</li><li>Asimetrična pot? Drugačne poti za pošiljanje proti prejemu?</li></ul></div>
 </div>
 <h2>Diagnostični pristop na podlagi modela OSI</h2>
 <p>Model OSI zagotavlja strukturiran okvir za odpravljanje težav. Delo od plasti 1 (fizično) navzgor, ali od plasti 7 (Application) navzdol, odvisno od simptomov.</p>
 <h3>Pristop od spodaj navzgor (glavnica 1 → Plast 7)</h3>
-<p><strong>Kdaj uporabljati:</strong></p>
+<p><strong>When to use:</strong> Complete connectivity loss, no link light, or physical layer symptoms</p>
 <div class="flowchart">
-<div class="flowchart-step"><strong>Plast 1: Fizično</strong></div>
+<div class="flowchart-step"><strong>Plast 1: Fizično</strong>
+<ul>
+            <li>Check: Cable connected? Link lights on? Fiber clean?</li>
+            <li>Commands: <code>show interfaces</code>, <code>ethtool eth0</code></li>
+            <li>Look for: CRC errors, collisions, late collisions, runts, giants</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Plast 2: podatkovna povezava</strong></div>
+<div class="flowchart-step"><strong>Plast 2: podatkovna povezava</strong>
+<ul>
+            <li>Check: Correct VLAN? Port enabled? STP blocking?</li>
+            <li>Commands: <code>show mac address-table</code>, <code>show spanning-tree</code></li>
+            <li>Look for: MAC flapping, STP topology changes, VLAN mismatches</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Plast 3: omrežje</strong></div>
+<div class="flowchart-step"><strong>Plast 3: omrežje</strong>
+<ul>
+            <li>Check: Can ping default gateway? Routing table correct?</li>
+            <li>Commands: <code>ping</code>, <code>traceroute</code>, <code>show ip route</code></li>
+            <li>Look for: Missing routes, incorrect next-hop, routing loops</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Plast 4: Prevoz</strong></div>
+<div class="flowchart-step"><strong>Plast 4: Prevoz</strong>
+<ul>
+            <li>Check: Can establish TCP connection? Firewall blocking port?</li>
+            <li>Commands: <code>telnet host port</code>, <code>netstat -an</code>, packet capture</li>
+            <li>Look for: TCP retransmissions, zero windows, RST packets</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Plast 5–7: seja/prikaz/prijava</strong></div>
+<div class="flowchart-step"><strong>Plast 5–7: seja/prikaz/prijava</strong>
+<ul>
+            <li>Check: DNS resolving? Application responding? Authentication working?</li>
+            <li>Commands: <code>nslookup</code>, <code>dig</code>, <code>curl -v</code></li>
+            <li>Look for: DNS failures, application errors, timeout issues</li>
+        </ul></div>
 </div>
 <h3>Top-down pristop (Layer 7 → Plast 1)</h3>
-<p><strong>Kdaj uporabljati:</strong></p>
+<p><strong>When to use:</strong> Application-specific problems where basic connectivity exists</p>
 <div class="info-box"><strong>Primer:</strong><p>Začnite na Layer 7 (Ali storitev SharePoint teče? DNS reševanje popraviti IP?) in delo navzdol le, če je potrebno.</p></div>
 <h2>Drevo odločanja: Ali je plast 1, 2 ali 3?</h2>
 <p>Uporabite to hitro diagnostično drevo, da ugotovite, katera plast ne deluje:</p>
 <div class="flowchart">
 <div class="flowchart-step decision"><strong>Lahko ping localhost (127.0.0.1)?</strong></div>
 <div class="flowchart-arrow">↓ NE</div>
-<div class="flowchart-step danger"><strong>Problem: Operacijski sistem / Programska oprema</strong></div>
+<div class="flowchart-step danger"><strong>Problem: Operacijski sistem / Programska oprema</strong>
+<p>TCP/IP stack not functioning. Check OS services, reinstall network drivers.</p></div>
 <div class="flowchart-arrow">↓ DA</div>
 <div class="flowchart-step decision"><strong>Lahko poiščeš svoj IP naslov?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problem: Plast 1/2 - Krajevni omrežni vmesnik</strong></div>
+<div class="flowchart-step danger"><strong>Problem: Plast 1/2 - Krajevni omrežni vmesnik</strong>
+<p>NIC disabled, wrong driver, cable unplugged. Check: <code>ip link show</code> or Device Manager</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Lahko ping privzeto vrata?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problem: Plast 1/2 - Krajevno omrežje</strong></div>
+<div class="flowchart-step danger"><strong>Problem: Plast 1/2 - Krajevno omrežje</strong>
+<p>Check: Physical cable, switch port status, VLAN assignment, ARP table</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Lahko ping oddaljeni gostitelj z IP naslovom?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problem: Plast 3 - Routing</strong></div>
+<div class="flowchart-step danger"><strong>Problem: Plast 3 - Routing</strong>
+<p>Check: Routing table, firewall rules, ACLs. Use <code>traceroute</code> to find where packets stop</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Ali lahko rešite DNS (Nslookup hostname)?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Težava: Nastavitev DNS</strong></div>
+<div class="flowchart-step danger"><strong>Težava: Nastavitev DNS</strong>
+<p>Check: DNS server settings, DNS server availability, firewall blocking port 53</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Ali lahko dosežete programska vrata (telnet gostiteljska vrata)?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problem: požarni zid / Blokiranje vrat</strong></div>
+<div class="flowchart-step danger"><strong>Problem: požarni zid / Blokiranje vrat</strong>
+<p>Check: Firewall rules, security groups, service listening on port</p></div>
 <div class="flowchart-arrow">↓ YES</div>
-<div class="flowchart-step success"><strong>Omrežje je v redu - vprašanje plasti programa</strong></div>
+<div class="flowchart-step success"><strong>Omrežje je v redu - vprašanje plasti programa</strong>
+<p>Problem is with the application itself, authentication, or application configuration</p></div>
 </div>
 <h2>Tehnike osamitve</h2>
 <p>Ko imate hipotezo o vzroku, uporabite te izolacijske tehnike za potrditev ali zavrnitev:</p>
 <h3>1. Zamenjaj komponente sistemsko</h3>
-<div class="tip-box"><strong>Nasvet:</strong></div>
+<div class="tip-box">
+    <strong>Tip:</strong> Change ONE variable at a time. If you swap both the cable AND the switch port, you won't know which fixed it.
+</div>
 <ul class="checklist">
 <li>Menjava kablov z znanim kablom</li>
 <li>Preskus na različnih vratih stikala</li>
@@ -380,7 +419,9 @@ with no errors.
 <strong>Time to Resolution:</strong> 25 minutes
 </code>
 </div>
-<div class="warning-box"><strong>Zakaj je dokumentacija pomembna:</strong></div>
+<div class="warning-box">
+    <strong>Why Documentation Matters:</strong> Without this record, the next time someone sees CRC errors on that switch, they might waste time replacing cables and testing ports instead of immediately checking fiber cleanliness.
+</div>
 <h2>Študije primerov v resničnem svetu</h2>
 <h3>Študija primera 1: „Omrežje je počasno“ (v bistvu: izčrpavanje TCP oken)</h3>
 <div class="case-study">
@@ -394,10 +435,10 @@ with no errors.
 </ul>
 <h3>Diagnostični proces</h3>
 <ol>
-<li><strong>Preskus pinga:</strong></li>
-<li><strong>Preskus pasovne širine (iperf):</strong></li>
-<li><strong>Zajemanje paketov:</strong></li>
-<li><strong>Pregled strežnika:</strong></li>
+<li><strong>Ping test:</strong> RTT = 2ms (excellent, rules out Layer 3 latency)</li>
+<li><strong>Bandwidth test (iperf):</strong> 950 Mbps on 1 Gbps link (no congestion)</li>
+<li><strong>Packet capture:</strong> Revealed TCP Zero Window packets from database server</li>
+<li><strong>Server inspection:</strong> Database server receive buffers = 64KB (tiny!)</li>
 </ol>
 <h3>Koreninski vzrok</h3>
 <p>Database strežnik OS pufri so bili premajhni za visoko pasovno širino × zamik izdelka. TCP okno bi se napolnilo, kar bi prisililo pošiljatelja, da počaka.</p>
@@ -409,7 +450,7 @@ sysctl -w net.core.rmem_max=16777216
 </code>
 </div>
 <h3>Naučena lekcija</h3>
-<p><strong>Ne domnevaj:</strong></p>
+<p><strong>Don't assume:</strong> "Slow" doesn't always mean "network latency." Always gather evidence (ping for latency, packet capture for behavior) before jumping to conclusions.</p>
 </div>
 <h3>Študija primera 2: Intermittent Connectivity (Pravzaprav: Duplex Mismatch)</h3>
 <div class="case-study">
@@ -423,9 +464,9 @@ sysctl -w net.core.rmem_max=16777216
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>Pregled vmesnika:</strong></li>
-<li><strong>Števci napak:</strong></li>
-<li><strong>Pozna trčenja:</strong></li>
+<li><strong>Interface inspection:</strong> Server NIC = 1000/Full, Switch port = 1000/Half (mismatch!)</li>
+<li><strong>Error counters:</strong> Massive collision count on switch port</li>
+<li><strong>Late collisions:</strong> Indicator of duplex mismatch</li>
 </ol>
 <h3>Root Cause</h3>
 <p>Samodejna pogajanja niso uspela. Server se je dogovoril za dupleks. Trki so se pojavili pod obremenitvijo le, ko sta obe strani poskušali oddajati hkrati.</p>
@@ -438,7 +479,7 @@ interface GigabitEthernet1/0/10
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>Preveri oba konca:</strong></p>
+<p><strong>Check both ends:</strong> Interface status shows the negotiated settings. A mismatch means auto-negotiation failed. Always hard-code speed/duplex for servers.</p>
 </div>
 <h3>Študija primera 3: "Ne morem doseči določenih spletnih strani" (v bistvu: črna luknja MTU/PMTUD)</h3>
 <div class="case-study">
@@ -452,12 +493,12 @@ interface GigabitEthernet1/0/10
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>Ločljivost DNS:</strong></li>
-<li><strong>Preskus pinga:</strong></li>
-<li><strong>Majhna zahteva HTTP (curl):</strong></li>
-<li><strong>Velik prenos:</strong></li>
+<li><strong>DNS resolution:</strong> Works fine for all sites</li>
+<li><strong>Ping test:</strong> Can ping the "unreachable" sites</li>
+<li><strong>Small HTTP request (curl):</strong> Works for small pages</li>
+<li><strong>Large download:</strong> Stalls after TCP handshake</li>
 <li><strong>Preskus MTU:</strong><code>ping -M do -s 1472</code><code>ping -M do -s 1473</code></li>
-<li><strong>Spremljanje ICMP:</strong></li>
+<li><strong>ICMP monitoring:</strong> No "Fragmentation Needed" (Type 3 Code 4) messages received</li>
 </ol>
 <h3>Root Cause</h3>
 <p>Tunel VPN je zmanjšal MTU na 1400, vendar je požarni zid blokiral sporočila ICMP "Fragmentation Need". Pot MTU Discovery (PMTUD) ni mogla delovati, saj je ustvarila črno luknjo MTU. Majhni paketi fit, veliki paketi z DF bit set so tiho spustili.</p>
@@ -472,7 +513,7 @@ access-list 101 permit icmp any any packet-too-big
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>Velikost je pomembna:</strong></p>
+<p><strong>Size matters:</strong> If small requests work but large transfers fail, suspect MTU/fragmentation issues. Use ping with DF bit to test path MTU.</p>
 </div>
 <h3>Študija primera 4: vprašanja kakovosti VoIP (v bistvu: nenastavitev QoS)</h3>
 <div class="case-study">
@@ -486,10 +527,10 @@ access-list 101 permit icmp any any packet-too-big
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>Preskus širine pasu:</strong></li>
-<li><strong>Pregled QoS:</strong></li>
-<li><strong>Pregled v vrsti:</strong></li>
-<li><strong>Zajemanje paketov:</strong></li>
+<li><strong>Bandwidth test:</strong> Link only 40% utilized during busy hour</li>
+<li><strong>QoS inspection:</strong> Voice traffic marked with DSCP EF (46) correctly</li>
+<li><strong>Queue inspection:</strong> Voice queue had only 5% bandwidth allocation (should be 33%)</li>
+<li><strong>Packet capture:</strong> Voice packets being dropped during congestion</li>
 </ol>
 <h3>Root Cause</h3>
 <p>Politika QoS je obstajala, vendar je bilo dodeljevanje pasovne širine obratno: najboljši cilj je dobil 60 %, glas pa 5 %. V delovnih urah, ko se je promet podatkov povečal, so zaradi preplavljanja vrstnega reda spustili glasovne pakete.</p>
@@ -508,7 +549,7 @@ policy-map WAN-QOS
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>Časovno utemeljena vprašanja = zmogljivost:</strong></p>
+<p><strong>Time-based issues = capacity:</strong> If problems only occur during busy hours, it's not a hard failure but a capacity/QoS issue. Check queue statistics, not just total bandwidth.</p>
 </div>
 <h2>Referenca ukaza Symptoma</h2>
 <table>
@@ -619,34 +660,34 @@ policy-map WAN-QOS
 </ul>
 <h2>Pogostih zdravil proti očem, ki se jih je treba izogibati</h2>
 <div class="danger-box">
-<h3></h3>
+<h3>❌ DON'T: Make random changes without diagnosis</h3>
 <p>Spreminjanje konfiguracij brez razumevanja problema pogosto stvari poslabša ali zakrije pravo vprašanje.</p>
 </div>
 <div class="danger-box">
-<h3></h3>
+<h3>❌ DON'T: Assume the network is always at fault</h3>
 <p>Pogosto so "vprašanja omrežja" aplikacije, strežniki ali problemi na strani strank. Zberi dokaze, preden sprejmeš krivdo.</p>
 </div>
 <div class="danger-box">
-<h3></h3>
+<h3>❌ DON'T: Skip documenting your troubleshooting steps</h3>
 <p>Tratili boste čas s ponavljanjem testov, ki ste jih že naredili, ali pa ne boste mogli pojasniti kolegom, kaj ste poskusili.</p>
 </div>
 <div class="danger-box">
-<h3></h3>
+<h3>❌ DON'T: Ignore intermittent issues</h3>
 <p>Intermitentne težave so pogosto zgodnji opozorilni znaki bližajočega se neuspeha. Preišči jih, preden postanejo kritični.</p>
 </div>
 <div class="danger-box">
-<h3></h3>
+<h3>❌ DON'T: Fix symptoms instead of root causes</h3>
 <p>Ponovni zagon naprave bi lahko obnovil storitev, vendar če ne ugotovite, zakaj je potrebna ponovna zagon, se bo problem ponovil.</p>
 </div>
 <h2>Povzetek: Pregledni seznam za odpravljanje sistemskih težav</h2>
 <div class="success-box">
-<h3></h3>
+<h3>✓ Before You Start</h3>
 <ul class="checklist">
 <li>Odgovori na pet ključnih vprašanj (Kaj se je spremenilo?) Kdo je prizadet? Stalno ali občasno? Ponovljivo? Kaj vidi druga stran?)</li>
 <li>Zberite začetne simptome in poročila uporabnikov</li>
 <li>Preveri nedavne spremembe ali vzdrževanje</li>
 </ul>
-<h3></h3>
+<h3>✓ During Troubleshooting</h3>
 <ul class="checklist">
 <li>Metodično delo skozi plasti OSI (od spodaj navzgor ali od zgoraj navzdol)</li>
 <li>Med preskušanjem spremenite eno spremenljivko</li>
@@ -654,7 +695,7 @@ policy-map WAN-QOS
 <li>Uporabite zajem paketov za prikaz dejanskega vedenja prometa</li>
 <li>Primerjava z znanimi osnovnimi vrednostmi</li>
 </ul>
-<h3></h3>
+<h3>✓ After Resolution</h3>
 <ul class="checklist">
 <li>Preverjanje fiks dejansko rešiti vprašanje</li>
 <li>Vzrok in ločljivost dokumenta</li>
@@ -666,7 +707,7 @@ policy-map WAN-QOS
 <h2>Sklep</h2>
 <p>Odpravljanje težav z omrežjem je znanost in umetnost. Znanost sledi sistematični metodologiji, pravilno uporablja diagnostična orodja in razume protokole. Umetnost je vedeti, kateri testi najprej teči na podlagi simptomov, prepoznavanje vzorcev iz izkušenj, in vedeti, kdaj za stopnjevanje.</p>
 <p>Z upoštevanjem sistematičnega pristopa, opisanega v tem članku – postavljanje pravih vprašanj, metodično delo prek modela OSI, dokumentiranje vaših korakov in učenje iz vsake številke – boste postali učinkovitejši pri odpravljanju težav in se izognili skupnim pastem, ki vodijo do zapravljenega časa in napačnih popravkov.</p>
-<p><strong>Zapomni si:</strong></p>
+<p><strong>Remember:</strong> The goal isn't just to restore service, but to understand WHY it failed so you can prevent it from happening again.</p>
 <hr style="margin-top: 40px;"/>
 <p style="text-align: center; color: #6c757d;"><em>Zadnja posodobitev: 2. februar 2026 </em></p>
 </div>

@@ -203,12 +203,12 @@ code {
 <div class="comparison-card">
 <h4>Włókno jednomodowe (SMF)</h4>
 <div class="fiber-spec"><strong>Rozmiar rdzenia:</strong><br/> 125 µm<strong>/</strong><br/> Jedna ścieżka światła<strong>Odległość:</strong><br/> Wyższy koszt nadajnika<strong>Kolor:</strong></div>
-<p><strong>Przypadek użycia:</strong></p>
+<p><strong>Use Case:</strong> Long distance, campus backbone, datacenter interconnect, metro/WAN links</p>
 </div>
 <div class="comparison-card">
 <h4>Włókna wielomodowe (MMF)</h4>
 <div class="fiber-spec"><strong>Rozmiar rdzenia:</strong><br/> 125 µm<strong>/</strong><br/> Wiele ścieżek światła<strong>Odległość:</strong><br/> Niższy koszt nadajnika<strong>Kolor:</strong></div>
-<p><strong>Przypadek użycia:</strong></p>
+<p><strong>Use Case:</strong> Short distance, within building, server-to-switch connections</p>
 </div>
 </div>
 <h3>Wielomodowe typy włókien</h3>
@@ -266,7 +266,9 @@ code {
 </tr>
 </tbody>
 </table>
-<div class="warning-box"><strong>Ważne:</strong></div>
+<div class="warning-box">
+    <strong>⚠️ Important:</strong> When mixing OM3 and OM4, use the lower specification (OM3). Using OM4 transceivers with OM3 fiber limits you to OM3 distances.
+</div>
 <h2>Czynniki formy transceivera</h2>
 <table>
 <thead>
@@ -498,39 +500,39 @@ code {
 <div class="comparison-card">
 <h4>Przetwornik pasywny</h4>
 <p><strong>Długość:</strong></p>
-<p><strong>Moc:</strong></p>
+<p><strong>Power:</strong> Very low (~0.1W)</p>
 <p><strong>Koszt:</strong></p>
-<p><strong>Przypadek użycia:</strong></p>
-<p><strong>Pros:</strong></p>
-<p><strong>Cons:</strong></p>
+<p><strong>Use Case:</strong> Within rack or adjacent racks</p>
+<p><strong>Pros:</strong> Cheapest option, no power consumption</p>
+<p><strong>Cons:</strong> Limited to 7m, less flexible than fiber</p>
 </div>
 <div class="comparison-card">
 <h4>Aktywny przetwornik DAC</h4>
-<p><strong>Długość:</strong></p>
-<p><strong>Moc:</strong></p>
+<p><strong>Length:</strong> 7-15 meters</p>
+<p><strong>Power:</strong> Moderate (~1-2W)</p>
 <p><strong>Koszt:</strong></p>
-<p><strong>Przypadek użycia:</strong></p>
-<p><strong>Pros:</strong></p>
-<p><strong>Cons:</strong></p>
+<p><strong>Use Case:</strong> Across multiple racks</p>
+<p><strong>Pros:</strong> Longer than passive, still cheaper than optics</p>
+<p><strong>Cons:</strong> More power, less flexible than fiber</p>
 </div>
 <div class="comparison-card">
 <h4>Aktywny kabel optyczny (AOC)</h4>
-<p><strong>Długość:</strong></p>
-<p><strong>Moc:</strong></p>
+<p><strong>Length:</strong> Up to 100+ meters</p>
+<p><strong>Power:</strong> Moderate (~1.5W)</p>
 <p><strong>Koszt:</strong></p>
-<p><strong>Przypadek użycia:</strong></p>
-<p><strong>Pros:</strong></p>
-<p><strong>Cons:</strong></p>
+<p><strong>Use Case:</strong> Long rack rows, different rooms</p>
+<p><strong>Pros:</strong> Lightweight, immune to EMI</p>
+<p><strong>Cons:</strong> Fixed length, can't replace transceivers</p>
 </div>
 </div>
 <div class="info-box">
 <h3>Kiedy używać DAC vs. Fiber:</h3>
 <ul>
-<li><strong>< 7m:</strong></li>
-<li><strong>7- 15 m:</strong></li>
-<li><strong>> 15 m:</strong></li>
-<li><strong>Potrzeba elastyczności:</strong></li>
-<li><strong>Wysokie środowisko EMI:</strong></li>
+<li><strong>< 7m:</strong> Use Passive DAC (cheapest, lowest power)</li>
+<li><strong>7-15m:</strong> Use Active DAC or AOC</li>
+<li><strong>> 15m:</strong> Use fiber optic transceivers (most flexible)</li>
+<li><strong>Need flexibility:</strong> Use fiber (can change transceivers for different distances)</li>
+<li><strong>High EMI environment:</strong> Use fiber or AOC (immune to electromagnetic interference)</li>
 </ul>
 </div>
 <h2>Obliczanie budżetu na energię optyczną</h2>
@@ -544,15 +546,37 @@ Dostępny margines (dB) = budżet energetyczny - całkowita strata
 Gdzie całkowita strata = strata włóknista + strata łącznika + strata splice + margines bezpieczeństwa
  </div>
 <h3>Przykład obliczenia: 10GBASE- LR powyżej 5km</h3>
-<div class="formula"><strong>Biorąc pod uwagę:</strong><strong>Obliczanie:</strong><strong>Dostępny margines = 11 dB - 6,75 dB = 4,25 dB</strong></div>
+<div class="formula">
+<strong>Given:</strong>
+- TX Power: -3 dBm (typical 10GBASE-LR)
+- RX Sensitivity: -14 dBm (typical 10GBASE-LR)
+- Distance: 5 km
+- Fiber attenuation: 0.35 dB/km @ 1310nm (SMF)
+- Connectors: 4 connectors × 0.5 dB each
+- Splices: 0 splices
+- Safety margin: 3 dB
+
+<strong>Calculation:</strong>
+Power Budget = -3 dBm - (-14 dBm) = 11 dB
+
+Fiber Loss = 5 km × 0.35 dB/km = 1.75 dB
+Connector Loss = 4 × 0.5 dB = 2.0 dB
+Splice Loss = 0 dB
+Safety Margin = 3 dB
+Total Loss = 1.75 + 2.0 + 0 + 3 = 6.75 dB
+
+<strong>Available Margin = 11 dB - 6.75 dB = 4.25 dB</strong>
+
+<strong>Result: ✅ Link will work (positive margin)</strong>
+    </div>
 </div>
 <div class="success-box">
 <h3>Zasada Thumb: Link Margines</h3>
 <ul>
-<li><strong>> 3 dB:</strong></li>
-<li><strong>1-3 dB:</strong></li>
-<li><strong>0-1 dB:</strong></li>
-<li><strong>< 0 dB:</strong></li>
+<li><strong>> 3 dB:</strong> Excellent (recommended for production)</li>
+<li><strong>1-3 dB:</strong> Acceptable (but monitor over time)</li>
+<li><strong>0-1 dB:</strong> Marginal (may fail as fiber ages)</li>
+<li><strong>< 0 dB:</strong> Will not work reliably</li>
 </ul>
 </div>
 <h3>Typowe wartości strat</h3>
@@ -697,7 +721,9 @@ RX Power: -8.5 dBm ← Otrzymuj moc (musi być > wrażliwość)
 <div class="troubleshooting-step">
 <h4>Krok 4: Czyste złącza do włókien</h4>
 <p><strong>To jest # 1 przyczyna problemów z włóknem!</strong></p>
-<div class="danger-box"><strong>Nigdy nie pomijaj sprzątania!</strong></div>
+<div class="danger-box">
+        <strong>Never skip cleaning!</strong> Even a small amount of dust or oil (from fingerprints) can cause dB of loss or complete link failure.
+    </div>
 <p><strong>Właściwa procedura czyszczenia:</strong></p>
 <ol>
 <li>Użyj odpowiedniego zestawu do czyszczenia włókien (chusteczki bez linek, pióro do czyszczenia lub kaseta)</li>
@@ -720,21 +746,21 @@ RX Power: -8.5 dBm ← Otrzymuj moc (musi być > wrażliwość)
 <h4>Krok 6: Użyj optycznego licznika mocy / źródła światła</h4>
 <p>Do profesjonalnego rozwiązywania problemów należy używać odpowiedniego sprzętu badawczego:</p>
 <ul>
-<li><strong>Wskaźnik mocy optycznej:</strong></li>
-<li><strong>Źródło światła:</strong></li>
+<li><strong>Optical Power Meter:</strong> Measures exact dBm received</li>
+<li><strong>Light Source:</strong> Injects known power level for testing</li>
 <li><strong>Lokalizator wad wizualnych (VFL):</strong></li>
-<li><strong>ODDR:</strong></li>
+<li><strong>OTDR:</strong> Optical Time-Domain Reflectometer for precise fault location and characterization</li>
 </ul>
 </div>
 <h3>Częste objawy: przerywany związek krople</h3>
 <div class="troubleshooting-step">
 <h4>Możliwe przyczyny:</h4>
 <ul>
-<li><strong>Moc optyczna marginalna:</strong></li>
-<li><strong>Wahania temperatury:</strong></li>
-<li><strong>Złącza Brudne:</strong></li>
-<li><strong>Uszkodzone włókno:</strong></li>
-<li><strong>Kompatybilność transsceivera:</strong></li>
+<li><strong>Marginal optical power:</strong> RX power near sensitivity threshold, occasional drops below</li>
+<li><strong>Temperature fluctuations:</strong> Transceiver performance changes with temperature</li>
+<li><strong>Dirty connectors:</strong> Intermittent contact</li>
+<li><strong>Damaged fiber:</strong> Micro-bends or stress on cable</li>
+<li><strong>Transceiver compatibility:</strong> Marginal compatibility causing flapping</li>
 </ul>
 <h4>Etapy diagnostyczne:</h4>
 <ol>
@@ -758,8 +784,8 @@ RX Power: -8.5 dBm ← Otrzymuj moc (musi być > wrażliwość)
 <tbody>
 <tr>
 <td><strong>Cena</strong></td>
-<td>Okoliczności (500- 2000 dolarów +)</td>
-<td>(50- 300 dolarów)</td>
+<td>💰💰💰💰 ($500-2000+)</td>
+<td>💰 ($50-300)</td>
 </tr>
 <tr>
 <td><strong>Zgodność</strong></td>
@@ -773,7 +799,7 @@ RX Power: -8.5 dBm ← Otrzymuj moc (musi być > wrażliwość)
 </tr>
 <tr>
 <td><strong>Aktualizacje oprogramowania firmowego</strong></td>
-<td>Name</td>
+<td>✅ Supported</td>
 <td>Kompatybilność z maja</td>
 </tr>
 <tr>
@@ -811,38 +837,38 @@ RX Power: -8.5 dBm ← Otrzymuj moc (musi być > wrażliwość)
 </div>
 <h3>Kompatybilny Transceiver Najlepsze praktyki</h3>
 <ol>
-<li><strong>Kup od renomowanych dostawców</strong></li>
-<li><strong>Dokładne badanie</strong></li>
-<li><strong>Zachowaj zapasy OEM</strong></li>
-<li><strong>Sprawdź bazy danych kompatybilności</strong></li>
+<li><strong>Buy from reputable vendors</strong> with good return policies</li>
+<li><strong>Test thoroughly</strong> in lab before production deployment</li>
+<li><strong>Keep OEM spares</strong> for troubleshooting (to isolate if issue is transceiver)</li>
+<li><strong>Check compatibility databases</strong> maintained by compatible vendors</li>
 <li><strong>Zapewnienie obsługi DOM / DDM</strong></li>
-<li><strong>Document what you 're used</strong></li>
+<li><strong>Document what you're using</strong> (brand, model, where installed)</li>
 </ol>
 <h2>Często Błędy i jak ich unikać</h2>
 <div class="danger-box">
 <h3>Błąd # 1: Wykorzystanie 850nm Optyka z SMF</h3>
-<p><strong>Dlaczego nie:</strong></p>
-<p><strong>Roztwór:</strong></p>
+<p><strong>Why it fails:</strong> 850nm wavelength designed for MMF (50/62.5µm core). SMF has 9µm core - most light escapes, massive loss.</p>
+<p><strong>Solution:</strong> Use 1310nm or 1550nm for SMF, 850nm only for MMF</p>
 </div>
 <div class="danger-box">
 <h3>Błąd # 2: Nadmierne oceny długości przewodu DAC</h3>
-<p><strong>Dlaczego nie:</strong></p>
-<p><strong>Roztwór:</strong></p>
+<p><strong>Why it fails:</strong> Passive DAC relies on strong signal from switch. Beyond 7m, signal degrades too much.</p>
+<p><strong>Solution:</strong> Use active DAC for 7-15m, or switch to fiber</p>
 </div>
 <div class="danger-box">
 <h3>Advanced Mistake # 3: Nierozliczanie strat panela Patch</h3>
-<p><strong>Dlaczego nie:</strong></p>
-<p><strong>Roztwór:</strong></p>
+<p><strong>Why it fails:</strong> Each patch panel adds 2 connectors (0.5-0.75 dB total). Multiple panels can consume your margin.</p>
+<p><strong>Solution:</strong> Include all connectors in power budget calculation</p>
 </div>
 <div class="danger-box">
 <h3>Błąd # 4: Zapominanie o promieniach zginających</h3>
-<p><strong>Dlaczego nie:</strong></p>
-<p><strong>Roztwór:</strong></p>
+<p><strong>Why it fails:</strong> Tight bends cause micro-bending loss, can add dB of attenuation or break fiber.</p>
+<p><strong>Solution:</strong> Follow minimum bend radius (typically 10× cable diameter)</p>
 </div>
 <div class="danger-box">
 <h3>Błąd # 5: Mieszanie OM3 i OM4 bez uwzględnienia</h3>
-<p><strong>Dlaczego może się nie udać?</strong></p>
-<p><strong>Roztwór:</strong></p>
+<p><strong>Why it can fail:</strong> If you design for OM4 distance (400m @ 10G) but cable plant has any OM3 sections, you're limited to OM3 distance (300m).</p>
+<p><strong>Solution:</strong> Always use the lowest spec in the path</p>
 </div>
 <h2>Strategie optymalizacji kosztów</h2>
 <h3>Kiedy używać każdej technologii</h3>
@@ -871,7 +897,7 @@ RX Power: -8.5 dBm ← Otrzymuj moc (musi być > wrażliwość)
 <tr>
 <td>15- 100m</td>
 <td>Wariant FRP (SR) + AOC</td>
-<td>150- 400 dolarów</td>
+<td>$150-400</td>
 <td>W obrębie budynków, wiersze danych</td>
 </tr>
 <tr>
@@ -883,7 +909,7 @@ RX Power: -8.5 dBm ← Otrzymuj moc (musi być > wrażliwość)
 <tr>
 <td>300m- 10km</td>
 <td>SMF (LR)</td>
-<td>300- 800 dolarów</td>
+<td>$300-800</td>
 <td>Kampus, metro</td>
 </tr>
 <tr>
@@ -902,17 +928,17 @@ RX Power: -8.5 dBm ← Otrzymuj moc (musi być > wrażliwość)
 </table>
 <h3>Kable Breakout dla oszczędności kosztów</h3>
 <div class="info-box">
-<p><strong>Przykład:</strong></p>
-<p><strong>Oszczędności:</strong></p>
-<p><strong>Przypadek użycia:</strong></p>
+<p><strong>Example:</strong> Instead of buying four 10G SFP+ transceivers and four fiber cables, buy one 40G QSFP+ transceiver and a 40G-to-4×10G breakout cable.</p>
+<p><strong>Savings:</strong> 40-50% cost reduction in some scenarios</p>
+<p><strong>Use Case:</strong> Connecting 4 servers with 10G NICs to a 40G switch port</p>
 </div>
 <h2>Rozpatrywanie futures</h2>
 <h3>Fiber wybór dla nowych instalacji</h3>
 <ul>
-<li><strong>OM4 lub OM5 dla FRP:</strong></li>
-<li><strong>SMF dla czegokolwiek > 300m:</strong></li>
-<li><strong>Uruchom dodatkowe ciemne włókno:</strong></li>
-<li><strong>Użyj kufrów MPO / MTP:</strong></li>
+<li><strong>OM4 or OM5 for MMF:</strong> Don't install OM3 today (marginal cost difference, better future support)</li>
+<li><strong>SMF for anything > 300m:</strong> Even if starting with 1G, SMF supports future 100G+ upgrades</li>
+<li><strong>Run extra dark fiber:</strong> Costs very little during installation, impossible to add later</li>
+<li><strong>Use MPO/MTP trunks:</strong> 12 or 24 fiber arrays for easy 40G/100G migration</li>
 </ul>
 <h2>Podsumowanie listy kontrolnej</h2>
 <div class="success-box">

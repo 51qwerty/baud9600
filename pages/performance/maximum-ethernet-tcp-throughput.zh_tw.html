@@ -211,7 +211,7 @@
 <div class="calc-container">
 <div class="calc-header">
 <h2>最大以太网 TCP 通量計算器</h2>
-<p>在 Ethernet 網路上計算出最大可实现的 TCP 吞吐量, 計算出相框高起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起起</p>
+<p>Calculate the maximum achievable TCP throughput on Ethernet networks, accounting for frame overhead, TCP window size, and network latency.</p>
 <div class="input-section"><div class="input-group"><label for="linkspeed">連接速度 :</label><select id="linkspeed"><option value="10">以太网 (10 Mbps)</option><option value="100">快以太网 (100 Mbps)</option><option selected="" value="1000">Gigabit以太网 (1000 Mbps)</option><option value="10000">10 Gigabit以太网 (10 Gbps)</option><option value="40000">40 Gigabit以太网 (40 Gbps)</option><option value="100000">100 Gigabit以太网 (100 Gbps)</option></select></div><div class="input-row">
 <div class="input-group">
 <label for="tcpwindow">TCP Window Size (Bytes):</label>
@@ -226,10 +226,19 @@
 <input id="frame" placeholder="e.g., 1500" type="text" value="1500"/>
 </div>
 </div></div>
-<div class="info-box"><strong>关于此計算器:</strong></div>
+<div class="info-box"><strong>关于此計算器:</strong>
+<ul>
+                <li><strong>TCP Window Size:</strong> The receive window size in bytes (typical: 64KB-16MB)</li>
+                <li><strong>Latency:</strong> Round-trip time (RTT) in milliseconds</li>
+                <li><strong>Frame Size:</strong> Maximum transmission unit (MTU), typically 1500 bytes</li>
+                <li><strong>Overhead:</strong> Includes Ethernet preamble (8B), inter-frame gap (12B), Ethernet header and checksum (18B), IPv4 (20B), and TCP with timestamps (32B)</li>
+            </ul></div>
 </div>
 <div class="result-section" id="resultSection">
-<div class="section-header"><span class="icon">第 二 部 分</span></div>
+<div class="section-header">
+            <span class="icon">📊</span>
+            <span>Calculated Results</span>
+        </div>
 <div class="section-content">
 <div class="data-row">
 <div class="data-label">最大 TCP 通量 :</div>

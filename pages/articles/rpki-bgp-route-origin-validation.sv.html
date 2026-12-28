@@ -43,30 +43,32 @@ tr:nth-child(even) td { background: #f5f5f5; }
 <p>BGP var utformad för ett kooperativt internet där alla deltagare var betrodda. En router accepterar ett UPDATE-meddelande och förökar det utan kryptografisk verifiering att den ursprungliga AS faktiskt är behörig att meddela dessa IP-prefix. Detta innebär att alla AS - genom felkonfiguration eller illvilja - kan tillkännage någon annans prefix och att tillkännagivandet kan spridas globalt inom några minuter.</p>
 <p>Anmärkningsvärda incidenter som accelererade RPKI-antagande:</p>
 <ul>
-<li><strong>2008 – Pakistan Telecom:</strong></li>
-<li><strong>2010 – China Telecom:</strong></li>
-<li><strong>2018 – Amazon Route 53 DNS kapare:</strong></li>
-<li><strong>2019 – Europeisk trafik omdirigerad via China Telecom:</strong></li>
+<li><strong>2008 — Pakistan Telecom:</strong> PTCL accidentally announced a more-specific prefix for YouTube's address space (208.65.153.0/24), blackholing YouTube globally for ~2 hours before upstream providers withdrew the route.</li>
+<li><strong>2010 — China Telecom:</strong> China Telecom originated ~50,000 prefixes belonging to US military, government, and commercial networks for ~18 minutes. Whether accidental or deliberate was never confirmed.</li>
+<li><strong>2018 — Amazon Route 53 DNS hijack:</strong> An attacker used BGP to hijack 205.251.196.0/24 (Amazon DNS), redirecting cryptocurrency wallet traffic to steal funds. The attack used a BGP UPDATE from eNet (AS10297).</li>
+<li><strong>2019 — European traffic re-routed through China Telecom:</strong> European mobile traffic (including Vodafone and Switzerland's Swisscom) was re-routed through China Telecom for approximately 2 hours due to a BGP route leak.</li>
 </ul>
 <h3 id="rpki-trust">RPKI:s förtroendehierarki</h3>
-<p>RPKI (RPKI)) bygger en hierarki av X.509-certifikat som speglar hur IP-adressutrymmet delegeras:</p>
+<p>RPKI (<a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">RFC 6480</a>) builds a hierarchy of X.509 certificates mirroring how IP address space is delegated:</p>
 <ol>
-<li><strong>IANA</strong></li>
-<li><strong>RIRs</strong></li>
-<li><strong>Medlemmar</strong><em>Route Origin Authorizations</em></li>
+<li><strong>IANA</strong> holds the root trust anchor. It issues resource certificates to the five RIRs (ARIN, RIPE NCC, APNIC, LACNIC, AFRINIC), each covering their address space.</li>
+<li><strong>RIRs</strong> issue certificates to their members (ISPs, enterprises) for the address space those members hold.</li>
+<li><strong>Members</strong> issue End Entity (EE) certificates and sign <em>Route Origin Authorizations</em> (ROAs) — signed attestations authorizing a specific ASN to originate specific prefixes.</li>
 </ol>
-<p>Verifiers laddar ner denna signerade objekthierarki från fem RIR-repositorier (plus eventuella delegerade repositorier), validerar certifikatkedjan och bygger en validerad ROA-belastningstabell (VRP). Routers frågar sedan en lokal RPKI-cache via  (b)) för att få denna tabell och utföra ursprung validering på inkommande BGP UPDATEs.</p>
+<p>Verifiers download this signed object hierarchy from five RIR repositories (plus any delegated repositories), validate the certificate chain, and build a validated ROA payload (VRP) table. Routers then query a local RPKI cache via the <em>RTR protocol</em> (<a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a>) to get this table and perform origin validation on incoming BGP UPDATEs.</p>
 <h3 id="roa">Route Origin Authorizations (ROAs)</h3>
-<p>En ROA) är ett signerat objekt som innehåller tre fält:</p>
+<p>A ROA (<a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">RFC 6482</a>) is a signed object containing three fields:</p>
 <ul>
-<li><strong>ASN</strong></li>
-<li><strong>Prefix</strong></li>
-<li><strong>MaxLength</strong></li>
+<li><strong>ASN</strong>: The Autonomous System authorized to originate the prefix.</li>
+<li><strong>Prefix</strong>: The IP prefix (IPv4 or IPv6) being authorized.</li>
+<li><strong>maxLength</strong>: The maximum prefix length that the ASN is authorized to announce. If not specified, only the exact prefix is authorized. If set to, say, 24 for a /20 prefix, the ASN may also announce any more-specific between /20 and /24.</li>
 </ul>
-<div class="callout warn"><strong>maxLength är en vanlig felkonfigurationsvektor.</strong></div>
+<div class="callout warn">
+        <strong>maxLength is a common misconfiguration vector.</strong> Setting maxLength = 32 (IPv4) or maxLength = 128 (IPv6) on a ROA allows the ASN to announce any more-specific subnet, including /32 host routes that could be used in a hijack. Best practice: set maxLength to the longest prefix you actually announce (often the same as the prefix length).
+      </div>
 <p>En enda ROA kan tillåta flera prefix för samma ASN, men en ROA kan inte tillåta flera ASN för ett enda prefix. För att tillåta en sekundär ASN (t.ex. en transitleverantör eller CDN) att starta ditt prefix, skapa en separat ROA för den ASN.</p>
 <h3 id="validation-states">4. Valideringsstater</h3>
-<p>När en router får en BGP UPDATE, utför den ursprungsvalidering (mot sitt lokala VRP-bord:</p>
+<p>When a router receives a BGP UPDATE, it performs origin validation (<a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">RFC 6811</a>) against its local VRP table:</p>
 <table>
 <tr><th>Staten</th><th>Villkor</th><th>Typisk Lokal-Preferens behandling</th></tr>
 <tr><td><span class="state-valid">Valid</span></td><td>Minst en ROA täcker prefixet (prefix ROA prefix och prefix-längd ≤ maxLength) OCH ROA: s ASN matchar BGP UPDATE: s ursprung ASN</td><td>+20 eller föredragen (vanlig)</td></tr>
@@ -75,7 +77,7 @@ tr:nth-child(even) td { background: #f5f5f5; }
 </table>
 <p>Nyckelinsikten:  är starkare bevis på ett problem än NotFound betyder helt enkelt att prefixägaren inte har skapat en ROA ännu. Invalid betyder att en ROA existerar och säger att ASN är  auktoriserad - en stark signal om antingen felkonfiguration eller kapning.</p>
 <h3 id="rtr">5. RTR-protokollet</h3>
-<p>Routers validerar inte X.509-certifikatkedjor själva - det skulle vara beräkningsmässigt dyrt och kräver att du håller en fullständig RPKI-cache. Istället en dedikerad  (Routinator, OctoRPKI, Fort, rpki-client) laddar ner och validerar hela RPKI-förvaret och exporterar bara de resulterande Validated ROA Payloads (VRP) till routrar via RTR-protokollet (RPKI).).</p>
+<p>Routers do not validate X.509 certificate chains themselves — that would be computationally expensive and require keeping a full RPKI cache. Instead, a dedicated <em>RPKI validator</em> (Routinator, OctoRPKI, Fort, rpki-client) downloads and validates the full RPKI repository and exports just the resulting Validated ROA Payloads (VRPs) to routers via the RTR protocol (<a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a>).</p>
 <p>RTR använder TCP (IANA-tilldelad port 323; validatorer som Routinator standard till port 3323 för att undvika att kräva rot privilegier) med en stegvis synkroniseringsmekanism: validatorn skickar serienummer, och routrar begär endast deltat sedan deras sista synkronisering. Detta håller bandbredd låg även för stora VRP-bord (för närvarande ~ 400 000 + IPv4-poster globalt).</p>
 <h3 id="deployment">Utplacering och statistik</h3>
 <p>Från och med början av 2026 har RPKI-utplaceringen nått betydande skala:</p>
@@ -84,24 +86,24 @@ tr:nth-child(even) td { background: #f5f5f5; }
 <li>En majoritet av Tier-1 och Tier-2 ISP utför nu Route Origin Validation och släpper eller deprioriterar ogiltiga rutter.</li>
 <li>MANRS (Mutually Agreed Norms for Routing Security) kräver RPKI ROA skapande som en förutsättning för medlemskap och publicerar en per-AS överensstämmelse instrumentbräda.</li>
 </ul>
-<p>Live statistik: , , .</p>
+<p>Live statistics: <a href="https://rpki-monitor.antd.nist.gov/" target="_blank">NIST RPKI Monitor</a>, <a href="https://www.rov.rpki.net/" target="_blank">ROV++</a>, <a href="https://stats.labs.apnic.net/rpki" target="_blank">APNIC RPKI Stats</a>.</p>
 <h3 id="beyond-rov">Utöver ROV: ASPA och BGPsec</h3>
-<p>RPKI Route Origin Validation verifierar endast att  är behörig att meddela prefixet. Den validerar inte AS PATH – en angripare kan fortfarande bygga en falsk AS PATH med ett legitimt ursprung AS i slutet. Två IETF-standarder adresserar detta:</p>
+<p>RPKI Route Origin Validation only verifies that the <em>origin ASN</em> is authorized to announce the prefix. It does not validate the AS_PATH — an attacker can still construct a false AS_PATH with a legitimate origin AS at the end. Two IETF standards address this:</p>
 <ul>
-<li><strong>BGPsec</strong><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a></li>
-<li><strong>ASPA</strong><a href="https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-profile/" target="_blank">Utkast-ietf-sidrops-aspa-profil</a></li>
+<li><strong>BGPsec</strong> (<a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a>): Each AS in the path cryptographically signs the UPDATE, creating an unbreakable chain of custody. Requires all transit ASes to support BGPsec — a significant deployment barrier. Rarely deployed as of 2026.</li>
+<li><strong>ASPA</strong> (Autonomous System Provider Authorization, <a href="https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-profile/" target="_blank">draft-ietf-sidrops-aspa-profile</a>): An AS signs an object listing its authorized upstream providers. Verifiers can detect invalid valley-free paths (e.g., a customer announcing routes as if it were a provider). Simpler to deploy than BGPsec and gaining traction as of 2025–2026.</li>
 </ul>
 <h3 id="references">Referenser</h3>
 <ul>
-<li><a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">RFC 6480</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">RFC 6482</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">RFC 6811</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8416" target="_blank">RFC 8416</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9286" target="_blank">RFC 9286</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a></li>
-<li><a href="https://www.manrs.org/" target="_blank">MANRS</a></li>
-<li><a href="https://rpki.cloudflare.com/" target="_blank">Cloudflare RPKI Portal</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">RFC 6480</a> — An Infrastructure to Support Secure Internet Routing (RPKI overview)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">RFC 6482</a> — A Profile for Route Origin Authorizations (ROAs)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">RFC 6811</a> — BGP Prefix Origin Validation</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a> — The RPKI to Router Protocol, Version 1 (RTR)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8416" target="_blank">RFC 8416</a> — Simplified Local Internet Number Resource Management with the RPKI (SLURM — local overrides)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9286" target="_blank">RFC 9286</a> — Manifests for the Resource Public Key Infrastructure (RPKI)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a> — BGPsec Protocol Specification</li>
+<li><a href="https://www.manrs.org/" target="_blank">MANRS</a> — Mutually Agreed Norms for Routing Security</li>
+<li><a href="https://rpki.cloudflare.com/" target="_blank">Cloudflare RPKI Portal</a> — live ROA lookup</li>
 </ul>
 </div>
 </div>

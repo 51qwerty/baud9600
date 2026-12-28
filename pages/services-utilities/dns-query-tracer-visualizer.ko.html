@@ -1,13 +1,14 @@
+<!--
+.. title: DNS 쿼리 추적기 및 시각화 도구
+.. slug: dns-query-tracer-visualizer
+.. date: 2026-03-26 12:00:00 UTC
+.. tags: networking, dns, tool, visualizer
+.. category: Tools
+.. link:
+.. description: 확인자에서 권한 있는 이름 서버로 DNS 재귀 확인을 애니메이션화하여 RTT, TTL 및 캐시 동작과 함께 각 홉을 표시합니다.
+.. type: text
+-->
 
-
-.. 제목: DNS 쿼리 추적기 및 시각화 도구
-.. 슬러그: dns-query-tracer-visualizer
-.. 날짜: 2026-03-26 12:00:00 UTC
-.. 태그: 네트워킹, DNS, 도구, 시각화 도우미
-.. 카테고리: 도구
-.. 링크:
-.. 설명: 확인자에서 권한 있는 이름 서버로 DNS 재귀 확인을 애니메이션화하여 RTT, TTL 및 캐시 동작과 함께 각 홉을 표시합니다.
-.. 유형: 텍스트
 <style>
     /* =========================================================
        Base layout — matches file-transfer-speed-calculator.html
@@ -1002,21 +1003,21 @@
         }
     }
 </style>
-==========================================================
-     메인 컨테이너
-     ==========================================================
+
+     
+     
 <div class="calc-container">
-헤더/입력 패널
+
 <div class="calc-header">
 <h2>DNS 쿼리 추적기 및 시각화 도구</h2>
 <p>확인자에서 신뢰할 수 있는 DNS 확인으로 재귀적 DNS 확인을 애니메이션화합니다.
             네임서버. 모든 홉, RTT, TTL 및 캐시 동작을 확인하세요.</p>
-탭바
+
 <div aria-label="Tool mode" class="tab-bar" role="tablist">
 <button aria-controls="panelSimulate" aria-selected="true" class="tab-btn active" id="tabSimulate" onclick="switchTab('simulate')" role="tab">도메인 시뮬레이션</button>
 <button aria-controls="panelImport" aria-selected="false" class="tab-btn" id="tabImport" onclick="switchTab('import')" role="tab">실제 쿼리 가져오기</button>
 </div>
-탭 패널: 시뮬레이션(기존 UI)
+
 <div aria-labelledby="tabSimulate" class="tab-panel active" id="panelSimulate" role="tabpanel">
 <div class="form-grid">
 <div class="form-group full-width">
@@ -1047,7 +1048,7 @@
 <input aria-label="Custom resolver IP address" id="customResolver" placeholder="e.g. 192.168.1.1" type="text"/>
 </div>
 </div>
-빠른 선택 도메인
+
 <div style="margin-top: 14px;">
 <label style="font-size:13px;color:rgba(255,255,255,0.8);font-weight:600;">빠른 예:</label>
 <div aria-label="Example domains" class="domain-pills" id="builtinPills" role="group">
@@ -1077,7 +1078,7 @@
 <strong>작동 방식:</strong>확인자가 루트 네임서버에
             그런 다음 TLD 서버에 권한 있는 네임서버를 쿼리한 다음
             기록을 가져옵니다. 각 홉에는 RTT와 답변이 캐시되었는지 여부가 표시됩니다.</div>
-맞춤형 존 빌더
+
 <button aria-expanded="false" class="zone-builder-toggle" id="zoneBuilderToggle" onclick="toggleZoneBuilder()">
 <span>+</span>사용자 정의 영역 생성/관리<span id="customZoneCount" style="margin-left:auto;font-size:11px;opacity:0.7;"></span>
 </button>
@@ -1113,7 +1114,7 @@ api CNAME www.mycompany.com 300'></textarea>
 </div>
 <div class="zone-error-msg" id="zoneErrorMsg"></div>
 <button class="zone-save-btn" onclick="saveCustomZone()">세이브존</button>
-저장된 영역 목록
+
 <div class="saved-zones-wrap" id="savedZonesWrap" style="display:none;">
 <div class="zone-meta-row" style="margin-top:14px;margin-bottom:8px;">
 <span class="saved-zones-label" style="margin-bottom:0;">저장된 사용자 정의 영역:</span>
@@ -1125,25 +1126,28 @@ api CNAME www.mycompany.com 300'></textarea>
 </div>
 </div>
 </div>
-</div>/.tab-panel#panel시뮬레이트
-탭 패널: 실제 쿼리 가져오기
+</div>
+
 <div aria-labelledby="tabImport" class="tab-panel" id="panelImport" role="tabpanel">
 <div class="import-step">
 <div class="import-step-label">
 <span class="import-step-num">1</span>시스템에서 다음 명령을 실행하세요.</div>
 <div class="cmd-block">
-<span class="cmd-os" style="color: #4CAF50; font-weight: bold;">RECOMMENDED(가장 안정적임 - 모든 도메인에서 작동):</span>
-<span class="cmd-line">example.com을 파헤쳐보세요</span>
-<span class="cmd-os" style="margin-top:10px;">또는 Windows/Linux/macOS:</span>
-<span class="cmd-line">nslookup example.com</span>
-<span class="cmd-os" style="margin-top:15px; color: #FF9800;">전체 해결 경로의 경우(CDN 또는 복잡한 DNS에서는 실패할 수 있음):</span>
-<span class="cmd-line">발굴 +추적 +tries=1 +nodnssec example.com</span>
-<span class="cmd-os" style="margin-top:15px;">특정 공용 DNS 서버를 사용하려면:</span>
-<span class="cmd-line">발굴 @8.8.8.8 example.com</span>
-<span class="cmd-line" style="margin-top:5px;">발굴 @1.1.1.1 example.com</span>
-<span class="cmd-os" style="margin-top:15px; color: #f44336; font-weight: bold;">⚠️ 피하십시오: 단독으로 발굴 +추적</span>
-<span class="cmd-os" style="color: #666; font-size: 13px; margin-top: 5px;">이는 많은 도메인(CDN 호스팅, 잘못 구성된 DNS)에서 실패합니다. 대신 위의 명령을 사용하세요.<br/>참고: dig @8.8.8.8 +trace도 실패합니다. @ 플래그는 첫 번째 홉에만 영향을 미칩니다.</span>
-</div>
+                    <span class="cmd-os" style="color: #4CAF50; font-weight: bold;">RECOMMENDED (most reliable — works on any domain):</span>
+                    <span class="cmd-line">dig example.com</span>
+                    <span class="cmd-os" style="margin-top:10px;">Or Windows / Linux / macOS:</span>
+                    <span class="cmd-line">nslookup example.com</span>
+
+                    <span class="cmd-os" style="margin-top:15px; color: #FF9800;">For full resolution path (may fail on CDN or complex DNS):</span>
+                    <span class="cmd-line">dig +trace +tries=1 +nodnssec example.com</span>
+
+                    <span class="cmd-os" style="margin-top:15px;">To use a specific public DNS server:</span>
+                    <span class="cmd-line">dig @8.8.8.8 example.com</span>
+                    <span class="cmd-line" style="margin-top:5px;">dig @1.1.1.1 example.com</span>
+
+                    <span class="cmd-os" style="margin-top:15px; color: #f44336; font-weight: bold;">⚠️ AVOID: dig +trace alone</span>
+                    <span class="cmd-os" style="color: #666; font-size: 13px; margin-top: 5px;">This fails on many domains (CDN-hosted, misconfigured DNS). Use the commands above instead.<br>Note: dig @8.8.8.8 +trace also fails — the @ flag only affects the first hop.</span>
+                </div>
 </div>
 <div class="import-step">
 <div class="import-step-label">
@@ -1171,14 +1175,14 @@ Address: 140.82.113.4" rows="10" spellcheck="false"></textarea>
 <button class="btn-secondary" id="importClearBtn" onclick="clearImport()">분명한</button>
 </div>
 </div>
-</div>/.tab-panel#panel가져오기
-</div>/.calc-헤더
-애니메이션 진행
+</div>
+</div>
+
 <div aria-live="polite" class="anim-progress" id="animProgress">
 <div aria-label="Resolving" class="spinner" role="status"></div>
 <span id="animProgressText">루트 네임서버 쿼리 중...</span>
 </div>
-SVG 시각화 도구
+
 <div class="result-section" id="visSection">
 <div class="section-header">
 <h3>해결 경로</h3>
@@ -1192,7 +1196,7 @@ JS로 채워짐
 </div>
 </div>
 </div>
-단계별 로그
+
 <div class="result-section" id="stepsSection">
 <div class="section-header">
 <h3>단계별 해결 로그</h3>
@@ -1213,7 +1217,7 @@ JS로 채워짐
 </table>
 </div>
 </div>
-최종 답변
+
 <div class="result-section" id="answerSection">
 <div class="section-header">
 <h3>최종 답변</h3>
@@ -1221,7 +1225,7 @@ JS로 채워짐
 <div class="section-content" id="answerContent">
 </div>
 </div>
-TTL 타이머
+
 <div class="result-section" id="ttlSection">
 <div class="section-header">
 <h3>TTL 캐시 타이머</h3>
@@ -1229,7 +1233,7 @@ TTL 타이머
 <div class="section-content" id="ttlContent">
 </div>
 </div>
-DNS 메시지 검사기
+
 <div class="result-section" id="msgSection">
 <div class="section-header">
 <h3>DNS 메시지 검사기</h3>
@@ -1237,7 +1241,7 @@ DNS 메시지 검사기
 <div class="section-content" id="msgContent">
 </div>
 </div>
-개념
+
 <div class="result-section" id="conceptsSection" style="display:block; margin-top:20px;">
 <div class="section-header" style="cursor:default;">
 <h3>DNS 개념 참조</h3>
@@ -1293,10 +1297,10 @@ DNS 메시지 검사기
 </div>
 </div>
 </div>
-</div>/.calc-컨테이너
-==========================================================
-     자바스크립트
-     ==========================================================
+</div>
+
+     
+     
 <script src="/assets/js/auto-calc.js"></script>
 <script>
 'use strict';

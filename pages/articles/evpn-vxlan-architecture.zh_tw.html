@@ -32,58 +32,62 @@ tr:nth-child(even) td { background: #f5f5f5; }
 <div class="calc-container">
 <div class="calc-header">
 <h2>EVPN/ VXLAN 建筑深潜</h2>
-<p>BGP EVPN路由型態相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相相接相接相接相接相接相接相接相接相接相接相接相相接相接相接相接相接相接相接相接相接相接相接相</p>
+<p>BGP EVPN route types, VTEP discovery, symmetric vs asymmetric IRB, ARP suppression, and multi-homing — with Cisco NX-OS, Arista EOS, and Junos CLI examples.</p>
 </div>
 <div class="result-section">
 <div class="section-content article-body">
 <h3 id="why-vxlan">1. 为啥是VXLAN?</h3>
-<p>IEEE 802.1Q VLAN被封鎖到每個播送網域有4,094个ID, VXLAN (活性快取LAN; 在 UDP/ IP 中封裝以太網框架, 使用24位 VNI (VXLAN Network Identifer) 支援可達 1, 670 萬個相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相相通相通相通相相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相相通相通相</p>
-<p>VXLAN 从物理地層 第 三 地層去除虛擬地層 第 2 地層相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相相接相接相接相接相接相接相相相相相相相相相 UDP 外端信頭使用目的端口  (IANA派;早期部署使用8472). 在 IPv4 有 ~70 字節 在 IPv6 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有 有</p>
-<div class="callout"><strong>封裝堆放 (RFC 7348):</strong></div>
+<p>IEEE 802.1Q VLANs are capped at 4,094 IDs per broadcast domain — a hard constraint in multi-tenant data centers where thousands of customer segments must coexist on shared infrastructure. VXLAN (Virtual eXtensible LAN, <a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a>) solves this by encapsulating Ethernet frames inside UDP/IP, using a 24-bit VNI (VXLAN Network Identifier) to support up to 16.7 million logical segments.</p>
+<p>VXLAN decouples the virtual Layer 2 topology from the physical Layer 3 underlay, allowing standard IP routing (ECMP, OSPF, BGP) between VXLAN Tunnel Endpoints (VTEPs) without stretching VLANs. The outer UDP header uses destination port <strong>4789</strong> (IANA-assigned; early deployments used 8472). Total encapsulation overhead is ~50 bytes over IPv4, ~70 bytes over IPv6.</p>
+<div class="callout">
+        <strong>Encapsulation stack (RFC 7348):</strong> Outer Ethernet (14 B) + Outer IPv4 header (20 B) + Outer UDP header (8 B, dst port 4789) + VXLAN header (8 B, includes 24-bit VNI in bits 32–55) + original inner Ethernet frame.
+      </div>
 <h3 id="vtep-discovery">2. VTEP 探索方法</h3>
-<p>VTEP 必須發現同等相關 VTEP相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相 有三种机制被使用:</p>
+<p>VTEPs must discover peer VTEPs to set up tunnels and distribute BUM (Broadcast, Unknown unicast, Multicast) traffic. Three mechanisms are deployed in practice:</p>
 <table>
 <tr><th>二. 方法</th><th>它是如何工作的</th><th>(正數)</th><th>康斯</th></tr>
-<tr><td><strong>多播</strong></td><td>BUM 通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通通.</td><td>簡單;自動相對相關發現</td><td>在外掛上需要 PIM 多播; 有許多操作員禁用多播</td></tr>
-<tr><td><strong>二. 入室复制</strong></td><td>每個 VTEP 有一對相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相相關相關相關相關相關相關相關相相關相關相關相關相相關相相相相相相關相相相相相相關相相相相相相相關相關相相相相關相相相相相相相相相相相相相相相相相相</td><td>不需要多播</td><td>頭端做 O( N) 每 BUM 包的复制; 靜相相對清單需要手動維持</td></tr>
-<tr><td><strong>BGP EVPN 相關</strong></td><td>RT-3 IMET通路通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通訊通通通通通通通通通通通通通相相相相相相相相相接相接相接相接相接相接相接相接相</td><td>Control-plane MAC 學習; ARP 壓抑; 成千VTEP; 標準</td><td>在所有的 VTEP 或路由反射器上需要 BGP 堆疊</td></tr>
+<tr><td><strong>多播</strong></td><td>Each VNI maps to a PIM multicast group in the underlay; BUM traffic is flooded to that group</td><td>簡單;自動相對相關發現</td><td>在外掛上需要 PIM 多播; 有許多操作員禁用多播</td></tr>
+<tr><td><strong>二. 入室复制</strong></td><td>Each VTEP maintains an explicit unicast list of remote VTEPs per VNI; BUM traffic is replicated to each peer</td><td>不需要多播</td><td>頭端做 O( N) 每 BUM 包的复制; 靜相相對清單需要手動維持</td></tr>
+<tr><td><strong>BGP EVPN 相關</strong></td><td>RT-3 IMET routes advertise VTEP membership; RT-2 routes distribute MAC+IP bindings; no flood-and-learn</td><td>Control-plane MAC 學習; ARP 壓抑; 成千VTEP; 標準</td><td>在所有的 VTEP 或路由反射器上需要 BGP 堆疊</td></tr>
 </table>
-<p>現代綠地數據中心只使用 BGP EVPN. 在棕地環境中仍然有相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相相關相相關相相相相相關相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相</p>
+<p>Modern greenfield data centers use BGP EVPN exclusively. Multicast and ingress-replication are legacy approaches still found in brownfield environments.</p>
 <h3 id="bgp-evpn">3. BGP EVPN 路由類型</h3>
-<p>BGP EVPN ()使用AFI 25 (L2VPN) / SAFI 70 (EVPN)去分佈出五種路由型態. RT-5被分為:  (2021年10月).</p>
+<p>BGP EVPN (<a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a>) uses AFI 25 (L2VPN) / SAFI 70 (EVPN) to distribute five route types. RT-5 was defined separately in <a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136</a> (October 2021).</p>
 <table>
-<tr><th>RT 相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相</th><th>姓名</th><th>目的</th><th>金鑰 NLRI 字段</th></tr>
+<tr><th>RT</th><th>姓名</th><th>目的</th><th>金鑰 NLRI 字段</th></tr>
 <tr><td><strong>1</strong></td><td>以太网自動發現</td><td>Per-ES 和 per- EVI 在連接失敗上抽取質量; 化名以取自所有活性多旋轉載入平衡</td><td>RD, ESI, Ethernet 標籤代碼, MPLS 標籤</td></tr>
-<tr><td><strong>二</strong></td><td>MAC/IP 廣告</td><td>分佈 MAC 位址( 有選擇地被捆綁的 IP) 以啟用 ARP 壓制并去除相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相相關相相關相關相關相相關相關相關相關相關相關相關相相相關相相相相相相相相相相相相相關相關相相相相關相相關相相關相相相相相相相相相相相相相相相相相相相相</td><td>RD, ESI, VLAN 標籤, MAC 位址, IP 位址 (可選), L2VNI + L3VNI 標籤</td></tr>
-<tr><td><strong>三</strong></td><td>包含多播以太網標籤 (IMET)</td><td>廣告每VNI可达性 VTEP; 用于建立相關回放清單并啟動 BUM 转发</td><td>RD, Ethernet Tag ID,出自路由器的IP (VTEP 位址); PMSI 隧道屬性可携带 VNI 和地道類型</td></tr>
+<tr><td><strong>2</strong></td><td>MAC/IP 廣告</td><td>Distribute MAC addresses (and optionally the bound IP) to enable ARP suppression and eliminate flood-and-learn</td><td>RD, ESI, VLAN 標籤, MAC 位址, IP 位址 (可選), L2VNI + L3VNI 標籤</td></tr>
+<tr><td><strong>3</strong></td><td>包含多播以太網標籤 (IMET)</td><td>廣告每VNI可达性 VTEP; 用于建立相關回放清單并啟動 BUM 转发</td><td>RD, Ethernet Tag ID,出自路由器的IP (VTEP 位址); PMSI 隧道屬性可携带 VNI 和地道類型</td></tr>
 <tr><td><strong>4</strong></td><td>以太网分區路由</td><td>在共享以太网片段的 PE 中被指定前進者 (DF) 選取; 確保只將 BUM 傳入 CE 片段</td><td>RD, ESI, 出自路由器 IP</td></tr>
-<tr><td><strong>5</strong></td><td>IP 前置路由 </td><td>在 EVPN 中廣告 IP 前缀以通訊相通;需要專用 L3VNI (transit VNI)</td><td>RD,以太网標籤代碼, IP前缀长度, IP前缀, GW IP 位址, L3VNI 標籤</td></tr>
+<tr><td><strong>5</strong></td><td>IP Prefix Route <em>(RFC 9136)</em></td><td>在 EVPN 中廣告 IP 前缀以通訊相通;需要專用 L3VNI (transit VNI)</td><td>RD,以太网標籤代碼, IP前缀长度, IP前缀, GW IP 位址, L3VNI 標籤</td></tr>
 </table>
-<div class="callout warn"><strong>常见文件出錯:</strong></div>
+<div class="callout warn">
+        <strong>Common documentation error:</strong> Many vendor guides cite RFC 7432 for all five route types. RT-5 (IP Prefix) was not in the original RFC 7432 — it was added in RFC 9136 (October 2021). If your device software predates that publication, RT-5 behavior may differ from the final RFC.
+      </div>
 <h3 id="irb">4.相對相對的IRB</h3>
-<p>相當相當相當相當相當相當相當相關, 二种模型被定義于: :</p>
-<p><strong>不对称 IRB :</strong><em>目的地</em></p>
-<p><strong>對稱 IRB :</strong><em>L3VNI: 三相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相</em></p>
+<p>Integrated Routing and Bridging (IRB) describes how VTEPs route traffic between overlay subnets. Two models are defined in <a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a>:</p>
+<p><strong>Asymmetric IRB:</strong> The ingress VTEP performs L3 routing (TTL decrement, next-hop rewrite) into the <em>destination</em> L2VNI before encapsulating and sending. The egress VTEP only bridges — it sees the inner frame already addressed to the final MAC. Every VTEP must have every VNI (subnet) programmed locally, even those with no local hosts, which limits scale.</p>
+<p><strong>Symmetric IRB:</strong> The ingress VTEP routes from the source L2VNI into a shared <em>L3VNI</em> (transit VNI, one per VRF). The egress VTEP routes out of the L3VNI into the local destination L2VNI. Both endpoints perform routing. Each VTEP only needs its own local L2VNIs; the single L3VNI is universal. This is the recommended model for large fabrics.</p>
 <table>
 <tr><th></th><th>不对称 IRB</th><th>對稱 IRB</th></tr>
-<tr><td>需要每名VTEP的L2VNI</td><td>有活活生生的活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活</td><td>只有本地子網</td></tr>
+<tr><td>需要每名VTEP的L2VNI</td><td>All VNIs in the fabric</td><td>只有本地子網</td></tr>
 <tr><td>L3VNI (轉接 VNI)</td><td>不需要</td><td>需要 -- -- 1名</td></tr>
-<tr><td>跑步</td><td>有入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入出出出出出出出出入入入入入入入入入入入入入入入入入入入入入入入入入入入入出出出出出出出出出出出入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入入出出入入入入入入入入入入入入入入入入入入入入入入入入入出出出出出出出出出出出入入入入入入入入入入入</td><td>入外相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相</td></tr>
+<tr><td>跑步</td><td>Ingress VTEP only</td><td>Ingress and egress VTEPs</td></tr>
 <tr><td>二. 尺度</td><td>(到處都是VNI)</td><td>好 (只限本地子網)</td></tr>
 <tr><td>RT-5 前缀</td><td>不支援</td><td>已支援 (使用 L3VNI)</td></tr>
 </table>
 <h3 id="arp-suppression">5. ARP 抑制</h3>
-<p>有位相關人士被放入VNI相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相相接相接相接相接相相接相接相接相接相相接相接相接相接相接相接相接相接相接相相相接相接相接相相相相接相接相相相接相相接相相相接相相相接相相相接相相相接相相相相相接相相相相相相相相相相相相相 有 BGP EVPN 有 RT-2 路由, 在得知主機后立即向所有 VTEP 發出 MAC+IP 捆綁 。 有相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相相相關相關相關相關相關相相關相相相相相關相關相相關相相相相相關相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相 它能消除已知主機所發生的 BUM 洪災,</p>
+<p>Without EVPN, an ARP request from a host is broadcast into its VNI and flooded to every VTEP in the fabric. With BGP EVPN, RT-2 routes distribute MAC+IP bindings to all VTEPs as soon as hosts are learned. When a host ARPs for a remote IP, the local VTEP answers directly from its BGP-populated table — no ARP packet crosses the VXLAN fabric. This eliminates BUM flooding for known hosts and is especially impactful in fabrics with thousands of VMs per VTEP.</p>
 <p>ND (相邻發現) 壓抑同樣能為 IPv6-RT-2 路由搭载 NLRI 的 IPv6 位址, VTEP 在地上回應 NS 訊息.</p>
 <h3 id="multihoming">6. 多功能和ESI</h3>
 <p>Ethernet 片段辨識器 (ESI) 是被指派到将 CE 裝置連接到多個 PE VTEP 的相機捆綁上 的 10 字節辨識器 。 有兩個傳送模式:</p>
 <ul>
-<li><strong>單行</strong></li>
-<li><strong>全能</strong></li>
+<li><strong>Single-Active</strong>: One PE forwards at a time. The DF election (using RT-4 routes) picks the Designated Forwarder for each Ethernet Tag. The non-DF PE blocks BUM forwarding into the segment but can still receive unicast.</li>
+<li><strong>All-Active</strong>: All PEs forward simultaneously, enabling ECMP across the bundle (like a port-channel with remote legs). RT-1 "aliasing" routes allow remote VTEPs to load-balance traffic toward the ESI across all attached PEs. MAC mobility is handled via the MAC Mobility extended community in RT-2.</li>
 </ul>
 <h3 id="vendor-cli">7. 供应商CLI快取</h3>
 <table>
-<tr><th>工作</th><th>Cisco NX -- 出自"花花公子" OS</th><th>Arista EOS 相關</th><th>相克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克克</th></tr>
+<tr><th>工作</th><th>Cisco NX -- 出自"花花公子" OS</th><th>Arista EOS 相關</th><th>Juniper Junos</th></tr>
 <tr><td>顯示 EVPN 路由</td><td><code>show bgp l2vpn evpn</code></td><td><code>show bgp evpn</code></td><td><code>show route table bgp.evpn.0</code></td></tr>
 <tr><td>顯示 VTEP 端口</td><td><code>show nve peers</code></td><td><code>show vxlan vtep</code></td><td><code>show evpn instance</code></td></tr>
 <tr><td>顯示覆蓋的 MAC</td><td><code>show mac address-table</code></td><td><code>show vxlan address-table</code></td><td><code>show evpn mac-ip-table</code></td></tr>
@@ -93,12 +97,12 @@ tr:nth-child(even) td { background: #f5f5f5; }
 </table>
 <h3 id="references">參考</h3>
 <ul>
-<li><a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8365" target="_blank">RFC 8365</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136</a></li>
-<li><a href="https://datatracker.ietf.org/wg/bess/documents/" target="_blank">IETF BESS 二工作组</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a> — VXLAN: A Framework for Overlaying Virtualized Layer 2 Networks over Layer 3 Networks (2014)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a> — BGP MPLS-Based Ethernet VPN (BGP EVPN) (2015)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8365" target="_blank">RFC 8365</a> — A Network Virtualization Overlay Solution Using Ethernet VPN (EVPN) (2018)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a> — Integrated Routing and Bridging in Ethernet VPN (EVPN) (2021)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136</a> — IP Prefix Advertisement in Ethernet VPN (EVPN) (2021)</li>
+<li><a href="https://datatracker.ietf.org/wg/bess/documents/" target="_blank">IETF BESS Working Group</a> — BGP Enabled ServiceS (active EVPN drafts)</li>
 </ul>
 </div>
 </div>

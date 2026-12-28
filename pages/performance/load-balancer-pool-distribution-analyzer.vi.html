@@ -1,13 +1,14 @@
-
-
+<!--
 .. title: Trình phân tích phân phối nhóm cân bằng tải
-.. sên: bộ phân tích cân bằng tải-pool-phân phối
-.. ngày: 26-03-2026 12:00:00 UTC
-.. tags: mạng, cân bằng tải, công cụ, máy tính
-.. thể loại: Công cụ
-.. liên kết:
-.. mô tả: Trực quan hóa cách các thuật toán cân bằng tải phân phối lưu lượng truy cập giữa các thành viên trong nhóm. Mô phỏng luân phiên, băm IP nguồn, băm có trọng số và nhất quán trong điều kiện bình thường và điều kiện lỗi.
-.. loại: văn bản
+.. slug: load-balancer-pool-distribution-analyzer
+.. date: 2026-03-26 12:00:00 UTC
+.. tags: networking, load-balancer, tool, calculator
+.. category: Tools
+.. link:
+.. description: Trực quan hóa cách các thuật toán cân bằng tải phân phối lưu lượng truy cập giữa các thành viên trong nhóm. Mô phỏng luân phiên, băm IP nguồn, băm có trọng số và nhất quán trong điều kiện bình thường và điều kiện lỗi.
+.. type: text
+-->
+
 <style>
     .calc-container {
         max-width: 900px;
@@ -620,15 +621,15 @@
         }
     }
 </style>
-CDN của Chart.js
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <div class="calc-container">
-========== TIÊU ĐỀ / KIỂM SOÁT ==========
+
 <div class="calc-header">
 <h2>Trình phân tích phân phối nhóm cân bằng tải</h2>
 <p>Mô phỏng cách các thuật toán cân bằng tải khác nhau phân phối lưu lượng truy cập giữa các thành viên trong nhóm. Lập mô hình các kịch bản thất bại và so sánh hiệu quả phân phối lại.</p>
 <div class="header-controls">
-Thuật toán &amp; số phiên
+
 <div class="form-grid">
 <div class="form-group">
 <label for="algorithmSelect">Thuật toán cân bằng tải:</label>
@@ -649,14 +650,14 @@ Thuật toán &amp; số phiên
 </select>
 </div>
 </div>
-Thanh trượt đếm phiên
+
 <div class="control-group-label">Lưu lượng giao thông</div>
 <div class="slider-group">
 <label for="sessionSlider">Các phiên mô phỏng:<span id="sessionCountLabel">1000</span>
 </label>
 <input id="sessionSlider" max="10000" min="100" oninput="updateSessionLabel(this.value)" step="100" type="range" value="1000"/>
 </div>
-Quản lý thành viên nhóm
+
 <div class="control-group-label">Thành viên nhóm</div>
 <div class="add-member-row">
 <div class="form-group">
@@ -676,7 +677,7 @@ Quản lý thành viên nhóm
 <button class="secondary-btn" onclick="addMember()">+ Thêm thành viên</button>
 </div>
 </div>
-Mô phỏng lỗi
+
 <div class="failure-section">
 <div class="control-group-label">Mô phỏng kịch bản thất bại</div>
 <div class="failure-row">
@@ -700,7 +701,7 @@ Mô phỏng lỗi
                 sự phân công ngẫu nhiên. Việc băm nhất quán đặt cả khách hàng và thành viên vào một vòng ảo.</div>
 </div>
 </div>
-========== BẢNG THÀNH VIÊN ===========
+
 <div class="result-section show" id="memberTableSection">
 <div class="section-header">
 <h3>Thành viên nhóm</h3>
@@ -722,27 +723,27 @@ Mô phỏng lỗi
 </table>
 </div>
 </div>
-========== KẾT QUẢ PHÂN PHỐI ==========
+
 <div class="result-section" id="resultsSection">
 <div class="section-header">
 <h3>Kết quả phân phối</h3>
 </div>
 <div class="section-content">
-Điểm cân bằng + giải thích thuật toán
+
 <div class="balance-score-container" id="balanceScoreContainer"></div>
 <div class="algo-explanation" id="algoExplanation"></div>
-Lưới số liệu
+
 <div class="metrics-grid" id="metricsGrid" style="margin-top: 20px;"></div>
-Biểu đồ thanh
+
 <div class="chart-wrapper">
 <h4>Phân phối phiên cho mỗi thành viên</h4>
 <canvas height="120" id="distributionChart"></canvas>
 </div>
-Hàng chi tiết thành viên
+
 <div id="memberDetailRows"></div>
 </div>
 </div>
-========== PHÂN PHỐI LẠI THẤT BẠI ==========
+
 <div class="result-section" id="redistributionSection">
 <div class="section-header" style="background: linear-gradient(135deg, #FF6B6B 0%, #C92A2A 100%);">
 <h3>Phân tích phân phối lại thất bại</h3>
@@ -751,7 +752,7 @@ Hàng chi tiết thành viên
 <div id="redistributionContent"></div>
 </div>
 </div>
-========== HIỂN THỊ VÒNG Băm ==========
+
 <div class="result-section" id="hashRingSection">
 <div class="section-header">
 <h3>Vòng băm nhất quán</h3>
@@ -768,7 +769,7 @@ Hàng chi tiết thành viên
                 đổ chuông mà nó sở hữu — giảm thiểu sự gián đoạn phiên.</div>
 </div>
 </div>
-========== GIÚP ĐỠ / KHÁI NIỆM ==========
+
 <div class="result-section show" style="margin-top: 20px;">
 <div class="section-header">
 <h3>Tham khảo thuật toán</h3>

@@ -53,53 +53,63 @@ tr:hover td { background: #f8fff8; }
 .metric-card .val { font-size: 1.3em; font-weight: bold; color: #4CAF50; }
 .metric-card .lbl { font-size: 12px; color: #666; margin-top: 4px; }
 code { background: #f0f0f0; padding: 2px 5px; border-radius: 3px; font-size: 12px; }
-</style><div class="calc-container">
+</style>
+
+<div class="calc-container">
     <div class="calc-header">
-        <h2>Buffer Bloat ve BDP Boyutlandırma Aracı</h2>
-        <p>Bant Genişliği-Gecikme Ürünü hesaplayın, buffer bloat koşullarını tespit edin ve AQM önerileri alın.</p>
+        <h2>Buffer Bloat &amp; BDP Sizing Tool</h2>
+        <p>Calculate Bandwidth-Delay Product, detect buffer bloat conditions, and get AQM recommendations.</p>
         <div class="input-grid">
             <div class="input-group">
-                <label for="bwMbps">Bağlantı Bant Genişliği (Mbps)</label>
+                <label for="bwMbps">Link Bandwidth (Mbps)</label>
                 <input type="number" id="bwMbps" value="100" min="0.1" step="any">
             </div>
             <div class="input-group">
-                <label for="rttMs">Gidiş-Dönüş Süresi (ms)</label>
+                <label for="rttMs">Round-Trip Time (ms)</label>
                 <input type="number" id="rttMs" value="50" min="0.1" step="any">
             </div>
             <div class="input-group">
-                <label for="bufMs">Mevcut Tampon Boyutu (ms, isteğe bağlı)</label>
-                <input type="number" id="bufMs" value="500" min="0" step="any" placeholder="0 = atla">
+                <label for="bufMs">Current Buffer Size (ms, optional)</label>
+                <input type="number" id="bufMs" value="500" min="0" step="any" placeholder="0 = skip">
             </div>
         </div>
     </div>
 
     <div class="result-section" id="bdpResultSection" style="display:none">
-        <div class="section-header">BDP ve Buffer Bloat Sonuçları</div>
+        <div class="section-header">BDP &amp; Buffer Bloat Results</div>
         <div class="section-content">
             <div id="bdpResult"></div>
         </div>
     </div>
 
     <div class="result-section">
-        <div class="section-header">AQM Öneri Kılavuzu</div>
+        <div class="section-header">AQM Recommendation Guide</div>
         <div class="section-content">
             <table>
-                <tr><th>AQM</th><th>En İyi Kullanım Alanı</th><th>Linux Komutu</th><th>Notlar</th></tr>
-                <tr><td><strong>fq_codel</strong></td><td>Genel amaçlı, düşük gecikmeli</td><td><code >tc qdisc add dev eth0 root fq_codel</code></td><td>Birçok dağıtımda varsayılan; akış bazlı kuyruklama + CoDel</td></tr>
-                <tr><td><strong>CAKE</strong></td><td>Ev yönlendiricileri, ISP ucu</td><td><code >tc qdisc add dev eth0 root cake bandwidth 100Mbit</code></td><td>Şekillendirme içerir; bant genişliği kısıtlı bağlantılar için en iyisi</td></tr>
-                <tr><td><strong>PIE</strong></td><td>Kablo modemleri, DOCSIS</td><td><code >tc qdisc add dev eth0 root pie</code></td><td>Oransal İntegral kontrol edici Gelişmiş; IETF RFC 8033</td></tr>
+                <tr><th>AQM</th><th>Best For</th><th>Linux Command</th><th>Notes</th></tr>
+                <tr><td><strong>fq_codel</strong></td><td>General-purpose, low-latency</td>
+                    <td><code>tc qdisc add dev eth0 root fq_codel</code></td>
+                    <td>Default in many distros; flow-fair queuing + CoDel</td></tr>
+                <tr><td><strong>CAKE</strong></td><td>Home routers, ISP edge</td>
+                    <td><code>tc qdisc add dev eth0 root cake bandwidth 100Mbit</code></td>
+                    <td>Includes shaping; best for bandwidth-limited links</td></tr>
+                <tr><td><strong>PIE</strong></td><td>Cable modems, DOCSIS</td>
+                    <td><code>tc qdisc add dev eth0 root pie</code></td>
+                    <td>Proportional Integral controller Enhanced; IETF RFC 8033</td></tr>
             </table>
         </div>
     </div>
 
     <div class="result-section">
-        <div class="section-header">BDP Referans Tablosu</div>
+        <div class="section-header">BDP Reference Table</div>
         <div class="section-content">
             <table id="bdpRefTable">
-                <tr><th>Bant Genişliği</th><th>RTT 10ms</th><th>RTT 50ms</th><th>RTT 100ms</th><th>RTT 300ms</th></tr>
+                <tr><th>Bandwidth</th><th>RTT 10ms</th><th>RTT 50ms</th><th>RTT 100ms</th><th>RTT 300ms</th></tr>
             </table>
         </div>
     </div>
-</div><script src="/assets/js/auto-calc.js"></script>
+</div>
+
+<script src="/assets/js/auto-calc.js"></script>
 <script src="/assets/js/tools/buffer-bloat.js"></script>
 

@@ -9,11 +9,11 @@
 .. type: text
 -->
 
-### Detailleată Configurare
+### Detailed Configuration
 
-Vă rugăm să rețineți că următoarea configurare presupune că sistemele sunt deja configurate conform documentației de implementare a furnizorului.
+Please note, the following configuration assumes the systems are already configured following vendor deployment documentation.
 
-#### Cisco IOS Switch: Server DHCP
+#### Cisco IOS Switch: DHCP Server
 
 ```sh
 configure terminal
@@ -26,60 +26,62 @@ link-address [IPv6-prefix]
 
 vendor-specific [Vendor ID]
 
-suboption [number 1-65535] [IPv6 Address sau text ASCII sau șir HEX *depinde de opțiunea utilizată*]
+suboption [number 1-65535] [IPv6 Address or ASCII text or HEX string *dependant on option used*]
 
-  * Pentru opțiunea 52
-  * suboption 52 [array de adrese IPv6 Controller separate prin , sau ; ]
+  * For option 52
+  * suboption 52 [array of IPv6 Controller Addresses seperated by , or ; ]
 
 end
 ```
 
-Configurarea de mai sus presupune că o interfață a fost deja configurată pentru a răspunde la cererile DHCP.
 
-#### Windows Server 2008 - 2012: Server DHCP
+The above configuration assumes an interface has already been configured to answer DHCP requests.
 
-Deschideți DHCP Manager
+#### Windows Server 2008 - 2012: DHCP Server
 
-Clicdreți dreapta pe IPv6
+Open DHCP Manager
 
-Selectați „Set Predefined Options
+Right Click IPv6
 
-În „Options Class” selectați „DHCP Standard Options” și apăsați „Add”
+Select "Set Predefined Options
 
-În fereastra „Option Type”
+From "Options Class" select "DHCP Standard Options" and click "Add"
 
-  * Introduceți un Nume pentru Opțiunea nouă (ex: capwap-ac-v6)
-  * Setați Tipul de Date pe „IPv6 Address”
-  * Introduceți Codul „52”
-  * apăsați „OK” și „OK”
+In the "Option Type" window
 
-Pentru a atribui opțiunea nouă unui scope
+  * Enter a Name for the new Option (ie: capwap-ac-v6)
+  * Set the Data Type to "IPv6 Address"
+  * Enter the Code of "52"
+  * click "OK and "OK"
 
-  * Extindeți IPv6 Scope
-  * Clicdreți dreapta pe „Scope Options”
-  * Selectați „Configure Options”
-    * În fereastra Scope Options
-    * Lista Opțiuni Disponibile - selectați opțiunea „00052 capwap-ac-v6”
-    * În câmpul „New IPv6 address” introduceți adresele IPv6 MGMT pentru controllerii primar, secundar și terțiar.
-    * Apăsați Add
+To assign the new option to a scope
 
-#### Linux ISC (producătorii BIND) Server DHCP
+  * Expand IPv6 Scope
+  * Right Click "Scope Options"
+  * Select "Configure Options"
+    * In the Scope Options Window
+    * Available Options list - select option "00052 capwap-ac-v6"
+    * In the "New IPv6 address" field enter the MGMT IPv6 Addresses for the primary, secondary, tertiary controllers.
+    * Click Add
 
-Deschideți „dhcpd6.conf
+#### Linux ISC (makers of BIND) DHCP Server
 
-defineți opțiunea nouă
+Open "dhcpd6.conf
 
-```sh
-option dhcp6.capwap-ac-v6 code 52 = [Controller IPv6 Addresses în array separate prin , și terminat prin ; ]
-```
-
-Localizați IPv6 Scope
+define the new option
 
 ```sh
-option dhcp6.capwap-ac-v6 code 52 = [Controller IPv6 Addresses în array separate prin , și terminat prin ; ]
+option dhcp6.capwap-ac-v6 code 52 = [Controller IPv6 Addresses in an array seperated by , and line terminated by ; ]
 ```
 
-Reporniți Serviciul DHCPv6
+Located the IPv6 Scope
+
+```sh
+option dhcp6.capwap-ac-v6 code 52 = [Controller IPv6 Addresses in an array seperated by , and line terminated by ; ]
+```
+
+Restart the DHCPv6 Service
 
 ```sh
 service isc-dhcp-server6 restart
+```

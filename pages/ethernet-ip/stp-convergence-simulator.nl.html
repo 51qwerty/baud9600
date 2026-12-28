@@ -1,13 +1,14 @@
-
-
-.. titel: STP/RSTP-convergentiesimulator
-.. naaktslak: stp-convergentie-simulator
-.. datum: 26-03-2026 10:00:00 UTC
-.. tags: netwerken, stp, rstp, spanning-tree, simulator, tool
-.. categorie: Gereedschap
+<!--
+.. title: STP/RSTP-convergentiesimulator
+.. slug: stp-convergence-simulator
+.. date: 2026-03-26 10:00:00 UTC
+.. tags: networking, stp, rstp, spanning-tree, simulator, tool
+.. category: Tools
 .. link:
-.. beschrijving: Interactieve STP- en RSTP-convergentiesimulator - visualiseer rootbridge-verkiezing, poortstatussen en topologieveranderingen met geanimeerde diagrammen
-.. typ: tekst
+.. description: Interactieve STP- en RSTP-convergentiesimulator - visualiseer rootbridge-verkiezing, poortstatussen en topologieveranderingen met geanimeerde diagrammen
+.. type: text
+-->
+
 <style>
     * {
         box-sizing: border-box;
@@ -687,18 +688,18 @@
     }
 </style>
 <div class="calc-container">
-═════════════════════════════ ══════════════════════════════
-         KOP / CONFIGURATIE
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="calc-header">
 <h2>STP / RSTP-convergentiesimulator</h2>
 <p>Bouw een netwerktopologie, voer STP of RSTP uit en inspecteer rootbridge-verkiezing, poortstatussen en convergentietijdlijn.</p>
-Keuzeschakelaar protocolmodus
+
 <div aria-label="Protocol mode" class="mode-toggle" role="group">
 <button class="mode-btn active" id="btnSTP" onclick="setMode('STP')">STP (802.1D)</button>
 <button class="mode-btn" id="btnRSTP" onclick="setMode('RSTP')">RSTP (802,1w)</button>
 </div>
-Schakelformulier toevoegen
+
 <div style="margin-top: 20px;">
 <div style="color: white; font-weight: 600; font-size: 15px; margin-bottom: 10px;">Schakelaar toevoegen</div>
 <div class="form-grid">
@@ -736,7 +737,7 @@ Schakelformulier toevoegen
 </div>
 </div>
 </div>
-Linkformulier toevoegen
+
 <div style="margin-top: 18px;">
 <div style="color: white; font-weight: 600; font-size: 15px; margin-bottom: 10px;">Koppeling toevoegen</div>
 <div class="form-grid">
@@ -765,7 +766,7 @@ Linkformulier toevoegen
 </div>
 </div>
 </div>
-Mislukkingsscenario
+
 <div style="margin-top: 18px;">
 <div class="scenario-bar">
 <label for="scenarioSelect">Mislukkingsscenario:</label>
@@ -783,7 +784,7 @@ Mislukkingsscenario
 <div class="help-text">
 <strong>Tip:</strong>Voeg minimaal 3 switches toe met redundante links (driehoek of ring) om geblokkeerde poorten te zien.
             Laad een preset met de onderstaande knop of bouw uw eigen topologie.</div>
-Vooraf ingestelde topologieën
+
 <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
 <button class="btn btn-secondary btn-sm" onclick="loadPreset('triangle')">Belasting: Driehoek</button>
 <button class="btn btn-secondary btn-sm" onclick="loadPreset('ring4')">Belasting: Ring met 4 schakelaars</button>
@@ -791,10 +792,10 @@ Vooraf ingestelde topologieën
 <button class="btn btn-secondary btn-sm" onclick="loadPreset('mesh')">Belasting: gaas (6 SW)</button>
 <button class="btn btn-danger btn-sm" onclick="clearTopology()">Alles wissen</button>
 </div>
-</div>/.calc-header
-═════════════════════════════ ══════════════════════════════
-         HUIDIGE TOPOLOGIELIJST
-    ═════════════════════════════ ══════════════════════════════
+</div>
+
+         
+    
 <div class="result-section show" id="topologyListSection">
 <div class="section-header blue">
 <h3>Huidige topologie</h3>
@@ -817,9 +818,9 @@ Vooraf ingestelde topologieën
 <div class="msg msg-error" id="topoError" style="display:none;"></div>
 </div>
 </div>
-═════════════════════════════ ══════════════════════════════
-         TOPOLOGIE VISUALISATIE
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="result-section" id="vizSection">
 <div class="section-header blue">
 <h3>Topologiediagram</h3>
@@ -828,7 +829,7 @@ Vooraf ingestelde topologieën
 <div id="cy-container">
 <div id="cy"></div>
 </div>
-Legende
+
 <div class="legend" style="margin-top:12px;">
 <div class="legend-item"><div class="legend-dot" style="background:#FFC107;"></div>Wortelbrug</div>
 <div class="legend-item"><div class="legend-dot" style="background:#4CAF50;"></div>Doorstuurpoort</div>
@@ -839,45 +840,45 @@ Legende
 </div>
 </div>
 </div>
-═════════════════════════════ ══════════════════════════════
-         WORTELBRUG VERKIEZING
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="result-section" id="rootSection">
 <div class="section-header">
 <h3>Rootbridge-verkiezing</h3>
 </div>
 <div class="section-content" id="rootContent"></div>
 </div>
-═════════════════════════════ ══════════════════════════════
-         HAVENSTATEN
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="result-section" id="portSection">
 <div class="section-header">
 <h3>Havenstaten</h3>
 </div>
 <div class="section-content" id="portContent"></div>
 </div>
-═════════════════════════════ ══════════════════════════════
-         BPDU-INSPECTEUR
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="result-section" id="bpduSection">
 <div class="section-header orange">
 <h3>BPDU-inspecteur</h3>
 </div>
 <div class="section-content" id="bpduContent"></div>
 </div>
-═════════════════════════════ ══════════════════════════════
-         CONVERGENTIE TIJDLIJN
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="result-section" id="timelineSection">
 <div class="section-header purple">
 <h3>Convergentie tijdlijn</h3>
 </div>
 <div class="section-content" id="timelineContent"></div>
 </div>
-═════════════════════════════ ══════════════════════════════
-         STP-CONCEPTEN
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="result-section show" id="conceptSection">
 <div class="section-header" style="background:linear-gradient(135deg,#546E7A 0%,#37474F 100%);">
 <h3>STP / RSTP-concepten</h3>
@@ -919,8 +920,8 @@ Legende
 </div>
 </div>
 </div>
-</div>/.calc-container
-Cytoscape.js CDN
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.29.2/cytoscape.min.js"></script>
 <script>
 /* ================================================================

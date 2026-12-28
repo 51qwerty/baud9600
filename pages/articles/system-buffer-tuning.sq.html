@@ -67,7 +67,7 @@ pre {
 <ul>
 <li>TCP Zero dritare</li>
 <li>Normat e larta të ritransmetimit pavarësisht nga mungesa e ulët e rrjetit</li>
-<li>Aplikativi</li>
+<li>Application throughput significantly below available bandwidth</li>
 <li>Përformanca e degradimit nën peshë, përmirësohet kur ngarkesa pakësohet</li>
 <li>Përformancë e papërputhshme nëpër konfigurime të ngjashme të hardware</li>
 <li>Gabimet e socket ose mesazhet "Resource përkohësisht jo në dispozicion"</li>
@@ -78,10 +78,10 @@ pre {
 <p>TCP përdor mekanizmin e kontrollit të fluksit ku marrësi reklamon një "masa të zezë" që tregon se sa të dhëna mund të pranojnë. Kur sistemi përmban, kjo dritare tkurret në zero, duke e detyruar dërguesin të presë. Kjo duket si një problem në rrjet por në fakt është një çështje e burimeve pritëse.</p>
 <h3>Ku ka rëndësi biffers</h3>
 <ul>
-<li><strong>Socket Buffers (SO SNDBUF/SO RCVBUF):</strong></li>
-<li><strong>TCP Dritarja Buffers:</strong></li>
-<li><strong>Rrjeti</strong></li>
-<li><strong>Kujtesa në të gjithë sistemin:</strong></li>
+<li><strong>Socket Buffers (SO_SNDBUF/SO_RCVBUF):</strong> Per-socket send and receive buffers</li>
+<li><strong>TCP Window Buffers:</strong> Maximum TCP window size for connections</li>
+<li><strong>Network Device Buffers:</strong> NIC ring buffers for packet queuing</li>
+<li><strong>System-wide Memory:</strong> Overall memory allocated for networking</li>
 </ul>
 <h2>Komanda diagnostikuese</h2>
 <div class="diagnostic-box">
@@ -163,17 +163,17 @@ netstat -an -p tcp
 <td>Madhësia maksimum e socket së dërgimit</td>
 </tr>
 <tr>
-<td>to</td>
+<td>net.ipv4.tcp_rmem</td>
 <td>4096 87380 174760</td>
 <td>TCP merr buffer: minuta, paracaktuar, maksimumi (në bytes)</td>
 </tr>
 <tr>
-<td>to</td>
+<td>net.ipv4.tcp_wmem</td>
 <td>4096 16384 131072</td>
 <td>TCP dërgo</td>
 </tr>
 <tr>
-<td>to</td>
+<td>net.ipv4.tcp_mem</td>
 <td>196608 262144 393216</td>
 <td>Faqet e kujtesës TCP: e ulët, presioni, e lartë</td>
 </tr>
@@ -202,7 +202,7 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>net.core.rmem_max</td>
-<td>1342728 (128MB)</td>
+<td>134217728 (128MB)</td>
 <td>Maximum receive socket buffer size</td>
 </tr>
 <tr>
@@ -218,7 +218,7 @@ netstat -an -p tcp
 <tr>
 <td>net.ipv4.tcp_rmem</td>
 <td>4096 87380 134217728</td>
-<td>TCP merr</td>
+<td>TCP receive buffer: min, default, max (128MB max)</td>
 </tr>
 <tr>
 <td>net.ipv4.tcp_wmem</td>
@@ -232,12 +232,12 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>net.core.netdev_max_backlog</td>
-<td>25000</td>
+<td>250000</td>
 <td>Paketat maksimume në rreshtin e input (10GBE+)</td>
 </tr>
 <tr>
 <td>net.core.optmem_max</td>
-<td>64KB</td>
+<td>65536 (64KB)</td>
 <td>Maximum ancillary buffer size per socket</td>
 </tr>
 <tr>
@@ -253,21 +253,21 @@ netstat -an -p tcp
 <tr>
 <td>web.ipv4.tcp timestamps</td>
 <td>1</td>
-<td>Aktivo TCP</td>
+<td>Enable TCP timestamps for better RTT estimation</td>
 </tr>
 <tr>
 <td>rrjetë.ipv4.tcp sack</td>
 <td>1</td>
-<td>Zgjidh</td>
+<td>Enable Selective Acknowledgment</td>
 </tr>
 <tr>
-<td>to</td>
+<td>net.ipv4.tcp_no_metrics_save</td>
 <td>1</td>
 <td>Ç'aktivo krijimin e metrikës TCP</td>
 </tr>
 </table>
 <h3>Program Konfigurimi Linux</h3>
-<p>Shto këto rregullime  ose a i ri :</p>
+<p>Add these settings to <code>/etc/sysctl.conf</code> or create a new file <code>/etc/sysctl.d/99-network-tuning.conf</code>:</p>
 <pre>
 # Network Buffer Tuning for High-Performance Applications
 # Optimized for 10GbE+ networks with RTT up to 300ms
@@ -309,7 +309,7 @@ ethtool -G eth0 rx 4096 tx 4096
 
 # Make persistent by adding to /etc/network/interfaces or systemd service
 </pre>
-<div class="warning-box"><strong>Paralajmërim kritik: Konsumi i kujtesës:</strong><ul><li><strong>Kujtesa e lidhjes:</strong> Çdo lidhje mund të përdoret në rmm max + wmm max (256MB me 128MB buffers)</li><li><strong>Ndikimi total i sistemit:</strong> 1,000 lidhje</li><li><strong>Vlerësim i sigurt:</strong> Max concurrent lidhje x 256MB nuk duhet të kalojë 50% të sistemit RAM</li><li><strong>Shembull:</strong> A server me</li><li><strong>Rekomandimi për serverët me <16GB RAM:</strong> buffer</li></ul></div>
+<div class="warning-box"><strong>Paralajmërim kritik: Konsumi i kujtesës:</strong><ul><li><strong>Kujtesa e lidhjes:</strong> Çdo lidhje mund të përdoret në rmm max + wmm max (256MB me 128MB buffers)</li><li><strong>Ndikimi total i sistemit:</strong> 1,000 lidhje</li><li><strong>Vlerësim i sigurt:</strong> Max concurrent lidhje x 256MB nuk duhet të kalojë 50% të sistemit RAM</li><li><strong>Example:</strong> A 64GB server should limit max connections to ~125 concurrent high-throughput connections with 128MB buffers</li><li><strong>Recommendation for servers with &lt;16GB RAM:</strong> Reduce buffers to 16-32MB max and adjust tcp_mem proportionally</li></ul></div>
 </div>
 <h2>Dritaret Buffer Tuning</h2>
 <div class="os-section">
@@ -365,7 +365,7 @@ ethtool -G eth0 rx 4096 tx 4096
 <td>Dinamik merr rregullimet e dritares</td>
 </tr>
 <tr>
-<td>Merr</td>
+<td>Receive-Side Scaling (RSS)</td>
 <td>aktivizuar</td>
 <td>Përpunimi i rrjetit të shpërndarë nëpër CPU</td>
 </tr>
@@ -465,7 +465,9 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 # Number of TCP Timed Wait Delay
 # TcpTimedWaitDelay = 30 - REG_DWORD (default 240)
 </pre>
-<div class="warning-box"><strong>Kujdes:</strong></div>
+<div class="warning-box">
+        <strong>Warning:</strong> On modern Windows (10/11/Server 2019+), avoid manual registry modifications unless auto-tuning is causing issues. The auto-tuning algorithms are generally superior to static settings.
+    </div>
 </div>
 <h2>MakOS Buffer Tuning</h2>
 <div class="os-section">
@@ -494,7 +496,7 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 <tr>
 <td>internet</td>
 <td>131072 (128KB)</td>
-<td>nga</td>
+<td>Maximum auto-tuned receive buffer</td>
 </tr>
 <tr>
 <td>rrjetë.inet.tcp.autosndbufmax</td>
@@ -504,7 +506,7 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 <tr>
 <td>neto.inet.tcp.rfc1323</td>
 <td>0 (disabled)</td>
-<td>j</td>
+<td>TCP window scaling</td>
 </tr>
 </table>
 <h3>Parametrat aktuale</h3>
@@ -555,7 +557,7 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 <td>Dimensioni i prezgjedhur TCP</td>
 </tr>
 <tr>
-<td>at</td>
+<td>net.inet.tcp.delayed_ack</td>
 <td>3</td>
 <td>Sjellja e vonuar</td>
 </tr>
@@ -579,7 +581,7 @@ sudo sysctl -w net.inet.tcp.rfc1323=1
 sudo sysctl -w net.inet.tcp.sack=1
 
 # Make settings persistent (create /etc/sysctl.conf)
-sudo tee /etc/sysctl.conf <<EOF
+sudo tee /etc/sysctl.conf &lt;&lt;EOF
 kern.ipc.maxsockbuf=8388608
 net.inet.tcp.sendspace=131072
 net.inet.tcp.recvspace=131072
@@ -597,29 +599,31 @@ EOF
 <h3>Krijon një Daemon lançimi për rregullimet e vazhdueshme</h3>
 <pre>
 # Create /Library/LaunchDaemons/com.local.sysctl.plist
-sudo tee /Library/LaunchDaemons/com.local.sysctl.plist <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>Label</key>
-    <string>com.local.sysctl</string>
-    <key>ProgramArguments</key>
-    <array>
-        <string>/usr/sbin/sysctl</string>
-        <string>-w</string>
-        <string>kern.ipc.maxsockbuf=8388608</string>
-    </array>
-    <key>RunAtLoad</key>
-    <true/>
-</dict>
-</plist>
+sudo tee /Library/LaunchDaemons/com.local.sysctl.plist &lt;&lt;EOF
+&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"&gt;
+&lt;plist version="1.0"&gt;
+&lt;dict&gt;
+    &lt;key&gt;Label&lt;/key&gt;
+    &lt;string&gt;com.local.sysctl&lt;/string&gt;
+    &lt;key&gt;ProgramArguments&lt;/key&gt;
+    &lt;array&gt;
+        &lt;string&gt;/usr/sbin/sysctl&lt;/string&gt;
+        &lt;string&gt;-w&lt;/string&gt;
+        &lt;string&gt;kern.ipc.maxsockbuf=8388608&lt;/string&gt;
+    &lt;/array&gt;
+    &lt;key&gt;RunAtLoad&lt;/key&gt;
+    &lt;true/&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;
 EOF
 
 sudo chmod 644 /Library/LaunchDaemons/com.local.sysctl.plist
 sudo launchctl load /Library/LaunchDaemons/com.local.sysctl.plist
 </pre>
-<div class="warning-box"><strong>Kujdes:</strong></div>
+<div class="warning-box">
+        <strong>Warning:</strong> macOS Ventura (13) and later have System Integrity Protection (SIP) restrictions. Some kernel parameters may not be modifiable even with sudo. Test settings in your specific environment.
+    </div>
 </div>
 <h2>Provat dhe vlefshmëria</h2>
 <h3>Mjete për testimin e performancës së Buffer</h3>
@@ -638,7 +642,7 @@ iperf3 -c server_ip -P 10 -t 60
 # Test UDP performance
 iperf3 -c server_ip -u -b 1000M -t 60
 </pre>
-<h4>j</h4>
+<h4>tcpdump - Capture TCP Window Sizes</h4>
 <pre>
 # Capture and display TCP window sizes
 tcpdump -i any -n 'tcp' -vv | grep -i window
@@ -693,12 +697,12 @@ This is why modern settings recommend 128MB maximum buffers.
 <tr>
 <td>Serveri web (Low hincy)</td>
 <td>4-16 MB</td>
-<td>poshtë</td>
+<td>Lower buffers, more connections, fast response</td>
 </tr>
 <tr>
 <td>Serveri Databaza</td>
 <td>16-32 MB</td>
-<td>korniza</td>
+<td>Moderate buffers, consistent throughput</td>
 </tr>
 <tr>
 <td>File Transferim / backup</td>
@@ -708,7 +712,7 @@ This is why modern settings recommend 128MB maximum buffers.
 <tr>
 <td>Video:</td>
 <td>32-64 MB</td>
-<td>E madhe</td>
+<td>Large buffers, consistent delivery rate</td>
 </tr>
 <tr>
 <td>HPC / Qendra e të Dhënave</td>
@@ -718,31 +722,31 @@ This is why modern settings recommend 128MB maximum buffers.
 <tr>
 <td>Wireless / Mobile</td>
 <td>2-8 MB</td>
-<td>për</td>
+<td>Conservative buffers, variable latency handling</td>
 </tr>
 </table>
 <h2>Gabimet e zakonshme dhe grackat</h2>
 <div class="warning-box">
 <h3>Gabime që duhen shmangur</h3>
 <ul>
-<li><strong>Mbi-buffering:</strong></li>
-<li><strong>Shpërfill kufizimet e kujtesës:</strong></li>
-<li><strong>Zhgënjimi i makinave pa arsye:</strong></li>
-<li><strong>Jo pas ndryshimeve:</strong></li>
-<li><strong>Harimi i bufferëve NIC:</strong></li>
-<li><strong>Rregullimet e papajtueshme:</strong></li>
-<li><strong>Duke injoruar kontrollin e bllokimit:</strong></li>
+<li><strong>Over-buffering:</strong> Excessively large buffers can cause bufferbloat, increasing latency</li>
+<li><strong>Ignoring memory constraints:</strong> Large buffers multiply by connection count; a server with 10,000 connections and 128MB buffers needs 1.25TB of RAM</li>
+<li><strong>Disabling auto-tuning without reason:</strong> Modern OS auto-tuning is usually better than static settings</li>
+<li><strong>Not testing after changes:</strong> Always validate performance improvements with real workloads</li>
+<li><strong>Forgetting NIC buffers:</strong> Ring buffer exhaustion can occur independently of socket buffers</li>
+<li><strong>Inconsistent settings:</strong> Client and server should have compatible buffer configurations</li>
+<li><strong>Ignoring congestion control:</strong> BBR and CUBIC are significantly better than older algorithms</li>
 </ul>
 </div>
 <h2>Shpërthim në punë</h2>
 <ol>
-<li><strong>Krijo:</strong></li>
-<li><strong>Paketa:</strong></li>
-<li><strong>Kontrollo statistikat e sistemit:</strong></li>
-<li><strong>Llogarit BDP:</strong></li>
-<li><strong>Apliko:</strong></li>
-<li><strong>Testi dhe i vlefshëm:</strong></li>
-<li><strong>Ekrani me kalimin e kohës:</strong></li>
+<li><strong>Establish baseline:</strong> Measure current performance with iperf3 or similar tools</li>
+<li><strong>Capture packets:</strong> Use tcpdump/Wireshark to identify TCP window behavior</li>
+<li><strong>Check system statistics:</strong> Look for drops, buffer exhaustion, retransmissions</li>
+<li><strong>Calculate BDP:</strong> Determine theoretically optimal buffer sizes</li>
+<li><strong>Apply incremental changes:</strong> Don't change everything at once</li>
+<li><strong>Test and validate:</strong> Measure actual performance improvement</li>
+<li><strong>Monitor over time:</strong> Ensure settings remain optimal under varying loads</li>
 </ol>
 <h2>Referimet dhe leximi i mëtejshëm</h2>
 <ul>

@@ -686,14 +686,16 @@
             flex-wrap: wrap;
         }
     }
-</style><div class="calc-container">
+</style>
+
+<div class="calc-container">
 
     <!-- ═══════════════════════════════════════════════════════════
          HEADER / CONFIGURATION
     ═══════════════════════════════════════════════════════════ -->
     <div class="calc-header">
-        <h2>STP / RSTP Konvergencia Simulador</h2>
-        <p>Haz una topología de red, ejecuta STP o RSTP e inspecciona la elección del puente raíz, los estados de los puertos y la cronología de convergencia.</p>
+        <h2>STP / RSTP Convergence Simulator</h2>
+        <p>Build a network topology, run STP or RSTP, and inspect root bridge election, port states, and convergence timeline.</p>
 
         <!-- Protocol mode selector -->
         <div class="mode-toggle" role="group" aria-label="Protocol mode">
@@ -703,14 +705,14 @@
 
         <!-- Add switch form -->
         <div style="margin-top: 20px;">
-            <div style="color: white; font-weight: 600; font-size: 15px; margin-bottom: 10px;">Añadir Switch</div>
+            <div style="color: white; font-weight: 600; font-size: 15px; margin-bottom: 10px;">Add Switch</div>
             <div class="form-grid">
                 <div class="form-group">
-                    <label for="swName">Nombre del Switch</label>
-                    <input type="text" id="swName" placeholder="Ej. SW1" maxlength="20">
+                    <label for="swName">Switch Name</label>
+                    <input type="text" id="swName" placeholder="e.g. SW1" maxlength="20">
                 </div>
                 <div class="form-group">
-                    <label for="swPriority">Prioridad del Puente</label>
+                    <label for="swPriority">Bridge Priority</label>
                     <select id="swPriority">
                         <option value="4096">4096</option>
                         <option value="8192">8192</option>
@@ -719,7 +721,7 @@
                         <option value="20480">20480</option>
                         <option value="24576">24576</option>
                         <option value="28672">28672</option>
-                        <option value="32768" selected>32768 (por defecto)</option>
+                        <option value="32768" selected>32768 (default)</option>
                         <option value="36864">36864</option>
                         <option value="40960">40960</option>
                         <option value="45056">45056</option>
@@ -730,31 +732,31 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="swMac">Dirección MAC (últimos 4 caracteres hexadecimales)</label>
+                    <label for="swMac">MAC Address (last 4 hex chars)</label>
                     <input type="text" id="swMac" placeholder="auto" maxlength="4"
                            pattern="[0-9a-fA-F]{0,4}">
                 </div>
                 <div class="form-group" style="justify-content: flex-end;">
                     <label>&nbsp;</label>
-                    <button class="btn btn-secondary" onclick="addSwitch()">+ Añadir Switch</button>
+                    <button class="btn btn-secondary" onclick="addSwitch()">+ Add Switch</button>
                 </div>
             </div>
         </div>
 
         <!-- Add link form -->
         <div style="margin-top: 18px;">
-            <div style="color: white; font-weight: 600; font-size: 15px; margin-bottom: 10px;">Añadir Enlace</div>
+            <div style="color: white; font-weight: 600; font-size: 15px; margin-bottom: 10px;">Add Link</div>
             <div class="form-grid">
                 <div class="form-group">
-                    <label for="lkSrc">Switch Fuente</label>
+                    <label for="lkSrc">Source Switch</label>
                     <select id="lkSrc"></select>
                 </div>
                 <div class="form-group">
-                    <label for="lkDst">Switch Destino</label>
+                    <label for="lkDst">Destination Switch</label>
                     <select id="lkDst"></select>
                 </div>
                 <div class="form-group">
-                    <label for="lkCost">Costo de la Ruta</label>
+                    <label for="lkCost">Path Cost</label>
                     <select id="lkCost">
                         <option value="2">2 (10 Gbps)</option>
                         <option value="4">4 (1 Gbps)</option>
@@ -766,7 +768,7 @@
                 </div>
                 <div class="form-group" style="justify-content: flex-end;">
                     <label>&nbsp;</label>
-                    <button class="btn btn-secondary" onclick="addLink()">+ Añadir Enlace</button>
+                    <button class="btn btn-secondary" onclick="addLink()">+ Add Link</button>
                 </div>
             </div>
         </div>
@@ -774,32 +776,32 @@
         <!-- Failure scenario -->
         <div style="margin-top: 18px;">
             <div class="scenario-bar">
-                <label for="scenarioSelect">Escenario de Fallo:</label>
+                <label for="scenarioSelect">Failure Scenario:</label>
                 <select id="scenarioSelect">
-                    <option value="">-- Ninguno (topología normal) --</option>
-                    <option value="link_down">Enlace Caído (eliminar un enlace)</option>
-                    <option value="priority_change">Cambio de Prioridad (menor prioridad raíz)</option>
-                    <option value="new_switch">Switch Nuevo Añadido</option>
+                    <option value="">-- None (normal topology) --</option>
+                    <option value="link_down">Link Down (remove a link)</option>
+                    <option value="priority_change">Priority Change (lower root priority)</option>
+                    <option value="new_switch">New Switch Added</option>
                 </select>
                 <select id="scenarioTarget" style="display:none; flex:1; min-width:150px; padding:8px 12px; border:2px solid rgba(255,255,255,0.3); border-radius:6px; background:rgba(255,255,255,0.95); font-size:14px;"></select>
-                <button class="btn btn-secondary" onclick="applyScenario()" id="scenarioApplyBtn" style="display:none;">Aplicar</button>
+                <button class="btn btn-secondary" onclick="applyScenario()" id="scenarioApplyBtn" style="display:none;">Apply</button>
             </div>
         </div>
 
-        <button class="submit-btn" onclick="runSTP()">Ejecutar Convergencia STP</button>
+        <button class="submit-btn" onclick="runSTP()">Run STP Convergence</button>
 
         <div class="help-text">
-            <strong>Consejo:</strong> Añade al menos 3 switches con enlaces redundantes (triángulo o anillo) para ver puertos bloqueados.
-            Carga un preajuste con el botón de abajo o construye tu propia topología.
+            <strong>Tip:</strong> Add at least 3 switches with redundant links (triangle or ring) to see blocked ports.
+            Load a preset with the button below or build your own topology.
         </div>
 
         <!-- Preset topologies -->
         <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
-            <button class="btn btn-secondary btn-sm" onclick="loadPreset('triangle')">Cargar: Triángulo</button>
-            <button class="btn btn-secondary btn-sm" onclick="loadPreset('ring4')">Cargar: Anillo de 4 Switches</button>
-            <button class="btn btn-secondary btn-sm" onclick="loadPreset('star')">Cargar: Estrella</button>
-            <button class="btn btn-secondary btn-sm" onclick="loadPreset('mesh')">Cargar: Malla (6 SW)</button>
-            <button class="btn btn-danger btn-sm"    onclick="clearTopology()">Borrar Todo</button>
+            <button class="btn btn-secondary btn-sm" onclick="loadPreset('triangle')">Load: Triangle</button>
+            <button class="btn btn-secondary btn-sm" onclick="loadPreset('ring4')">Load: 4-Switch Ring</button>
+            <button class="btn btn-secondary btn-sm" onclick="loadPreset('star')">Load: Star</button>
+            <button class="btn btn-secondary btn-sm" onclick="loadPreset('mesh')">Load: Mesh (6 SW)</button>
+            <button class="btn btn-danger btn-sm"    onclick="clearTopology()">Clear All</button>
         </div>
     </div><!-- /.calc-header -->
 
@@ -808,20 +810,20 @@
     ═══════════════════════════════════════════════════════════ -->
     <div class="result-section show" id="topologyListSection">
         <div class="section-header blue">
-            <h3>Topología Actual</h3>
+            <h3>Current Topology</h3>
         </div>
         <div class="section-content">
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
                 <div>
                     <div style="font-weight:600; margin-bottom:8px; color:#1976D2;">Switches</div>
                     <ul class="switch-list" id="switchList">
-                        <li style="color:#888; font-size:13px; padding:6px 0;">No se han añadido switches todavía.</li>
+                        <li style="color:#888; font-size:13px; padding:6px 0;">No switches added yet.</li>
                     </ul>
                 </div>
                 <div>
-                    <div style="font-weight:600; margin-bottom:8px; color:#E65100;">Enlaces</div>
+                    <div style="font-weight:600; margin-bottom:8px; color:#E65100;">Links</div>
                     <ul class="link-list" id="linkList">
-                        <li style="color:#888; font-size:13px; padding:6px 0;">No se han añadido enlaces todavía.</li>
+                        <li style="color:#888; font-size:13px; padding:6px 0;">No links added yet.</li>
                     </ul>
                 </div>
             </div>
@@ -834,7 +836,7 @@
     ═══════════════════════════════════════════════════════════ -->
     <div class="result-section" id="vizSection">
         <div class="section-header blue">
-            <h3>Diagrama de Topología</h3>
+            <h3>Topology Diagram</h3>
         </div>
         <div class="section-content" style="padding:15px;">
             <div id="cy-container">
@@ -842,12 +844,12 @@
             </div>
             <!-- Legend -->
             <div class="legend" style="margin-top:12px;">
-                <div class="legend-item"><div class="legend-dot" style="background:#FFC107;"></div> Puente Raíz</div>
-                <div class="legend-item"><div class="legend-dot" style="background:#4CAF50;"></div> Puerto de Reenvío</div>
-                <div class="legend-item"><div class="legend-dot" style="background:#f44336;"></div> Puerto Bloqueado / Descartando</div>
-                <div class="legend-item"><div class="legend-dot" style="background:#2196F3;"></div> Puerto Raíz</div>
-                <div class="legend-item"><div class="legend-dot" style="background:#9C27B0;"></div> Puerto Designado</div>
-                <div class="legend-item" style="font-size:12px; color:#888;">Línea discontinua = enlace bloqueado</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#FFC107;"></div> Root Bridge</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#4CAF50;"></div> Forwarding Port</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#f44336;"></div> Blocking / Discarding Port</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#2196F3;"></div> Root Port</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#9C27B0;"></div> Designated Port</div>
+                <div class="legend-item" style="font-size:12px; color:#888;">Dashed line = blocked link</div>
             </div>
         </div>
     </div>
@@ -857,7 +859,7 @@
     ═══════════════════════════════════════════════════════════ -->
     <div class="result-section" id="rootSection">
         <div class="section-header">
-            <h3>Elección del Puente Raíz</h3>
+            <h3>Root Bridge Election</h3>
         </div>
         <div class="section-content" id="rootContent"></div>
     </div>
@@ -867,7 +869,7 @@
     ═══════════════════════════════════════════════════════════ -->
     <div class="result-section" id="portSection">
         <div class="section-header">
-            <h3>Estados de los Puertos</h3>
+            <h3>Port States</h3>
         </div>
         <div class="section-content" id="portContent"></div>
     </div>
@@ -877,7 +879,7 @@
     ═══════════════════════════════════════════════════════════ -->
     <div class="result-section" id="bpduSection">
         <div class="section-header orange">
-            <h3>Inspector BPDU</h3>
+            <h3>BPDU Inspector</h3>
         </div>
         <div class="section-content" id="bpduContent"></div>
     </div>
@@ -887,7 +889,7 @@
     ═══════════════════════════════════════════════════════════ -->
     <div class="result-section" id="timelineSection">
         <div class="section-header purple">
-            <h3>Cronología de Convergencia</h3>
+            <h3>Convergence Timeline</h3>
         </div>
         <div class="section-content" id="timelineContent"></div>
     </div>
@@ -897,49 +899,52 @@
     ═══════════════════════════════════════════════════════════ -->
     <div class="result-section show" id="conceptSection">
         <div class="section-header" style="background:linear-gradient(135deg,#546E7A 0%,#37474F 100%);">
-            <h3>Conceptos STP / RSTP</h3>
+            <h3>STP / RSTP Concepts</h3>
         </div>
         <div class="section-content">
             <div class="concept-grid">
                 <div class="concept-card">
-                    <h4>Elección del Puente Raíz</h4>
-                    <p>El switch con el Bridge ID más bajo gana. Bridge ID = Prioridad (por defecto 32768) + dirección MAC. Los empates en prioridad van al MAC numéricamente más bajo. Solo un puente raíz por VLAN.</p>
+                    <h4>Root Bridge Election</h4>
+                    <p>The switch with the lowest Bridge ID wins. Bridge ID = Priority (default 32768) + MAC address. Ties on priority go to numerically lower MAC. Only one root bridge per VLAN.</p>
                 </div>
                 <div class="concept-card">
-                    <h4>Puerto Raíz</h4>
-                    <p>Cada switch no raíz elige un Puerto Raíz: el puerto con el menor costo de camino acumulativo hasta el puente raíz. Los empates se resuelven por el Bridge ID del vecino, y luego por el ID del puerto.</p>
+                    <h4>Root Port</h4>
+                    <p>Every non-root switch elects one Root Port — the port with the lowest cumulative path cost to the root bridge. Ties are broken by neighbor Bridge ID, then port ID.</p>
                 </div>
                 <div class="concept-card">
-                    <h4>Puerto Designado</h4>
-                    <p>Cada segmento de red tiene exactamente un Puerto Designado: el puerto que ofrece el mejor (menor costo) camino hasta la raíz. Todos los puertos del puente raíz están designados.</p>
+                    <h4>Designated Port</h4>
+                    <p>Each network segment has exactly one Designated Port — the port that offers the best (lowest cost) path to the root. All ports on the root bridge are designated.</p>
                 </div>
                 <div class="concept-card">
-                    <h4>Puertos Bloqueados / Descartando</h4>
-                    <p>Cualquier puerto que no sea ni un Puerto Raíz ni un Puerto Designado está bloqueado (STP) o descartando (RSTP). Estos evitan bucles Capa-2 manteniendo una topología sin bucles.</p>
+                    <h4>Blocked / Discarding Ports</h4>
+                    <p>Any port that is neither a Root Port nor a Designated Port is blocked (STP) or discarding (RSTP). These break Layer-2 loops while maintaining a loop-free topology.</p>
                 </div>
                 <div class="concept-card rstp">
-                    <h4>Puertos de Borde RSTP (802.1w)</h4>
-                    <p>Los puertos de borde RSTP se conectan a hosts finales, no a otros switches. Transicionan inmediatamente a Reenvío (sin retardo de escucha/aprendizaje), equivalente a la función PortFast de STP.</p>
+                    <h4>RSTP (802.1w) Edge Ports</h4>
+                    <p>RSTP edge ports connect to end hosts, not other switches. They transition immediately to Forwarding (no listening/learning delay), equivalent to STP's PortFast feature.</p>
                 </div>
                 <div class="concept-card rstp">
-                    <h4>Velocidad de Convergencia RSTP</h4>
-                    <p>La convergencia STP toma 30–50 segundos (Escucha 15s + Aprendizaje 15s por puerto). RSTP usa un saludo/acuerdo de Propuesta/Acuerdo, convergiendo en menos de 2 segundos por salto.</p>
+                    <h4>RSTP Convergence Speed</h4>
+                    <p>STP convergence takes 30–50 seconds (Listening 15s + Learning 15s per port). RSTP uses a Proposal/Agreement handshake, converging in under 2 seconds per hop.</p>
                 </div>
                 <div class="concept-card">
-                    <h4>Costo de la Ruta (IEEE 802.1D)</h4>
-                    <p>10 Gbps = 2, 1 Gbps = 4, 100 Mbps = 19, 10 Mbps = 100, 1.5 Mbps = 1000. Menor costo = camino preferido. El puente raíz anuncia costo 0; cada salto suma su costo de puerto.</p>
+                    <h4>Path Cost (IEEE 802.1D)</h4>
+                    <p>10 Gbps = 2, 1 Gbps = 4, 100 Mbps = 19, 10 Mbps = 100, 1.5 Mbps = 1000. Lower cost = preferred path. Root bridge advertises cost 0; each hop adds its port cost.</p>
                 </div>
                 <div class="concept-card">
-                    <h4>BPDU (Unidad de Datos de Protocolo de Puente)</h4>
-                    <p>Los BPDUs llevan: ID del Puente Raíz, Costo de Camino Raíz, ID del Puente Remitente, ID del Puerto y temporizadores. El puente raíz genera BPDUs cada Hello Time (2s). Otros puentes los retransmiten en los puertos designados.</p>
+                    <h4>BPDU (Bridge Protocol Data Unit)</h4>
+                    <p>BPDUs carry: Root Bridge ID, Root Path Cost, Sender Bridge ID, Port ID, and timers. Root bridge originates BPDUs every Hello Time (2s). Other bridges relay them outbound on Designated Ports.</p>
                 </div>
             </div>
         </div>
-    </div >
+    </div>
+
 </div><!-- /.calc-container -->
 
 <!-- Cytoscape.js CDN -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.29.2/cytoscape.min.js"></script><script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.29.2/cytoscape.min.js"></script>
+
+<script>
 /* ================================================================
    STP / RSTP CONVERGENCE SIMULATOR
    Implements:

@@ -620,56 +620,58 @@
             grid-template-columns: 1fr;
         }
     }
-</style><!-- Chart.js CDN -->
+</style>
+
+<!-- Chart.js CDN -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
 <div class="calc-container">
 
     <!-- ========== HEADER / CONTROLS ========== -->
     <div class="calc-header">
-        <h2>Analizator rozkładu puli load balancerów</h2>
-        <p>Symuluj, jak różne algorytmy równoważenia obciążenia rozkładają ruch na członkowie puli. Modeluj scenariusze awarii i porównuj efektywność redystrybucji.</p>
+        <h2>Load Balancer Pool Distribution Analyzer</h2>
+        <p>Simulate how different load balancing algorithms distribute traffic across pool members. Model failure scenarios and compare redistribution efficiency.</p>
 
         <div class="header-controls">
 
             <!-- Algorithm & Session Count -->
             <div class="form-grid">
                 <div class="form-group">
-                    <label for="algorithmSelect">Algorytm równoważenia obciążenia:</label>
+                    <label for="algorithmSelect">Load Balancing Algorithm:</label>
                     <select id="algorithmSelect">
                         <option value="roundRobin">Round Robin</option>
-                        <option value="sourceIpHash" selected>Hash adresu IP źródłowego</option>
+                        <option value="sourceIpHash" selected>Source IP Hash</option>
                         <option value="weighted">Weighted</option>
                         <option value="consistentHash">Consistent Hashing (Ring)</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="virtualNodes">Wirtualne węzły (Consistent Hash):</label>
+                    <label for="virtualNodes">Virtual Nodes (Consistent Hash):</label>
                     <select id="virtualNodes">
-                        <option value="10">10 wirtualnych węzłów</option>
-                        <option value="50" selected>50 wirtualnych węzłów</option>
-                        <option value="150">150 wirtualnych węzłów</option>
-                        <option value="300">300 wirtualnych węzłów</option>
+                        <option value="10">10 virtual nodes</option>
+                        <option value="50" selected>50 virtual nodes</option>
+                        <option value="150">150 virtual nodes</option>
+                        <option value="300">300 virtual nodes</option>
                     </select>
                 </div>
             </div>
 
             <!-- Session count slider -->
-            <div class="control-group-label">Wolumen ruchu</div>
+            <div class="control-group-label">Traffic Volume</div>
             <div class="slider-group">
                 <label for="sessionSlider">
-                    Sesje do symulacji:
-                    <span id="sessionCountLabel">1000</span >
+                    Sessions to simulate:
+                    <span id="sessionCountLabel">1000</span>
                 </label>
                 <input type="range" id="sessionSlider" min="100" max="10000" step="100" value="1000"
                        oninput="updateSessionLabel(this.value)">
             </div>
 
             <!-- Pool member management -->
-            <div class="control-group-label">Członkowie puli</div>
+            <div class="control-group-label">Pool Members</div>
             <div class="add-member-row">
                 <div class="form-group">
-                    <label for="newMemberIp">Adres IP członka:</label>
+                    <label for="newMemberIp">Member IP Address:</label>
                     <input type="text" id="newMemberIp" placeholder="10.0.1.10" value="10.0.1.10">
                 </div>
                 <div class="form-group">
@@ -677,41 +679,41 @@
                     <input type="text" id="newMemberPort" placeholder="8080" value="8080">
                 </div>
                 <div class="form-group">
-                    <label for="newMemberWeight">Waga (1-100):</label>
+                    <label for="newMemberWeight">Weight (1-100):</label>
                     <input type="number" id="newMemberWeight" min="1" max="100" value="1">
                 </div>
                 <div class="form-group" style="justify-content: flex-end;">
                     <label>&nbsp;</label>
-                    <button class="secondary-btn" onclick="addMember()">+ Dodaj Członka</button>
+                    <button class="secondary-btn" onclick="addMember()">+ Add Member</button>
                 </div>
             </div>
 
             <!-- Failure simulation -->
             <div class="failure-section">
-                <div class="control-group-label">Symulacja scenariusza awarii</div>
+                <div class="control-group-label">Failure Scenario Simulation</div>
                 <div class="failure-row">
                     <div class="form-group">
-                        <label for="failureSelect">Celowany członek:</label>
+                        <label for="failureSelect">Target Member:</label>
                         <select id="failureSelect">
-                            <option value="">-- Wybierz członka --</option>
+                            <option value="">-- Select member --</option>
                         </select>
                     </div>
                     <div class="failure-btn-group">
                         <button class="secondary-btn" style="background:rgba(229,57,53,0.4); border-color:rgba(229,57,53,0.8);"
-                               onclick="setMemberDown()">Oznacz jako niedostępny</button>
+                                onclick="setMemberDown()">Mark Down</button>
                         <button class="secondary-btn" style="background:rgba(67,160,71,0.4); border-color:rgba(67,160,71,0.8);"
-                               onclick="setMemberUp()">Przywróć do działania</button>
+                                onclick="setMemberUp()">Bring Up</button>
                     </div>
                 </div>
             </div>
 
-            <button class="submit-btn" onclick="runSimulation()">Uruchom symulację</button>
+            <button class="submit-btn" onclick="runSimulation()">Run Simulation</button>
 
             <div class="help-text">
-                <strong>Jak to działa:</strong> Adresy IP klientów są próbkowane z podsieci /16 (10.0.0.0/16).
-                Dla haszowania opartego na źródle, każdy unikalny adres IP klienta jest deterministycznie mapowany na członka.
-                Round robin ignoruje adres IP klienta i dystrybuuje sekwencyjnie. Weighted używa proporcjonalnego
-                przydziału losowego. Consistent hashing umieszcza zarówno klientów, jak i członków na wirtualnym pierścieniu.
+                <strong>How it works:</strong> Client IPs are sampled from a /16 subnet (10.0.0.0/16).
+                For source-based hashing, each unique client IP is deterministically mapped to a member.
+                Round robin ignores client IP and distributes sequentially. Weighted uses proportional
+                random assignment. Consistent hashing places both clients and members on a virtual ring.
             </div>
         </div>
     </div>
@@ -719,7 +721,7 @@
     <!-- ========== MEMBER TABLE ========== -->
     <div id="memberTableSection" class="result-section show">
         <div class="section-header">
-            <h3>Członkowie puli</h3>
+            <h3>Pool Members</h3>
         </div>
         <div class="section-content" style="padding: 0;">
             <table class="member-table" id="memberTable">
@@ -727,9 +729,9 @@
                     <tr>
                         <th>ID</th>
                         <th>IP:Port</th>
-                        <th>Waga</th>
+                        <th>Weight</th>
                         <th>Status</th>
-                        <th>Akcje</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody id="memberTableBody">
@@ -742,7 +744,7 @@
     <!-- ========== DISTRIBUTION RESULTS ========== -->
     <div id="resultsSection" class="result-section">
         <div class="section-header">
-            <h3>Wyniki dystrybucji</h3>
+            <h3>Distribution Results</h3>
         </div>
         <div class="section-content">
 
@@ -755,7 +757,7 @@
 
             <!-- Bar chart -->
             <div class="chart-wrapper">
-                <h4>Dystrybucja sesji na członka</h4>
+                <h4>Session Distribution per Member</h4>
                 <canvas id="distributionChart" height="120"></canvas>
             </div>
 
@@ -768,7 +770,7 @@
     <!-- ========== FAILURE REDISTRIBUTION ========== -->
     <div id="redistributionSection" class="result-section">
         <div class="section-header" style="background: linear-gradient(135deg, #FF6B6B 0%, #C92A2A 100%);">
-            <h3>Analiza redystrybucji po awarii</h3>
+            <h3>Failure Redistribution Analysis</h3>
         </div>
         <div class="section-content">
             <div id="redistributionContent"></div>
@@ -786,10 +788,10 @@
                 <div class="ring-legend" id="ringLegend"></div>
             </div>
             <div class="algo-explanation" style="margin-top: 15px;">
-                <strong>Jak czytać pierścień:</strong> Każdy członek jest umieszczony w wielu punktach wokół pierścienia
-                (wirtualne węzły). Adres IP klienta jest haszowany na pozycję na pierścieniu, a żądanie jest wysyłane
-                do najbliższego członka zgodnie z ruchem wskazówek zegara. Dodanie lub usunięcie członka wpływa tylko na łuk
-                pierścienia, który posiadał — minimalizując zakłócenia sesji.
+                <strong>Reading the ring:</strong> Each member is placed at multiple points around the ring
+                (virtual nodes). A client IP is hashed to a position on the ring, then the request is sent
+                to the nearest member clockwise. Adding or removing a member only affects the arc of the
+                ring it owned — minimizing session disruption.
             </div>
         </div>
     </div>
@@ -797,46 +799,48 @@
     <!-- ========== HELP / CONCEPTS ========== -->
     <div class="result-section show" style="margin-top: 20px;">
         <div class="section-header">
-            <h3>Odwołanie z algorytmów</h3>
+            <h3>Algorithm Reference</h3>
         </div>
         <div class="section-content">
             <div class="data-row">
                 <div class="data-label">Round Robin</div>
                 <div class="data-value" style="font-family: inherit; font-size: 14px; color: #555;">
-                    Sesje są przydzielane sekwencyjnie: członek 1, 2, 3, ..., N, 1, 2, ... Każdy członek
-                    otrzymuje dokładnie 1/N wszystkich żądań. Ignoruje pojemność serwera i trwałość klienta.
-                    Prosty i przewidywalny, ale nie działa poprawnie w przypadku heterogenicznego sprzętu.
+                    Sessions are assigned sequentially: member 1, 2, 3, ..., N, 1, 2, ... Each member
+                    receives exactly 1/N of all requests. Ignores server capacity and client affinity.
+                    Simple and predictable but fails hard on heterogeneous hardware.
                 </div>
             </div>
             <div class="data-row">
                 <div class="data-label">Source IP Hash</div>
                 <div class="data-value" style="font-family: inherit; font-size: 14px; color: #555;">
-                    Hash adresu IP klienta modulo liczby członków wybiera backend. Ten sam klient
-                    zawsze trafia do tego samego członka — przydatne dla aplikacji stanowych. Dodanie lub usunięcie
-                    członka wymaga przepisania <em style="font-style: normal;">wszystkich</em > mapowań klientów (N zmienia się na (N-1)/N wszystkich sesji).
+                    A hash of the client IP modulo the member count selects the backend. The same client
+                    always reaches the same member — useful for stateful applications. Adding or removing
+                    a member reshuffles <em>all</em> client mappings (N change to (N-1)/N of all sessions).
                 </div>
             </div>
             <div class="data-row">
                 <div class="data-label">Weighted</div>
                 <div class="data-value" style="font-family: inherit; font-size: 14px; color: #555;">
-                    Każdy członek otrzymuje udział proporcjonalny do jego wagi względem całkowitej wagi
-                    puli. Członek z wagą=4 otrzymuje 4x sesji niż członek z wagą=1. Używane do modelowania
-                    heterogenicznej pojemności backendu (np. maszyna wirtualna vs serwer bare metal).
+                    Each member receives a share proportional to its weight relative to the total weight
+                    pool. A member with weight=4 gets 4x the sessions of a weight=1 member. Used to model
+                    heterogeneous backend capacity (e.g., a VM vs a bare-metal server).
                 </div>
             </div>
             <div class="data-row">
                 <div class="data-label">Consistent Hashing</div>
                 <div class="data-value" style="font-family: inherit; font-size: 14px; color: #555;">
-                    Członkowie i klienci są mapowani na okrągły pierścień za pomocą haszowania. Każdy klient przechodzi
-                    do najbliższego członka zgodnie z ruchem wskazówek zegara na pierścieniu. Wirtualne węzły (repliki na członka)
-                    poprawiają jednorodność rozkładu. Kiedy członek ulega awarii, tylko jego sesje przenoszą się do
-                    następnego członka na pierścieniu — zakłócone 1/N sesji vs. 100% dla haszowania modulo.
+                    Members and clients are both mapped onto a circular ring via hashing. Each client goes
+                    to the nearest member clockwise on the ring. Virtual nodes (replicas per member)
+                    improve distribution uniformity. When a member fails, only its sessions move to the
+                    next member on the ring — 1/N sessions disturbed vs. 100% for modulo hashing.
                 </div>
             </div>
         </div>
     </div>
 
-</div><script src="/assets/js/auto-calc.js"></script>
+</div>
+
+<script src="/assets/js/auto-calc.js"></script>
 <script>
 /* =========================================================
    Load Balancer Pool Distribution Analyzer

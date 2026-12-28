@@ -624,32 +624,38 @@
     }
 </style>
 <div class="packet-viz-container">
-<div class="calc-header"><h2>包头可视化器</h2><div class="config-grid"><div class="config-panel"><h4>框架配置</h4><div class="input-row"><div class="input-group"><label for="mtuInput">MTU(字节):</label><input id="mtuInput" max="65535" min="576" step="1" type="number" value="1500"/></div><div class="input-group"><label for="mtuPreset">常见的 MTUs :</label><select id="mtuPreset" onchange="applyMtuPreset()"><option value="">自定义</option><option selected="" value="1500">以太网(1500)</option><option value="1492">购买力平价(1492)</option><option value="1480">GRE隧道(1480年)</option><option value="1450">VXLAN(1 450)</option><option value="1400">IPsec(1400年)</option><option value="9000">Jumbo 框架 (9000) (英语).</option><option value="9216">Jumbo Max (9216) (英语).</option></select></div></div><div class="preset-section"><h4>快速预设</h4><div class="preset-buttons"><button class="preset-btn" onclick="applyPreset('standard')" type="button">标准TCP/IP</button><button class="preset-btn" onclick="applyPreset('vxlan')" type="button">VXLAN 重叠</button><button class="preset-btn" onclick="applyPreset('ipsec')" type="button">IPsec VPN 语言</button><button class="preset-btn" onclick="applyPreset('gre')" type="button">GRE 隧道</button><button class="preset-btn" onclick="applyPreset('double-vxlan')" type="button">双VXLAN</button><button class="preset-btn" onclick="applyPreset('vxlan-gre')" type="button">GRE中的 VXLAN 数据</button><button class="preset-btn" onclick="applyPreset('clear')" type="button">全部清除</button></div></div></div><div class="config-panel"><h4>页眉堆栈构建器</h4><div class="stack-builder"><div class="add-header-row"><select id="headerSelect"><optgroup label="Layer 2 - Data Link"><option value="ethernet">以太网 二 (14 字节)</option><option value="vlan">802.1Q VLAN 标记( 4 字节)</option><option value="qinq">Q- Q 双VLAN (8字节)</option><option value="pppoe">购买力平价( 8 字节)</option></optgroup><optgroup label="Layer 2.5 - MPLS"><option value="mpls">MPLS 标签( 4 字节)</option></optgroup><optgroup label="Layer 3 - Network"><option value="ipv4">IPv4 (20 字节)</option><option value="ipv6">IPv6(40字节)</option></optgroup><optgroup label="Layer 4 - Transport"><option value="tcp">TCP (20 字节)</option><option value="udp">UDP (8 字节)</option></optgroup><optgroup label="Tunnel Protocols"><option value="vxlan">VXLAN (8字节)</option><option value="geneve">GENEVE (8 字节)</option><option value="gre">GRE (4 字节)</option><option value="gre-key">GRE 有密钥( 8 字节)</option><option value="nvgre">NVGRE (8 字节)</option><option value="ipsec">IPsec ESP (~50字节)</option><option value="l2tp">L2TP (8 字节)</option><option value="gtp">GTP- U (8 字节)</option><option value="wireguard">线导 (32 字节)</option><option value="erspan">ERSPAN 二型( 8 字节)</option></optgroup></select><button class="add-btn" onclick="addHeader()" type="button">+ 加号</button></div><div class="tunnel-shortcuts"><span style="color: rgba(255,255,255,0.7); font-size: 11px; margin-right: 5px;">快速添加:</span><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('vxlan')" type="button">+ VXLAN 组</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('geneve')" type="button">+ GENEVE 组</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('gre')" type="button">+GRE 组</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('ipsec')" type="button">+ IPsec 组</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('inner-tcp')" type="button">+ 内 TCP/IP</button></div><div class="header-stack" id="headerStack"><div class="stack-empty">单击“ 添加” 或使用预设来构建您的页眉堆栈</div></div><div class="stack-summary" id="stackSummary"><span>标题 : <strong id="summaryCount">0 个</strong></span><span>间接费用共计: <strong id="summaryOverhead">0 个</strong> 字节</span></div></div></div></div><button class="calc-button" onclick="visualizePacket()" type="button">Visualize Packet Structure</button></div>
+<div class="calc-header"><h2>包头可视化器</h2>
+<p>Visualize the impact of network encapsulation on your payload. Build a custom header stack to see how MTU is consumed by protocol overhead. Supports nested tunnels (VXLAN inside VXLAN, GRE inside IPsec, etc.).</p><div class="config-grid"><div class="config-panel"><h4>框架配置</h4><div class="input-row"><div class="input-group"><label for="mtuInput">MTU(字节):</label><input id="mtuInput" max="65535" min="576" step="1" type="number" value="1500"/></div><div class="input-group"><label for="mtuPreset">常见的 MTUs :</label><select id="mtuPreset" onchange="applyMtuPreset()"><option value="">自定义</option><option selected="" value="1500">以太网(1500)</option><option value="1492">购买力平价(1492)</option><option value="1480">GRE隧道(1480年)</option><option value="1450">VXLAN(1 450)</option><option value="1400">IPsec(1400年)</option><option value="9000">Jumbo 框架 (9000) (英语).</option><option value="9216">Jumbo Max (9216) (英语).</option></select></div></div><div class="preset-section"><h4>快速预设</h4><div class="preset-buttons"><button class="preset-btn" onclick="applyPreset('standard')" type="button">标准TCP/IP</button><button class="preset-btn" onclick="applyPreset('vxlan')" type="button">VXLAN 重叠</button><button class="preset-btn" onclick="applyPreset('ipsec')" type="button">IPsec VPN 语言</button><button class="preset-btn" onclick="applyPreset('gre')" type="button">GRE 隧道</button><button class="preset-btn" onclick="applyPreset('double-vxlan')" type="button">双VXLAN</button><button class="preset-btn" onclick="applyPreset('vxlan-gre')" type="button">GRE中的 VXLAN 数据</button><button class="preset-btn" onclick="applyPreset('clear')" type="button">全部清除</button></div></div></div><div class="config-panel"><h4>页眉堆栈构建器</h4><div class="stack-builder"><div class="add-header-row"><select id="headerSelect"><optgroup label="Layer 2 - Data Link"><option value="ethernet">以太网 二 (14 字节)</option><option value="vlan">802.1Q VLAN 标记( 4 字节)</option><option value="qinq">Q- Q 双VLAN (8字节)</option><option value="pppoe">购买力平价( 8 字节)</option></optgroup><optgroup label="Layer 2.5 - MPLS"><option value="mpls">MPLS 标签( 4 字节)</option></optgroup><optgroup label="Layer 3 - Network"><option value="ipv4">IPv4 (20 字节)</option><option value="ipv6">IPv6(40字节)</option></optgroup><optgroup label="Layer 4 - Transport"><option value="tcp">TCP (20 字节)</option><option value="udp">UDP (8 字节)</option></optgroup><optgroup label="Tunnel Protocols"><option value="vxlan">VXLAN (8字节)</option><option value="geneve">GENEVE (8 字节)</option><option value="gre">GRE (4 字节)</option><option value="gre-key">GRE 有密钥( 8 字节)</option><option value="nvgre">NVGRE (8 字节)</option><option value="ipsec">IPsec ESP (~50字节)</option><option value="l2tp">L2TP (8 字节)</option><option value="gtp">GTP- U (8 字节)</option><option value="wireguard">线导 (32 字节)</option><option value="erspan">ERSPAN 二型( 8 字节)</option></optgroup></select><button class="add-btn" onclick="addHeader()" type="button">+ 加号</button></div><div class="tunnel-shortcuts"><span style="color: rgba(255,255,255,0.7); font-size: 11px; margin-right: 5px;">快速添加:</span><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('vxlan')" type="button">+ VXLAN 组</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('geneve')" type="button">+ GENEVE 组</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('gre')" type="button">+GRE 组</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('ipsec')" type="button">+ IPsec 组</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('inner-tcp')" type="button">+ 内 TCP/IP</button></div><div class="header-stack" id="headerStack"><div class="stack-empty">单击“ 添加” 或使用预设来构建您的页眉堆栈</div></div><div class="stack-summary" id="stackSummary"><span>标题 : <strong id="summaryCount">0 个</strong></span><span>间接费用共计: <strong id="summaryOverhead">0 个</strong> 字节</span></div></div></div></div><button class="calc-button" onclick="visualizePacket()" type="button">Visualize Packet Structure</button></div>
 <div class="results-section" id="resultsSection" style="display: none;">
 <div class="summary-cards" id="summaryCards">
 <div class="summary-card" id="cardMtu">
 <div class="card-label">MTU共计</div>
-<div class="card-value"><span id="valueMtu">1500个</span></div>
+<div class="card-value"><span id="valueMtu">1500个</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">框架大小</div>
 </div>
 <div class="summary-card" id="cardOverhead">
 <div class="card-label">头顶</div>
-<div class="card-value"><span id="valueOverhead">页:1</span></div>
+<div class="card-value"><span id="valueOverhead">54</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext" id="subtextOverhead">所有信头合并</div>
 </div>
 <div class="summary-card" id="cardPayload">
 <div class="card-label">可用有效载荷</div>
-<div class="card-value"><span id="valuePayload">第1446号</span></div>
+<div class="card-value"><span id="valuePayload">第1446号</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">用于应用程序数据</div>
 </div>
 <div class="summary-card" id="cardEfficiency">
 <div class="card-label">效率</div>
-<div class="card-value"><span id="valueEfficiency">96.4 国家</span></div>
+<div class="card-value"><span id="valueEfficiency">96.4</span>
+<span class="card-unit">%</span></div>
 <div class="card-subtext">有效载荷/ MTU</div>
 </div>
 <div class="summary-card" id="cardMss">
 <div class="card-label">内部 TCP MSS</div>
-<div class="card-value"><span id="valueMss">1406号</span></div>
+<div class="card-value"><span id="valueMss">1406号</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">建议的MSS</div>
 </div>
 </div>
@@ -671,7 +677,7 @@
 <table class="breakdown-table">
 <thead>
 <tr>
-<th>{\fn方正粗倩简体\fs12\an8\1cHFFFF00\b0}</th>
+<th>#</th>
 <th>层</th>
 <th>议定书</th>
 <th>大小</th>
@@ -693,23 +699,23 @@
 <p>了解协议头如何消耗您的 MTU 对于优化网络性能至关重要. 每层封装都增加了可减少实际应用数据(载荷)可用空间的间接费用.</p>
 <p><strong>这有什么关系?</strong></p>
 <ul>
-<li><strong>断裂:</strong></li>
-<li><strong>通过量 :</strong></li>
-<li><strong>MSS 图宁:</strong></li>
-<li><strong>巢穴地道:</strong></li>
+<li><strong>Fragmentation:</strong> If your packet exceeds the path MTU, it will be fragmented (IPv4) or dropped (IPv6), causing retransmissions and latency</li>
+<li><strong>Throughput:</strong> More overhead means less payload per packet, reducing effective throughput</li>
+<li><strong>MSS Tuning:</strong> TCP's Maximum Segment Size should account for all encapsulation to avoid fragmentation</li>
+<li><strong>Nested Tunnels:</strong> Technologies like VXLAN, GRE, and IPsec can be stacked, compounding overhead significantly</li>
 </ul>
 <p><strong>标题大小 :</strong></p>
 <ul>
-<li><strong>以太网二:</strong></li>
+<li><strong>Ethernet II:</strong> 14 bytes (Dst MAC 6 + Src MAC 6 + EtherType 2)</li>
 <li><strong>802.1Q VLAN: (英语).</strong></li>
-<li><strong>磁盘:</strong></li>
-<li><strong>IPv4: (英语).</strong></li>
-<li><strong>IPv6: (英语).</strong></li>
-<li><strong>TCP: (中文(简体) ).</strong></li>
+<li><strong>MPLS:</strong> 4 bytes per label</li>
+<li><strong>IPv4:</strong> 20 bytes (minimum, up to 60 with options)</li>
+<li><strong>IPv6:</strong> 40 bytes (fixed base header)</li>
+<li><strong>TCP:</strong> 20 bytes (minimum, up to 60 with options)</li>
 <li><strong>UDP :</strong></li>
-<li><strong>VXLAN/日内瓦:</strong></li>
-<li><strong>乔治:</strong></li>
-<li><strong>IPsec ESP: (英语).</strong></li>
+<li><strong>VXLAN/GENEVE:</strong> 8 bytes (tunnel header only)</li>
+<li><strong>GRE:</strong> 4 bytes basic, 8 bytes with key</li>
+<li><strong>IPsec ESP:</strong> ~50 bytes typical (varies by cipher)</li>
 </ul>
 </div>
 </div>

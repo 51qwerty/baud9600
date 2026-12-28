@@ -53,29 +53,31 @@ tr:hover td { background: #f8fff8; }
 .h3bar { background: #388e3c; }
 .loss-row { display: flex; gap: 8px; align-items: center; margin: 4px 0; font-size: 13px; }
 @media (max-width: 600px) { .proto-grid { grid-template-columns: 1fr; } }
-</style><div class="calc-container">
+</style>
+
+<div class="calc-container">
     <div class="calc-header">
-        <h2>HTTP/2 vs HTTP/3 遅延モデラー</h2>
-        <p>TCPとQUICの処理能力とページロード時間を、RTT、ヘッド・オブ・ライン・ブロッキング、パケット損失の影響からモデル化します。</p>
+        <h2>HTTP/2 vs HTTP/3 Latency Modeler</h2>
+        <p>Model RTT, head-of-line blocking, and packet-loss effects on TCP vs QUIC throughput and page-load time.</p>
         <div class="input-grid">
             <div class="input-group">
                 <label for="rttMs">RTT (ms)</label>
                 <input type="number" id="rttMs" value="80" min="1" max="2000">
             </div>
             <div class="input-group">
-                <label for="lossRate">パケット損失率 (%)</label>
+                <label for="lossRate">Packet Loss Rate (%)</label>
                 <input type="number" id="lossRate" value="1" min="0" max="50" step="0.1">
             </div>
             <div class="input-group">
-                <label for="bwMbps">帯域幅 (Mbps)</label>
+                <label for="bwMbps">Bandwidth (Mbps)</label>
                 <input type="number" id="bwMbps" value="10" min="0.1" max="10000" step="any">
             </div>
             <div class="input-group">
-                <label for="streams">HTTPストリーム数</label>
+                <label for="streams">Number of HTTP Streams</label>
                 <input type="number" id="streams" value="6" min="1" max="100">
             </div>
             <div class="input-group">
-                <label for="pageKb">ページサイズ (KB)</label>
+                <label for="pageKb">Page Size (KB)</label>
                 <input type="number" id="pageKb" value="500" min="10" max="100000">
             </div>
         </div>
@@ -84,26 +86,28 @@ tr:hover td { background: #f8fff8; }
     <div id="modelResult" style="display:none;"></div>
 
     <div class="result-section">
-        <div class="section-header">損失率とページロード時間の比較</div>
+        <div class="section-header">Loss Rate vs Page Load Time</div>
         <div class="section-content">
             <div id="lossCurve" style="display:none;margin-top:12px"></div>
         </div>
     </div>
 
     <div class="result-section">
-        <div class="section-header">プロトコル比較リファレンス</div>
+        <div class="section-header">Protocol Comparison Reference</div>
         <div class="section-content">
             <table>
-                <tr><th>機能</th><th>HTTP/2 (TCP)</th><th>HTTP/3 (QUIC)</th></tr>
-                <tr><td>トランスポート</td><td>TCP (信頼性あり、順序保証)</td><td>UDP + QUIC (信頼性あり、ストリーム独立)</td></tr>
-                <tr><td>ヘッド・オブ・ライン・ブロッキング</td><td>TCP損失によるトランスポートレベルのHoL</td><td>HoLなし — 損失したパケットは単一ストリームのみをブロック</td></tr>
-                <tr><td>接続確立</td><td>1-2 RTT (TLS 1.3)</td><td>0-1 RTT (0-RTT再開)</td></tr>
-                <tr><td>多重化</td><td>複数ストリーム、TCP HoL</td><td>真の並列ストリーム、HoLなし</td></tr>
-                <tr><td>損失回復</td><td>TCP再送信が全ストリームをブロック</td><td>ストリームごとの回復、その他は続行</td></tr>
-                <tr><td>最適な環境</td><td>低損失LAN / データセンター</td><td>高損失モバイル / 損失のあるWAN</td></tr>
+                <tr><th>Feature</th><th>HTTP/2 (TCP)</th><th>HTTP/3 (QUIC)</th></tr>
+                <tr><td>Transport</td><td>TCP (reliable, ordered)</td><td>UDP + QUIC (reliable, stream-independent)</td></tr>
+                <tr><td>Head-of-Line Blocking</td><td>Transport-level HoL on TCP loss</td><td>No HoL — lost packet only blocks one stream</td></tr>
+                <tr><td>Connection Setup</td><td>1-2 RTT (TLS 1.3)</td><td>0-1 RTT (0-RTT resumption)</td></tr>
+                <tr><td>Multiplexing</td><td>Multiple streams, TCP HoL</td><td>True parallel streams, no HoL</td></tr>
+                <tr><td>Loss Recovery</td><td>TCP retransmit blocks all streams</td><td>Per-stream recovery, others continue</td></tr>
+                <tr><td>Best on</td><td>Low-loss LAN / datacenter</td><td>High-loss mobile / lossy WAN</td></tr>
             </table>
         </div>
     </div>
-</div><script src="/assets/js/auto-calc.js"></script>
+</div>
+
+<script src="/assets/js/auto-calc.js"></script>
 <script src="/assets/js/tools/http2-http3.js"></script>
 

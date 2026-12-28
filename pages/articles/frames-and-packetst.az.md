@@ -1,14 +1,12 @@
-
-
 <!--
-.. başlıq: Çərçivələr və Paketlər
-.. şlak: çərçivələr və paketlər
-.. tarix: 2025-12-26 15:00:00 UTC
-.. teqlər: şəbəkə, kalkulyator, alət
-.. kateqoriya:
-.. keçid:
-.. təsviri: Çərçivələr və Paketlər - Şəbəkə üçün istinad məqaləsi
-.. növü: mətn
+.. title: Çərçivələr və Paketlər
+.. slug: frames-and-packetst
+.. date: 2025-12-26 15:00:00 UTC
+.. tags: networking, calculator, tool
+.. category:
+.. link:
+.. description: Çərçivələr və Paketlər - Şəbəkə üçün istinad məqaləsi
+.. type: text
 -->
 
 # Ethernet Çərçivələri

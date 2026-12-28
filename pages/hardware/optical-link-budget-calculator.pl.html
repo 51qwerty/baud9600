@@ -425,7 +425,8 @@
     }
 </style>
 <div class="calc-container">
-<div class="calc-header"><h2>Optyczne powiązanie Kalkulator budżetu</h2><div class="input-grid"><div class="input-group"><label for="sfpModule">Typ modułu SFP / SFP +:
+<div class="calc-header"><h2>Optyczne powiązanie Kalkulator budżetu</h2>
+<p>Plan and verify fiber optic links by calculating power budgets, attenuation losses, and link margins. Determine if your fiber deployment will meet minimum receiver sensitivity requirements for specific SFP/SFP+ modules.</p><div class="input-grid"><div class="input-group"><label for="sfpModule">Typ modułu SFP / SFP +:
  <i class="info-icon" title="Select the transceiver module you plan to use">?</i></label><select id="sfpModule"><option value="">-- Wybierz moduł --</option><optgroup label="1 Gigabit Ethernet"><option value="1000BASE-SX">1000BASE- SX (MMF, 850nm, 550m)</option><option value="1000BASE-LX">1000BASE- LX (SMF / FMF, 1310nm, 10km)</option><option value="1000BASE-ZX">1000BASE-ZX (SMF, 1550nm, 70km)</option></optgroup><optgroup label="10 Gigabit Ethernet"><option value="10GBASE-SR">10GBASE- SR (MMF, 850nm, 300m)</option><option value="10GBASE-LR" selected>10GBASE- LR (SMF, 1310nm, 10km)</option><option value="10GBASE-ER">10GBASEER (SMF, 1550nm, 40km)</option><option value="10GBASE-ZR">10GBASE- ZR (SMF, 1550nm, 80km)</option></optgroup><optgroup label="25 Gigabit Ethernet"><option value="25GBASE-SR">25GBASE- SR (MMF, 850nm, 100m)</option><option value="25GBASE-LR">25GBASE- LR (SMF, 1310nm, 10km)</option></optgroup><optgroup label="40 Gigabit Ethernet"><option value="40GBASE-SR4">40GBASE- SR4 (MMF, 850nm, 100m)</option>
                         <option value="40GBASE-LR4">40GBASE-LR4 (SMF, 1310nm, 10km)</option></optgroup><optgroup label="100 Gigabit Ethernet"><option value="100GBASE-SR4">100GBASE- SR4 (MMF, 850nm, 100m)</option>
                         <option value="100GBASE-LR4">100GBASE-LR4 (SMF, 1310nm, 10km)</option></optgroup></select></div><div class="input-group"><label for="fiberType">Typ włókna:
@@ -477,27 +478,29 @@
 </div>
 <div class="info-box">
 <h3>O optycznych Link Obliczenia budżetu</h3>
-<p><strong>Co to jest Link Budget?</strong></p>
+<p>
+            <strong>What is Link Budget?</strong> Link budget is the accounting of all gains and losses in a fiber optic transmission system. It determines whether the optical power received at the detector is sufficient for reliable data transmission.
+        </p>
 <h4>Wzór podstawowy:</h4>
 <p><code>Link Margin = Link Budget - Total Loss - Safety Margin</code></p>
 <p>gdzie:</p>
 <ul>
-<li><strong>Powiązanie Budżet</strong></li>
-<li><strong>Całkowita strata</strong></li>
-<li><strong>Związek Margines</strong></li>
+<li><strong>Link Budget</strong> = Transmit Power (dBm) - Receiver Sensitivity (dBm)</li>
+<li><strong>Total Loss</strong> = Fiber Attenuation + Connector Loss + Splice Loss</li>
+<li><strong>Link Margin</strong> = Remaining power budget (should be positive for viable link)</li>
 </ul>
 <h4>Wartości łagodzące włókna:</h4>
 <ul>
-<li><strong>OS2 (tryb single- mode)</strong></li>
-<li><strong>OM3 (tryb wielofazowy)</strong></li>
-<li><strong>OM4 (Multimode)</strong></li>
-<li><strong>OM5 (Multimode)</strong></li>
+<li><strong>OS2 (Single-mode)</strong>: 0.4 dB/km @ 1310nm, 0.25 dB/km @ 1550nm</li>
+<li><strong>OM3 (Multimode)</strong>: 3.0 dB/km @ 850nm, 1.0 dB/km @ 1300nm</li>
+<li><strong>OM4 (Multimode)</strong>: 3.0 dB/km @ 850nm, 1.0 dB/km @ 1300nm (better bandwidth)</li>
+<li><strong>OM5 (Multimode)</strong>: 3.0 dB/km @ 850nm (optimized for SWDM)</li>
 </ul>
 <h4>Typowe wartości strat:</h4>
 <ul>
-<li><strong>Pary łączników</strong></li>
-<li><strong>Splity fuzyjne</strong></li>
-<li><strong>Splity mechaniczne</strong></li>
+<li><strong>Connector Pairs</strong>: 0.5-0.75 dB per mated pair (SC, LC, etc.)</li>
+<li><strong>Fusion Splices</strong>: 0.1 dB each (very low loss)</li>
+<li><strong>Mechanical Splices</strong>: 0.3-0.5 dB each (higher than fusion)</li>
 </ul>
 <h4>Dlaczego margines bezpieczeństwa ma znaczenie:</h4>
 <p>Margines bezpieczeństwa 3 dB odpowiada:</p>
@@ -510,16 +513,19 @@
 </ul>
 <h4>Zrozumienie wyników:</h4>
 <ul>
-<li><strong>PASS (zielony)</strong></li>
-<li><strong>OSTRZEŻENIE (żółty)</strong></li>
-<li><strong>FAIL (czerwony)</strong></li>
-</ul>
+            <li><strong>PASS (Green)</strong>: Link margin of 2 dB or more. Link should work reliably.</li>
+            <li><strong>MARGINAL (Yellow)</strong>: Link margin 0 to 2 dB. Should work, with little headroom.</li>
+            <li><strong>WARNING (Yellow)</strong>: Link margin 0 to -1 dB. May work but risky. Clean connectors and retest.</li>
+            <li><strong>FAIL (Red)</strong>: Link margin < -1 dB. Link will likely not establish or will have errors. Need different SFP, shorter distance, or better fiber.</li>
+        </ul>
 <h4>Granice odległości:</h4>
-<p>Poza budżetem energetycznym połączenia światłowodowe są również ograniczone przez:</p>
+<p>Transmit power, receiver sensitivity, and reach come from Cisco data sheets for <a href="https://www.cisco.com/c/en/us/products/collateral/interfaces-modules/transceiver-modules/data_sheet_c78-455693.html" target="_blank" rel="noopener">10G</a>, <a href="https://www.cisco.com/c/en/us/products/collateral/interfaces-modules/transceiver-modules/datasheet-c78-736950.html" target="_blank" rel="noopener">25G</a>, and similar modules. Check the data sheet of the module you use.</p>
+<h4>Distance Limits:</h4>
+<p>Beyond power budget, fiber links are also limited by:</p>
 <ul>
-<li><strong>Dyspersja chromatyczna</strong></li>
-<li><strong>Dyspersja modalna</strong></li>
-<li><strong>Normy IEEE</strong></li>
+<li><strong>Chromatic Dispersion</strong>: Limits single-mode links at higher speeds</li>
+<li><strong>Modal Dispersion</strong>: Limits multimode links based on bandwidth (MHz·km)</li>
+<li><strong>IEEE Standards</strong>: Specify maximum distances for each transceiver type</li>
 </ul>
 <h4>Najlepsze praktyki:</h4>
 <ul>
@@ -532,10 +538,10 @@
 </ul>
 <h4>Odniesienia do norm:</h4>
 <ul>
-<li><strong>IEEE 802.3</strong></li>
-<li><strong>TIA- 568</strong></li>
-<li><strong>ITU- T G.652</strong></li>
-<li><strong>IEC 60793</strong></li>
+<li><strong>IEEE 802.3</strong>: Ethernet standards for fiber optics</li>
+<li><strong>TIA-568</strong>: Commercial building cabling standard</li>
+<li><strong>ITU-T G.652</strong>: Single-mode fiber specifications (OS2)</li>
+<li><strong>IEC 60793</strong>: Optical fiber specifications</li>
 </ul>
 <h4>Problemy związane z wysoką stratą:</h4>
 <p>Jeśli Twój link nie prowadzi do obliczenia budżetu:</p>

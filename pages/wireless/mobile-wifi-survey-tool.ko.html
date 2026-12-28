@@ -1,13 +1,14 @@
+<!--
+.. title: 모바일 WiFi 조사 도구
+.. slug: mobile-wifi-survey-tool
+.. date: 2026-01-28 12:00:00 UTC
+.. tags: networking, calculator, tool, wifi, rf, wireless, survey, mobile
+.. category:
+.. link:
+.. description: 모바일 친화적인 WiFi 사이트 조사 도구 - 위치를 탭하고 신호 막대를 선택하여 커버리지 히트맵을 생성합니다.
+.. type: text
+-->
 
-
-.. 제목: 모바일 WiFi 조사 도구
-.. 슬러그: mobile-wifi-survey-tool
-.. 날짜: 2026-01-28 12:00:00 UTC
-.. 태그: 네트워킹, 계산기, 도구, Wi-Fi, RF, 무선, 설문 조사, 모바일
-.. 카테고리:
-.. 링크:
-.. 설명: 모바일 친화적인 WiFi 사이트 조사 도구 - 위치를 탭하고 신호 막대를 선택하여 커버리지 히트맵을 생성합니다.
-.. 유형: 텍스트
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
 <style>
 /* Mobile WiFi Survey Tool Styles */
@@ -705,7 +706,7 @@
 }
 </style>
 <div class="mobile-survey-container" id="surveyContainer">
-헤더
+
 <div class="survey-header">
 <h1>모바일 WiFi 설문조사</h1>
 <div class="header-actions">
@@ -717,10 +718,10 @@
             </button>
 </div>
 </div>
-캔버스 영역
+
 <div class="canvas-wrapper" id="canvasWrapper">
 <canvas id="surveyCanvas"></canvas>
-오버레이 업로드
+
 <div class="upload-overlay" id="uploadOverlay">
 <div class="upload-icon">&#128506;</div>
 <div class="upload-text">평면도 업로드</div>
@@ -728,12 +729,12 @@
 <button class="upload-btn" id="uploadBtn">이미지 선택</button>
 <input accept="image/*" id="fileInput" style="display: none;" type="file"/>
 </div>
-상태 표시줄
+
 <div class="status-bar" id="statusBar">
 <div class="status-pill" id="statusPill">포인트를 추가하려면 탭하세요.</div>
 <div class="status-pill" id="zoomPill">100%</div>
 </div>
-전설
+
 <div class="legend hidden" id="legend">
 <div class="legend-title">신호 강도</div>
 <div class="legend-item">
@@ -754,7 +755,7 @@
 </div>
 </div>
 </div>
-플로팅 컨트롤
+
 <div class="floating-controls" id="floatingControls">
 <button class="floating-btn" id="zoomOutBtn" title="Zoom Out">-</button>
 <button class="floating-btn" id="zoomInBtn" title="Zoom In">+</button>
@@ -763,19 +764,19 @@
 <button class="floating-btn" id="resetBtn" title="Reset View">↺</button>
 </div>
 </div>
-신호 선택기 모달
+
 <div class="signal-modal-overlay" id="signalModal">
 <div class="signal-modal">
 <div class="signal-modal-header">
 <h3>신호 강도 선택</h3>
 <button class="modal-close-btn" id="modalCloseBtn">×</button>
 </div>
-WiFi 가이드
+
 <div class="wifi-guide">
 <div class="wifi-guide-icon">&#128246;</div>
 <div class="wifi-guide-text">보세요<strong>WiFi 아이콘</strong>셀룰러 신호 막대가 아닌 휴대전화의 상태 표시줄에 있습니다.</div>
 </div>
-신호 버튼
+
 <div class="signal-buttons" id="signalButtons">
 <button class="signal-btn" data-signal="3">
 <span class="signal-btn-icon">&#9679;&#9679;&#9679;</span>
@@ -798,26 +799,26 @@ WiFi 가이드
 <span class="signal-btn-label">없음</span>
 </button>
 </div>
-포인트 라벨
+
 <div class="label-input-group">
 <label for="pointLabel">점 레이블(선택 사항)</label>
 <input class="label-input" id="pointLabel" placeholder="e.g., Living Room, Hallway..." type="text"/>
 </div>
-행위
+
 <div class="modal-actions">
 <button class="modal-btn cancel" id="modalCancelBtn">취소</button>
 <button class="modal-btn save" disabled="" id="modalSaveBtn">포인트 추가</button>
 </div>
 </div>
 </div>
-설정 패널
+
 <div class="settings-panel" id="settingsPanel">
 <div class="settings-content">
 <div class="settings-header">
 <h3>설정</h3>
 <button class="modal-close-btn" id="settingsCloseBtn">×</button>
 </div>
-교정 섹션
+
 <div class="settings-section">
 <div class="settings-section-title">스케일 교정</div>
 <div class="settings-row" id="calibrationStatus" style="display: none;">
@@ -838,7 +839,7 @@ WiFi 가이드
 <button class="settings-btn secondary" id="startCalibrationBtn">교정 시작</button>
 <button class="settings-btn secondary" id="clearCalibrationBtn" style="display: none;">교정 지우기</button>
 </div>
-히트맵 섹션
+
 <div class="settings-section">
 <div class="settings-section-title">히트맵 설정</div>
 <div class="settings-row">
@@ -850,7 +851,7 @@ WiFi 가이드
 <div class="settings-toggle" id="showLegendToggle"></div>
 </div>
 </div>
-데이터 섹션
+
 <div class="settings-section">
 <div class="settings-section-title">데이터</div>
 <button class="settings-btn secondary" id="exportBtn">수출 설문조사(JSON)</button>
@@ -858,14 +859,14 @@ WiFi 가이드
 <input accept=".json" id="importInput" style="display: none;" type="file"/>
 <button class="settings-btn danger" id="clearAllBtn">모든 포인트 지우기</button>
 </div>
-평면도 섹션
+
 <div class="settings-section">
 <div class="settings-section-title">평면도</div>
 <button class="settings-btn secondary" id="changeFloorPlanBtn">평면도 변경</button>
 </div>
 </div>
 </div>
-포인트 패널
+
 <div class="points-panel" id="pointsPanel">
 <div class="points-panel-header">
 <h3>조사 포인트</h3>
@@ -875,6 +876,6 @@ WiFi 가이드
 <div class="points-empty">아직 추가된 포인트가 없습니다.<br/>조사 지점을 추가하려면 지도를 탭하세요.</div>
 </div>
 </div>
-패널 배경
+
 <div id="panelBackdrop" onclick="MobileWiFiSurvey.closePointsPanel()" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 85;"></div>
 <script src="/assets/js/mobile-wifi-survey-tool.js"></script>

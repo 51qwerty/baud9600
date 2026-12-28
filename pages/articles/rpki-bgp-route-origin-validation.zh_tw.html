@@ -40,43 +40,45 @@ tr:nth-child(even) td { background: #f5f5f5; }
 <div class="result-section">
 <div class="section-content article-body">
 <h3 id="problem">1. BGP為什麼沒有原生地?</h3>
-<p>BGP被設計為合作網路, 有路由器接受 UPDATE 訊息, 在沒有加密驗證下傳出, 任何AS能以相當相當相當相當相當相當相當相當相當相當相關,</p>
+<p>BGP was designed for a cooperative internet where all participants were trusted. A router accepts an UPDATE message and propagates it with no cryptographic verification that the originating AS is actually authorized to announce those IP prefixes. This means any AS — through misconfiguration or malice — can announce someone else's prefixes, and that announcement may propagate globally within minutes.</p>
 <p>有相關相關事件:</p>
 <ul>
-<li><strong>2008年-巴基斯坦电信:</strong></li>
-<li><strong>2010年-中通:</strong></li>
-<li><strong>2018年-亞馬遜地道53 DNS劫機:</strong></li>
-<li><strong>2019年-歐洲通路改道:</strong></li>
+<li><strong>2008 — Pakistan Telecom:</strong> PTCL accidentally announced a more-specific prefix for YouTube's address space (208.65.153.0/24), blackholing YouTube globally for ~2 hours before upstream providers withdrew the route.</li>
+<li><strong>2010 — China Telecom:</strong> China Telecom originated ~50,000 prefixes belonging to US military, government, and commercial networks for ~18 minutes. Whether accidental or deliberate was never confirmed.</li>
+<li><strong>2018 — Amazon Route 53 DNS hijack:</strong> An attacker used BGP to hijack 205.251.196.0/24 (Amazon DNS), redirecting cryptocurrency wallet traffic to steal funds. The attack used a BGP UPDATE from eNet (AS10297).</li>
+<li><strong>2019 — European traffic re-routed through China Telecom:</strong> European mobile traffic (including Vodafone and Switzerland's Swisscom) was re-routed through China Telecom for approximately 2 hours due to a BGP route leak.</li>
 </ul>
 <h3 id="rpki-trust">2. RPKI信托分级</h3>
-<p>(RPKI:以 X. 509 憑證建立分級 :</p>
+<p>RPKI (<a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">RFC 6480</a>) builds a hierarchy of X.509 certificates mirroring how IP address space is delegated:</p>
 <ol>
-<li><strong>伊万</strong></li>
-<li><strong>RIRs (正弦)</strong></li>
-<li><strong>成員</strong><em>路由來源授權</em></li>
+<li><strong>IANA</strong> holds the root trust anchor. It issues resource certificates to the five RIRs (ARIN, RIPE NCC, APNIC, LACNIC, AFRINIC), each covering their address space.</li>
+<li><strong>RIRs</strong> issue certificates to their members (ISPs, enterprises) for the address space those members hold.</li>
+<li><strong>Members</strong> issue End Entity (EE) certificates and sign <em>Route Origin Authorizations</em> (ROAs) — signed attestations authorizing a specific ASN to originate specific prefixes.</li>
 </ol>
-<p>驗證者從相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相 路由器再取取取地用 RPKI 快取  (一)在接取的 BGP UpDate 上得到此表并執行來源驗證 。</p>
+<p>Verifiers download this signed object hierarchy from five RIR repositories (plus any delegated repositories), validate the certificate chain, and build a validated ROA payload (VRP) table. Routers then query a local RPKI cache via the <em>RTR protocol</em> (<a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a>) to get this table and perform origin validation on incoming BGP UPDATEs.</p>
 <h3 id="roa">3. 路由出自批准</h3>
-<p>(一作一作一.)是一已簽署的物件,有三個字段:</p>
+<p>A ROA (<a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">RFC 6482</a>) is a signed object containing three fields:</p>
 <ul>
-<li><strong>ASN (ASN)</strong></li>
-<li><strong>前缀</strong></li>
-<li><strong>最大</strong></li>
+<li><strong>ASN</strong>: The Autonomous System authorized to originate the prefix.</li>
+<li><strong>Prefix</strong>: The IP prefix (IPv4 or IPv6) being authorized.</li>
+<li><strong>maxLength</strong>: The maximum prefix length that the ASN is authorized to announce. If not specified, only the exact prefix is authorized. If set to, say, 24 for a /20 prefix, the ASN may also announce any more-specific between /20 and /24.</li>
 </ul>
-<div class="callout warn"><strong>MaxLength 是通俗的錯誤配置向量 。</strong></div>
+<div class="callout warn">
+        <strong>maxLength is a common misconfiguration vector.</strong> Setting maxLength = 32 (IPv4) or maxLength = 128 (IPv6) on a ROA allows the ASN to announce any more-specific subnet, including /32 host routes that could be used in a hijack. Best practice: set maxLength to the longest prefix you actually announce (often the same as the prefix length).
+      </div>
 <p>單一 ROA能為同一個 ASN 授權多個前缀, 但一 ROA能為同一個前缀授權多個 ASN. 要讓次要的 ASN (例如中轉提供商或 CDN) 發出您的前缀, 为 ASN 建立相隔的 ROA 。</p>
 <h3 id="validation-states">4. 审定</h3>
-<p>有路由器接取了 BGP UPDATE后, 它會執行由來源驗證 (:相對于地上 VRP:</p>
+<p>When a router receives a BGP UPDATE, it performs origin validation (<a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">RFC 6811</a>) against its local VRP table:</p>
 <table>
 <tr><th>狀態</th><th>條件</th><th>三. 典型的本地优先待遇</th></tr>
 <tr><td><span class="state-valid">有效</span></td><td>至少一個 ROA 有前缀 (前缀 * * * ROA前缀和前缀長 * * * maxLength) 和 RA 的 ASN相匹配 BGP UPDATE 出自 ASN</td><td>+20 或首選 (通用)</td></tr>
 <tr><td><span class="state-invalid">不合法</span></td><td>至少一個 ROA 有前置字串, 但是沒有 ROA 有相匹配的 ASN 有 maxLength 的 前置字串</td><td>設定本地 Pref 0 (操作者選取; RFC 6811 建議允許但可標出)</td></tr>
 <tr><td><span class="state-unknown">有分</span></td><td>在已宣布的前缀上不存在 ROA</td><td>(同RPKI相接相接)</td></tr>
 </table>
-<p>有重要洞察力:  有更強的證據能證明出出出問題了 就指前缀所有者尚未建立ROA了 無效地表示有 ROA 表示此 ASN 是  有權有權 有權有權 有權有權有權 有權有權有權 有權有權有權 有權有權有權 有權有權有權有權 有權有權有權有權 有權有權有權有權 有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權有權 有權有權有權有權有權有權有權有權有權 有權有權有權有權有權有權 有權有權有權有權有權有權有權 有權有權有權有權有權有權有權有權有權有權有權有權 有權有權有權有權有權有權有權有權 有權有權有權有權有權 有權 有權有權有權有權有權有權有權有權有權 有權有權 有權有權有權 有權有權有權有權</p>
+<p>The key insight: <em>Invalid</em> is stronger evidence of a problem than <em>NotFound</em>. NotFound simply means the prefix owner hasn't created a ROA yet. Invalid means a ROA exists saying this ASN is <em>not</em> authorized — a strong signal of either misconfiguration or hijack.</p>
 <h3 id="rtr">5. 《RTR议定书》</h3>
-<p>路由器不驗證 X. 509 憑證鏈本身- 在計算上會很貴并需要保留完整的 RPKI 快取 。 而取而代之的是一分一分  (Routinator, OctoRPKI, Fort, rpki- Client)下載并驗證了完整的RPKI寄存器,再由 RTR 協定將所產生的已驗證的ROA活取量( VRPs) 匯出到路由器 (RTR ) (RTR 協議)).</p>
-<p>RTR 使用 TCP( IANA- signed port 323; 如 Routinator 預設端口 3323 等驗證器以避免需要 root 權限 ) 有增量同步機制: 驗證器會傳出序列號, 而路由器自上次同步起只要求三角洲 。 就相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相等相當相當相相當相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相 IPv4全球条目).</p>
+<p>Routers do not validate X.509 certificate chains themselves — that would be computationally expensive and require keeping a full RPKI cache. Instead, a dedicated <em>RPKI validator</em> (Routinator, OctoRPKI, Fort, rpki-client) downloads and validates the full RPKI repository and exports just the resulting Validated ROA Payloads (VRPs) to routers via the RTR protocol (<a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a>).</p>
+<p>RTR uses TCP (IANA-assigned port 323; validators such as Routinator default to port 3323 to avoid requiring root privileges) with an incremental sync mechanism: the validator sends serial numbers, and routers request only the delta since their last sync. This keeps bandwidth low even for large VRP tables (currently ~400,000+ IPv4 entries globally).</p>
 <h3 id="deployment">6. 部署和统计</h3>
 <p>截至2026年初,RPKI已部署到相當规模:</p>
 <ul>
@@ -84,23 +86,23 @@ tr:nth-child(even) td { background: #f5f5f5; }
 <li>第1及第2級ISP多數已執行路由驗證,</li>
 <li>要求RPKI ROA的建立是入會的前提并出出出出一款相符合的相關標準。</li>
 </ul>
-<p>有生計數據: , , 有活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活活</p>
+<p>Live statistics: <a href="https://rpki-monitor.antd.nist.gov/" target="_blank">NIST RPKI Monitor</a>, <a href="https://www.rov.rpki.net/" target="_blank">ROV++</a>, <a href="https://stats.labs.apnic.net/rpki" target="_blank">APNIC RPKI Stats</a>.</p>
 <h3 id="beyond-rov">7. 在ROV外:ASPA和BGPsec</h3>
-<p>RPKI 路由來源驗證只驗證  有權宣布前缀。 它不能證實 AS PATH-攻擊者仍能以 AS-PATH 的 合法來源建構出假相。 有兩項 IETF 標準可以處理:</p>
+<p>RPKI Route Origin Validation only verifies that the <em>origin ASN</em> is authorized to announce the prefix. It does not validate the AS_PATH — an attacker can still construct a false AS_PATH with a legitimate origin AS at the end. Two IETF standards address this:</p>
 <ul>
-<li><strong>BGPsec 相機</strong><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a></li>
-<li><strong>阿拉伯</strong><a href="https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-profile/" target="_blank">草稿- itf- siprots- aspa- profile</a></li>
+<li><strong>BGPsec</strong> (<a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a>): Each AS in the path cryptographically signs the UPDATE, creating an unbreakable chain of custody. Requires all transit ASes to support BGPsec — a significant deployment barrier. Rarely deployed as of 2026.</li>
+<li><strong>ASPA</strong> (Autonomous System Provider Authorization, <a href="https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-profile/" target="_blank">draft-ietf-sidrops-aspa-profile</a>): An AS signs an object listing its authorized upstream providers. Verifiers can detect invalid valley-free paths (e.g., a customer announcing routes as if it were a provider). Simpler to deploy than BGPsec and gaining traction as of 2025–2026.</li>
 </ul>
 <h3 id="references">參考</h3>
 <ul>
-<li><a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">RFC 6480</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">RFC 6482</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">RFC 6811</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8416" target="_blank">RFC 8416</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9286" target="_blank">RFC 9286</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a></li>
-<li><a href="https://www.manrs.org/" target="_blank">男</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank">RFC 6480</a> — An Infrastructure to Support Secure Internet Routing (RPKI overview)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6482" target="_blank">RFC 6482</a> — A Profile for Route Origin Authorizations (ROAs)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank">RFC 6811</a> — BGP Prefix Origin Validation</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8210" target="_blank">RFC 8210</a> — The RPKI to Router Protocol, Version 1 (RTR)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8416" target="_blank">RFC 8416</a> — Simplified Local Internet Number Resource Management with the RPKI (SLURM — local overrides)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9286" target="_blank">RFC 9286</a> — Manifests for the Resource Public Key Infrastructure (RPKI)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8205" target="_blank">RFC 8205</a> — BGPsec Protocol Specification</li>
+<li><a href="https://www.manrs.org/" target="_blank">MANRS</a> — Mutually Agreed Norms for Routing Security</li>
 <li><a href="https://rpki.cloudflare.com/" target="_blank">Cloudflare RPKI 门户网站</a></li>
 </ul>
 </div>

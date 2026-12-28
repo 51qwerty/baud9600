@@ -1,14 +1,12 @@
-
-
 <!--
-..标题：帧和数据包
-.. slug: 帧和数据包
-.. 日期: 2025-12-26 15:00:00 世界标准时间
-..标签：网络、计算器、工具
-.. 类别：
-.. 关联：
-.. 描述：帧和数据包 - 网络参考文章
-..类型：文本
+.. title: 帧和数据包
+.. slug: frames-and-packetst
+.. date: 2025-12-26 15:00:00 UTC
+.. tags: networking, calculator, tool
+.. category:
+.. link:
+.. description: 帧和数据包 - 网络参考文章
+.. type: text
 -->
 
 # 以太网帧

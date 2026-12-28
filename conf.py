@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import json
 import os
 import time
 
@@ -871,6 +872,19 @@ for _old_cat, _new_cat, _slug in _MOVED_TOOLS:
         REDIRECTIONS.append(
             (f"{_prefix}{_old_cat}/{_old_slug}/index.html",
              f"/{_prefix}{_new_cat}/{_new_slug}/")
+        )
+
+# Translated pages that once had a translated slug. They now use the English slug,
+# like every other page, so send the old address to the new one.
+# File format: {"category/slug": {"language": "old slug"}}
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                       "translated-slug-redirects.json"), encoding="utf-8") as _f:
+    _TRANSLATED_SLUGS = json.load(_f)
+for _page, _old_slugs in _TRANSLATED_SLUGS.items():
+    for _lang, _old_slug in _old_slugs.items():
+        _prefix = TRANSLATIONS[_lang].strip("./") + "/"
+        REDIRECTIONS.append(
+            (f"{_prefix}{_page.split('/')[0]}/{_old_slug}/index.html", f"/{_prefix}{_page}/")
         )
 
 # Presets of commands to execute to deploy. Can be anything, for

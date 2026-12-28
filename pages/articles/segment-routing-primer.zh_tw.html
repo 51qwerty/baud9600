@@ -37,46 +37,48 @@ tr:nth-child(even) td { background: #f5f5f5; }
 <div class="result-section">
 <div class="section-content article-body">
 <h3 id="rsvp-problem">1. RSVP-TE的問題</h3>
-<p>RSVP-TE (资源保留议定书-交通工程, 在 MPLS 網路中啟動了明确的路由控制, 但引入了相當的操作複雜性:</p>
+<p>RSVP-TE (Resource Reservation Protocol — Traffic Engineering, <a href="https://www.rfc-editor.org/rfc/rfc3209" target="_blank">RFC 3209</a>) enabled explicit path control in MPLS networks but introduced significant operational complexity:</p>
 <ul>
-<li><strong>每流狀態:</strong></li>
-<li><strong>前端信號 :</strong></li>
-<li><strong>相應性:</strong></li>
-<li><strong>快速路由複雜:</strong></li>
+<li><strong>Per-flow state:</strong> Every LSP requires state on every router along the path (RSVP PATH and RESV messages). In a network with thousands of LSPs, transit routers maintain huge soft-state tables that must be refreshed continuously.</li>
+<li><strong>Head-end signaling:</strong> The ingress (head-end) router signals the path through RSVP. Any topology change requires re-signaling, creating convergence overhead.</li>
+<li><strong>Scalability:</strong> The number of LSPs grows with O(N²) for full mesh, and each LSP consumes LFIB entries on every transit router.</li>
+<li><strong>Fast-Reroute complexity:</strong> RSVP-FRR (RFC 4090) protects LSPs with pre-computed detours or facility bypass tunnels — a feature that works but adds another layer of state.</li>
 </ul>
-<p>分區行走 (C)在中转節點完全去除每流狀態. 有源路由器把整條通訊路由編碼为所命令的清單  在包頭本身。 中通路由器只處理活性段并不需要 LSP 狀態 。</p>
+<p>Segment Routing (<a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>) eliminates per-flow state at transit nodes entirely. The source router encodes the entire forwarding path as an ordered list of <em>segments</em> in the packet header itself. Transit routers process only the active segment and do not need LSP state.</p>
 <h3 id="sr-architecture">2. SR架构 (RFC 8402)</h3>
-<p>A  它可以指:去取取這個節點;出自這個相接點; 或是去取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取取 片段由片段识别符( SID) 指定 。 有命令的 SID 清單是:  (或 SID- list). 活性段被處理到每個 hop; 在處理完成后被移除, 而下一個被活性 。</p>
+<p>A <em>segment</em> is an instruction that tells a router how to forward the packet — it could mean "go to this node," "exit on this specific adjacency," or "apply this VPN lookup." Segments are identified by Segment Identifiers (SIDs). An ordered list of SIDs is the <em>segment list</em> (or SID-list). The active segment is processed at each hop; when processing is complete, the segment is removed and the next becomes active.</p>
 <p>有兩個數據機即時:</p>
 <ul>
-<li><strong>(正文)</strong></li>
-<li><strong>SRv6</strong></li>
+<li><strong>SR-MPLS</strong>: SIDs are MPLS labels. The segment list is a label stack. Backwards-compatible with existing MPLS hardware.</li>
+<li><strong>SRv6</strong>: SIDs are 128-bit IPv6 addresses. The segment list is carried in the Segment Routing Header (SRH, IPv6 extension header). IPv6-native; no MPLS required.</li>
 </ul>
 <h3 id="sr-mpls">3. SR-MPLS:節點-SID、Adj-SID和SRGB</h3>
-<p>SR-MPLS (第 二 章(或 OSPF ()以 TLV 延伸:</p>
+<p>SR-MPLS (<a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>) defines two fundamental SID types, advertised by IS-IS (<a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>) or OSPF (<a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>) as TLV extensions:</p>
 <table>
 <tr><th>SID 型態</th><th>範圍</th><th>二. 稳定</th><th>意思</th></tr>
 <tr><td><strong>節點SID</strong></td><td>全球 (SRGB)</td><td>有持久性</td><td>"用最短的 IGP 路向這個節點提供" 每個路由器每回路由回路由器有一個節點-SID. SR領域中的所有路由器都必須編程此標籤 。</td></tr>
 <tr><td><strong>相接- SID</strong></td><td>本地 (SRLB 或动态)</td><td>(每会)</td><td>"把這個相接器取出去" 曾用於強取一包到特定的連接上而不管最短的路由.</td></tr>
 <tr><td><strong>Anycast- SID (已取消)</strong></td><td>全球</td><td>Persistent</td><td>有一套節點相通( 如: 路由反射器或數據中心 PoPs等) 。 有包被送去最近的成員</td></tr>
 </table>
-<p>该  (分類跑跑全球區塊)是為全球有分量的SID所保留的標籤範圍. 相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相當相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相相 節點SID被編碼为  (例如:索引100)并被分解到標籤上,把索引加入到SRGB上(例如:16000+100=標籤16100). 所有路由器都必須用同樣的SRGB才能使全球SID相容相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通相通</p>
-<div class="callout warn"><strong>Adj-SID是地區相通的,</strong></div>
-<p><strong>SR- MPLS 標籤堆疊示例</strong></p>
+<p>The <strong>SRGB</strong> (Segment Routing Global Block) is the label range reserved for globally significant SIDs. The common default is 16000–23999 (Cisco, Juniper), though it is configurable. Node-SIDs are encoded as <em>index values</em> (e.g., index 100) and resolved to a label by adding the index to the SRGB base (e.g., 16000 + 100 = label 16100). All routers must use the same SRGB for global SIDs to be consistent — mismatched SGRBs between vendors or configurations cause mislabeling.</p>
+<div class="callout warn">
+        <strong>Adj-SIDs are local and not stable across reboots or link flaps.</strong> Never use an Adj-SID in a static SR policy or persist it in operational scripts. Use Node-SIDs for stable paths and Adj-SIDs only within dynamically computed SR-TE paths where the controller tracks current values.
+      </div>
+<p><strong>SR-MPLS label stack example</strong> — sending traffic from R1 to R5 via R3 (explicit waypoint), avoiding the direct R1→R5 path:</p>
 <pre>Ingress R1 pushes: [Node-SID(R3)] [Node-SID(R5)]
   R1→R2: outer label = SID(R3), inner = SID(R5)
   R2→R3: pops SID(R3) (PHP or explicit-null)
   R3 sees top label = SID(R5); forwards on shortest path to R5
   R5 pops SID(R5); delivers to local application</pre>
 <h3 id="srv6">4. SRv6: 作为 IPv6 地址的 SID</h3>
-<p>SRv6 (以 :</p>
+<p>SRv6 (<a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>) encodes SIDs as 128-bit IPv6 addresses structured as:</p>
 <pre>| Locator (e.g., /48) | Function (operator-defined, typically 16 bits) | Argument (remaining bits) |</pre>
 <ul>
-<li><strong>定位器</strong></li>
-<li><strong>函數</strong></li>
-<li><strong>參數</strong></li>
+<li><strong>Locator</strong>: Routable IPv6 prefix assigned to the node. Transit routers route toward this prefix normally. The locator is advertised in the IGP.</li>
+<li><strong>Function</strong>: Identifies the specific operation to perform at the SID endpoint. Examples: End (forward to next SID), End.X (forward out specific adjacency), End.DT4 (decap and IPv4 table lookup — used for IPv4 VPNs), End.DX2 (decap and L2 cross-connect).</li>
+<li><strong>Argument</strong>: Optional additional context for the function (e.g., a flow ID for entropy).</li>
 </ul>
-<p>片段列表被帶入  (分區跑道頭, )相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接相接 有:</p>
+<p>The segment list is carried in the <strong>SRH</strong> (Segment Routing Header, <a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>) — an IPv6 extension header with Next Header = 43 (Routing Header), Routing Type = 4. The SRH contains:</p>
 <ul>
 <li>向左分區 (SL):指向正在使用的 SID 的分區列表的索引</li>
 <li>標籤:流程分類提示</li>
@@ -84,15 +86,15 @@ tr:nth-child(even) td { background: #f5f5f5; }
 </ul>
 <p>在 SR- aware 節點上, 如果 IPv6 目的地點符合地區 SID, 節點會先執行 SID 的功能, 向左減去分區, 在转发前把分區列表 [分區向左] 复制到 IPv6 DA 中 。</p>
 <h3 id="sr-te">5. 有SR-TE的交通工程</h3>
-<p>SR-TE ( 第 二 章 ,各被:</p>
+<p>SR-TE (<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a> — SR Policy Architecture) replaces RSVP-TE LSPs with <em>SR Policies</em>, each defined by:</p>
 <ul>
-<li><strong>后端</strong></li>
-<li><strong>顏色</strong></li>
-<li><strong>端點</strong></li>
+<li><strong>Headend</strong>: The ingress node that instantiates the policy</li>
+<li><strong>Color</strong>: A 32-bit identifier used to associate traffic (via BGP Color extended community) with the policy</li>
+<li><strong>Endpoint</strong>: The destination node</li>
 <li>一個或多個 中,各有加权分數列表</li>
 </ul>
-<p>候選路徑由頭端(使用本地 CSPF/PCE)計算出,或由中央SR-PCE/Controlers分佈出於PCEP (PECP).BGP SR 政策 (參考)  第8段。 它能完全地去除RSVP通訊平面,而同时保留出明確的路由控制.</p>
-<p><strong>(ODN)</strong></p>
+<p>Candidate paths are computed by the headend (using local CSPF/PCE) or distributed by a centralized SR-PCE/controller over PCEP (<a href="https://www.rfc-editor.org/rfc/rfc5440" target="_blank">RFC 5440</a>) or BGP SR Policy (see <a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a> §8). This eliminates the RSVP signaling plane entirely while preserving explicit path control.</p>
+<p><strong>On-Demand Next-Hop (ODN)</strong> is an SR-TE feature where the headend automatically instantiates an SR Policy when a BGP route arrives with a specific Color community, without pre-provisioning — enabling automated traffic steering for VPNs and CDN prefixes.</p>
 <h3 id="comparison">6. SR-MPLS相對SRv6相對RSVP-TE相對.</h3>
 <table>
 <tr><th></th><th>(正文)</th><th>SRv6</th><th>RSVP-TE 二等相机</th></tr>
@@ -102,21 +104,21 @@ tr:nth-child(even) td { background: #f5f5f5; }
 <tr><td>HW相容性</td><td>任何 MPLS HW</td><td>需要 SRv6 有能力的ASIC</td><td>Any MPLS HW</td></tr>
 <tr><td>每包外目</td><td>4. B. 二分</td><td>8 + 16n B (SRH 有 n SIDs)</td><td>0 (已堆放 MPLS 標籤)</td></tr>
 <tr><td>VPN 支援</td><td>透過 MPLS VPN 標籤</td><td>端. DT4/ DT6/ DX2 SID 函數</td><td>Via MPLS VPN labels</td></tr>
-<tr><td>快取回路由</td><td>TI- LFA (相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相關相</td><td>TI-LFA( TI- LFA)</td><td>RSVP- FRR (已預設通路)</td></tr>
+<tr><td>快取回路由</td><td>TI-LFA (topology-independent, no preconfiguration)</td><td>TI-LFA( TI- LFA)</td><td>RSVP- FRR (已預設通路)</td></tr>
 <tr><td>部署已到期</td><td>在和发会中很普遍</td><td>正在成長; ASIC 支援正在成熟</td><td>有花有花 有花 有花有花</td></tr>
 </table>
 <h3 id="references">參考</h3>
 <ul>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8669" target="_blank">RFC 8669</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9252" target="_blank">RFC 9252</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a></li>
-<li><a href="https://datatracker.ietf.org/wg/spring/documents/" target="_blank">IETF 第 二 章</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a> — Segment Routing Architecture</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a> — Segment Routing with the MPLS Data Plane</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a> — OSPF Extensions for Segment Routing</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a> — IS-IS Extensions for Segment Routing</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8669" target="_blank">RFC 8669</a> — Segment Routing Prefix SID Extensions for BGP</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a> — IPv6 Segment Routing Header (SRH)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a> — Segment Routing over IPv6 (SRv6) Network Programming</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9252" target="_blank">RFC 9252</a> — BGP Overlay Services Based on Segment Routing over IPv6 (SRv6)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a> — Segment Routing Policy Architecture</li>
+<li><a href="https://datatracker.ietf.org/wg/spring/documents/" target="_blank">IETF SPRING Working Group</a> — Source Packet Routing In NetworkinG (active SR drafts)</li>
 </ul>
 </div>
 </div>

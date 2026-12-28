@@ -203,12 +203,12 @@ code {
 <div class="comparison-card">
 <h4>Едномодови влакна (SMF)</h4>
 <div class="fiber-spec"><strong>Размер:</strong><br/> 125 μm<strong>Дължина на вълната:</strong><br/> Една лека пътека.<strong>Разстояние:</strong><br/> По-висока цена на предавателя<strong>Цвят:</strong></div>
-<p><strong>Използване на случай:</strong></p>
+<p><strong>Use Case:</strong> Long distance, campus backbone, datacenter interconnect, metro/WAN links</p>
 </div>
 <div class="comparison-card">
 <h4>Multimode Fiber (MMF)</h4>
 <div class="fiber-spec"><strong>Размер:</strong><br/> 125 μm<strong>Дължина на вълната:</strong><br/> Множество светлинни пътища<strong>Разстояние:</strong><br/> По-ниска цена на предавателя<strong>Цвят:</strong></div>
-<p><strong>Използване на случай:</strong></p>
+<p><strong>Use Case:</strong> Short distance, within building, server-to-switch connections</p>
 </div>
 </div>
 <h3>Мултимодални типове влакна</h3>
@@ -266,7 +266,9 @@ code {
 </tr>
 </tbody>
 </table>
-<div class="warning-box"><strong>ВНИМАНИЕ:</strong></div>
+<div class="warning-box">
+    <strong>⚠️ Important:</strong> When mixing OM3 and OM4, use the lower specification (OM3). Using OM4 transceivers with OM3 fiber limits you to OM3 distances.
+</div>
 <h2>Фактори на формата на предавателя</h2>
 <table>
 <thead>
@@ -498,39 +500,39 @@ code {
 <div class="comparison-card">
 <h4>Пасивен КПР</h4>
 <p><strong>Дължина:</strong></p>
-<p><strong>Мощност:</strong></p>
+<p><strong>Power:</strong> Very low (~0.1W)</p>
 <p><strong>Разходи:</strong></p>
-<p><strong>Използване на случай:</strong></p>
-<p><strong>Професионалисти:</strong></p>
-<p><strong>Против:</strong></p>
+<p><strong>Use Case:</strong> Within rack or adjacent racks</p>
+<p><strong>Pros:</strong> Cheapest option, no power consumption</p>
+<p><strong>Cons:</strong> Limited to 7m, less flexible than fiber</p>
 </div>
 <div class="comparison-card">
 <h4>Активен КПР</h4>
-<p><strong>Дължина:</strong></p>
-<p><strong>Мощност:</strong></p>
+<p><strong>Length:</strong> 7-15 meters</p>
+<p><strong>Power:</strong> Moderate (~1-2W)</p>
 <p><strong>Разходи:</strong></p>
 <p><strong>Използване на случай:</strong></p>
-<p><strong>Професионалисти:</strong></p>
-<p><strong>Против:</strong></p>
+<p><strong>Pros:</strong> Longer than passive, still cheaper than optics</p>
+<p><strong>Cons:</strong> More power, less flexible than fiber</p>
 </div>
 <div class="comparison-card">
 <h4>Активен оптичен кабел (AOC)</h4>
-<p><strong>Дължина:</strong></p>
-<p><strong>Мощност:</strong></p>
+<p><strong>Length:</strong> Up to 100+ meters</p>
+<p><strong>Power:</strong> Moderate (~1.5W)</p>
 <p><strong>Разходи:</strong></p>
-<p><strong>Използване на случай:</strong></p>
-<p><strong>Професионалисти:</strong></p>
-<p><strong>Против:</strong></p>
+<p><strong>Use Case:</strong> Long rack rows, different rooms</p>
+<p><strong>Pros:</strong> Lightweight, immune to EMI</p>
+<p><strong>Cons:</strong> Fixed length, can't replace transceivers</p>
 </div>
 </div>
 <div class="info-box">
 <h3>Кога да използвате DAC срещу Fiber:</h3>
 <ul>
-<li><strong>< 7m:</strong></li>
-<li><strong>7-15 м:</strong></li>
-<li><strong>> 15 m:</strong></li>
-<li><strong>Необходима гъвкавост:</strong></li>
-<li><strong>Висока EMI среда:</strong></li>
+<li><strong>< 7m:</strong> Use Passive DAC (cheapest, lowest power)</li>
+<li><strong>7-15m:</strong> Use Active DAC or AOC</li>
+<li><strong>> 15m:</strong> Use fiber optic transceivers (most flexible)</li>
+<li><strong>Need flexibility:</strong> Use fiber (can change transceivers for different distances)</li>
+<li><strong>High EMI environment:</strong> Use fiber or AOC (immune to electromagnetic interference)</li>
 </ul>
 </div>
 <h2>Изчисляване на бюджета за оптична енергия</h2>
@@ -544,15 +546,37 @@ code {
 Където общата загуба = загуба на фибри + загуба на съединител + загуба на сплис + марж на безопасност
  </div>
 <h3>Изчисляване на пример: 10GBASE-LR над 5km</h3>
-<div class="formula"><strong>Предвид:</strong><strong>Изчисляване:</strong><strong>Наличен марж = 11 dB - 6.75 dB = 4.25 dB</strong></div>
+<div class="formula">
+<strong>Given:</strong>
+- TX Power: -3 dBm (typical 10GBASE-LR)
+- RX Sensitivity: -14 dBm (typical 10GBASE-LR)
+- Distance: 5 km
+- Fiber attenuation: 0.35 dB/km @ 1310nm (SMF)
+- Connectors: 4 connectors × 0.5 dB each
+- Splices: 0 splices
+- Safety margin: 3 dB
+
+<strong>Calculation:</strong>
+Power Budget = -3 dBm - (-14 dBm) = 11 dB
+
+Fiber Loss = 5 km × 0.35 dB/km = 1.75 dB
+Connector Loss = 4 × 0.5 dB = 2.0 dB
+Splice Loss = 0 dB
+Safety Margin = 3 dB
+Total Loss = 1.75 + 2.0 + 0 + 3 = 6.75 dB
+
+<strong>Available Margin = 11 dB - 6.75 dB = 4.25 dB</strong>
+
+<strong>Result: ✅ Link will work (positive margin)</strong>
+    </div>
 </div>
 <div class="success-box">
 <h3>Правило на палеца: Link Margin</h3>
 <ul>
-<li><strong>> 3 dB:</strong></li>
-<li><strong>1 - 3 dB:</strong></li>
-<li><strong>0-1 dB:</strong></li>
-<li><strong>< 0 dB:</strong></li>
+<li><strong>> 3 dB:</strong> Excellent (recommended for production)</li>
+<li><strong>1-3 dB:</strong> Acceptable (but monitor over time)</li>
+<li><strong>0-1 dB:</strong> Marginal (may fail as fiber ages)</li>
+<li><strong>< 0 dB:</strong> Will not work reliably</li>
 </ul>
 </div>
 <h3>Типични загуби</h3>
@@ -673,12 +697,12 @@ RX мощност: -8.5 dBm ← Получаване на мощност (тря
 </tr>
 <tr>
 <td>Много ниска (почти чувствителност)</td>
-<td>.</td>
+<td>⚠️ Warning</td>
 <td>Чисти съединители, проверете за завои / пробиви</td>
 </tr>
 <tr>
 <td>Под чувствителността</td>
-<td>.</td>
+<td>❌ Critical</td>
 <td>Връзката няма да работи - проверете пътя на влакната</td>
 </tr>
 <tr>
@@ -697,7 +721,9 @@ RX мощност: -8.5 dBm ← Получаване на мощност (тря
 <div class="troubleshooting-step">
 <h4>Стъпка 4: Чисти Fiber съединители</h4>
 <p><strong>Това е #1 причина за фибри проблеми!</strong></p>
-<div class="danger-box"><strong>Никога не пропускай чистенето!</strong></div>
+<div class="danger-box">
+        <strong>Never skip cleaning!</strong> Even a small amount of dust or oil (from fingerprints) can cause dB of loss or complete link failure.
+    </div>
 <p><strong>Правилна процедура за почистване:</strong></p>
 <ol>
 <li>Използвайте подходящ комплект за почистване на влакна (безцветно кърпички, чистачка, или касета)</li>
@@ -720,21 +746,21 @@ RX мощност: -8.5 dBm ← Получаване на мощност (тря
 <h4>Стъпка 6: Използвайте оптичен брояч / източник на светлина</h4>
 <p>За професионално отстраняване на неизправностите използвайте подходящо оборудване за изпитване:</p>
 <ul>
-<li><strong>Оптичен брояч:</strong></li>
-<li><strong>Източник на светлина:</strong></li>
+<li><strong>Optical Power Meter:</strong> Measures exact dBm received</li>
+<li><strong>Light Source:</strong> Injects known power level for testing</li>
 <li><strong>Локатор за визуална неизправност (VFL):</strong></li>
-<li><strong>OTDR:</strong></li>
+<li><strong>OTDR:</strong> Optical Time-Domain Reflectometer for precise fault location and characterization</li>
 </ul>
 </div>
 <h3>Чести симптом: интермитантни капки</h3>
 <div class="troubleshooting-step">
 <h4>Възможни причини:</h4>
 <ul>
-<li><strong>Гранична оптична мощност:</strong></li>
-<li><strong>Температурни колебания:</strong></li>
-<li><strong>Мръсни съединители:</strong></li>
-<li><strong>Повредени влакна:</strong></li>
-<li><strong>Съвместимост на предавателя:</strong></li>
+<li><strong>Marginal optical power:</strong> RX power near sensitivity threshold, occasional drops below</li>
+<li><strong>Temperature fluctuations:</strong> Transceiver performance changes with temperature</li>
+<li><strong>Dirty connectors:</strong> Intermittent contact</li>
+<li><strong>Damaged fiber:</strong> Micro-bends or stress on cable</li>
+<li><strong>Transceiver compatibility:</strong> Marginal compatibility causing flapping</li>
 </ul>
 <h4>Диагностични стъпки:</h4>
 <ol>
@@ -759,7 +785,7 @@ RX мощност: -8.5 dBm ← Получаване на мощност (тря
 <tr>
 <td><strong>Цена</strong></td>
 <td>($500-2000+)</td>
-<td>($5.00)</td>
+<td>💰 ($50-300)</td>
 </tr>
 <tr>
 <td><strong>Съвместимост</strong></td>
@@ -778,7 +804,7 @@ RX мощност: -8.5 dBm ← Получаване на мощност (тря
 </tr>
 <tr>
 <td><strong>Контрол на качеството</strong></td>
-<td>.</td>
+<td>✅ Rigorous testing</td>
 <td>Вари от продавача</td>
 </tr>
 <tr>
@@ -811,38 +837,38 @@ RX мощност: -8.5 dBm ← Получаване на мощност (тря
 </div>
 <h3>Съвместими Transceiver Най-добри практики</h3>
 <ol>
-<li><strong>Купи от уважавани продавачи</strong></li>
-<li><strong>Внимателно изпитване</strong></li>
-<li><strong>Поддържане на резервни части за ПОО</strong></li>
-<li><strong>Проверка на базите данни за съвместимост</strong></li>
+<li><strong>Buy from reputable vendors</strong> with good return policies</li>
+<li><strong>Test thoroughly</strong> in lab before production deployment</li>
+<li><strong>Keep OEM spares</strong> for troubleshooting (to isolate if issue is transceiver)</li>
+<li><strong>Check compatibility databases</strong> maintained by compatible vendors</li>
 <li><strong>Осигуряване на DOM/DM подкрепа</strong></li>
 <li><strong>Документирайте това, което използвате</strong></li>
 </ol>
 <h2>Често срещани грешки и как да ги избягваме</h2>
 <div class="danger-box">
 <h3>Грешка # 1: Използване на 850nm Оптика с SMF</h3>
-<p><strong>Защо се проваля?</strong></p>
-<p><strong>Разтвор:</strong></p>
+<p><strong>Why it fails:</strong> 850nm wavelength designed for MMF (50/62.5µm core). SMF has 9µm core - most light escapes, massive loss.</p>
+<p><strong>Solution:</strong> Use 1310nm or 1550nm for SMF, 850nm only for MMF</p>
 </div>
 <div class="danger-box">
 <h3>Грешка # 2: Превишаване на рейтинга на кабела</h3>
-<p><strong>Защо се проваля?</strong></p>
-<p><strong>Разтвор:</strong></p>
+<p><strong>Why it fails:</strong> Passive DAC relies on strong signal from switch. Beyond 7m, signal degrades too much.</p>
+<p><strong>Solution:</strong> Use active DAC for 7-15m, or switch to fiber</p>
 </div>
 <div class="danger-box">
 <h3>Грешка # 3: Несчетоводство за Пач Панел Загуба</h3>
-<p><strong>Защо се проваля?</strong></p>
-<p><strong>Разтвор:</strong></p>
+<p><strong>Why it fails:</strong> Each patch panel adds 2 connectors (0.5-0.75 dB total). Multiple panels can consume your margin.</p>
+<p><strong>Solution:</strong> Include all connectors in power budget calculation</p>
 </div>
 <div class="danger-box">
 <h3>Грешка # 4: Забравяне за Бенд Радиус</h3>
-<p><strong>Защо се проваля?</strong></p>
-<p><strong>Разтвор:</strong></p>
+<p><strong>Why it fails:</strong> Tight bends cause micro-bending loss, can add dB of attenuation or break fiber.</p>
+<p><strong>Solution:</strong> Follow minimum bend radius (typically 10× cable diameter)</p>
 </div>
 <div class="danger-box">
 <h3>Грешка # 5: Смесване на OM3 и OM4 без разглеждане</h3>
-<p><strong>Защо може да се провали:</strong></p>
-<p><strong>Разтвор:</strong></p>
+<p><strong>Why it can fail:</strong> If you design for OM4 distance (400m @ 10G) but cable plant has any OM3 sections, you're limited to OM3 distance (300m).</p>
+<p><strong>Solution:</strong> Always use the lowest spec in the path</p>
 </div>
 <h2>Стратегии за оптимизиране на разходите</h2>
 <h3>Кога да използвате всяка технология</h3>
@@ -863,15 +889,15 @@ RX мощност: -8.5 dBm ← Получаване на мощност (тря
 <td>В горната част на стелажа до гръбначния стълб (същия ред)</td>
 </tr>
 <tr>
-<td>7-15 м</td>
+<td>7-15m</td>
 <td>Активен КПР</td>
-<td>100-200 долара.</td>
+<td>$100-200</td>
 <td>През няколко стелажи</td>
 </tr>
 <tr>
 <td>15 - 100 m</td>
 <td>ФПП (SR) + опция за САО</td>
-<td>150-400 долара</td>
+<td>$150-400</td>
 <td>В рамките на сградата, datacenter редове</td>
 </tr>
 <tr>
@@ -883,13 +909,13 @@ RX мощност: -8.5 dBm ← Получаване на мощност (тря
 <tr>
 <td>300m-10km</td>
 <td>SMF (LR)</td>
-<td>300-800 долара</td>
+<td>$300-800</td>
 <td>Кампус, метро</td>
 </tr>
 <tr>
 <td>10-40 km</td>
 <td>SMF (ER)</td>
-<td>800-2000 долара</td>
+<td>$800-2000</td>
 <td>Metro, WAN</td>
 </tr>
 <tr>
@@ -902,17 +928,17 @@ RX мощност: -8.5 dBm ← Получаване на мощност (тря
 </table>
 <h3>Пробив Кабели за спестяване на разходи</h3>
 <div class="info-box">
-<p><strong>Пример:</strong></p>
-<p><strong>Спестявания:</strong></p>
-<p><strong>Използване на случай:</strong></p>
+<p><strong>Example:</strong> Instead of buying four 10G SFP+ transceivers and four fiber cables, buy one 40G QSFP+ transceiver and a 40G-to-4×10G breakout cable.</p>
+<p><strong>Savings:</strong> 40-50% cost reduction in some scenarios</p>
+<p><strong>Use Case:</strong> Connecting 4 servers with 10G NICs to a 40G switch port</p>
 </div>
 <h2>Размишления за бъдещето</h2>
 <h3>Fiber Избор за нови инсталации</h3>
 <ul>
-<li><strong>OM4 или OM5 за ФПП:</strong></li>
-<li><strong>SMF за всичко > 300m:</strong></li>
-<li><strong>Пусни допълнително тъмно влакно:</strong></li>
-<li><strong>Използване на MPO/MTP багажници:</strong></li>
+<li><strong>OM4 or OM5 for MMF:</strong> Don't install OM3 today (marginal cost difference, better future support)</li>
+<li><strong>SMF for anything > 300m:</strong> Even if starting with 1G, SMF supports future 100G+ upgrades</li>
+<li><strong>Run extra dark fiber:</strong> Costs very little during installation, impossible to add later</li>
+<li><strong>Use MPO/MTP trunks:</strong> 12 or 24 fiber arrays for easy 40G/100G migration</li>
 </ul>
 <h2>Обобщен контролен списък</h2>
 <div class="success-box">
@@ -924,14 +950,14 @@ RX мощност: -8.5 dBm ← Получаване на мощност (тря
 <li>Изчислете бюджета на мощността - гарантирайте положителен марж</li>
 <li>Разходи, свързани с разходите: ДКО < ФПП < SMF (SR) < SMF (LR) < SMF (ER)</li>
 </ul>
-<h3>.</h3>
+<h3>✓ Installation</h3>
 <ul>
 <li>Почистете всички конектори преди свързване</li>
 <li>Следвайте минималния радиус на завоя</li>
 <li>Етикет и двата края на всяко влакно</li>
 <li>Модели и места на предаване на документи</li>
 </ul>
-<h3>год.</h3>
+<h3>✓ Troubleshooting</h3>
 <ul>
 <li>Проверете физическата връзка първо (винаги!)</li>
 <li>Проверка на предавателя засечен чрез превключвател</li>

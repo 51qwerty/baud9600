@@ -78,10 +78,10 @@ pre {
 <p>Το TCP χρησιμοποιεί έναν μηχανισμό ελέγχου ροής όπου ο δέκτης διαφημίζει ένα "μέγεθος παραθύρου" υποδεικνύοντας πόσα δεδομένα μπορεί να δεχτεί. Όταν οι ρυθμιστές του συστήματος γεμίζουν, αυτό το παράθυρο συρρικνώνεται στο μηδέν, αναγκάζοντας τον αποστολέα να περιμένει. Αυτό εμφανίζεται ως πρόβλημα δικτύου, αλλά στην πραγματικότητα είναι ένα θέμα πόρων υποδοχής.</p>
 <h3>Εκεί που Είναι Σημασία</h3>
 <ul>
-<li><strong>Κουμπιά (SO SNDBUF/SO RCVBUF):</strong></li>
-<li><strong>Διακόπτες παραθύρων TCP:</strong></li>
-<li><strong>Διακόπτες συσκευών δικτύου:</strong></li>
-<li><strong>Μνήμη σε όλο το σύστημα:</strong></li>
+<li><strong>Socket Buffers (SO_SNDBUF/SO_RCVBUF):</strong> Per-socket send and receive buffers</li>
+<li><strong>TCP Window Buffers:</strong> Maximum TCP window size for connections</li>
+<li><strong>Network Device Buffers:</strong> NIC ring buffers for packet queuing</li>
+<li><strong>System-wide Memory:</strong> Overall memory allocated for networking</li>
 </ul>
 <h2>Διαγνωστικές εντολές</h2>
 <div class="diagnostic-box">
@@ -267,7 +267,7 @@ netstat -an -p tcp
 </tr>
 </table>
 <h3>Εφαρμογή ρύθμισης Linux</h3>
-<p>Προσθήκη αυτών των ρυθμίσεων  ή δημιουργία νέου αρχείου :</p>
+<p>Add these settings to <code>/etc/sysctl.conf</code> or create a new file <code>/etc/sysctl.d/99-network-tuning.conf</code>:</p>
 <pre>
 # Network Buffer Tuning for High-Performance Applications
 # Optimized for 10GbE+ networks with RTT up to 300ms
@@ -465,7 +465,9 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 # Number of TCP Timed Wait Delay
 # TcpTimedWaitDelay = 30 - REG_DWORD (default 240)
 </pre>
-<div class="warning-box"><strong>Προειδοποίηση:</strong></div>
+<div class="warning-box">
+        <strong>Warning:</strong> On modern Windows (10/11/Server 2019+), avoid manual registry modifications unless auto-tuning is causing issues. The auto-tuning algorithms are generally superior to static settings.
+    </div>
 </div>
 <h2>Συντονισμός MacOS Buffer</h2>
 <div class="os-section">
@@ -579,7 +581,7 @@ sudo sysctl -w net.inet.tcp.rfc1323=1
 sudo sysctl -w net.inet.tcp.sack=1
 
 # Make settings persistent (create /etc/sysctl.conf)
-sudo tee /etc/sysctl.conf <<EOF
+sudo tee /etc/sysctl.conf &lt;&lt;EOF
 kern.ipc.maxsockbuf=8388608
 net.inet.tcp.sendspace=131072
 net.inet.tcp.recvspace=131072
@@ -597,29 +599,31 @@ EOF
 <h3>Δημιουργία ενός δαίμονα έναρξης για επίμονες ρυθμίσεις</h3>
 <pre>
 # Create /Library/LaunchDaemons/com.local.sysctl.plist
-sudo tee /Library/LaunchDaemons/com.local.sysctl.plist <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>Label</key>
-    <string>com.local.sysctl</string>
-    <key>ProgramArguments</key>
-    <array>
-        <string>/usr/sbin/sysctl</string>
-        <string>-w</string>
-        <string>kern.ipc.maxsockbuf=8388608</string>
-    </array>
-    <key>RunAtLoad</key>
-    <true/>
-</dict>
-</plist>
+sudo tee /Library/LaunchDaemons/com.local.sysctl.plist &lt;&lt;EOF
+&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"&gt;
+&lt;plist version="1.0"&gt;
+&lt;dict&gt;
+    &lt;key&gt;Label&lt;/key&gt;
+    &lt;string&gt;com.local.sysctl&lt;/string&gt;
+    &lt;key&gt;ProgramArguments&lt;/key&gt;
+    &lt;array&gt;
+        &lt;string&gt;/usr/sbin/sysctl&lt;/string&gt;
+        &lt;string&gt;-w&lt;/string&gt;
+        &lt;string&gt;kern.ipc.maxsockbuf=8388608&lt;/string&gt;
+    &lt;/array&gt;
+    &lt;key&gt;RunAtLoad&lt;/key&gt;
+    &lt;true/&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;
 EOF
 
 sudo chmod 644 /Library/LaunchDaemons/com.local.sysctl.plist
 sudo launchctl load /Library/LaunchDaemons/com.local.sysctl.plist
 </pre>
-<div class="warning-box"><strong>Προειδοποίηση:</strong></div>
+<div class="warning-box">
+        <strong>Warning:</strong> macOS Ventura (13) and later have System Integrity Protection (SIP) restrictions. Some kernel parameters may not be modifiable even with sudo. Test settings in your specific environment.
+    </div>
 </div>
 <h2>Δοκιμή επιδόσεων και επικύρωση</h2>
 <h3>Εργαλεία για τη δοκιμή απόδοσης Buffer</h3>
@@ -725,24 +729,24 @@ This is why modern settings recommend 128MB maximum buffers.
 <div class="warning-box">
 <h3>Λάθη που Αποφεύγουν</h3>
 <ul>
-<li><strong>Υπερβολική ρύθμιση:</strong></li>
-<li><strong>Αγνοώντας περιορισμούς μνήμης:</strong></li>
-<li><strong>Απενεργοποίηση αυτόματης ρύθμισης χωρίς λόγο:</strong></li>
-<li><strong>Μη δοκιμή μετά από αλλαγές:</strong></li>
-<li><strong>Ξεχάστε NIC buffers:</strong></li>
-<li><strong>Ασυνέπειες ρυθμίσεις:</strong></li>
-<li><strong>Αγνοώντας τον έλεγχο συμφόρησης:</strong></li>
+<li><strong>Over-buffering:</strong> Excessively large buffers can cause bufferbloat, increasing latency</li>
+<li><strong>Ignoring memory constraints:</strong> Large buffers multiply by connection count; a server with 10,000 connections and 128MB buffers needs 1.25TB of RAM</li>
+<li><strong>Disabling auto-tuning without reason:</strong> Modern OS auto-tuning is usually better than static settings</li>
+<li><strong>Not testing after changes:</strong> Always validate performance improvements with real workloads</li>
+<li><strong>Forgetting NIC buffers:</strong> Ring buffer exhaustion can occur independently of socket buffers</li>
+<li><strong>Inconsistent settings:</strong> Client and server should have compatible buffer configurations</li>
+<li><strong>Ignoring congestion control:</strong> BBR and CUBIC are significantly better than older algorithms</li>
 </ul>
 </div>
 <h2>Αντιμετώπιση προβλημάτων Ροή εργασίας</h2>
 <ol>
-<li><strong>Καθορισμός βάσης:</strong></li>
-<li><strong>Πακέτα σύλληψης:</strong></li>
-<li><strong>Έλεγχος στατιστικών συστήματος:</strong></li>
-<li><strong>Υπολογισμός BDP:</strong></li>
-<li><strong>Εφαρμογή στοιχειωδών αλλαγών:</strong></li>
-<li><strong>Δοκιμή και επικύρωση:</strong></li>
-<li><strong>Παρακολούθηση με το χρόνο:</strong></li>
+<li><strong>Establish baseline:</strong> Measure current performance with iperf3 or similar tools</li>
+<li><strong>Capture packets:</strong> Use tcpdump/Wireshark to identify TCP window behavior</li>
+<li><strong>Check system statistics:</strong> Look for drops, buffer exhaustion, retransmissions</li>
+<li><strong>Calculate BDP:</strong> Determine theoretically optimal buffer sizes</li>
+<li><strong>Apply incremental changes:</strong> Don't change everything at once</li>
+<li><strong>Test and validate:</strong> Measure actual performance improvement</li>
+<li><strong>Monitor over time:</strong> Ensure settings remain optimal under varying loads</li>
 </ol>
 <h2>Παραπομπές και Περαιτέρω Ανάγνωση</h2>
 <ul>

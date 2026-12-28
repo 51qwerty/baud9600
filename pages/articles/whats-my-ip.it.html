@@ -453,8 +453,10 @@
 </div>
 <!-- IP Address Display -->
 <div class="ip-display-section">
-<div class="ip-card ipv4"><div class="ip-label">Indirizzo IPv4</div><button class="copy-btn" disabled="" id="copyIpv4Btn" onclick="copyToClipboard('ipv4')">Copia</button></div>
-<div class="ip-card ipv6"><div class="ip-label">Indirizzo IPv6</div><button class="copy-btn" disabled="" id="copyIpv6Btn" onclick="copyToClipboard('ipv6')">Copia</button></div>
+<div class="ip-card ipv4"><div class="ip-label">Indirizzo IPv4</div>
+<div class="ip-value loading" id="ipv4Value">Detecting...</div><button class="copy-btn" disabled="" id="copyIpv4Btn" onclick="copyToClipboard('ipv4')">Copia</button></div>
+<div class="ip-card ipv6"><div class="ip-label">Indirizzo IPv6</div>
+<div class="ip-value loading" id="ipv6Value">Detecting...</div><button class="copy-btn" disabled="" id="copyIpv6Btn" onclick="copyToClipboard('ipv6')">Copia</button></div>
 </div>
 <!-- Referrer Section -->
 <div class="referrer-section" id="referrerSection">
@@ -463,41 +465,65 @@
 </div>
 <!-- Location Map -->
 <div class="section-card">
-<div class="section-header"><span class="icon">🌎</span></div>
+<div class="section-header">
+            <span class="icon">&#127758;</span>
+            Geographic Location
+        </div>
 <div class="section-content">
 <div id="locationMap"></div>
 <p style="font-size: 12px;"><a href="https://db-ip.com">IP Geolocation by DB-IP</a></p>
 <div class="info-grid" id="locationInfo">
-<div class="info-item"><span class="label">Città</span></div>
-<div class="info-item"><span class="label">Regione</span></div>
-<div class="info-item"><span class="label">Paese</span></div>
-<div class="info-item"><span class="label">Coordinate</span></div>
-<div class="info-item"><span class="label">Tempo</span></div>
-<div class="info-item"><span class="label">Codice postale</span></div>
+<div class="info-item"><span class="label">Città</span>
+<span class="value" id="geoCity"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">Regione</span>
+<span class="value" id="geoRegion"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">Paese</span>
+<span class="value" id="geoCountry"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">Coordinate</span>
+<span class="value mono" id="geoCoords"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">Tempo</span>
+<span class="value" id="geoTimezone"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">Codice postale</span>
+<span class="value" id="geoZip"><div class="skeleton"></div></span></div>
 </div>
-<div class="accuracy-note"><strong>Nota:</strong></div>
+<div class="accuracy-note">
+                <strong>Note:</strong> Geolocation is approximate and based on IP database records. Accuracy varies by ISP and may show your ISP's regional hub rather than your exact location, especially for mobile or CGNAT connections.
+            </div>
 </div>
 </div>
 <!-- ISP & Network Data -->
 <div class="section-card">
-<div class="section-header"><span class="icon">📡</span></div>
+<div class="section-header">
+            <span class="icon">&#128225;</span>
+            ISP & Network Information
+        </div>
 <div class="section-content">
 <div class="info-grid" id="ispInfo">
-<div class="info-item"><span class="label">ISP / Carrier</span></div>
-<div class="info-item"><span class="label">Organizzazione</span></div>
-<div class="info-item"><span class="label">Numero AS</span></div>
-<div class="info-item"><span class="label">Tipo di connessione</span></div>
+<div class="info-item"><span class="label">ISP / Carrier</span>
+<span class="value" id="ispName"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">Organizzazione</span>
+<span class="value" id="ispOrg"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">Numero AS</span>
+<span class="value mono" id="ispAsn"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">Tipo di connessione</span>
+<span class="value" id="connectionType"><div class="skeleton"></div></span></div>
 </div>
 </div>
 </div>
 <!-- Safety & Privacy Insights -->
 <div class="section-card">
-<div class="section-header"><span class="icon">🔒</span></div>
+<div class="section-header">
+            <span class="icon">&#128274;</span>
+            Safety & Privacy Insights
+        </div>
 <div class="section-content">
 <div class="privacy-grid" id="privacyGrid">
-<div class="privacy-item"><span class="label">VPN / proxy</span></div>
-<div class="privacy-item"><span class="label">Hosting / Data Center</span></div>
-<div class="privacy-item"><span class="label">Connessione mobile</span></div>
+<div class="privacy-item"><span class="label">VPN / proxy</span>
+<span id="vpnStatus"><div class="skeleton" style="width: 80px;"></div></span></div>
+<div class="privacy-item"><span class="label">Hosting / Data Center</span>
+<span id="hostingStatus"><div class="skeleton" style="width: 80px;"></div></span></div>
+<div class="privacy-item"><span class="label">Connessione mobile</span>
+<span id="mobileStatus"><div class="skeleton" style="width: 80px;"></div></span></div>
 </div>
 <div id="reputationAlert">
 <!-- Reputation alert will be inserted here -->
@@ -506,7 +532,10 @@
 </div>
 <!-- Browser & Device Context -->
 <div class="section-card">
-<div class="section-header"><span class="icon">💻</span></div>
+<div class="section-header">
+            <span class="icon">&#128187;</span>
+            Browser & Device Information
+        </div>
 <div class="section-content">
 <table class="device-table">
 <tr>

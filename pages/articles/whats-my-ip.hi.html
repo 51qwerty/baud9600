@@ -453,8 +453,10 @@
 </div>
 <!-- IP Address Display -->
 <div class="ip-display-section">
-<div class="ip-card ipv4"><div class="ip-label">IPv4 पता</div><button class="copy-btn" disabled="" id="copyIpv4Btn" onclick="copyToClipboard('ipv4')">कॉपी</button></div>
-<div class="ip-card ipv6"><div class="ip-label">IPv6 पता</div><button class="copy-btn" disabled="" id="copyIpv6Btn" onclick="copyToClipboard('ipv6')">कॉपी</button></div>
+<div class="ip-card ipv4"><div class="ip-label">IPv4 पता</div>
+<div class="ip-value loading" id="ipv4Value">Detecting...</div><button class="copy-btn" disabled="" id="copyIpv4Btn" onclick="copyToClipboard('ipv4')">कॉपी</button></div>
+<div class="ip-card ipv6"><div class="ip-label">IPv6 पता</div>
+<div class="ip-value loading" id="ipv6Value">Detecting...</div><button class="copy-btn" disabled="" id="copyIpv6Btn" onclick="copyToClipboard('ipv6')">कॉपी</button></div>
 </div>
 <!-- Referrer Section -->
 <div class="referrer-section" id="referrerSection">
@@ -463,41 +465,65 @@
 </div>
 <!-- Location Map -->
 <div class="section-card">
-<div class="section-header"><span class="icon">A small slam.</span></div>
+<div class="section-header">
+            <span class="icon">&#127758;</span>
+            Geographic Location
+        </div>
 <div class="section-content">
 <div id="locationMap"></div>
 <p style="font-size: 12px;"><a href="https://db-ip.com">IP Geolocation by DB-IP</a></p>
 <div class="info-grid" id="locationInfo">
-<div class="info-item"><span class="label">शहर</span></div>
-<div class="info-item"><span class="label">क्षेत्र</span></div>
-<div class="info-item"><span class="label">देश</span></div>
-<div class="info-item"><span class="label">निर्देशांक</span></div>
-<div class="info-item"><span class="label">मौसम</span></div>
-<div class="info-item"><span class="label">डाक कोड</span></div>
+<div class="info-item"><span class="label">शहर</span>
+<span class="value" id="geoCity"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">क्षेत्र</span>
+<span class="value" id="geoRegion"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">देश</span>
+<span class="value" id="geoCountry"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">निर्देशांक</span>
+<span class="value mono" id="geoCoords"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">मौसम</span>
+<span class="value" id="geoTimezone"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">डाक कोड</span>
+<span class="value" id="geoZip"><div class="skeleton"></div></span></div>
 </div>
-<div class="accuracy-note"><strong>ध्यान दें:</strong></div>
+<div class="accuracy-note">
+                <strong>Note:</strong> Geolocation is approximate and based on IP database records. Accuracy varies by ISP and may show your ISP's regional hub rather than your exact location, especially for mobile or CGNAT connections.
+            </div>
 </div>
 </div>
 <!-- ISP & Network Data -->
 <div class="section-card">
-<div class="section-header"><span class="icon">To make a gram.</span></div>
+<div class="section-header">
+            <span class="icon">&#128225;</span>
+            ISP & Network Information
+        </div>
 <div class="section-content">
 <div class="info-grid" id="ispInfo">
-<div class="info-item"><span class="label">आईएसपी / वाहक</span></div>
-<div class="info-item"><span class="label">संगठन</span></div>
-<div class="info-item"><span class="label">एएस संख्या</span></div>
-<div class="info-item"><span class="label">कनेक्शन प्रकार</span></div>
+<div class="info-item"><span class="label">आईएसपी / वाहक</span>
+<span class="value" id="ispName"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">संगठन</span>
+<span class="value" id="ispOrg"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">एएस संख्या</span>
+<span class="value mono" id="ispAsn"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">कनेक्शन प्रकार</span>
+<span class="value" id="connectionType"><div class="skeleton"></div></span></div>
 </div>
 </div>
 </div>
 <!-- Safety & Privacy Insights -->
 <div class="section-card">
-<div class="section-header"><span class="icon">To make a way.</span></div>
+<div class="section-header">
+            <span class="icon">&#128274;</span>
+            Safety & Privacy Insights
+        </div>
 <div class="section-content">
 <div class="privacy-grid" id="privacyGrid">
-<div class="privacy-item"><span class="label">वीपीएन / प्रॉक्सी</span></div>
-<div class="privacy-item"><span class="label">होस्टिंग / डाटा सेंटर</span></div>
-<div class="privacy-item"><span class="label">मोबाइल कनेक्शन</span></div>
+<div class="privacy-item"><span class="label">वीपीएन / प्रॉक्सी</span>
+<span id="vpnStatus"><div class="skeleton" style="width: 80px;"></div></span></div>
+<div class="privacy-item"><span class="label">होस्टिंग / डाटा सेंटर</span>
+<span id="hostingStatus"><div class="skeleton" style="width: 80px;"></div></span></div>
+<div class="privacy-item"><span class="label">मोबाइल कनेक्शन</span>
+<span id="mobileStatus"><div class="skeleton" style="width: 80px;"></div></span></div>
 </div>
 <div id="reputationAlert">
 <!-- Reputation alert will be inserted here -->
@@ -506,7 +532,10 @@
 </div>
 <!-- Browser & Device Context -->
 <div class="section-card">
-<div class="section-header"><span class="icon">💻</span></div>
+<div class="section-header">
+            <span class="icon">&#128187;</span>
+            Browser & Device Information
+        </div>
 <div class="section-content">
 <table class="device-table">
 <tr>
@@ -553,7 +582,7 @@
 </div>
 </div>
 </div>
-<button class="refresh-btn" id="refreshBtn" onclick="refreshAll()" title="Refresh all data">The first time of the first time.</button>
+<button class="refresh-btn" id="refreshBtn" onclick="refreshAll()" title="Refresh all data">&#8635;</button>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/assets/js/tools/ip-data.js"></script>
 <script>

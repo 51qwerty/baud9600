@@ -1,13 +1,14 @@
+<!--
+.. title: Анализатор вывода CLI и анализатор работоспособности
+.. slug: cli-output-parser
+.. date: 2026-02-02 14:00:00 UTC
+.. tags: networking, troubleshooting, parser, analyzer, tool
+.. category: Tools
+.. link:
+.. description: Анализ и анализ выходных данных CLI сетевых устройств для оценки работоспособности различных поставщиков.
+.. type: text
+-->
 
-
-.. название: Анализатор вывода CLI и анализатор работоспособности
-.. пуля: cli-output-parser
-.. дата: 2026-02-02 14:00:00 UTC
-.. тэги: сеть, устранение неполадок, парсер, анализатор, инструмент
-.. категория: Инструменты
-.. ссылка:
-.. описание: Анализ и анализ выходных данных CLI сетевых устройств для оценки работоспособности различных поставщиков.
-.. тип: текст
 <style>
     * {
         box-sizing: border-box;
@@ -978,18 +979,18 @@
 <h2>Анализатор вывода CLI и анализатор работоспособности</h2>
 <p>Оценка и визуализация состояния сетевых устройств различных производителей. Анализ выходных данных CLI с устройств Cisco, Aruba, Juniper, Broadcom SONiC, Dell, Fortigate и Palo Alto.</p>
 </div>
-Элементы управления сеансом
+
 <div class="session-controls" id="sessionControls" style="display: none;">
 <span class="session-status" id="sessionStatus">Не сохранено</span>
 <button class="btn btn-small btn-secondary" onclick="clearSession()">Очистить сохраненные данные</button>
 </div>
-Восстановить баннер
+
 <div class="alert alert-info" id="restoreBanner" style="display: none;">
 <strong>Предыдущая сессия найдена!</strong>
 <button class="btn btn-small btn-primary" onclick="restoreSession()" style="margin: 0 10px;">Восстановить</button>
 <button class="btn btn-small btn-secondary" onclick="dismissRestore()">Начать заново</button>
 </div>
-Как использовать панель
+
 <div class="how-to-use">
 <div class="how-to-use-header">
 <span>Как использовать этот инструмент</span>
@@ -1006,7 +1007,7 @@
 </ul>
 </div>
 </div>
-Трехшаговый мастер регистрации
+
 <div class="onboarding-wizard" id="onboardingWizard">
 <div class="wizard-steps">
 <div class="wizard-step active" data-step="1">
@@ -1023,7 +1024,7 @@
 </div>
 </div>
 <div class="wizard-content">
-Шаг 1. Выберите поставщика
+ 
 <div class="wizard-section active" id="wizardStep1">
 <h3 style="text-align: center; margin-bottom: 10px;">Шаг 1. Выберите поставщика сети</h3>
 <p style="text-align: center; color: #666; margin-bottom: 30px;">Выберите поставщика своих сетевых устройств или позвольте нам автоматически определить</p>
@@ -1038,7 +1039,7 @@
 <button class="vendor-btn wizard-vendor-btn" data-vendor="paloalto" onclick="selectWizardVendor('paloalto')">Пало-Альто</button>
 </div>
 </div>
-Шаг 2. Выберите метод ввода
+
 <div class="wizard-section" id="wizardStep2">
 <h3 style="text-align: center; margin-bottom: 10px;">Шаг 2. Выберите метод ввода</h3>
 <p style="text-align: center; color: #666; margin-bottom: 30px;">Вставьте собственный вывод CLI или изучите примеры данных.</p>
@@ -1054,7 +1055,7 @@
 <div class="method-desc">Изучите примеры результатов от различных поставщиков.</div>
 </button>
 </div>
-Галерея образцов (отображается, когда выбран образец)
+
 <div id="sampleGallery" style="display: none; margin-top: 30px;">
 <h4 style="text-align: center; margin-bottom: 20px;">Выберите образец</h4>
 <div class="sample-gallery">
@@ -1080,12 +1081,12 @@
 </button>
 </div>
 </div>
-Область вставки (отображается, когда выбрана вставка)
+
 <div id="pasteArea" style="display: none; margin-top: 30px;">
 <textarea id="wizardTextarea" placeholder="Paste CLI output here..." style="width: 100%; height: 200px; padding: 15px; border: 2px solid #ced4da; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px;"></textarea>
 </div>
 </div>
-Шаг 3: Анализируйте
+
 <div class="wizard-section" id="wizardStep3">
 <h3 style="text-align: center; margin-bottom: 10px;">Шаг 3: Анализ результатов</h3>
 <p style="text-align: center; color: #666; margin-bottom: 30px;">Проверьте свой выбор и начните анализ.</p>
@@ -1102,10 +1103,10 @@
 <button class="btn btn-primary" id="wizardNextBtn" onclick="wizardNextStep()">Далее →</button>
 </div>
 </div>
-Раздел ввода
+
 <div class="input-section" id="mainInputSection" style="display: none;">
 <h3 class="section-title">Выберите поставщика и вставьте вывод CLI</h3>
-Селектор выборочных данных (функция P0)
+
 <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
 <label for="sampleSelect" style="display: block; margin-bottom: 10px; font-weight: 600;">Загрузить образцы данных:<span class="tooltip-trigger" data-tooltip="See example CLI outputs for each vendor to understand the format.">?</span>
 </label>
@@ -1118,7 +1119,7 @@
 <option value="sonic-show-int-status">SONiC: показать статус интерфейсов</option>
 </select>
 </div>
-Значок обнаружения поставщика (функция P0)
+
 <div class="alert alert-success" id="detectedVendor" style="display: none; margin-bottom: 20px;">✓ Обнаружено:<strong id="detectedVendorName">Сиско ИОС</strong>- Команда:<strong id="detectedCommand">показать интерфейсы</strong>
 </div>
 <div class="vendor-selector">
@@ -1160,15 +1161,15 @@ Or paste multiple command outputs together. The parser will automatically detect
 <button class="btn btn-secondary" id="loadSampleBtn">Загрузить образцы данных</button>
 </div>
 </div>
-Раздел результатов
+
 <div aria-atomic="false" aria-live="polite" class="results-section" id="resultsSection" style="display: none;">
-Выдающийся показатель здоровья (всегда виден)
+
 <div class="health-score-prominent">
 <h3>Общий показатель работоспособности сети</h3>
 <div aria-label="Health score value" class="health-score" id="healthScore">--</div>
 <div class="health-interpretation" id="healthInterpretation">Анализ появится здесь после анализа вывода CLI.</div>
 </div>
-Складной раздел сводки
+
 <div class="collapsible-section">
 <div aria-controls="summarySection" aria-expanded="false" class="accordion-header" onclick="toggleSection('summarySection')" role="button">
 <h3>Сводка интерфейса</h3>
@@ -1178,7 +1179,7 @@ Or paste multiple command outputs together. The parser will automatically detect
 <div aria-label="Interface summary statistics" class="summary-cards" id="summaryCards" role="region"></div>
 </div>
 </div>
-Визуализация складного шасси
+
 <div class="collapsible-section">
 <div aria-controls="chassisSection" aria-expanded="false" class="accordion-header" onclick="toggleSection('chassisSection')" role="button">
 <h3>Визуализация шасси</h3>
@@ -1213,7 +1214,7 @@ Or paste multiple command outputs together. The parser will automatically detect
 </div>
 </div>
 </div>
-Складной интерфейсный стол
+
 <div class="collapsible-section">
 <div aria-controls="interfaceSection" aria-expanded="false" class="accordion-header" onclick="toggleSection('interfaceSection')" role="button">
 <h3>Таблица сведений об интерфейсе</h3>
@@ -1254,12 +1255,12 @@ Or paste multiple command outputs together. The parser will automatically detect
 </div>
 </div>
 </div>
-Информация о трансивере
+
 <div class="transceiver-info" id="transceiverInfo" style="display: none;">
 <h2 style="margin-bottom: 15px;">Информация о трансивере</h2>
 <div class="transceiver-grid" id="transceiverGrid"></div>
 </div>
-Раздел экспорта
+
 <div class="export-section">
 <h3>Экспортировать результаты</h3>
 <div class="button-group">

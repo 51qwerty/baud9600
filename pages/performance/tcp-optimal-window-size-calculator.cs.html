@@ -292,10 +292,12 @@
 <div class="input-group"><label for="linkspeed">Rychlost spojení (Gbps):</label><input id="linkspeed" placeholder="e.g., 1 or 10" type="text" value="1"/></div>
 <div class="input-group"><label for="rtt">Round- Trip Time (Seconds):</label><input id="rtt" placeholder="e.g., 0.01" type="text" value=".01"/></div>
 </div>
-<div class="help-text"><strong>Tip:</strong></div>
+<div class="help-text">
+            <strong>Tip:</strong> Common RTT values: Local network (0.001s), Regional (0.01s), Cross-country (0.05s), International (0.1s)
+        </div>
 </div>
 <div class="result-section" id="resultsSection">
-<div class="section-header" onclick="toggleSection('results')"><h3><span class="icon">Př</span> Výsledky výpočtu</h3><span class="section-toggle">▼</span></div>
+<div class="section-header" onclick="toggleSection('results')"><h3><span class="icon">📊</span> Výsledky výpočtu</h3><span class="section-toggle">▼</span></div>
 <div class="section-content" id="resultsContent">
 <div class="data-row">
 <div class="data-label">Velikost okna TCP:</div>
@@ -305,7 +307,9 @@
 <div class="data-label">TCP Window Size:</div>
 <div class="data-value highlight" id="tcpwindowKBytes">-</div>
 </div>
-<div class="formula-box"><strong>Vzorec:</strong></div>
+<div class="formula-box">
+                <strong>Formula:</strong> Bandwidth (bps) × RTT (seconds) ÷ 8 = TCP Window (Bytes)
+            </div>
 </div>
 </div>
 <div class="info-section">
@@ -315,14 +319,14 @@
 <h4>Windows XP</h4>
 <ul>
 <li>Otevřít </li>
-<li>Procházet </li>
+<li>Browse to <code>HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters</code></li>
 <li>Můžete změnit  a </li>
 </ul>
 <p>Vezměte prosím na vědomí, že na stejné stránce lze upravit několik dalších faktorů ve výkonu převodu. Pro další podrobnosti navštivte Microsoft.</p>
 <h4>Windows 7, 8 a 10</h4>
 <ul>
 <li>Open <code>regedit.exe</code></li>
-<li>Procházet </li>
+<li>Browse to <code>HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters</code></li>
 <li>Můžete změnit </li>
 </ul>
 <p>Please note that several other factors in transfer performance can be adjusted on the same page. Please visit Microsoft for additional details.</p>
@@ -348,7 +352,7 @@
 </li>
 <li><code>sysctl -w net.core.wmem_max=8388608</code>
 <ul>
-<li>Name</li>
+<li>Configures the maximum OS send buffer size</li>
 </ul>
 </li>
 <li><code>sysctl -w net.core.rmem_default=65536</code>
@@ -358,12 +362,12 @@
 </li>
 <li><code>sysctl -w net.core.wmem_default=65536</code>
 <ul>
-<li>Name</li>
+<li>Configures the default OS send buffer size</li>
 </ul>
 </li>
 </ul>
 <p>Upozorňujeme, že tyto hodnoty nemusí být nutně konečným nastavením, které chcete použít. Pokud máte podporu podniku Redhat nebo podporu podniku Ubuntu, mohou pomoci dále.</p>
-<p><strong>Poznámka:</strong></p>
+<p><strong>Note:</strong> 65,535 bytes is historically the maximum value. However IETF RFC 1323 accommodates larger sizes.</p>
 </div>
 </div>
 </div>

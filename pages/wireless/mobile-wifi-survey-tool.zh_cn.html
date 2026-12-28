@@ -1,13 +1,14 @@
+<!--
+.. title: 移动WiFi调查工具
+.. slug: mobile-wifi-survey-tool
+.. date: 2026-01-28 12:00:00 UTC
+.. tags: networking, calculator, tool, wifi, rf, wireless, survey, mobile
+.. category:
+.. link:
+.. description: 适合移动设备的 WiFi 站点调查工具 - 点击位置并选择信号条以创建覆盖热图
+.. type: text
+-->
 
-
-..标题：移动WiFi调查工具
-.. slug：移动 wifi 调查工具
-.. 日期: 2026-01-28 12:00:00 世界标准时间
-..标签：网络、计算器、工具、wifi、射频、无线、调查、移动
-..类别：
-..链接：
-.. 描述：适合移动设备的 WiFi 站点调查工具 - 点击位置并选择信号条以创建覆盖热图
-..类型：文本
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
 <style>
 /* Mobile WiFi Survey Tool Styles */
@@ -705,7 +706,7 @@
 }
 </style>
 <div class="mobile-survey-container" id="surveyContainer">
-标头
+
 <div class="survey-header">
 <h1>移动 WiFi 调查</h1>
 <div class="header-actions">
@@ -717,10 +718,10 @@
             </button>
 </div>
 </div>
-画布区
+
 <div class="canvas-wrapper" id="canvasWrapper">
 <canvas id="surveyCanvas"></canvas>
-上传覆盖图
+
 <div class="upload-overlay" id="uploadOverlay">
 <div class="upload-icon">&#128506;</div>
 <div class="upload-text">上传平面图</div>
@@ -728,12 +729,12 @@
 <button class="upload-btn" id="uploadBtn">选择图片</button>
 <input accept="image/*" id="fileInput" style="display: none;" type="file"/>
 </div>
-状态栏
+
 <div class="status-bar" id="statusBar">
 <div class="status-pill" id="statusPill">点击即可添加积分</div>
 <div class="status-pill" id="zoomPill">100%</div>
 </div>
-传奇
+
 <div class="legend hidden" id="legend">
 <div class="legend-title">信号强度</div>
 <div class="legend-item">
@@ -754,7 +755,7 @@
 </div>
 </div>
 </div>
-浮动控件
+
 <div class="floating-controls" id="floatingControls">
 <button class="floating-btn" id="zoomOutBtn" title="Zoom Out">-</button>
 <button class="floating-btn" id="zoomInBtn" title="Zoom In">+</button>
@@ -763,19 +764,19 @@
 <button class="floating-btn" id="resetBtn" title="Reset View">↺</button>
 </div>
 </div>
-信号选择模态
+
 <div class="signal-modal-overlay" id="signalModal">
 <div class="signal-modal">
 <div class="signal-modal-header">
 <h3>选择信号强度</h3>
 <button class="modal-close-btn" id="modalCloseBtn">×</button>
 </div>
-无线网络指南
+
 <div class="wifi-guide">
 <div class="wifi-guide-icon">&#128246;</div>
 <div class="wifi-guide-text">看看<strong>无线网络图标</strong>在手机的状态栏上，而不是蜂窝信号栏上。</div>
 </div>
-信号按钮
+
 <div class="signal-buttons" id="signalButtons">
 <button class="signal-btn" data-signal="3">
 <span class="signal-btn-icon">&#9679;&#9679;&#9679;</span>
@@ -798,26 +799,26 @@
 <span class="signal-btn-label">没有任何</span>
 </button>
 </div>
-点标签
+
 <div class="label-input-group">
 <label for="pointLabel">点标签（可选）</label>
 <input class="label-input" id="pointLabel" placeholder="e.g., Living Room, Hallway..." type="text"/>
 </div>
-行动
+
 <div class="modal-actions">
 <button class="modal-btn cancel" id="modalCancelBtn">取消</button>
 <button class="modal-btn save" disabled="" id="modalSaveBtn">添加点</button>
 </div>
 </div>
 </div>
-设置面板
+
 <div class="settings-panel" id="settingsPanel">
 <div class="settings-content">
 <div class="settings-header">
 <h3>设置</h3>
 <button class="modal-close-btn" id="settingsCloseBtn">×</button>
 </div>
-校准部分
+
 <div class="settings-section">
 <div class="settings-section-title">秤校准</div>
 <div class="settings-row" id="calibrationStatus" style="display: none;">
@@ -838,7 +839,7 @@
 <button class="settings-btn secondary" id="startCalibrationBtn">开始校准</button>
 <button class="settings-btn secondary" id="clearCalibrationBtn" style="display: none;">清晰的校准</button>
 </div>
-热图部分
+
 <div class="settings-section">
 <div class="settings-section-title">热图设置</div>
 <div class="settings-row">
@@ -850,7 +851,7 @@
 <div class="settings-toggle" id="showLegendToggle"></div>
 </div>
 </div>
-数据部分
+
 <div class="settings-section">
 <div class="settings-section-title">数据</div>
 <button class="settings-btn secondary" id="exportBtn">导出调查 (JSON)</button>
@@ -858,14 +859,14 @@
 <input accept=".json" id="importInput" style="display: none;" type="file"/>
 <button class="settings-btn danger" id="clearAllBtn">清除所有点</button>
 </div>
-平面图部分
+
 <div class="settings-section">
 <div class="settings-section-title">平面图</div>
 <button class="settings-btn secondary" id="changeFloorPlanBtn">更改平面图</button>
 </div>
 </div>
 </div>
-积分面板
+
 <div class="points-panel" id="pointsPanel">
 <div class="points-panel-header">
 <h3>调查点</h3>
@@ -875,6 +876,6 @@
 <div class="points-empty">尚未添加积分。<br/>点击地图以添加测量点。</div>
 </div>
 </div>
-面板背景
+
 <div id="panelBackdrop" onclick="MobileWiFiSurvey.closePointsPanel()" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 85;"></div>
 <script src="/assets/js/mobile-wifi-survey-tool.js"></script>

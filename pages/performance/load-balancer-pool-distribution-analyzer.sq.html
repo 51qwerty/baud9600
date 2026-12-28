@@ -620,22 +620,24 @@
             grid-template-columns: 1fr;
         }
     }
-</style><!-- Chart.js CDN -->
+</style>
+
+<!-- Chart.js CDN -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
 <div class="calc-container">
 
     <!-- ========== HEADER / CONTROLS ========== -->
     <div class="calc-header">
-        <h2>วิเคราะห์การกระจายกลุ่มโหลดบาลานเซอร์</h2>
-        <p>จำลองว่าอัลกอริทึมโหลดบาลานซ์ที่แตกต่างกันกระจายทราฟฟิกไปยังสมาชิกในกลุ่มอย่างไร จำลองสถานการณ์ความล้มเหลวและเปรียบเทียบประสิทธิภาพการกระจายใหม่</p>
+        <h2>Load Balancer Pool Distribution Analyzer</h2>
+        <p>Simulate how different load balancing algorithms distribute traffic across pool members. Model failure scenarios and compare redistribution efficiency.</p>
 
         <div class="header-controls">
 
             <!-- Algorithm & Session Count -->
             <div class="form-grid">
                 <div class="form-group">
-                    <label for="algorithmSelect">อัลกอริทึมโหลดบาลานซ์:</label>
+                    <label for="algorithmSelect">Load Balancing Algorithm:</label>
                     <select id="algorithmSelect">
                         <option value="roundRobin">Round Robin</option>
                         <option value="sourceIpHash" selected>Source IP Hash</option>
@@ -644,21 +646,21 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="virtualNodes">โหนดเสมือน (Consistent Hash):</label>
+                    <label for="virtualNodes">Virtual Nodes (Consistent Hash):</label>
                     <select id="virtualNodes">
-                        <option value="10">10 โหนดเสมือน</option>
-                        <option value="50" selected>50 โหนดเสมือน</option>
-                        <option value="150">150 โหนดเสมือน</option>
-                        <option value="300">300 โหนดเสมือน</option>
+                        <option value="10">10 virtual nodes</option>
+                        <option value="50" selected>50 virtual nodes</option>
+                        <option value="150">150 virtual nodes</option>
+                        <option value="300">300 virtual nodes</option>
                     </select>
                 </div>
             </div>
 
             <!-- Session count slider -->
-            <div class="control-group-label">ปริมาณทราฟฟิก</div>
+            <div class="control-group-label">Traffic Volume</div>
             <div class="slider-group">
                 <label for="sessionSlider">
-                    เซสชันที่จำลอง:
+                    Sessions to simulate:
                     <span id="sessionCountLabel">1000</span>
                 </label>
                 <input type="range" id="sessionSlider" min="100" max="10000" step="100" value="1000"
@@ -666,52 +668,52 @@
             </div>
 
             <!-- Pool member management -->
-            <div class="control-group-label">สมาชิกกลุ่ม</div>
+            <div class="control-group-label">Pool Members</div>
             <div class="add-member-row">
                 <div class="form-group">
-                    <label for="newMemberIp">ที่อยู่ IP ของสมาชิก:</label>
+                    <label for="newMemberIp">Member IP Address:</label>
                     <input type="text" id="newMemberIp" placeholder="10.0.1.10" value="10.0.1.10">
                 </div>
                 <div class="form-group">
-                    <label for="newMemberPort">พอร์ต:</label>
+                    <label for="newMemberPort">Port:</label>
                     <input type="text" id="newMemberPort" placeholder="8080" value="8080">
                 </div>
                 <div class="form-group">
-                    <label for="newMemberWeight">น้ำหนัก (1-100):</label>
+                    <label for="newMemberWeight">Weight (1-100):</label>
                     <input type="number" id="newMemberWeight" min="1" max="100" value="1">
                 </div>
                 <div class="form-group" style="justify-content: flex-end;">
                     <label>&nbsp;</label>
-                    <button class="secondary-btn" onclick="addMember()">+ เพิ่มสมาชิก</button>
+                    <button class="secondary-btn" onclick="addMember()">+ Add Member</button>
                 </div>
             </div>
 
             <!-- Failure simulation -->
             <div class="failure-section">
-                <div class="control-group-label">การจำลองสถานการณ์ความล้มเหลว</div>
+                <div class="control-group-label">Failure Scenario Simulation</div>
                 <div class="failure-row">
                     <div class="form-group">
-                        <label for="failureSelect">สมาชิกเป้าหมาย:</label>
+                        <label for="failureSelect">Target Member:</label>
                         <select id="failureSelect">
-                            <option value="">-- เลือกสมาชิก --</option>
+                            <option value="">-- Select member --</option>
                         </select>
                     </div>
                     <div class="failure-btn-group">
                         <button class="secondary-btn" style="background:rgba(229,57,53,0.4); border-color:rgba(229,57,53,0.8);"
-                               onclick="setMemberDown()">กำหนดเป็นล้มเหลว</button>
+                                onclick="setMemberDown()">Mark Down</button>
                         <button class="secondary-btn" style="background:rgba(67,160,71,0.4); border-color:rgba(67,160,71,0.8);"
-                               onclick="setMemberUp()">นำกลับมาใช้งาน</button>
+                                onclick="setMemberUp()">Bring Up</button>
                     </div>
                 </div>
             </div>
 
-            <button class="submit-btn" onclick="runSimulation()">เรียกใช้การจำลอง</button>
+            <button class="submit-btn" onclick="runSimulation()">Run Simulation</button>
 
             <div class="help-text">
-                <strong>วิธีทำงาน:</strong> IP ของไคลเอนต์ถูกสุ่มจาก subnet /16 (10.0.0.0/16)
-                สำหรับการแฮชตามแหล่งที่มา แต่ละ IP ของไคลเอนต์ที่ไม่ซ้ำกันจะถูกแมปไปยังสมาชิกอย่างกำหนด
-                Round robin ละเลย IP ของไคลเอนต์และกระจายแบบลำดับ น้ำหนักใช้การกำหนดแบบสุ่มตามสัดส่วน
-                Consistent hashing วางทั้งไคลเอนต์และสมาชิกบนวงแหวนเสมือน
+                <strong>How it works:</strong> Client IPs are sampled from a /16 subnet (10.0.0.0/16).
+                For source-based hashing, each unique client IP is deterministically mapped to a member.
+                Round robin ignores client IP and distributes sequentially. Weighted uses proportional
+                random assignment. Consistent hashing places both clients and members on a virtual ring.
             </div>
         </div>
     </div>
@@ -719,8 +721,7 @@
     <!-- ========== MEMBER TABLE ========== -->
     <div id="memberTableSection" class="result-section show">
         <div class="section-header">
-            <h3>สมาชิกกลุ่ม</h3>
-        </h3
+            <h3>Pool Members</h3>
         </div>
         <div class="section-content" style="padding: 0;">
             <table class="member-table" id="memberTable">
@@ -728,9 +729,9 @@
                     <tr>
                         <th>ID</th>
                         <th>IP:Port</th>
-                        <th>น้ำหนัก</th>
-                        <th>สถานะ</th>
-                        <th>การดำเนินการ</th>
+                        <th>Weight</th>
+                        <th>Status</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody id="memberTableBody">
@@ -743,8 +744,7 @@
     <!-- ========== DISTRIBUTION RESULTS ========== -->
     <div id="resultsSection" class="result-section">
         <div class="section-header">
-            <h3>ผลลัพธ์การกระจาย</h3>
-        </h3
+            <h3>Distribution Results</h3>
         </div>
         <div class="section-content">
 
@@ -757,7 +757,7 @@
 
             <!-- Bar chart -->
             <div class="chart-wrapper">
-                <h4>การกระจายเซสชันต่อสมาชิก</h4>
+                <h4>Session Distribution per Member</h4>
                 <canvas id="distributionChart" height="120"></canvas>
             </div>
 
@@ -770,8 +770,7 @@
     <!-- ========== FAILURE REDISTRIBUTION ========== -->
     <div id="redistributionSection" class="result-section">
         <div class="section-header" style="background: linear-gradient(135deg, #FF6B6B 0%, #C92A2A 100%);">
-            <h3>การวิเคราะห์การกระจายใหม่เมื่อเกิดความล้มเหลว</h3>
-        </h3
+            <h3>Failure Redistribution Analysis</h3>
         </div>
         <div class="section-content">
             <div id="redistributionContent"></div>
@@ -782,7 +781,6 @@
     <div id="hashRingSection" class="result-section">
         <div class="section-header">
             <h3>Consistent Hash Ring</h3>
-        </h3
         </div>
         <div class="section-content">
             <div class="ring-wrapper">
@@ -790,10 +788,10 @@
                 <div class="ring-legend" id="ringLegend"></div>
             </div>
             <div class="algo-explanation" style="margin-top: 15px;">
-                <strong>วิธีอ่านวงแหวน:</strong> สมาชิกแต่ละรายถูกวางไว้ที่หลายจุดรอบวงแหวน
-                (โหนดเสมือน) IP ของไคลเอนต์จะถูกแฮชไปยังตำแหน่งบนวงแหวน จากนั้นคำขอจะถูกส่ง
-                ไปยังสมาชิกที่ใกล้ที่สุดตามเข็มนาฬิกา การเพิ่มหรือลบสมาชิกจะส่งผลกระทบเฉพาะส่วนโค้ง
-                ที่สมาชิกนั้นเป็นเจ้าของ ซึ่งช่วยลดการขัดจังหวะเซสชันให้น้อยที่สุด
+                <strong>Reading the ring:</strong> Each member is placed at multiple points around the ring
+                (virtual nodes). A client IP is hashed to a position on the ring, then the request is sent
+                to the nearest member clockwise. Adding or removing a member only affects the arc of the
+                ring it owned — minimizing session disruption.
             </div>
         </div>
     </div>
@@ -801,47 +799,48 @@
     <!-- ========== HELP / CONCEPTS ========== -->
     <div class="result-section show" style="margin-top: 20px;">
         <div class="section-header">
-            <h3>ข้อมูลอ้างอิงอัลกอริทึม</h3>
-        </h3
+            <h3>Algorithm Reference</h3>
         </div>
         <div class="section-content">
             <div class="data-row">
                 <div class="data-label">Round Robin</div>
                 <div class="data-value" style="font-family: inherit; font-size: 14px; color: #555;">
-                    เซสชันจะถูกกำหนดแบบลำดับ: สมาชิก 1, 2, 3, ..., N, 1, 2, ... สมาชิกแต่ละราย
-                    จะได้รับคำขอทั้งหมดเท่ากับ 1/N ละเลยความจุของเซิร์ฟเวอร์และความผูกพันของไคลเอนต์
-                    เรียบง่ายและคาดเดาได้ แต่ทำงานได้ไม่ดีกับฮาร์ดแวร์ที่แตกต่างกัน
+                    Sessions are assigned sequentially: member 1, 2, 3, ..., N, 1, 2, ... Each member
+                    receives exactly 1/N of all requests. Ignores server capacity and client affinity.
+                    Simple and predictable but fails hard on heterogeneous hardware.
                 </div>
             </div>
             <div class="data-row">
                 <div class="data-label">Source IP Hash</div>
                 <div class="data-value" style="font-family: inherit; font-size: 14px; color: #555;">
-                    การแฮชของ IP ไคลเอนต์แบบ modulo ด้วยจำนวนสมาชิกจะเลือกแบ็กเอนด์ ไคลเอนต์รายเดิม
-                    จะเข้าถึงสมาชิกรายเดิมเสมอ — มีประโยชน์สำหรับแอปพลิเคชันที่มีสถานะ การเพิ่มหรือลบ
-                    สมาชิกจะจัดเรียงแผนที่ของไคลเอนต์ <em >ทั้งหมด</em >ใหม่ (N เปลี่ยนไปเป็น (N-1)/N ของเซสชันทั้งหมด)
+                    A hash of the client IP modulo the member count selects the backend. The same client
+                    always reaches the same member — useful for stateful applications. Adding or removing
+                    a member reshuffles <em>all</em> client mappings (N change to (N-1)/N of all sessions).
                 </div>
             </div>
             <div class="data-row">
                 <div class="data-label">Weighted</div>
                 <div class="data-value" style="font-family: inherit; font-size: 14px; color: #555;">
-                    สมาชิกแต่ละรายจะได้รับส่วนแบ่งที่แปรผันตามน้ำหนักของตนเทียบกับน้ำหนักรวมของกลุ่ม
-                    สมาชิกที่มีน้ำหนัก=4 จะได้รับเซสชันมากกว่าสมาชิกน้ำหนัก=1 ถึง 4 เท่า ใช้เพื่อจำลอง
-                    ความจุแบ็กเอนด์ที่แตกต่างกัน (เช่น VM เทียบกับ bare-metal server)
+                    Each member receives a share proportional to its weight relative to the total weight
+                    pool. A member with weight=4 gets 4x the sessions of a weight=1 member. Used to model
+                    heterogeneous backend capacity (e.g., a VM vs a bare-metal server).
                 </div>
             </div>
             <div class="data-row">
                 <div class="data-label">Consistent Hashing</div>
                 <div class="data-value" style="font-family: inherit; font-size: 14px; color: #555;">
-                    ทั้งสมาชิกและไคลเอนต์จะถูกแมปไปยังวงแหวนวงกลมผ่านการแฮช ไคลเอนต์แต่ละรายจะไปที่
-                    สมาชิกที่ใกล้ที่สุดตามเข็มนาฬิกาบนวงแหวน โหนดเสมือน (โหนดซ้ำต่อสมาชิก)
-                    ปรับปรุงความสม่ำเสมอของการกระจาย เมื่อสมาชิกล้มเหลว เซสชันของสมาชิกนั้นจะย้ายไปยัง
-                    สมาชิกถัดไปบนวงแหวนเท่านั้น — รบกวน 1/N เซสชัน เทียบกับ 100% สำหรับการแฮชแบบ modulo
+                    Members and clients are both mapped onto a circular ring via hashing. Each client goes
+                    to the nearest member clockwise on the ring. Virtual nodes (replicas per member)
+                    improve distribution uniformity. When a member fails, only its sessions move to the
+                    next member on the ring — 1/N sessions disturbed vs. 100% for modulo hashing.
                 </div>
             </div>
         </div>
     </div>
 
-</div><script src="/assets/js/auto-calc.js"></script>
+</div>
+
+<script src="/assets/js/auto-calc.js"></script>
 <script>
 /* =========================================================
    Load Balancer Pool Distribution Analyzer

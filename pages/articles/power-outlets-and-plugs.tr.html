@@ -491,53 +491,328 @@
             align-items: flex-start;
         }
     }
-</style>This is a comprehensive front-end template for an electrical receptacle/connector guide. It is highly structured and uses modern HTML/CSS/JavaScript concepts.
+</style>
 
-Here is a detailed review and suggested improvements, broken down by section:
+<div class="nema-container">
+    <div class="tool-header">
+        <h2>NEMA Power Connector Guide</h2>
+        <p>Interactive visualization of NEMA (National Electrical Manufacturers Association) power connectors. View plug and receptacle configurations, wiring diagrams, and electrical specifications for North American power outlets.</p>
+        <p><strong>Features:</strong> 37 NEMA straight-blade configurations plus locking types, face view diagrams, wiring schematics, AWG wire gauge recommendations, and safety guidelines.</p>
+    </div>
 
-## 🌟 Overall Assessment
-The structure is excellent. The template successfully separates educational content (theory/codes) from the practical interface elements (selectors, diagrams). The use of modern styling cues (flex/grid feel, clean spacing) makes it professional.
+    <div class="control-section">
+        <div class="control-row">
+            <div class="control-group">
+                <label for="connectorType">Select NEMA Connector Type:</label>
+                <select id="connectorType">
+                    <optgroup label="NEMA 1 - 125V 2-Wire (No Ground)">
+                        <option value="1-15">NEMA 1-15 (125V 15A) - Legacy ungrounded</option>
+                        <option value="1-20">NEMA 1-20 (125V 20A) - Legacy ungrounded</option>
+                        <option value="1-30">NEMA 1-30 (125V 30A) - Legacy ungrounded</option>
+                    </optgroup>
+                    <optgroup label="NEMA 2 - 250V 2-Wire (No Ground)">
+                        <option value="2-15">NEMA 2-15 (250V 15A) - Legacy 240V</option>
+                        <option value="2-20">NEMA 2-20 (250V 20A) - Legacy 240V</option>
+                        <option value="2-30">NEMA 2-30 (250V 30A) - Legacy 240V</option>
+                    </optgroup>
+                    <optgroup label="NEMA 5 - 125V 3-Wire (Grounded)">
+                        <option value="5-15" selected>NEMA 5-15 (125V 15A) - Standard household</option>
+                        <option value="5-20">NEMA 5-20 (125V 20A) - Kitchen/bathroom</option>
+                        <option value="5-30">NEMA 5-30 (125V 30A) - High-current 125V</option>
+                        <option value="5-50">NEMA 5-50 (125V 50A) - Heavy equipment</option>
+                    </optgroup>
+                    <optgroup label="NEMA 6 - 250V 3-Wire (Grounded)">
+                        <option value="6-15">NEMA 6-15 (250V 15A) - Window AC</option>
+                        <option value="6-20">NEMA 6-20 (250V 20A) - Large AC/equipment</option>
+                        <option value="6-30">NEMA 6-30 (250V 30A) - Shop equipment</option>
+                        <option value="6-50">NEMA 6-50 (250V 50A) - Welder</option>
+                    </optgroup>
+                    <optgroup label="NEMA 7 - 277V 3-Wire (Commercial)">
+                        <option value="7-15">NEMA 7-15 (277V 15A) - Commercial lighting</option>
+                        <option value="7-20">NEMA 7-20 (277V 20A) - Commercial lighting</option>
+                        <option value="7-30">NEMA 7-30 (277V 30A) - Commercial</option>
+                        <option value="7-50">NEMA 7-50 (277V 50A) - Industrial</option>
+                    </optgroup>
+                    <optgroup label="NEMA 10 - 125/250V 3-Wire (Legacy Split-Phase)">
+                        <option value="10-20">NEMA 10-20 (125/250V 20A) - Legacy</option>
+                        <option value="10-30">NEMA 10-30 (125/250V 30A) - Legacy dryer</option>
+                        <option value="10-50">NEMA 10-50 (125/250V 50A) - Legacy range</option>
+                    </optgroup>
+                    <optgroup label="NEMA 11 - 250V 3-Wire (3-Phase Delta)">
+                        <option value="11-15">NEMA 11-15 (250V 15A) - 3-phase delta</option>
+                        <option value="11-20">NEMA 11-20 (250V 20A) - 3-phase delta</option>
+                        <option value="11-30">NEMA 11-30 (250V 30A) - 3-phase delta</option>
+                        <option value="11-50">NEMA 11-50 (250V 50A) - 3-phase delta</option>
+                    </optgroup>
+                    <optgroup label="NEMA 14 - 125/250V 4-Wire (Modern Split-Phase)">
+                        <option value="14-15">NEMA 14-15 (125/250V 15A) - Small appliances</option>
+                        <option value="14-20">NEMA 14-20 (125/250V 20A) - Equipment</option>
+                        <option value="14-30">NEMA 14-30 (125/250V 30A) - Modern dryer</option>
+                        <option value="14-50">NEMA 14-50 (125/250V 50A) - Range/EV</option>
+                        <option value="14-60">NEMA 14-60 (125/250V 60A) - Heavy equipment</option>
+                    </optgroup>
+                    <optgroup label="NEMA 15 - 250V 4-Wire (3-Phase Delta + Ground)">
+                        <option value="15-15">NEMA 15-15 (250V 15A) - 3-phase</option>
+                        <option value="15-20">NEMA 15-20 (250V 20A) - 3-phase</option>
+                        <option value="15-30">NEMA 15-30 (250V 30A) - 3-phase</option>
+                        <option value="15-50">NEMA 15-50 (250V 50A) - 3-phase</option>
+                        <option value="15-60">NEMA 15-60 (250V 60A) - 3-phase</option>
+                    </optgroup>
+                    <optgroup label="NEMA 18 - 120/208V 4-Wire (3-Phase Wye)">
+                        <option value="18-15">NEMA 18-15 (120/208V 15A) - 3-phase wye</option>
+                        <option value="18-20">NEMA 18-20 (120/208V 20A) - 3-phase wye</option>
+                        <option value="18-30">NEMA 18-30 (120/208V 30A) - 3-phase wye</option>
+                        <option value="18-50">NEMA 18-50 (120/208V 50A) - 3-phase wye</option>
+                        <option value="18-60">NEMA 18-60 (120/208V 60A) - 3-phase wye</option>
+                    </optgroup>
+                    <optgroup label="Locking L5 (125V 3-wire)">
+                        <option value="L5-15">NEMA L5-15 (125V 15A) - Light duty</option>
+                        <option value="L5-20">NEMA L5-20 (125V 20A) - General purpose</option>
+                        <option value="L5-30">NEMA L5-30 (125V 30A) - Generator/RV</option>
+                        <option value="L5-50">NEMA L5-50 (125V 50A) - Heavy equipment</option>
+                    </optgroup>
+                    <optgroup label="Locking L6 (250V 3-wire)">
+                        <option value="L6-15">NEMA L6-15 (250V 15A) - Small equipment</option>
+                        <option value="L6-20">NEMA L6-20 (250V 20A) - Server PDU</option>
+                        <option value="L6-30">NEMA L6-30 (250V 30A) - Industrial</option>
+                        <option value="L6-50">NEMA L6-50 (250V 50A) - Heavy industrial</option>
+                    </optgroup>
+                    <optgroup label="Locking L7 (277V 3-wire)">
+                        <option value="L7-15">NEMA L7-15 (277V 15A) - Commercial lighting</option>
+                        <option value="L7-20">NEMA L7-20 (277V 20A) - Commercial lighting</option>
+                        <option value="L7-30">NEMA L7-30 (277V 30A) - Commercial</option>
+                        <option value="L7-50">NEMA L7-50 (277V 50A) - Industrial</option>
+                    </optgroup>
+                    <optgroup label="Locking L8 (480V 3-wire)">
+                        <option value="L8-20">NEMA L8-20 (480V 20A) - Industrial</option>
+                        <option value="L8-30">NEMA L8-30 (480V 30A) - Industrial</option>
+                    </optgroup>
+                    <optgroup label="Locking L9 (600V 3-wire)">
+                        <option value="L9-20">NEMA L9-20 (600V 20A) - Heavy industrial</option>
+                        <option value="L9-30">NEMA L9-30 (600V 30A) - Heavy industrial</option>
+                    </optgroup>
+                    <optgroup label="Locking L10 (125/250V 3-wire legacy)">
+                        <option value="L10-20">NEMA L10-20 (125/250V 20A) - Legacy</option>
+                        <option value="L10-30">NEMA L10-30 (125/250V 30A) - Legacy</option>
+                    </optgroup>
+                    <optgroup label="Locking L11 (250V 3φ Delta 3-wire)">
+                        <option value="L11-15">NEMA L11-15 (250V 15A) - 3-phase no ground</option>
+                        <option value="L11-20">NEMA L11-20 (250V 20A) - 3-phase no ground</option>
+                        <option value="L11-30">NEMA L11-30 (250V 30A) - 3-phase no ground</option>
+                    </optgroup>
+                    <optgroup label="Locking L14 (125/250V 4-wire)">
+                        <option value="L14-20">NEMA L14-20 (125/250V 20A) - Light equipment</option>
+                        <option value="L14-30">NEMA L14-30 (125/250V 30A) - Generator transfer</option>
+                        <option value="L14-50">NEMA L14-50 (125/250V 50A) - Heavy equipment</option>
+                        <option value="L14-60">NEMA L14-60 (125/250V 60A) - Industrial</option>
+                    </optgroup>
+                    <optgroup label="Locking L15 (250V 3φ Delta 4-wire)">
+                        <option value="L15-20">NEMA L15-20 (250V 20A) - 3-phase</option>
+                        <option value="L15-30">NEMA L15-30 (250V 30A) - 3-phase</option>
+                        <option value="L15-50">NEMA L15-50 (250V 50A) - 3-phase</option>
+                        <option value="L15-60">NEMA L15-60 (250V 60A) - 3-phase</option>
+                    </optgroup>
+                    <optgroup label="Locking L16 (480V 3φ Delta 4-wire)">
+                        <option value="L16-20">NEMA L16-20 (480V 20A) - Industrial 3-phase</option>
+                        <option value="L16-30">NEMA L16-30 (480V 30A) - Industrial 3-phase</option>
+                    </optgroup>
+                    <optgroup label="Locking L17 (600V 3φ Delta 4-wire)">
+                        <option value="L17-30">NEMA L17-30 (600V 30A) - Heavy industrial 3-phase</option>
+                    </optgroup>
+                    <optgroup label="Locking L18 (120/208V 3φ Wye 4-wire)">
+                        <option value="L18-20">NEMA L18-20 (120/208V 20A) - 3-phase wye no ground</option>
+                        <option value="L18-30">NEMA L18-30 (120/208V 30A) - 3-phase wye no ground</option>
+                    </optgroup>
+                    <optgroup label="Locking L19 (277/480V 3φ Wye 4-wire)">
+                        <option value="L19-20">NEMA L19-20 (277/480V 20A) - Commercial 3-phase</option>
+                        <option value="L19-30">NEMA L19-30 (277/480V 30A) - Commercial 3-phase</option>
+                    </optgroup>
+                    <optgroup label="Locking L20 (347/600V 3φ Wye 4-wire)">
+                        <option value="L20-20">NEMA L20-20 (347/600V 20A) - Industrial 3-phase</option>
+                        <option value="L20-30">NEMA L20-30 (347/600V 30A) - Industrial 3-phase</option>
+                    </optgroup>
+                    <optgroup label="Locking L21 (120/208V 3φ Wye 5-wire)">
+                        <option value="L21-20">NEMA L21-20 (120/208V 20A) - Data center</option>
+                        <option value="L21-30">NEMA L21-30 (120/208V 30A) - Data center</option>
+                    </optgroup>
+                    <optgroup label="Locking L22 (277/480V 3φ Wye 5-wire)">
+                        <option value="L22-20">NEMA L22-20 (277/480V 20A) - Commercial 3-phase</option>
+                        <option value="L22-30">NEMA L22-30 (277/480V 30A) - Commercial 3-phase</option>
+                    </optgroup>
+                    <optgroup label="Locking L23 (347/600V 3φ Wye 5-wire)">
+                        <option value="L23-20">NEMA L23-20 (347/600V 20A) - Industrial 3-phase</option>
+                        <option value="L23-30">NEMA L23-30 (347/600V 30A) - Industrial 3-phase</option>
+                    </optgroup>
+                    <optgroup label="RV/Travel Trailer">
+                        <option value="TT-30">NEMA TT-30 (125V 30A) - RV parks</option>
+                    </optgroup>
+                </select>
+            </div>
+        </div>
+    </div>
 
-**Key Strength:** The integration of interactive elements (the selectors) with the detailed diagrams and specifications is very strong.
+    <div class="visualization-grid">
+        <div class="connector-panel">
+            <div class="panel-header receptacle">Receptacle (Outlet) - Face View</div>
+            <div class="panel-content">
+                <svg id="receptacleSvg" class="connector-svg" viewBox="0 0 220 220"></svg>
+                <div class="connector-label" id="receptacleLabel">Wall outlet - slots accept plug pins</div>
+            </div>
+        </div>
+        <div class="connector-panel">
+            <div class="panel-header plug">Plug (Male) - Face View</div>
+            <div class="panel-content">
+                <svg id="plugSvg" class="connector-svg" viewBox="0 0 220 220"></svg>
+                <div class="connector-label" id="plugLabel">Cord end - pins insert into receptacle</div>
+            </div>
+        </div>
+    </div>
 
-**Areas for Improvement:** Minor UX polish, minor accessibility checks, and some JavaScript logic refinement.
+    <div class="wiring-section">
+        <div class="wiring-header">Wiring Diagram</div>
+        <div class="wiring-content">
+            <div class="wiring-diagram">
+                <svg id="wiringSvg" class="wiring-svg" viewBox="0 0 600 180"></svg>
+            </div>
+            <div class="wire-legend" id="wireLegend">
+                <div class="wire-item">
+                    <div class="wire-color hot"></div>
+                    <span>Hot (L1) - Black</span>
+                </div>
+                <div class="wire-item">
+                    <div class="wire-color neutral"></div>
+                    <span>Neutral - White</span>
+                </div>
+                <div class="wire-item">
+                    <div class="wire-color ground"></div>
+                    <span>Ground - Green/Bare</span>
+                </div>
+            </div>
+        </div>
+    </div>
 
----
+    <div class="specs-section">
+        <div class="specs-header">Electrical Specifications</div>
+        <div class="specs-content">
+            <div class="specs-grid" id="specsGrid">
+                <div class="spec-card">
+                    <div class="spec-value" id="specVoltage">125V</div>
+                    <div class="spec-label">Voltage</div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-value" id="specAmperage">15A</div>
+                    <div class="spec-label">Amperage</div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-value" id="specWires">3</div>
+                    <div class="spec-label">Conductors</div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-value" id="specAWG">14</div>
+                    <div class="spec-label">AWG (Standard)</div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-value" id="specWattage">1,875W</div>
+                    <div class="spec-label">Max Wattage</div>
+                </div>
+            </div>
 
-## 🔍 Section-by-Section Feedback & Suggestions
+            <div class="uses-list" id="usesList">
+                <h4>Common Applications:</h4>
+                <ul id="usesListItems">
+                    <li>Standard household outlet</li>
+                    <li>Most common in US/Canada</li>
+                </ul>
+            </div>
 
-### 1. HTML Structure & Semantics
-* **Good:** You've used appropriate headings (`<h1>`, `<h2>`, etc.).
-* **Suggestion (Accessibility):** Ensure that interactive elements (the selectors) have explicit `aria-label` attributes, especially if the surrounding text isn't enough to describe the function.
+            <div class="connector-notes" id="connectorNotes" style="display: none;"></div>
 
-### 2. CSS Styling & Responsiveness
-* **Good:** The use of background colors and borders helps delineate sections cleanly.
-* **Suggestion (Responsiveness):** While not visible, ensure the main content area (`.container`) uses `max-width` to prevent it from spreading too wide on massive screens, and use media queries for mobile adaptation, especially for the selector group.
-* **Suggestion (Visual Hierarchy):** Consider using a slightly different background shade or card style for the *Key Differences* section to make it pop out as a crucial comparison point.
+            <div class="awg-table-section">
+                <h4>AWG Wire Gauge Reference</h4>
+                <table class="awg-table">
+                    <thead>
+                        <tr>
+                            <th>Amperage</th>
+                            <th>Standard (up to 50ft)</th>
+                            <th>Extended (50-100ft)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="awgTableBody">
+                        <tr><td>15A</td><td>14 AWG</td><td>12 AWG</td></tr>
+                        <tr><td>20A</td><td>12 AWG</td><td>10 AWG</td></tr>
+                        <tr><td>30A</td><td>10 AWG</td><td>8 AWG</td></tr>
+                        <tr><td>40A</td><td>8 AWG</td><td>6 AWG</td></tr>
+                        <tr><td>50A</td><td>6 AWG</td><td>4 AWG</td></tr>
+                        <tr><td>60A</td><td>4 AWG</td><td>2 AWG</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 
-### 3. JavaScript Interactivity (The Core Function)
-* **Concept:** The goal is to update the diagram, specs, and text based on user selection. This is the most complex part.
-* **Improvement (Efficiency):** When the user selects an option, instead of just *changing* the classes, it might be better to **fetch a structured JSON object** containing all the data for that selection (e.g., `{"name": "NEMA 5-15R", "voltage": "120V", "amperage": "15A", "description": "Standard household outlet..."}`). This keeps your JavaScript clean and scalable.
-* **Improvement (UX Polish):** After a selection is made, consider adding a brief, non-intrusive **"Updated successfully!" toast notification** that fades out after 2 seconds. This confirms the action to the user.
+    <div class="info-section">
+        <h3>Understanding NEMA Connector Naming</h3>
+        <p>NEMA connector designations follow a standard pattern that indicates voltage configuration and amperage rating.</p>
 
-### 4. Content & Usability (UX Polish)
-* **Selector Groups:** The grouping (`Voltage Selector`, `Amperage Selector`) is logical. Ensure the selected item within a group remains clearly highlighted.
-* **Diagrams:** If the diagrams are image-based, ensure the `alt` text is extremely descriptive (e.g., `alt="Diagram of a NEMA 5-20R receptacle showing the receptacle body and the grounding screw."`).
-* **Glossary:** Adding a small, collapsible glossary or "Quick Links" section for terms like "Receptacle," "Plug," "Grounding," or "NEMA" would greatly enhance usability for beginners.
+        <table class="nema-code-table">
+            <thead>
+                <tr>
+                    <th>Series</th>
+                    <th>Voltage</th>
+                    <th>Wires</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>1</td><td>125V</td><td>2</td><td>Ungrounded (legacy)</td></tr>
+                <tr><td>2</td><td>250V</td><td>2</td><td>Ungrounded 240V (legacy)</td></tr>
+                <tr><td>5</td><td>125V</td><td>3</td><td>Grounded - standard household</td></tr>
+                <tr><td>6</td><td>250V</td><td>3</td><td>Grounded 240V single-phase</td></tr>
+                <tr><td>7</td><td>277V</td><td>3</td><td>Commercial single-phase</td></tr>
+                <tr><td>10</td><td>125/250V</td><td>3</td><td>Split-phase without ground (legacy)</td></tr>
+                <tr><td>11</td><td>250V</td><td>3</td><td>3-phase delta without ground</td></tr>
+                <tr><td>14</td><td>125/250V</td><td>4</td><td>Split-phase with ground (modern)</td></tr>
+                <tr><td>15</td><td>250V</td><td>4</td><td>3-phase delta with ground</td></tr>
+                <tr><td>18</td><td>120/208V</td><td>4</td><td>3-phase wye</td></tr>
+                <tr><td>L-prefix</td><td>Various</td><td>3-4</td><td>Locking (twist-lock) connectors</td></tr>
+            </tbody>
+        </table>
 
----
+        <div class="info-grid">
+            <div class="info-card">
+                <h4>125V Configurations (1, 5, L5)</h4>
+                <p>Standard household voltage. Hot connects to brass terminal, neutral to silver, ground to green.</p>
+            </div>
+            <div class="info-card">
+                <h4>250V Configurations (2, 6, L6)</h4>
+                <p>Single-phase 240V. Two hots (no neutral), commonly used for equipment like welders and large AC units.</p>
+            </div>
+            <div class="info-card">
+                <h4>125/250V Configurations (10, 14, L14)</h4>
+                <p>Split-phase 240V with neutral. Provides both 120V and 240V. Used for ranges, dryers, EV chargers.</p>
+            </div>
+            <div class="info-card">
+                <h4>3-Phase (11, 15, 18)</h4>
+                <p>Industrial and commercial power. Delta (11, 15) or Wye (18) configurations for motors and heavy equipment.</p>
+            </div>
+        </div>
 
-## 🚀 Summary of Actionable Steps (Prioritized)
+        <div class="safety-note">
+            <h4>Safety Guidelines</h4>
+            <ul>
+                <li>Always turn off power at the breaker before working on electrical connections</li>
+                <li>Use appropriately rated wire gauge for the circuit amperage and run length</li>
+                <li>Never use an adapter to force incompatible connectors together</li>
+                <li>240V and 3-phase circuits should only be installed by qualified electricians</li>
+                <li>Ground connections are critical for safety - never omit or bypass them</li>
+                <li>NEMA 1, 2, and 10 series (ungrounded) are legacy - use grounded equivalents for new installations</li>
+            </ul>
+        </div>
+    </div>
+</div>
 
-| Priority | Area | Improvement Action | Goal |
-| :---: | :--- | :--- | :--- |
-| **High** | **JS Logic** | Refactor data handling to use a structured data source (JSON object mapping). | Make the code cleaner and easier to expand with new standards. |
-| **High** | **Accessibility** | Add `aria-label` attributes to all radio buttons/selectors. | Improve usability for screen reader users. |
-| **Medium** | **UX Polish** | Implement a subtle confirmation feedback (toast notification) after selection. | Provide immediate, reassuring feedback to the user. |
-| **Medium** | **CSS/Layout** | Review responsiveness using media queries, especially for the selector row. | Ensure flawless viewing on mobile devices. |
-| **Low** | **Content** | Add a collapsible Glossary section. | Improve educational depth for novice users. |
-
-By implementing these suggestions, your guide will transform from a very good template into an industry-leading, robust, and exceptionally user-friendly educational tool. Great work!<script>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script>
 'use strict';
 
 /**

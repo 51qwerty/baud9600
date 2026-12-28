@@ -78,10 +78,10 @@ pre {
 <p>TCP uporablja mehanizem za nadzor pretoka, kjer sprejemnik oglašuje "velikost okna", kar kaže, koliko podatkov lahko sprejme. Ko se sistemski medpomnilniki napolnijo, se to okno skrči na ničlo in prisili pošiljatelja, da počaka. To se zdi kot problem omrežja, vendar je dejansko vprašanje gostiteljskih virov.</p>
 <h3>Če je pomembno</h3>
 <ul>
-<li><strong>Vtičnice (SO SNDBUF/SO RCVBUF):</strong></li>
-<li><strong>Odbijači oken TCP:</strong></li>
-<li><strong>Odbijači omrežnih naprav:</strong></li>
-<li><strong>Sistemski pomnilnik:</strong></li>
+<li><strong>Socket Buffers (SO_SNDBUF/SO_RCVBUF):</strong> Per-socket send and receive buffers</li>
+<li><strong>TCP Window Buffers:</strong> Maximum TCP window size for connections</li>
+<li><strong>Network Device Buffers:</strong> NIC ring buffers for packet queuing</li>
+<li><strong>System-wide Memory:</strong> Overall memory allocated for networking</li>
 </ul>
 <h2>Diagnostični ukazi</h2>
 <div class="diagnostic-box">
@@ -267,7 +267,7 @@ netstat -an -p tcp
 </tr>
 </table>
 <h3>Program za nastavitve Linuxa</h3>
-<p>Dodaj te nastavitve  ali ustvarite novo datoteko :</p>
+<p>Add these settings to <code>/etc/sysctl.conf</code> or create a new file <code>/etc/sysctl.d/99-network-tuning.conf</code>:</p>
 <pre>
 # Network Buffer Tuning for High-Performance Applications
 # Optimized for 10GbE+ networks with RTT up to 300ms
@@ -311,7 +311,7 @@ ethtool -G eth0 rx 4096 tx 4096
 </pre>
 <div class="warning-box"><strong>Kritično opozorilo – poraba pomnilnika:</strong><ul><li><strong>Spomin na povezavo:</strong> Vsaka povezava lahko uporablja do rmem max + wmem max (256MB s 128MB pufri)</li><li><strong>Skupni učinek sistema:</strong> 1000 povezav × 256MB = 256GB potencialna uporaba</li><li><strong>Varna ocena:</strong> Največje sočasne povezave × 256MB ne smejo presegati 50 % sistemskega RAM</li><li><strong>Primer:</strong> Strežnik 64GB bi moral omejiti največje povezave na ~125 sočasne visokoprepustne povezave s 128MB pufri</li><li><strong>Priporočilo za strežnike z RAM < 16GB:</strong> Zmanjšajte odbojnike na 16-32MB max in prilagodite tcp mem sorazmerno</li></ul></div>
 </div>
-<h2>Name</h2>
+<h2>Windows Buffer Tuning</h2>
 <div class="os-section">
 <h3>Nastavitve Legacy Windows (Circa 2009 - Windows Vista/7/Server 2008)</h3>
 <table class="buffer-table">
@@ -465,7 +465,9 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 # Number of TCP Timed Wait Delay
 # TcpTimedWaitDelay = 30 - REG_DWORD (default 240)
 </pre>
-<div class="warning-box"><strong>Opozorilo:</strong></div>
+<div class="warning-box">
+        <strong>Warning:</strong> On modern Windows (10/11/Server 2019+), avoid manual registry modifications unless auto-tuning is causing issues. The auto-tuning algorithms are generally superior to static settings.
+    </div>
 </div>
 <h2>macOS tuning buffer</h2>
 <div class="os-section">
@@ -579,7 +581,7 @@ sudo sysctl -w net.inet.tcp.rfc1323=1
 sudo sysctl -w net.inet.tcp.sack=1
 
 # Make settings persistent (create /etc/sysctl.conf)
-sudo tee /etc/sysctl.conf <<EOF
+sudo tee /etc/sysctl.conf &lt;&lt;EOF
 kern.ipc.maxsockbuf=8388608
 net.inet.tcp.sendspace=131072
 net.inet.tcp.recvspace=131072
@@ -597,29 +599,31 @@ EOF
 <h3>Ustvarjanje programa za zaganjanje za trajne nastavitve</h3>
 <pre>
 # Create /Library/LaunchDaemons/com.local.sysctl.plist
-sudo tee /Library/LaunchDaemons/com.local.sysctl.plist <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>Label</key>
-    <string>com.local.sysctl</string>
-    <key>ProgramArguments</key>
-    <array>
-        <string>/usr/sbin/sysctl</string>
-        <string>-w</string>
-        <string>kern.ipc.maxsockbuf=8388608</string>
-    </array>
-    <key>RunAtLoad</key>
-    <true/>
-</dict>
-</plist>
+sudo tee /Library/LaunchDaemons/com.local.sysctl.plist &lt;&lt;EOF
+&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"&gt;
+&lt;plist version="1.0"&gt;
+&lt;dict&gt;
+    &lt;key&gt;Label&lt;/key&gt;
+    &lt;string&gt;com.local.sysctl&lt;/string&gt;
+    &lt;key&gt;ProgramArguments&lt;/key&gt;
+    &lt;array&gt;
+        &lt;string&gt;/usr/sbin/sysctl&lt;/string&gt;
+        &lt;string&gt;-w&lt;/string&gt;
+        &lt;string&gt;kern.ipc.maxsockbuf=8388608&lt;/string&gt;
+    &lt;/array&gt;
+    &lt;key&gt;RunAtLoad&lt;/key&gt;
+    &lt;true/&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;
 EOF
 
 sudo chmod 644 /Library/LaunchDaemons/com.local.sysctl.plist
 sudo launchctl load /Library/LaunchDaemons/com.local.sysctl.plist
 </pre>
-<div class="warning-box"><strong>Opozorilo:</strong></div>
+<div class="warning-box">
+        <strong>Warning:</strong> macOS Ventura (13) and later have System Integrity Protection (SIP) restrictions. Some kernel parameters may not be modifiable even with sudo. Test settings in your specific environment.
+    </div>
 </div>
 <h2>Preskušanje in potrjevanje zmogljivosti</h2>
 <h3>Orodja za preizkušanje učinkovitosti odbojnika</h3>
@@ -725,24 +729,24 @@ This is why modern settings recommend 128MB maximum buffers.
 <div class="warning-box">
 <h3>Napake, ki se jih je treba ogibati</h3>
 <ul>
-<li><strong>Ekstrakcija:</strong></li>
-<li><strong>Neupoštevanje omejitev spomina:</strong></li>
-<li><strong>Onemogoči samodejno nastavitev brez razloga:</strong></li>
-<li><strong>Nepreskušanje po spremembah:</strong></li>
-<li><strong>Pozabljanje NIC medpomnilnikov:</strong></li>
-<li><strong>Nedosledne nastavitve:</strong></li>
-<li><strong>Neupoštevanje nadzora zastojev:</strong></li>
+<li><strong>Over-buffering:</strong> Excessively large buffers can cause bufferbloat, increasing latency</li>
+<li><strong>Ignoring memory constraints:</strong> Large buffers multiply by connection count; a server with 10,000 connections and 128MB buffers needs 1.25TB of RAM</li>
+<li><strong>Disabling auto-tuning without reason:</strong> Modern OS auto-tuning is usually better than static settings</li>
+<li><strong>Not testing after changes:</strong> Always validate performance improvements with real workloads</li>
+<li><strong>Forgetting NIC buffers:</strong> Ring buffer exhaustion can occur independently of socket buffers</li>
+<li><strong>Inconsistent settings:</strong> Client and server should have compatible buffer configurations</li>
+<li><strong>Ignoring congestion control:</strong> BBR and CUBIC are significantly better than older algorithms</li>
 </ul>
 </div>
 <h2>Odpravljanje delovnega toka</h2>
 <ol>
-<li><strong>Določitev izhodiščne vrednosti:</strong></li>
-<li><strong>Zajemni paketi:</strong></li>
-<li><strong>Statistika kontrolnega sistema:</strong></li>
-<li><strong>Izračunaj BDP:</strong></li>
-<li><strong>Uveljavi dodatne spremembe:</strong></li>
-<li><strong>Preskus in potrditev:</strong></li>
-<li><strong>Monitor skozi čas:</strong></li>
+<li><strong>Establish baseline:</strong> Measure current performance with iperf3 or similar tools</li>
+<li><strong>Capture packets:</strong> Use tcpdump/Wireshark to identify TCP window behavior</li>
+<li><strong>Check system statistics:</strong> Look for drops, buffer exhaustion, retransmissions</li>
+<li><strong>Calculate BDP:</strong> Determine theoretically optimal buffer sizes</li>
+<li><strong>Apply incremental changes:</strong> Don't change everything at once</li>
+<li><strong>Test and validate:</strong> Measure actual performance improvement</li>
+<li><strong>Monitor over time:</strong> Ensure settings remain optimal under varying loads</li>
 </ol>
 <h2>Reference in nadaljnje branje</h2>
 <ul>

@@ -1,13 +1,14 @@
+<!--
+.. title: Simulátor konvergencie STP/RSTP
+.. slug: stp-convergence-simulator
+.. date: 2026-03-26 10:00:00 UTC
+.. tags: networking, stp, rstp, spanning-tree, simulator, tool
+.. category: Tools
+.. link:
+.. description: Interaktívny simulátor konvergencie STP a RSTP - vizualizujte voľbu koreňového mosta, stavy portov a zmeny topológie pomocou animovaných diagramov
+.. type: text
+-->
 
-
-.. názov: Simulátor konvergencie STP/RSTP
-.. slimák: stp-konvergenčný-simulátor
-.. dátum: 26.03.2026 10:00:00 UTC
-.. tagy: networking, stp, rstp, spanning-tree, simulator, tool
-.. kategória: Náradie
-.. odkaz:
-.. popis: Interaktívny simulátor konvergencie STP a RSTP - vizualizujte voľbu koreňového mosta, stavy portov a zmeny topológie pomocou animovaných diagramov
-.. typ: text
 <style>
     * {
         box-sizing: border-box;
@@ -687,18 +688,18 @@
     }
 </style>
 <div class="calc-container">
-════════════════════════════════ ═════════════════════════════════
-         HLAVIČKA / KONFIGURÁCIA
-    ════════════════════════════════ ═════════════════════════════════
+
+         
+    
 <div class="calc-header">
 <h2>Simulátor konvergencie STP / RSTP</h2>
 <p>Vytvorte topológiu siete, spustite STP alebo RSTP a skontrolujte voľby koreňového mosta, stavy portov a časovú os konvergencie.</p>
-Volič režimu protokolu
+
 <div aria-label="Protocol mode" class="mode-toggle" role="group">
 <button class="mode-btn active" id="btnSTP" onclick="setMode('STP')">STP (802.1D)</button>
 <button class="mode-btn" id="btnRSTP" onclick="setMode('RSTP')">RSTP (802.1w)</button>
 </div>
-Pridajte formulár na prepnutie
+
 <div style="margin-top: 20px;">
 <div style="color: white; font-weight: 600; font-size: 15px; margin-bottom: 10px;">Pridať prepínač</div>
 <div class="form-grid">
@@ -736,7 +737,7 @@ Pridajte formulár na prepnutie
 </div>
 </div>
 </div>
-Pridať formulár odkazu
+
 <div style="margin-top: 18px;">
 <div style="color: white; font-weight: 600; font-size: 15px; margin-bottom: 10px;">Pridať odkaz</div>
 <div class="form-grid">
@@ -765,7 +766,7 @@ Pridať formulár odkazu
 </div>
 </div>
 </div>
-Scenár zlyhania
+
 <div style="margin-top: 18px;">
 <div class="scenario-bar">
 <label for="scenarioSelect">Scenár zlyhania:</label>
@@ -783,7 +784,7 @@ Scenár zlyhania
 <div class="help-text">
 <strong>Tip:</strong>Pridajte aspoň 3 prepínače s redundantnými prepojeniami (trojuholník alebo kruh), aby ste videli blokované porty.
             Načítajte predvoľbu pomocou tlačidla nižšie alebo si vytvorte vlastnú topológiu.</div>
-Prednastavené topológie
+
 <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
 <button class="btn btn-secondary btn-sm" onclick="loadPreset('triangle')">Zaťaženie: Trojuholník</button>
 <button class="btn btn-secondary btn-sm" onclick="loadPreset('ring4')">Záťaž: 4-spínací krúžok</button>
@@ -791,10 +792,10 @@ Prednastavené topológie
 <button class="btn btn-secondary btn-sm" onclick="loadPreset('mesh')">Záťaž: sieťovina (6 SW)</button>
 <button class="btn btn-danger btn-sm" onclick="clearTopology()">Vymazať všetko</button>
 </div>
-</div>/.calc-header
-════════════════════════════════ ═════════════════════════════════
-         AKTUÁLNY ZOZNAM TOPOLÓGIE
-    ════════════════════════════════ ═════════════════════════════════
+</div>
+
+         
+    
 <div class="result-section show" id="topologyListSection">
 <div class="section-header blue">
 <h3>Aktuálna topológia</h3>
@@ -817,9 +818,9 @@ Prednastavené topológie
 <div class="msg msg-error" id="topoError" style="display:none;"></div>
 </div>
 </div>
-════════════════════════════════ ═════════════════════════════════
-         TOPOLÓGIA VIZUALIZÁCIA
-    ════════════════════════════════ ═════════════════════════════════
+
+         
+    
 <div class="result-section" id="vizSection">
 <div class="section-header blue">
 <h3>Topologický diagram</h3>
@@ -828,7 +829,7 @@ Prednastavené topológie
 <div id="cy-container">
 <div id="cy"></div>
 </div>
-Legenda
+
 <div class="legend" style="margin-top:12px;">
 <div class="legend-item"><div class="legend-dot" style="background:#FFC107;"></div>Koreňový mostík</div>
 <div class="legend-item"><div class="legend-dot" style="background:#4CAF50;"></div>Port pre presmerovanie</div>
@@ -839,45 +840,45 @@ Legenda
 </div>
 </div>
 </div>
-════════════════════════════════ ═════════════════════════════════
-         KOREŇOVÝ MOST VOĽBA
-    ════════════════════════════════ ═════════════════════════════════
+
+         
+    
 <div class="result-section" id="rootSection">
 <div class="section-header">
 <h3>Voľby koreňového mosta</h3>
 </div>
 <div class="section-content" id="rootContent"></div>
 </div>
-════════════════════════════════ ═════════════════════════════════
-         PRÍSTAVNÉ ŠTÁTY
-    ════════════════════════════════ ═════════════════════════════════
+
+         
+    
 <div class="result-section" id="portSection">
 <div class="section-header">
 <h3>prístavné štáty</h3>
 </div>
 <div class="section-content" id="portContent"></div>
 </div>
-════════════════════════════════ ═════════════════════════════════
-         INŠPEKTOR BPDU
-    ════════════════════════════════ ═════════════════════════════════
+
+         
+    
 <div class="result-section" id="bpduSection">
 <div class="section-header orange">
 <h3>Inšpektor BPDU</h3>
 </div>
 <div class="section-content" id="bpduContent"></div>
 </div>
-════════════════════════════════ ═════════════════════════════════
-         ČASOVÁ OSA KONVERGENCIE
-    ════════════════════════════════ ═════════════════════════════════
+
+         
+    
 <div class="result-section" id="timelineSection">
 <div class="section-header purple">
 <h3>Časová os konvergencie</h3>
 </div>
 <div class="section-content" id="timelineContent"></div>
 </div>
-════════════════════════════════ ═════════════════════════════════
-         KONCEPTY STP
-    ════════════════════════════════ ═════════════════════════════════
+
+         
+    
 <div class="result-section show" id="conceptSection">
 <div class="section-header" style="background:linear-gradient(135deg,#546E7A 0%,#37474F 100%);">
 <h3>Koncepty STP / RSTP</h3>
@@ -919,8 +920,8 @@ Legenda
 </div>
 </div>
 </div>
-</div>/.nádoba na vodný kameň
-CDN Cytoscape.js
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.29.2/cytoscape.min.js"></script>
 <script>
 /* ================================================================

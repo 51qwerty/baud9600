@@ -1,6 +1,7 @@
 <!--
 .. title: BGP Route Viewer
 .. slug: bgp-route-viewer
+.. hide_ads: true
 .. date: 2026-01-11 12:00:00 UTC
 .. tags: networking, bgp, routing, asn
 .. category: Ethernet and IP Tools
@@ -584,24 +585,26 @@
             height: 400px;
         }
     }
-</style><div class="bgp-route-viewer-container">
+</style>
+
+<div class="bgp-route-viewer-container">
     <div class="tool-header">
-        <h2>BGP ルートビューア</h2>
-        <p>BGPルーティングテーブルとASパスのトポロジーを探索します。IPv4、IPv6、CIDRプレフィックス、またはAS番号で検索し、複数のピア視点からのルートを表示します。</p>
-        <p><strong>機能:</strong> マルチピアルート比較、ASパスの視覚化、BGPコミュニティ分析、およびルートエクスポート。</p>
+        <h2>BGP Route Viewer</h2>
+        <p>Explore BGP routing tables and AS path topology. Search by IPv4, IPv6, CIDR prefix, or AS number to view routes from multiple peer perspectives.</p>
+        <p><strong>Features:</strong> Multi-peer route comparison, AS path visualization, BGP community analysis, and route export.</p>
     </div>
 
     <div class="search-section">
         <div class="input-group">
             <input type="text"
                    id="searchInput"
-                   placeholder="例: 8.8.8.8, 2001:4860:4860::8888, 8.8.8.0/24, AS15169"
+                   placeholder="e.g., 8.8.8.8, 2001:4860:4860::8888, 8.8.8.0/24, AS15169"
                    autocomplete="off">
-            <button id="searchBtn">ルートを検索</button>
+            <button id="searchBtn">Search Routes</button>
         </div>
 
         <div class="example-queries">
-            <strong>次の例を試してください:</strong>
+            <strong>Try these examples:</strong>
             <a href="#" class="example-link" data-query="8.8.8.8">8.8.8.8</a>
             <a href="#" class="example-link" data-query="1.1.1.1">1.1.1.1</a>
             <a href="#" class="example-link" data-query="2606:4700:4700::1111">2606:4700:4700::1111</a>
@@ -616,25 +619,25 @@
         <div id="statsSection" class="stats-grid">
             <div class="stat-card">
                 <div class="stat-value" id="totalRoutes">0</div>
-                <div class="stat-label">総ルート数</div>
+                <div class="stat-label">Total Routes</div>
             </div>
             <div class="stat-card">
                 <div class="stat-value" id="uniquePeers">0</div>
-                <div class="stat-label">ユニークピア数</div>
+                <div class="stat-label">Unique Peers</div>
             </div>
             <div class="stat-card">
                 <div class="stat-value" id="uniquePaths">0</div>
-                <div class="stat-label">ユニークASパス数</div>
+                <div class="stat-label">Unique AS Paths</div>
             </div>
             <div class="stat-card">
                 <div class="stat-value" id="originAS">-</div>
-                <div class="stat-label">オリジンAS</div>
+                <div class="stat-label">Origin AS</div>
             </div>
         </div>
 
         <div class="result-section">
             <div class="section-header" onclick="toggleSection('routes')">
-                <h3><span>🌐</span> BGPルートテーブル</h3>
+                <h3><span>🌐</span> BGP Route Table</h3>
                 <span class="section-toggle">▼</span>
             </div>
             <div id="routesContent" class="section-content">
@@ -642,12 +645,12 @@
                     <table class="route-table" id="routeTable">
                         <thead>
                             <tr>
-                               <th>プレフィックス</th>
-                               <th>オリジンAS</th>
-                               <th>ASパス</th>
-                               <th>ネクストホップ</th>
-                               <th>ピア</th>
-                               <th>コミュニティ</th>
+                                <th>Prefix</th>
+                                <th>Origin AS</th>
+                                <th>AS Path</th>
+                                <th>Next Hop</th>
+                                <th>Peers</th>
+                                <th>Communities</th>
                             </tr>
                         </thead>
                         <tbody id="routeTableBody">
@@ -655,39 +658,39 @@
                     </table>
                 </div>
                 <div class="export-section">
-                    <strong>データをエクスポート:</strong>
-                    <button class="export-btn" id="exportJSON">JSONをダウンロード</button>
-                    <button class="export-btn" id="exportCSV">CSVをダウンロード</button>
+                    <strong>Export Data:</strong>
+                    <button class="export-btn" id="exportJSON">Download JSON</button>
+                    <button class="export-btn" id="exportCSV">Download CSV</button>
                 </div>
             </div>
         </div>
 
         <div class="result-section">
             <div class="section-header" onclick="toggleSection('asPath')">
-                <h3><span>📊</span> ASパスの視覚化</h3>
+                <h3><span>📊</span> AS Path Visualization</h3>
                 <span class="section-toggle">▼</span>
             </div>
             <div id="asPathContent" class="section-content">
                 <div class="viz-controls">
-                    <label>レイアウト:</label>
-                    <button id="layoutForce">力場配置</button>
-                    <button id="layoutHierarchical">階層的</button>
-                    <button id="resetZoom">ズームをリセット</button>
+                    <label>Layout:</label>
+                    <button id="layoutForce">Force-Directed</button>
+                    <button id="layoutHierarchical">Hierarchical</button>
+                    <button id="resetZoom">Reset Zoom</button>
                 </div>
                 <div id="asPathViz"></div>
                 <div class="legend">
-                    <h4>ノードタイプ</h4>
+                    <h4>Node Types</h4>
                     <div class="legend-item">
                         <div class="legend-color origin"></div>
-                        <span>オリジンAS (プレフィックスをアドバタイズ)</span>
+                        <span>Origin AS (announces prefix)</span>
                     </div>
                     <div class="legend-item">
                         <div class="legend-color transit"></div>
-                        <span>トランジットAS (中間ホップ)</span>
+                        <span>Transit AS (intermediate hop)</span>
                     </div>
                     <div class="legend-item">
                         <div class="legend-color peer"></div>
-                        <span>ピアAS (ルートコレクタ)</span>
+                        <span>Peer AS (route collector)</span>
                     </div>
                 </div>
             </div>
@@ -695,23 +698,24 @@
     </div>
 
     <div class="info-box">
-        <strong>データベース情報:</strong><br>
+        <strong>Database Information:</strong><br>
         <div style="margin-top: 10px;">
-            <strong>データソース:</strong> RIPE RIS (ルーティング情報サービス) •
-            <strong>カバレッジ:</strong> 複数のルートコレクタからのグローバルBGPルーティングデータ •
-            <strong>更新頻度:</strong> RISライブAPIからリアルタイム •
-            <strong>プライバシー:</strong> すべての検索はクライアント側で実行されます
+            <strong>Data Source:</strong> RIPE RIS (Routing Information Service) •
+            <strong>Coverage:</strong> Global BGP routing data from multiple route collectors •
+            <strong>Update Frequency:</strong> Real-time from RIS Live API •
+            <strong>Privacy:</strong> All lookups performed client-side
         </div>
         <div style="margin-top: 10px; font-size: 13px;">
-            <strong>注意:</strong> このツールは、効率的なルックアップのために/data/bgp-routes/に保存されている階層データファイルを使用します。
-            パフォーマンス向上のため、データはクライアント側でキャッシュされます。
+            <strong>Note:</strong> This tool uses hierarchical data files stored at /data/bgp-routes/ for efficient lookups.
+            Data is cached client-side for improved performance.
         </div>
     </div>
 
     <div class="tooltip" id="tooltip"></div>
 </div>
 
-<script src="https://d3js.org/d3.v7.min.js"></script><script>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script>
 /**
  * BGP Route Viewer - Comprehensive BGP routing analysis tool
  *
