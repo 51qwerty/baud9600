@@ -248,16 +248,19 @@
 <h2>वोल्ट वाट एम्पीयर रूपांतरण कैलकुलेटर</h2>
 <p>वोल्टेज, वाट क्षमता और amperage के बीच विद्युत शक्ति संबंधों की गणना। तीसरे की गणना करने के लिए किसी भी दो मान दर्ज करें।</p>
 <div class="input-grid">
-<div class="input-group"><label for="voltage">वोल्टेज (V):</label></div>
-<div class="input-group"><label for="wattage">वाट क्षमता (W):</label></div>
-<div class="input-group"><label for="amperage">एम्परेज (A):</label></div>
+<div class="input-group"><label for="voltage">वोल्टेज (V):</label><input autocomplete="off" id="voltage" type="text" value="120"/></div>
+<div class="input-group"><label for="wattage">वाट क्षमता (W):</label><input autocomplete="off" id="wattage" type="text" value="1200"/></div>
+<div class="input-group"><label for="amperage">एम्परेज (A):</label><input autocomplete="off" id="amperage" type="text" value="10"/></div>
+            <div class="input-group">
+                <label for="powerFactor">Power factor (0 to 1):</label>
+                <input id="powerFactor" type="text" value="1" autocomplete="off">
+            </div>
+            <input type="hidden" id="solveFor" value="wattage">
 </div>
-<div class="checkbox-group"><input id="threePhase" onchange="voltwattamp()" type="checkbox"/></div>
-<div class="button-container"><button class="calc-button" onclick="voltwattamp()" type="button">गणना</button></div>
-<div class="help-text"><strong>कैसे उपयोग करें:</strong></div>
+<div class="checkbox-group"><label for="threePhase">3-Phase Power (uses √3 multiplier for line-to-line voltage)</label><input id="threePhase" type="checkbox"/></div>
 </div>
-<div class="result-section">
-<div class="section-header">गणना परिणाम</div>
+<div class="result-section" id="powerResults">
+<div class="section-header">गणना परिणाम<span class="phase-indicator" id="phaseIndicator">Single-Phase</span></div>
 <div class="section-content">
 <div class="result-grid">
 <div class="data-row">
@@ -278,79 +281,6 @@
 </div>
 </div>
 </div>
-<script>
-function voltwattamp() {
-    // Set variables from input
-    var volt = Number(document.getElementById("voltage").value);
-    var watt = Number(document.getElementById("wattage").value);
-    var amp = Number(document.getElementById("amperage").value);
+<script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/volt-watt-amp.js"></script>
 
-    // Check if 3-phase is enabled
-    var isThreePhase = document.getElementById("threePhase").checked;
-    var multiplier = isThreePhase ? Math.sqrt(3) : 1; // √3 ≈ 1.732
-
-    // Calculate results based on phase type
-    var voltres, wattres, ampres;
-
-    if (isThreePhase) {
-        /*
-        3-Phase formulas (assuming unity power factor and line-to-line voltage):
-        P = √3 × V × I
-        V = P / (√3 × I)
-        I = P / (√3 × V)
-        */
-        voltres = watt / (multiplier * amp);
-        wattres = multiplier * volt * amp;
-        ampres = watt / (multiplier * volt);
-    } else {
-        /*
-        Single-phase formulas:
-        V = P / I
-        P = V × I
-        I = P / V
-        */
-        voltres = watt / amp;
-        wattres = volt * amp;
-        ampres = watt / volt;
-    }
-
-    // Format results with units
-    document.getElementById("voltResult").innerHTML = isFinite(voltres) ? voltres.toFixed(2) + ' V' : '-';
-    document.getElementById("wattResult").innerHTML = isFinite(wattres) ? wattres.toFixed(2) + ' W' : '-';
-    document.getElementById("ampResult").innerHTML = isFinite(ampres) ? ampres.toFixed(2) + ' A' : '-';
-
-    // Update phase indicator
-    document.getElementById("phaseIndicator").textContent = isThreePhase ? '3-Phase' : 'Single-Phase';
-
-    // Update formula display
-    var formulaInfo = document.getElementById("formulaInfo");
-    if (isThreePhase) {
-        formulaInfo.innerHTML = `
-            <strong>Formulas used (3-Phase):</strong><br>
-            Voltage (V) = Wattage (W) / (√3 × Amperage (A))<br>
-            Wattage (W) = √3 × Voltage (V) × Amperage (A)<br>
-            Amperage (A) = Wattage (W) / (√3 × Voltage (V))<br>
-            <em>Note: √3 ≈ 1.732 (assumes unity power factor and line-to-line voltage)</em>
-        `;
-    } else {
-        formulaInfo.innerHTML = `
-            <strong>Formulas used (Single-Phase):</strong><br>
-            Voltage (V) = Wattage (W) / Amperage (A)<br>
-            Wattage (W) = Voltage (V) × Amperage (A)<br>
-            Amperage (A) = Wattage (W) / Voltage (V)
-        `;
-    }
-}
-
-// Add enter key support for inputs
-document.addEventListener('DOMContentLoaded', function() {
-    const inputs = document.querySelectorAll('#voltage, #wattage, #amperage');
-    inputs.forEach(input => {
-        input.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                voltwattamp();
-            }
-        });
-    });
-});
-</script>
