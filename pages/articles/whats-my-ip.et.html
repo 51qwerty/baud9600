@@ -474,6 +474,7 @@ Asukoha kaart
 <span class="icon">🌎</span>Geograafiline asukoht</div>
 <div class="section-content">
 <div id="locationMap"></div>
+<p style="font-size: 12px;"><a href="https://db-ip.com">IP Geolocation by DB-IP</a></p>
 <div class="info-grid" id="locationInfo">
 <div class="info-item">
 <span class="label">Linn</span>
@@ -605,6 +606,7 @@ Brauseri ja seadme kontekst
 </div>
 <button class="refresh-btn" id="refreshBtn" onclick="refreshAll()" title="Refresh all data">↻</button>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/assets/js/tools/ip-data.js"></script>
 <script>
 'use strict';
 
@@ -618,15 +620,6 @@ let marker = null;
 let currentIPv4 = null;
 let currentIPv6 = null;
 let lookupData = null;
-
-// Configuration for data paths (same as BGP lookup tool)
-const CONFIG = {
-    ipv4Path: '/data/ipv4',
-    ipv6Path: '/data/ipv6'
-};
-
-// Data cache for hierarchical files
-const dataCache = new Map();
 
 /**
  * Initialize on page load
@@ -680,226 +673,6 @@ function resetDisplays() {
     });
 
     document.getElementById('reputationAlert').innerHTML = '';
-}
-
-// ============================================================================
-// IP Conversion Utilities (from BGP lookup tool)
-// ============================================================================
-
-/**
- * Convert IPv4 address to 32-bit unsigned integer
- */
-function ipv4ToInt(ip) {
-    const parts = ip.split('.');
-    return (parseInt(parts[0]) << 24 |
-            parseInt(parts[1]) << 16 |
-            parseInt(parts[2]) << 8 |
-            parseInt(parts[3])) >>> 0;
-}
-
-/**
- * Normalize IPv6 address to full canonical form
- */
-function normalizeIPv6(ip) {
-    ip = ip.trim();
-
-    // Handle IPv4-mapped IPv6 addresses
-    const ipv4MappedMatch = ip.match(/^::ffff:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/i);
-    if (ipv4MappedMatch) {
-        const ipv4 = ipv4MappedMatch[1];
-        const ipv4Parts = ipv4.split('.');
-        if (ipv4Parts.every(p => {
-            const num = parseInt(p, 10);
-            return num >= 0 && num <= 255;
-        })) {
-            const hex1 = (parseInt(ipv4Parts[0]) * 256 + parseInt(ipv4Parts[1])).toString(16).padStart(4, '0');
-            const hex2 = (parseInt(ipv4Parts[2]) * 256 + parseInt(ipv4Parts[3])).toString(16).padStart(4, '0');
-            return `0000:0000:0000:0000:0000:ffff:${hex1}:${hex2}`;
-        }
-        return null;
-    }
-
-    // Handle :: compression
-    if (ip.indexOf('::') !== -1) {
-        if ((ip.match(/::/g) || []).length > 1) {
-            return null;
-        }
-
-        let beforeDouble = '';
-        let afterDouble = '';
-
-        if (ip.startsWith('::')) {
-            afterDouble = ip.substring(2);
-        } else if (ip.endsWith('::')) {
-            beforeDouble = ip.substring(0, ip.length - 2);
-        } else {
-            const doubleSplit = ip.split('::');
-            beforeDouble = doubleSplit[0];
-            afterDouble = doubleSplit[1];
-        }
-
-        const beforeGroups = beforeDouble ? beforeDouble.split(':').filter(g => g !== '') : [];
-        const afterGroups = afterDouble ? afterDouble.split(':').filter(g => g !== '') : [];
-
-        const existingGroups = beforeGroups.length + afterGroups.length;
-        if (existingGroups > 7) {
-            return null;
-        }
-
-        const zeroGroups = 8 - existingGroups;
-        const allGroups = [
-            ...beforeGroups,
-            ...Array(zeroGroups).fill('0'),
-            ...afterGroups
-        ];
-
-        if (allGroups.length !== 8) {
-            return null;
-        }
-
-        const normalized = allGroups.map(group => {
-            if (!/^[0-9a-fA-F]{1,4}$/.test(group)) {
-                return null;
-            }
-            return group.padStart(4, '0');
-        });
-
-        if (normalized.includes(null)) {
-            return null;
-        }
-
-        return normalized.join(':');
-    } else {
-        const parts = ip.split(':');
-        if (parts.length !== 8) {
-            return null;
-        }
-
-        const normalized = parts.map(part => {
-            if (!/^[0-9a-fA-F]{1,4}$/.test(part)) {
-                return null;
-            }
-            return part.padStart(4, '0');
-        });
-
-        if (normalized.includes(null)) {
-            return null;
-        }
-
-        return normalized.join(':');
-    }
-}
-
-/**
- * Convert IPv6 address to 128-bit BigInt
- */
-function ipv6ToBigInt(ip) {
-    const normalized = normalizeIPv6(ip);
-    if (!normalized) {
-        throw new Error('Invalid IPv6 address');
-    }
-    const hexString = normalized.replace(/:/g, '');
-    return BigInt('0x' + hexString);
-}
-
-/**
- * Extract prefix length from CIDR notation
- */
-function getPrefixLength(prefix) {
-    if (!prefix || typeof prefix !== 'string') return 0;
-    const match = prefix.match(/\/(\d+)$/);
-    return match ? parseInt(match[1], 10) : 0;
-}
-
-/**
- * Find matching IP ranges and select most specific
- */
-function findMatchingRange(ipInt, ranges) {
-    if (!ranges || ranges.length === 0) {
-        return null;
-    }
-
-    const isBigInt = typeof ipInt === 'bigint';
-    const matchingRanges = [];
-
-    for (let i = 0; i < ranges.length; i++) {
-        const range = ranges[i];
-        const rangeStart = isBigInt ? BigInt(range.start) : range.start;
-        const rangeEnd = isBigInt ? BigInt(range.end) : range.end;
-
-        if (ipInt >= rangeStart && ipInt <= rangeEnd) {
-            matchingRanges.push(range);
-        }
-    }
-
-    if (matchingRanges.length === 0) {
-        return null;
-    }
-
-    if (matchingRanges.length === 1) {
-        return matchingRanges[0];
-    }
-
-    // Multiple matches: select most specific prefix and merge data
-    matchingRanges.sort((a, b) => {
-        const lenA = getPrefixLength(a.prefix);
-        const lenB = getPrefixLength(b.prefix);
-        return lenB - lenA;
-    });
-
-    const mostSpecific = matchingRanges[0];
-    const mergedResult = { ...mostSpecific };
-
-    for (let i = 1; i < matchingRanges.length; i++) {
-        const range = matchingRanges[i];
-
-        if (!mergedResult.asn && range.asn) {
-            mergedResult.asn = range.asn;
-            mergedResult.asn_name = range.asn_name;
-            mergedResult.asn_org = range.asn_org;
-            mergedResult.asn_country = range.asn_country;
-        }
-
-        if (!mergedResult.geoip && range.geoip) {
-            mergedResult.geoip = range.geoip;
-        }
-
-        if (!mergedResult.whois && range.whois) {
-            mergedResult.whois = range.whois;
-        }
-
-        if (!mergedResult.reputation && range.reputation) {
-            mergedResult.reputation = range.reputation;
-        }
-    }
-
-    return mergedResult;
-}
-
-/**
- * Fetch hierarchical data file with caching
- */
-async function fetchHierarchicalData(path) {
-    if (dataCache.has(path)) {
-        return dataCache.get(path);
-    }
-
-    try {
-        const response = await fetch(path);
-        if (!response.ok) {
-            if (response.status === 404) {
-                return null;
-            }
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-        dataCache.set(path, data);
-        return data;
-    } catch (error) {
-        console.error(`Error fetching ${path}:`, error);
-        return null;
-    }
 }
 
 // ============================================================================
@@ -1025,37 +798,7 @@ function copyToClipboard(type) {
  */
 async function fetchIPDetailsFromLocalData(ip) {
     try {
-        let matchedData = null;
-        const isIPv6 = ip.includes(':');
-
-        if (isIPv6) {
-            // IPv6 lookup
-            const normalized = normalizeIPv6(ip);
-            if (!normalized) {
-                throw new Error('Invalid IPv6 address');
-            }
-
-            const firstHextet = normalized.substring(0, 4).toLowerCase();
-            const path = `${CONFIG.ipv6Path}/${firstHextet}.json`;
-
-            const data = await fetchHierarchicalData(path);
-
-            if (data?.ranges) {
-                const ipInt = ipv6ToBigInt(ip);
-                matchedData = findMatchingRange(ipInt, data.ranges);
-            }
-        } else {
-            // IPv4 lookup
-            const firstOctet = ip.split('.')[0];
-            const path = `${CONFIG.ipv4Path}/${firstOctet}.json`;
-
-            const data = await fetchHierarchicalData(path);
-
-            if (data?.ranges) {
-                const ipInt = ipv4ToInt(ip);
-                matchedData = findMatchingRange(ipInt, data.ranges);
-            }
-        }
+        const matchedData = await IpData.lookup(ip);
 
         if (matchedData) {
             lookupData = matchedData;

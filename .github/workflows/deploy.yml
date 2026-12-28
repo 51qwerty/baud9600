@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]        # PRs build and check only; they never deploy
+  schedule:
+    - cron: "17 5 * * 1"     # Mondays 05:17 UTC, so the lookup data stays fresh
   workflow_dispatch:
 
 permissions:
@@ -85,6 +87,26 @@ jobs:
           echo "PLANTUML_JAR=$RUNNER_TEMP/plantuml/plantuml.jar" >> "$GITHUB_ENV"
           java -jar "$RUNNER_TEMP/plantuml/plantuml.jar" -version
           dot -V
+
+      # The BGP lookup data is generated here and not committed. The cache holds the last
+      # good copy, for when a source is down or the new data fails its checks.
+      - name: Restore last good BGP lookup data
+        uses: actions/cache@v4
+        with:
+          path: |
+            files/data/ipv4
+            files/data/ipv6
+            files/data/asn
+            files/data/transfers
+            files/data/ip-data-info.json
+          key: bgp-data-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: bgp-data-
+
+      - name: Build BGP lookup data
+        run: |
+          python3 scripts/build_bgp_data.py && exit 0
+          [ -f files/data/ip-data-info.json ] || exit 1
+          echo "::warning title=BGP lookup data::Not refreshed. Using $(cat files/data/ip-data-info.json)"
 
       - name: Build site
         run: nikola build
