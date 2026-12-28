@@ -1251,9 +1251,9 @@
 <h3>Leverandørens kommandoreferanse</h3>
 <p style="margin-bottom: 15px; color: #666; font-size: 14px;">Velg enhetsleverandøren for å se anbefalte CLI-kommandoer for nettverksfunn:</p>
 <div class="vendor-ref-layout">
-<div class="vendor-tabs"><button class="vendor-tab active" onclick="showVendorCommands('cisco-ios')" type="button">Cisco IOS/IOS-XE</button><button class="vendor-tab" onclick="showVendorCommands('aruba')" type="button">Aruba AOS-CX</button><button class="vendor-tab" onclick="showVendorCommands('vyos')" type="button">VyOS</button><button class="vendor-tab" onclick="showVendorCommands('fortigate')" type="button">Fortigate FortiOS</button><button class="vendor-tab" onclick="showVendorCommands('arista')" type="button">Arista EOS</button></div>
+<div class="vendor-tabs"><button class="vendor-tab active" onclick="showVendorCommands('cisco-ios')" type="button">Cisco IOS/IOS-XE</button><button class="vendor-tab" onclick="showVendorCommands('cisco-nxos')" type="button">Cisco NX-OS</button><button class="vendor-tab" onclick="showVendorCommands('aruba')" type="button">Aruba AOS-CX</button><button class="vendor-tab" onclick="showVendorCommands('juniper')" type="button">Juniper JunOS</button><button class="vendor-tab" onclick="showVendorCommands('vyos')" type="button">VyOS</button><button class="vendor-tab" onclick="showVendorCommands('paloalto')" type="button">Palo Alto PAN-OS</button><button class="vendor-tab" onclick="showVendorCommands('fortigate')" type="button">Fortigate FortiOS</button><button class="vendor-tab" onclick="showVendorCommands('sonic')" type="button">Broadcom SONiC</button><button class="vendor-tab" onclick="showVendorCommands('arista')" type="button">Arista EOS</button></div>
 <div class="vendor-commands">
-<div class="vendor-commands-header"><span id="vendorCommandsTitle">Cisco IOS/IOS-XE-kommandoer</span></div>
+<div class="vendor-commands-header"><span id="vendorCommandsTitle">Cisco IOS/IOS-XE-kommandoer</span><button class="copy-btn" onclick="copyVendorCommands()" type="button">Copy All</button></div>
 <pre id="vendorCommandsContent">show lldp neighbors
 show lldp neighbors detail
 show mac address-table
@@ -1270,7 +1270,7 @@ show vlan brief</pre>
          ====================================================== -->
 <div aria-labelledby="wizardTitle" aria-modal="true" class="wizard-overlay" id="wizardOverlay" role="dialog" style="display: none;">
 <div class="wizard-modal" id="wizardModal">
-<div class="wizard-header"><h3 id="wizardTitle">Legg til enhet — Wizard</h3></div>
+<div class="wizard-header"><h3 id="wizardTitle">Legg til enhet — Wizard</h3><button aria-label="Close wizard" class="wizard-close-btn" onclick="closeWizard()" type="button">✕</button></div>
 <div class="wizard-progress-bar">
 <div class="wizard-progress-fill" id="wizardProgressFill" style="width: 0%;"></div>
 </div>
@@ -1283,10 +1283,53 @@ show vlan brief</pre>
 </div>
 </div>
 <div class="input-section"><h3>Trinn 1: Legg til enheter</h3><div style="margin-bottom: 16px;"><div class="button-row" style="margin-top: 0;"><button class="btn-primary" onclick="openWizard()" type="button">Legg til enhet (Wizard)</button></div><div class="wizard-collected-list" id="wizardCollectedList"><div class="wizard-collected-empty">Ingen enheter lagt til ennå - bruk veiviseren eller Quick Add nedenfor.</div></div></div><button aria-controls="quickAddBody" aria-expanded="false" class="quick-add-toggle" onclick="toggleQuickAdd(this)" type="button"><i aria-hidden="true" class="quick-add-caret">►</i>Avansert / Quick Add (pasta rå CLI-utgang)
- </button></div>
+ </button><div aria-hidden="true" class="quick-add-body" id="quickAddBody">
+<div style="padding-top: 14px;">
+<div style="margin-bottom: 10px;">
+<label for="quickAddVendor" style="font-size: 13px; font-weight: 600; color: #555;">Vendor (optional — auto-detected if blank):</label>
+<select id="quickAddVendor" style="margin-left: 8px; padding: 4px 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;">
+<option value="">Auto-detect</option>
+<option value="cisco-ios">Cisco IOS/IOS-XE</option>
+<option value="cisco-nxos">Cisco NX-OS</option>
+<option value="aruba-aoscx">Aruba AOS-CX</option>
+<option value="juniper-junos">Juniper JunOS</option>
+<option value="vyos">VyOS</option>
+<option value="paloalto">Palo Alto PAN-OS</option>
+<option value="fortios">FortiOS</option>
+<option value="sonic">Broadcom SONiC</option>
+<option value="arista-eos">Arista EOS</option>
+</select>
+</div>
+<p style="font-size: 12px; color: #888; margin: 0 0 8px;">Paste one or more commands from a SINGLE device. The tool auto-detects which commands are present when the device prompt (e.g., Switch01#) precedes each command.</p>
+<textarea class="cli-textarea" id="cliInput" placeholder="Paste all CLI output from one device here. Include the device prompt (e.g., Switch01#) before each command for auto-detection.
+
+Example (multi-command paste-all):
+Switch01# show lldp neighbors
+Device ID           Local Intf     Hold-time  Capability      Port ID
+Switch02            Gi1/0/1        120        B,R             Gi2/0/5
+
+Switch01# show ip ospf neighbor
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+10.0.0.2        1     FULL/DR         00:00:32    192.168.1.2     GigabitEthernet0/1
+..."></textarea>
+<div class="button-row">
+<button class="btn-primary" onclick="processAndAddDevice()" type="button">Process &amp; Add Device</button>
+<button class="btn-secondary" onclick="clearInput()" type="button">Clear Input</button>
+</div>
+<div class="sample-topology-selector">
+<select id="sampleTopologySelect">
+<option value="">-- Select a Sample Topology --</option>
+</select>
+<button class="btn-secondary" onclick="loadSelectedSampleTopology()" type="button">Load Sample</button>
+</div>
+<div class="device-chips" id="deviceChips" style="margin-top: 12px;">
+<div style="color: #999; font-size: 13px; font-style: italic;">No devices added yet</div>
+</div>
+</div>
+</div></div>
 <div class="input-section">
 <h3>Trinn 2: Topologiledelse</h3>
-<div class="button-row topology-storage-section"><button class="btn-primary" onclick="generateTopology()" type="button">Genererer Topologi</button><button class="btn-secondary" onclick="loadTopologyFromStorage()" type="button">Last lagret</button><button class="btn-secondary" onclick="importTopologyJSON()" type="button">Importer JSON</button><button class="btn-secondary" onclick="exportSVG()" type="button">Eksporter SVG</button></div>
+<div class="button-row topology-storage-section"><button class="btn-primary" onclick="generateTopology()" type="button">Genererer Topologi</button><button class="btn-secondary" onclick="saveTopologyToStorage()" type="button">Save Topology</button><button class="btn-secondary" onclick="loadTopologyFromStorage()" type="button">Last lagret</button><button class="btn-secondary" onclick="exportTopologyJSON()" type="button">Export JSON</button><button class="btn-secondary" onclick="importTopologyJSON()" type="button">Importer JSON</button><button class="btn-secondary" onclick="exportPNG()" type="button">Export PNG</button><button class="btn-secondary" onclick="exportSVG()" type="button">Eksporter SVG</button><button class="btn-danger" onclick="clearAll()" type="button">Clear All</button></div>
 <div id="savedTopologiesContainer" style="display: none;">
 <div class="saved-topologies">
 <h4 style="margin-top: 0; color: #667eea;">Sparte topologier</h4>
@@ -1296,15 +1339,26 @@ show vlan brief</pre>
 </div>
 <div id="topologySection" style="display: none;">
 <div class="stats-bar" id="statsBar">
-<div class="stat-item"><span class="stat-label">Enheter</span></div>
-<div class="stat-item"><span class="stat-label">Links</span></div>
-<div class="stat-item"><span class="stat-label">OSPF Adsights</span></div>
-<div class="stat-item"><span class="stat-label">BGP Peers</span></div>
-<div class="stat-item"><span class="stat-label">VRFs</span></div>
+<div class="stat-item"><span class="stat-label">Enheter</span><span class="stat-value" id="statDevices">0</span></div>
+<div class="stat-item"><span class="stat-label">Links</span><span class="stat-value" id="statLinks">0</span></div>
+<div class="stat-item"><span class="stat-label">OSPF Adsights</span><span class="stat-value" id="statOSPF">0</span></div>
+<div class="stat-item"><span class="stat-label">BGP Peers</span><span class="stat-value" id="statBGP">0</span></div>
+<div class="stat-item"><span class="stat-label">VRFs</span><span class="stat-value" id="statVRFs">0</span></div>
 </div>
-<div class="search-filter-bar"><input class="search-input" id="searchInput" oninput="filterTopology()" placeholder="Search devices, interfaces, or IP addresses..." type="text"/><button class="btn-secondary" onclick="clearFilters()" type="button">Fjern filtre</button></div>
+<div class="search-filter-bar"><input class="search-input" id="searchInput" oninput="filterTopology()" placeholder="Search devices, interfaces, or IP addresses..." type="text"/><select class="filter-select" id="roleFilter" onchange="filterTopology()">
+<option value="all">All Roles</option>
+<option value="edge">Edge Router</option>
+<option value="core">Core Switch</option>
+<option value="distribution">Distribution</option>
+<option value="firewall">Firewall</option>
+<option value="dmz">DMZ</option>
+<option value="access">Access Switch</option>
+<option value="unknown">Unknown</option>
+</select><button class="btn-secondary" onclick="clearFilters()" type="button">Fjern filtre</button><label style="display: inline-flex; align-items: center; gap: 4px; font-size: 13px; margin-left: 12px; cursor: pointer;">
+<input id="showEndpoints" onchange="toggleEndpoints(this.checked)" type="checkbox"/> Show Endpoints (ARP/MAC)
+            </label></div>
 <div id="pathSelectionBar" style="display: none;"></div>
-<div class="view-tabs"><button class="view-tab active" onclick="switchView('physical')" type="button">Fysisk visning</button><button class="view-tab" onclick="switchView('overlay')" type="button">Overlegg / underlegg Vis</button></div>
+<div class="view-tabs"><button class="view-tab active" onclick="switchView('physical')" type="button">Fysisk visning</button><button class="view-tab" onclick="switchView('logical')" type="button">Logical View</button><button class="view-tab" onclick="switchView('overlay')" type="button">Overlegg / underlegg Vis</button></div>
 <div class="topology-canvas" id="topologyCanvas">
 <div class="empty-state">
 <div class="empty-state-icon">🌐</div>
@@ -1329,6 +1383,8 @@ show vlan brief</pre>
 </div>
 <input accept=".json" id="jsonImportInput" onchange="handleJSONImport(event)" style="display: none;" type="file"/>
 <script src="https://unpkg.com/cytoscape@3.26.0/dist/cytoscape.min.js"></script>
+<script src="https://unpkg.com/layout-base@1.0.2/layout-base.js"></script>
+<script src="https://unpkg.com/cose-base@1.0.3/cose-base.js"></script>
 <script src="https://unpkg.com/cytoscape-cose-bilkent@4.1.0/cytoscape-cose-bilkent.js"></script>
 <script src="/assets/js/dnm-core.js"></script>
 <script src="/assets/js/dnm-vendor-arista.js"></script>

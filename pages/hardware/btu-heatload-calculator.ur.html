@@ -248,23 +248,24 @@
 <div class="input-grid">
 <div class="input-group">
 <label for="width">کمرے کی چوڑائی (فٹ):</label>
-<input id="width" min="1" step="0.1" type="number" value="10"/>
+<input id="width" min="1" step="any" type="number" value="10"/>
 </div>
 <div class="input-group">
 <label for="length">کمرے کی لمبائی (فٹ):</label>
-<input id="length" min="1" step="0.1" type="number" value="20"/>
+<input id="length" min="1" step="any" type="number" value="20"/>
 </div>
 <div class="input-group">
 <label for="height">کمرے کی اونچائی (فٹ):</label>
-<input id="height" min="1" step="0.1" type="number" value="10"/>
+<input id="height" min="1" step="any" type="number" value="10"/>
 </div>
 <div class="input-group">
 <label for="btuload">کل BTU لوڈ (BTU/hr):</label>
-<input id="btuload" min="0" step="100" type="number" value="20000"/>
+<input id="btuload" min="0" step="any" type="number" value="20000"/>
 </div>
-</div>
-<div class="button-container">
-<button class="calc-button" onclick="btu()">حساب لگانا</button>
+            <div class="input-group">
+                <label for="watts">Or enter the load in watts:</label>
+                <input id="watts" type="number" min="0" step="any">
+            </div>
 </div>
 <div class="help-text">
 <strong>BTU کیا ہے؟</strong>برٹش تھرمل یونٹ (BTU) گرمی کی توانائی کی پیمائش کرتا ہے۔ ایک BTU ایک پاؤنڈ پانی کو 1°F تک بڑھانے کے لیے درکار توانائی ہے۔ اس کیلکولیٹر کا استعمال اس بات کا تعین کرنے کے لیے کہ سامان کی حرارت کی پیداوار کمرے کے درجہ حرارت کو کیسے متاثر کرتی ہے۔</div>
@@ -290,93 +291,19 @@
 <div class="data-label">BTU 1°F کو بڑھانے کے لیے:</div>
 <div class="data-value" id="tempRise"></div>
 </div>
-<div class="data-row">
-<div class="data-label">درجہ حرارت میں اضافہ:</div>
-<div class="data-value highlight" id="totalPotentialHeatIncrease"></div>
-</div>
+            <div class="data-row">
+                <div class="data-label">درجہ حرارت میں اضافہ:</div>
+                <div class="data-value highlight" id="totalPotentialHeatIncrease">-</div>
+            </div>
+            <div class="data-row">
+                <div class="data-label">Cooling needed to hold the temperature:</div>
+                <div class="data-value" id="coolingNeeded">-</div>
+            </div>
 </div>
 </div>
 <div class="info-box">
-<strong>اہم نوٹس:</strong><br/>• یہ حساب کوئی وینٹیلیشن یا کولنگ سسٹم نہیں مانتا ہے۔<br/>• ہوا کی کثافت: سطح سمندر پر معیاری ماحولیاتی حالات<br/>• ہوا کی حرارت کی گنجائش: 0.24 BTU فی کیوبک فٹ فی ڈگری فارن ہائیٹ<br/>• ڈیٹا سینٹرز کے لیے، درجہ حرارت میں اضافے کو روکنے کے لیے مناسب ٹھنڈک کو یقینی بنائیں<br/>• گرمی کا مسلسل بوجھ بغیر ٹھنڈک کے مجموعی درجہ حرارت میں اضافے کا سبب بنے گا۔</div>
+<strong>اہم نوٹس:</strong><br/>• یہ حساب کوئی وینٹیلیشن یا کولنگ سسٹم نہیں مانتا ہے۔<br/>• ہوا کی کثافت: سطح سمندر پر معیاری ماحولیاتی حالات<br/>• ہوا کی حرارت کی گنجائش: 0.018 BTU فی کیوبک فٹ فی ڈگری فارن ہائیٹ<br/>• ڈیٹا سینٹرز کے لیے، درجہ حرارت میں اضافے کو روکنے کے لیے مناسب ٹھنڈک کو یقینی بنائیں<br/>• گرمی کا مسلسل بوجھ بغیر ٹھنڈک کے مجموعی درجہ حرارت میں اضافے کا سبب بنے گا۔</div>
 </div>
 </div>
-<script>
-/**
- * BTU Heat Load Calculator
- * Calculates room temperature rise based on BTU heat output
- *
- * Formula:
- * - Room Volume (cubic feet) = Width × Length × Height
- * - BTU per 1°F = Volume × 0.24 (heat capacity of air)
- * - Temperature Rise (°F) = Total BTU Load / BTU per 1°F
- * - Temperature Rise (°C) = (°F - 32) × 0.5556
- */
-
-function btu() {
-    // Set variables from input
-    var height = Number(document.getElementById("height").value);
-    var width = Number(document.getElementById("width").value);
-    var length = Number(document.getElementById("length").value);
-    var btuload = Number(document.getElementById("btuload").value);
-
-    // Validate inputs
-    if (isNaN(height) || isNaN(width) || isNaN(length) || isNaN(btuload)) {
-        alert("Please enter valid numbers for all fields.");
-        return;
-    }
-
-    if (height <= 0 || width <= 0 || length <= 0) {
-        alert("Room dimensions must be greater than zero.");
-        return;
-    }
-
-    if (btuload < 0) {
-        alert("BTU load cannot be negative.");
-        return;
-    }
-
-    // Calculate room volume in cubic feet
-    var cubicFeet = width * length * height;
-
-    // Calculate BTU needed to raise temperature by 1°F
-    // Air has a heat capacity of approximately 0.24 BTU per cubic foot per degree Fahrenheit
-    var btuOneDegree = cubicFeet * 0.24;
-
-    // Calculate temperature rise in Fahrenheit
-    var tempChange = btuload / btuOneDegree;
-
-    // Convert to Celsius
-    // Note: This converts a temperature difference, not an absolute temperature
-    // For temperature differences: ΔC = ΔF × (5/9) or ΔF × 0.5556
-    var celtemp = tempChange * 0.5556;
-
-    // Format and display results
-    document.getElementById("cubicFeet").innerHTML = cubicFeet.toFixed(2) + " cubic feet";
-    document.getElementById("tempRise").innerHTML = btuOneDegree.toFixed(2) + " BTU/hr per °F";
-    document.getElementById("totalPotentialHeatIncrease").innerHTML =
-        tempChange.toFixed(2) + " °F (" + celtemp.toFixed(2) + " °C)";
-
-    // Show results section
-    document.getElementById("results").classList.add("show");
-
-    // Scroll to results
-    document.getElementById("results").scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-// Add enter key support for all input fields
-document.addEventListener('DOMContentLoaded', function() {
-    console.log('BTU Heat Load Calculator v2.0 - Modern UI');
-
-    const inputs = ['width', 'length', 'height', 'btuload'];
-    inputs.forEach(function(id) {
-        document.getElementById(id).addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                btu();
-            }
-        });
-    });
-
-    // Auto-focus first input field
-    document.getElementById('width').focus();
-});
-</script>
+<script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/btu-heat-load.js"></script>

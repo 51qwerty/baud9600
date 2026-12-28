@@ -247,12 +247,15 @@
 <h2>Υπολογιστής φορτίου θερμότητας BTU</h2>
 <p>Υπολογίστε την αύξηση της θερμοκρασίας σε ένα δωμάτιο με βάση την έξοδο BTU από τον εξοπλισμό, τους διακομιστές, ή τα συστήματα HVAC.</p>
 <div class="input-grid">
-<div class="input-group"><label for="width">Πλάτος δωματίου (πόδι):</label></div>
-<div class="input-group"><label for="length">Μήκος δωματίου (πόδι):</label></div>
-<div class="input-group"><label for="height">Ύψος δωματίου (πόδι):</label></div>
-<div class="input-group"><label for="btuload">Συνολικό φορτίο BTU (BTU/hr):</label></div>
+<div class="input-group"><label for="width">Πλάτος δωματίου (πόδι):</label><input id="width" min="1" step="any" type="number" value="10"/></div>
+<div class="input-group"><label for="length">Μήκος δωματίου (πόδι):</label><input id="length" min="1" step="any" type="number" value="20"/></div>
+<div class="input-group"><label for="height">Ύψος δωματίου (πόδι):</label><input id="height" min="1" step="any" type="number" value="10"/></div>
+<div class="input-group"><label for="btuload">Συνολικό φορτίο BTU (BTU/hr):</label><input id="btuload" min="0" step="any" type="number" value="20000"/></div>
+            <div class="input-group">
+                <label for="watts">Or enter the load in watts:</label>
+                <input id="watts" type="number" min="0" step="any">
+            </div>
 </div>
-<div class="button-container"><button class="calc-button" onclick="btu()">Υπολογισμός</button></div>
 <div class="help-text"><strong>Τι είναι η BTU;</strong></div>
 </div>
 <div class="results" id="results">
@@ -276,93 +279,19 @@
 <div class="data-label">BTU για αύξηση 1°F:</div>
 <div class="data-value" id="tempRise"></div>
 </div>
-<div class="data-row">
-<div class="data-label">Αύξηση θερμοκρασίας:</div>
-<div class="data-value highlight" id="totalPotentialHeatIncrease"></div>
+            <div class="data-row">
+                <div class="data-label">Αύξηση θερμοκρασίας:</div>
+                <div class="data-value highlight" id="totalPotentialHeatIncrease">-</div>
+            </div>
+            <div class="data-row">
+                <div class="data-label">Cooling needed to hold the temperature:</div>
+                <div class="data-value" id="coolingNeeded">-</div>
+            </div>
 </div>
 </div>
-</div>
-<div class="info-box"><strong>Σημαντικές σημειώσεις:</strong>• Αυτός ο υπολογισμός προϋποθέτει ότι δεν υπάρχει σύστημα εξαερισμού ή ψύξης• Πυκνότητα αέρα: τυποποιημένες ατμοσφαιρικές συνθήκες στο επίπεδο της θάλασσας• Θερμότητα αέρα: 0,24 BTU ανά κυβικό πόδι ανά βαθμό Φαρενάιτ• Για τα κέντρα δεδομένων, να εξασφαλίσει επαρκή ψύξη για να αποτρέψει την αύξηση της θερμοκρασίας• Συνεχές φορτίο θερμότητας θα προκαλέσει αθροιστική αύξηση της θερμοκρασίας χωρίς ψύξη
+<div class="info-box"><strong>Σημαντικές σημειώσεις:</strong>• Αυτός ο υπολογισμός προϋποθέτει ότι δεν υπάρχει σύστημα εξαερισμού ή ψύξης• Πυκνότητα αέρα: τυποποιημένες ατμοσφαιρικές συνθήκες στο επίπεδο της θάλασσας• Θερμότητα αέρα: 0,018 BTU ανά κυβικό πόδι ανά βαθμό Φαρενάιτ• Για τα κέντρα δεδομένων, να εξασφαλίσει επαρκή ψύξη για να αποτρέψει την αύξηση της θερμοκρασίας• Συνεχές φορτίο θερμότητας θα προκαλέσει αθροιστική αύξηση της θερμοκρασίας χωρίς ψύξη
  </div>
 </div>
 </div>
-<script>
-/**
- * BTU Heat Load Calculator
- * Calculates room temperature rise based on BTU heat output
- *
- * Formula:
- * - Room Volume (cubic feet) = Width × Length × Height
- * - BTU per 1°F = Volume × 0.24 (heat capacity of air)
- * - Temperature Rise (°F) = Total BTU Load / BTU per 1°F
- * - Temperature Rise (°C) = (°F - 32) × 0.5556
- */
-
-function btu() {
-    // Set variables from input
-    var height = Number(document.getElementById("height").value);
-    var width = Number(document.getElementById("width").value);
-    var length = Number(document.getElementById("length").value);
-    var btuload = Number(document.getElementById("btuload").value);
-
-    // Validate inputs
-    if (isNaN(height) || isNaN(width) || isNaN(length) || isNaN(btuload)) {
-        alert("Please enter valid numbers for all fields.");
-        return;
-    }
-
-    if (height <= 0 || width <= 0 || length <= 0) {
-        alert("Room dimensions must be greater than zero.");
-        return;
-    }
-
-    if (btuload < 0) {
-        alert("BTU load cannot be negative.");
-        return;
-    }
-
-    // Calculate room volume in cubic feet
-    var cubicFeet = width * length * height;
-
-    // Calculate BTU needed to raise temperature by 1°F
-    // Air has a heat capacity of approximately 0.24 BTU per cubic foot per degree Fahrenheit
-    var btuOneDegree = cubicFeet * 0.24;
-
-    // Calculate temperature rise in Fahrenheit
-    var tempChange = btuload / btuOneDegree;
-
-    // Convert to Celsius
-    // Note: This converts a temperature difference, not an absolute temperature
-    // For temperature differences: ΔC = ΔF × (5/9) or ΔF × 0.5556
-    var celtemp = tempChange * 0.5556;
-
-    // Format and display results
-    document.getElementById("cubicFeet").innerHTML = cubicFeet.toFixed(2) + " cubic feet";
-    document.getElementById("tempRise").innerHTML = btuOneDegree.toFixed(2) + " BTU/hr per °F";
-    document.getElementById("totalPotentialHeatIncrease").innerHTML =
-        tempChange.toFixed(2) + " °F (" + celtemp.toFixed(2) + " °C)";
-
-    // Show results section
-    document.getElementById("results").classList.add("show");
-
-    // Scroll to results
-    document.getElementById("results").scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-// Add enter key support for all input fields
-document.addEventListener('DOMContentLoaded', function() {
-    console.log('BTU Heat Load Calculator v2.0 - Modern UI');
-
-    const inputs = ['width', 'length', 'height', 'btuload'];
-    inputs.forEach(function(id) {
-        document.getElementById(id).addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                btu();
-            }
-        });
-    });
-
-    // Auto-focus first input field
-    document.getElementById('width').focus();
-});
-</script>
+<script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/btu-heat-load.js"></script>

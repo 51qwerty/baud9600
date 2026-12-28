@@ -249,25 +249,26 @@
         <div class="input-grid">
             <div class="input-group">
                 <label for="width">部屋の幅（フィート）：</label>
-                <input type="number" id="width" value="10" min="1" step="0.1">
+                <input type="number" id="width" value="10" min="1" step="any">
             </div>
             <div class="input-group">
                 <label for="length">部屋の長さ（フィート）：</label>
-                <input type="number" id="length" value="20" min="1" step="0.1">
+                <input type="number" id="length" value="20" min="1" step="any">
             </div>
             <div class="input-group">
                 <label for="height">部屋の高さ（フィート）：</label>
-                <input type="number" id="height" value="10" min="1" step="0.1">
+                <input type="number" id="height" value="10" min="1" step="any">
             </div>
             <div class="input-group">
                 <label for="btuload">合計 BTU 負荷（BTU/時）：</label>
-                <input type="number" id="btuload" value="20000" min="0" step="100">
+                <input type="number" id="btuload" value="20000" min="0" step="any">
+            </div>
+            <div class="input-group">
+                <label for="watts">Or enter the load in watts:</label>
+                <input id="watts" type="number" min="0" step="any">
             </div>
         </div>
 
-        <div class="button-container">
-            <button class="calc-button" onclick="btu()">計算</button>
-        </div>
 
         <div class="help-text">
             <strong>BTUとは？</strong> ブライトン熱単位（BTU）は熱エネルギーを測定します。1 BTU は、水 1 ポンドを 1°F 上昇させるのに必要なエネルギーです。この計算機を使用して、機器の熱出力が部屋の温度にどのように影響するかを判断してください。
@@ -296,10 +297,14 @@
                     <div class="data-label">1°F を上昇させるための BTU：</div>
                     <div class="data-value" id="tempRise"></div>
                 </div>
-                <div class="data-row">
-                    <div class="data-label">温度上昇：</div>
-                    <div class="data-value highlight" id="totalPotentialHeatIncrease"></div>
-                </div>
+            <div class="data-row">
+                <div class="data-label">温度上昇：</div>
+                <div class="data-value highlight" id="totalPotentialHeatIncrease">-</div>
+            </div>
+            <div class="data-row">
+                <div class="data-label">Cooling needed to hold the temperature:</div>
+                <div class="data-value" id="coolingNeeded">-</div>
+            </div>
             </div>
         </div>
 
@@ -307,88 +312,10 @@
             <strong>重要な注意点：</strong><br>
             • この計算は、換気や冷却システムがないことを前提としています。<br>
             • 空気密度：海面での標準気圧条件<br>
-            • 空気の熱容量：0.24 BTU / 立方フィート / 華氏度<br>
+            • 空気の熱容量：0.018 BTU / 立方フィート / 華氏度<br>
             • データセンターの場合、温度上昇を防ぐために十分な冷却を確保してください。<br>
             • 連続的な熱負荷は、冷却なしで累積的な温度上昇を引き起こします。
         </div>
     </div>
-</div><script>
-/**
- * BTU Heat Load Calculator
- * Calculates room temperature rise based on BTU heat output
- *
- * Formula:
- * - Room Volume (cubic feet) = Width × Length × Height
- * - BTU per 1°F = Volume × 0.24 (heat capacity of air)
- * - Temperature Rise (°F) = Total BTU Load / BTU per 1°F
- * - Temperature Rise (°C) = (°F - 32) × 0.5556
- */
-
-function btu() {
-    // Set variables from input
-    var height = Number(document.getElementById("height").value);
-    var width = Number(document.getElementById("width").value);
-    var length = Number(document.getElementById("length").value);
-    var btuload = Number(document.getElementById("btuload").value);
-
-    // Validate inputs
-    if (isNaN(height) || isNaN(width) || isNaN(length) || isNaN(btuload)) {
-        alert("Please enter valid numbers for all fields.");
-        return;
-    }
-
-    if (height <= 0 || width <= 0 || length <= 0) {
-        alert("Room dimensions must be greater than zero.");
-        return;
-    }
-
-    if (btuload < 0) {
-        alert("BTU load cannot be negative.");
-        return;
-    }
-
-    // Calculate room volume in cubic feet
-    var cubicFeet = width * length * height;
-
-    // Calculate BTU needed to raise temperature by 1°F
-    // Air has a heat capacity of approximately 0.24 BTU per cubic foot per degree Fahrenheit
-    var btuOneDegree = cubicFeet * 0.24;
-
-    // Calculate temperature rise in Fahrenheit
-    var tempChange = btuload / btuOneDegree;
-
-    // Convert to Celsius
-    // Note: This converts a temperature difference, not an absolute temperature
-    // For temperature differences: ΔC = ΔF × (5/9) or ΔF × 0.5556
-    var celtemp = tempChange * 0.5556;
-
-    // Format and display results
-    document.getElementById("cubicFeet").innerHTML = cubicFeet.toFixed(2) + " cubic feet";
-    document.getElementById("tempRise").innerHTML = btuOneDegree.toFixed(2) + " BTU/hr per °F";
-    document.getElementById("totalPotentialHeatIncrease").innerHTML =
-        tempChange.toFixed(2) + " °F (" + celtemp.toFixed(2) + " °C)";
-
-    // Show results section
-    document.getElementById("results").classList.add("show");
-
-    // Scroll to results
-    document.getElementById("results").scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-// Add enter key support for all input fields
-document.addEventListener('DOMContentLoaded', function() {
-    console.log('BTU Heat Load Calculator v2.0 - Modern UI');
-
-    const inputs = ['width', 'length', 'height', 'btuload'];
-    inputs.forEach(function(id) {
-        document.getElementById(id).addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                btu();
-            }
-        });
-    });
-
-    // Auto-focus first input field
-    document.getElementById('width').focus();
-});
-</script>
+</div><script src="/assets/js/auto-calc.js"></script>
+<script src="/assets/js/tools/btu-heat-load.js"></script>
