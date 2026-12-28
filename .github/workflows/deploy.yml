@@ -54,6 +54,9 @@ jobs:
       - name: Test calculators against known answers
         run: node --test tests/*.test.js
 
+      - name: Test data scripts
+        run: python -m unittest discover -s tests
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -85,6 +88,13 @@ jobs:
           echo "PLANTUML_JAR=$RUNNER_TEMP/plantuml/plantuml.jar" >> "$GITHUB_ENV"
           java -jar "$RUNNER_TEMP/plantuml/plantuml.jar" -version
           dot -V
+
+      # A failed download keeps the committed copy, so an IEEE outage can't block a deploy.
+      - name: Refresh MAC vendor data
+        run: |
+          python scripts/update_mac_vendors.py \
+            --dates-from "https://${CUSTOM_DOMAIN}/assets/js/mac_address_vendor_database.json" \
+            || echo "::warning::MAC vendor data was not refreshed; using the committed copy"
 
       - name: Build site
         run: nikola build
