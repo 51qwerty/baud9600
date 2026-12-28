@@ -1156,7 +1156,7 @@ function renderProductSpecs(product) {
         if (product.chassis.pcieDescription) specs.push(['PCIe Slots', product.chassis.pcieDescription]);
         if (product.chassis.psuConfig) specs.push(['Power Supplies', product.chassis.psuConfig]);
         if (product.chassis.powerBasis) specs.push(['Base Power', `${product.chassis.basePower}W (${product.chassis.powerBasis})`]);
-        if (product.chassis.maxPower) specs.push(['Max Power', product.chassis.maxPower + 'W']);
+        if (product.chassis.maxPower) specs.push(['Largest Power Supply', product.chassis.maxPower + 'W']);
         if (product.chassis.weight?.kg) specs.push(['Weight', `${product.chassis.weight.kg} kg (${product.chassis.weight.lbs} lbs)`]);
     } else {
         // Network device (switch, router, firewall, etc.)
