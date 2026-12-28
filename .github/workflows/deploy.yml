@@ -103,6 +103,7 @@ jobs:
             files/data/asn
             files/data/transfers
             files/data/ip-data-info.json
+            files/data/bgp-routes
           key: bgp-data-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: bgp-data-
 
@@ -131,6 +132,12 @@ jobs:
           python3 scripts/build_bgp_data.py && exit 0
           [ -f files/data/ip-data-info.json ] || exit 1
           echo "::warning title=BGP lookup data::Not refreshed. Using $(cat files/data/ip-data-info.json)"
+
+      - name: Build BGP Route Viewer data
+        run: |
+          python3 scripts/build_bgp_routes.py && exit 0
+          [ -d files/data/bgp-routes/asn ] || exit 1
+          echo "::warning title=BGP Route Viewer data::Not refreshed. Using the last good copy."
 
       - name: Build traceroute GeoIP data
         run: python scripts/build_geoip.py
