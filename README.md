@@ -29,6 +29,12 @@ Baud 9600 provides a suite of interactive calculators, packet/protocol visualize
 
 This repository uses nikola (https://getnikola.com/) to build the static content thats hosted.
 
+3. **Build the BGP lookup data:** the BGP/IP WHOIS and What's My IP pages read files that are generated, not committed.
+   ```bash
+   python3 scripts/build_bgp_data.py
+   ```
+   It downloads about 200 MB and takes about two minutes. The website build runs it too, on every deploy. The sources and file format are described at the top of the script.
+
 ## Contributing
 
 Contributions, bug reports, and new tool suggestions are welcome! Please open an issue to discuss major changes before submitting a pull request.
