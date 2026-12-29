@@ -207,5 +207,5 @@
         return info && info.updated;
     }
 
-    return { lookup, lookupAsn, transfers, updated, match, locate };
+    return { lookup, lookupAsn, transfers, updated, match, locate, load, formatPrefix, asnFile };
 });
