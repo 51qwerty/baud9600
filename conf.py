@@ -1588,6 +1588,16 @@ BODY_END = """
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
+  // In the EEA, UK and Switzerland, no Analytics cookies until the visitor agrees in
+  // the AdSense consent message. The privacy policy page promises this.
+  gtag('consent', 'default', {
+    analytics_storage: 'denied',
+    region: ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU',
+             'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES',
+             'SE', 'IS', 'LI', 'NO', 'GB', 'CH'],
+    wait_for_update: 500
+  });
+
   // The tools keep their inputs in the page address (?ip=10.0.0.1), so report
   // addresses without them. Campaign tags (utm_*, gclid) stay.
   function cleanAddress(address) {
