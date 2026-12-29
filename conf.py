@@ -2053,6 +2053,60 @@ if _validation_errors:
 # rendered
 GLOBAL_CONTEXT_FILLER = []
 
+
+# Links between the language versions of a page. The theme uses these for the
+# hreflang tags, the language menu, the translation bar and the site navigation.
+# hreflang and <html lang> need web language tags, which differ from our codes here:
+_WEB_LANGUAGE_TAGS = {"zh_cn": "zh-Hans", "zh_tw": "zh-Hant"}
+
+
+def _language_prefix(lang):
+    """Return the URL prefix of a language: "" for English, "/es" for Spanish."""
+    segment = TRANSLATIONS[lang].strip("./")
+    return "/" + segment if segment else ""
+
+
+def _add_language_links(context, template_name):
+    """Tell the template where this page is in every language."""
+    lang = context["lang"]
+    post = context.get("post")
+    prefix = _language_prefix(lang)
+    context["lang_prefix"] = prefix
+    context["html_lang"] = _WEB_LANGUAGE_TAGS.get(lang, lang)
+    context["language_links"] = []
+    permalink = context.get("permalink")
+    if not permalink or (post and not post.is_translation_available(lang)):
+        return  # no page to link, or an English page standing in for a missing translation
+    for code in TRANSLATIONS:
+        if post:
+            if not post.is_translation_available(code):
+                continue
+            url = post.permalink(code)
+        else:  # home and category pages exist in every language at the same path
+            url = _language_prefix(code) + permalink[len(prefix):]
+        context["language_links"].append({
+            "code": code,
+            "hreflang": _WEB_LANGUAGE_TAGS.get(code, code),
+            "url": url,
+            "default": code == DEFAULT_LANG,
+        })
+
+
+GLOBAL_CONTEXT_FILLER.append(_add_language_links)
+
+
+def _fix_sitemap_languages(path):
+    """Nikola writes our own language codes in the sitemap; use web tags there too."""
+    with open(path, encoding="utf-8") as f:
+        xml = f.read()
+    for code, tag in _WEB_LANGUAGE_TAGS.items():
+        xml = xml.replace(f'hreflang="{code}"', f'hreflang="{tag}"')
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(xml)
+
+
+FILTERS = {".xml": [_fix_sitemap_languages]}
+
 # ============================================================
 # Custom Configuration for Baud9600
 # ============================================================

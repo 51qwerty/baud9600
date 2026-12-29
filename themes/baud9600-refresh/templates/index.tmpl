@@ -20,8 +20,6 @@
     'hi':    {'home_title': 'Baud 9600', 'home_subtitle': 'साइडबार से एक श्रेणी चुनें या नीचे क्लिक करें।', 'tools_and_calculators': 'उपकरण और कैलकुलेटर'},
 } %}
 {% set hs = _hub_strings_by_lang.get(lang, _hub_strings_by_lang['en']) %}
-{% set default_lang = 'en' %}
-{% set lang_seg = translations.get(lang, lang).lstrip('./').strip('/') if lang != default_lang else '' %}
 
 {% block content %}
 <div class="hub-page">
@@ -30,7 +28,7 @@
 
     <div class="hub-tool-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
         {% for cat in sidebar_nav %}
-        <a href="{% if lang_seg %}/{{ lang_seg }}{% endif %}{{ cat.url }}"
+        <a href="{{ lang_prefix }}{{ cat.url }}"
            class="hub-tool-card">
             <span class="hub-tool-card-name">{{ cat.label }}</span>
             <span class="hub-tool-card-desc">{{ cat.count }} {{ hs.tools_and_calculators }}</span>

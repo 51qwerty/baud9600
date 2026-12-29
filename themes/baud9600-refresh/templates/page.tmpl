@@ -26,7 +26,7 @@
 
   TRANSLATION LINKS
   Baud 9600 has many translated pages. The translation bar is rendered below
-  the breadcrumb using Nikola's {{ translations }} and {{ permalink }}.
+  the breadcrumb from {{ language_links }} (built in conf.py).
 ================================================================================
 #}
 {% extends 'base.tmpl' %}
@@ -46,7 +46,7 @@
 {# ── Breadcrumb ───────────────────────────────────────────────────────────── #}
 {% block breadcrumb %}
 <nav class="breadcrumb-bar" aria-label="Breadcrumb">
-    <a href="/">Home</a>
+    <a href="{{ lang_prefix }}/">Home</a>
     <span class="breadcrumb-sep">/</span>
     {% set ns = namespace(found=false) %}
     {% if sidebar_nav %}
@@ -56,7 +56,7 @@
           {% if not ns.found %}
             {% for tool in sub.tools %}
               {% if tool.slug and permalink.endswith('/' ~ tool.slug ~ '/') %}
-                <a href="{{ cat.url }}">{{ cat.label }}</a>
+                <a href="{{ lang_prefix }}{{ cat.url }}">{{ cat.label }}</a>
                 <span class="breadcrumb-sep">/</span>
                 <span>{{ title }}</span>
                 {% set ns.found = true %}
@@ -90,13 +90,13 @@
       This collapses them into a compact disclosure widget to save vertical space.
       Remove the <details> wrapper to restore the original flat list.
     #}
-    {% if translations|length > 1 %}
+    {% if language_links|length > 1 %}
     <details class="translation-bar">
-        <summary>Also available in {{ translations|length - 1 }} other languages</summary>
+        <summary>Also available in {{ language_links|length - 1 }} other languages</summary>
         <div class="translation-links">
-            {% for langcode, langname in translations.items() %}
-            {% if langcode != lang %}
-            <a href="{{ abs_link(permalink) | replace('/' + lang + '/', '/' + langcode + '/') }}">{{ langname }}</a>
+            {% for link in language_links %}
+            {% if link.code != lang %}
+            <a href="{{ link.url }}" hreflang="{{ link.hreflang }}" lang="{{ link.hreflang }}">{{ lang_names.get(link.code, link.code.upper()) }}</a>
             {% endif %}
             {% endfor %}
         </div>
@@ -140,7 +140,7 @@
         <h3 class="related-tools-title">Related tools</h3>
         <div class="related-tools-links">
             {% for t in ns2.related[:6] %}
-            <a href="{{ ns2.parent_cat.url }}{{ t.slug }}/" class="related-tool-link">{{ t.label }}</a>
+            <a href="{{ lang_prefix }}{{ ns2.parent_cat.url }}{{ t.slug }}/" class="related-tool-link">{{ t.label }}</a>
             {% endfor %}
         </div>
     </div>
