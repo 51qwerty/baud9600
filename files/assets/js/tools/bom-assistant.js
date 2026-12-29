@@ -5,11 +5,11 @@
 const CONFIG = {
     categories: {
         servers: { vendors: ['cisco', 'dell', 'hpe', 'lenovo', 'supermicro'], label: 'Servers', icon: '🖥️' },
-        switches: { vendors: ['cisco', 'edgecore'], label: 'Switches', icon: '🔌' },
-        routers: { vendors: ['cisco'], label: 'Routers', icon: '🌐' },
-        firewalls: { vendors: ['fortinet', 'paloalto'], label: 'Firewalls', icon: '🔥' },
-        desktops: { vendors: ['dell', 'lenovo'], label: 'Desktops', icon: '🖱️' },
-        laptops: { vendors: ['dell', 'lenovo'], label: 'Laptops', icon: '💻' },
+        switches: { vendors: ['arista', 'cisco', 'edgecore', 'hpe', 'juniper', 'ubiquiti'], label: 'Switches', icon: '🔌' },
+        routers: { vendors: ['cisco', 'juniper', 'mikrotik'], label: 'Routers', icon: '🌐' },
+        firewalls: { vendors: ['cisco', 'fortinet', 'juniper', 'paloalto'], label: 'Firewalls', icon: '🔥' },
+        desktops: { vendors: ['dell', 'hp', 'lenovo'], label: 'Desktops', icon: '🖱️' },
+        laptops: { vendors: ['dell', 'hp', 'lenovo'], label: 'Laptops', icon: '💻' },
         storage: { vendors: ['dell', 'hpe', 'netapp', 'purestorage', 'qnap', 'synology'], label: 'Storage Arrays', icon: '💾' },
         'wireless-controllers': { vendors: ['cisco', 'hpe'], label: 'Wireless Controllers', icon: '📡' },
         'load-balancers': { vendors: ['f5', 'kemp'], label: 'Load Balancers', icon: '⚖️' }
