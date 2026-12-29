@@ -1,13 +1,14 @@
+<!--
+.. title: BGP 네트워크 설계 및 시뮬레이션 도구
+.. slug: bgp-planning
+.. date: 2025-02-03 16:00:00 UTC
+.. tags: networking, bgp, routing, simulation, design, tool
+.. category: Tools
+.. link:
+.. description: 캐리어 인텔리전스와 최적 경로 알고리즘을 갖춘 시각적 BGP 네트워크 설계 및 시뮬레이션 도구
+.. type: text
+-->
 
-
-.. 제목: BGP 네트워크 설계 및 시뮬레이션 도구
-.. 슬러그: bgp 계획
-.. 날짜: 2025-02-03 16:00:00 UTC
-.. 태그: 네트워킹, bgp, 라우팅, 시뮬레이션, 디자인, 도구
-.. 카테고리: 도구
-.. 링크:
-.. 설명: 캐리어 인텔리전스와 최적 경로 알고리즘을 갖춘 시각적 BGP 네트워크 설계 및 시뮬레이션 도구
-.. 유형: 텍스트
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.26.0/cytoscape.min.js"></script>
 <style>
     * {
@@ -1100,7 +1101,7 @@
 <div id="bgp-app">
 <div id="bgp-sidebar">
 <h2>🛠️ BGP 디자인 도구</h2>
-모드 토글
+
 <div class="mode-toggle-container" style="margin-bottom: 15px; padding: 10px; background: #2d2d2d; border-radius: 6px;">
 <div style="display: flex; align-items: center; gap: 10px;">
 <span style="color: #9e9e9e; font-size: 12px; flex: 1;">인터페이스:</span>
@@ -1122,13 +1123,13 @@
 <div class="palette-item carrier" data-asn="6939" data-carrier="HE" data-type="carrier" draggable="true">☁️ 그 (AS6939)</div>
 <div class="palette-item carrier" data-asn="2914" data-carrier="NTT" data-type="carrier" draggable="true">☁️ NTT(AS2914)</div>
 </div>
-새로운 기능: 정책 개체 섹션
+
 <div class="palette-section">
 <h3>📋 정책 개체<button class="add-btn" onclick="BGPApp.showPolicyMenu()">➕</button>
 </h3>
 <div id="policy-objects-list"></div>
 </div>
-3.5단계: 검증 패널
+
 <div class="palette-section">
 <h3>⚠️ 검증</h3>
 <button class="btn btn-primary btn-small validate-btn" onclick="BGPApp.runValidation()">🔍 검사 실행</button>
@@ -1136,7 +1137,7 @@
 <div id="validation-results"></div>
 </div>
 </div>
-대량 작업 패널
+
 <div class="palette-section advanced-only">
 <h3>⚡ 대량 작업</h3>
 <div style="font-size: 11px; color: #9e9e9e; margin-bottom: 10px;">다중 선택하려면 Ctrl+가장자리 클릭</div>
@@ -1217,7 +1218,7 @@
 </div>
 </div>
 </div>
-정책 메뉴 모달
+
 <div class="modal" id="policy-menu-modal">
 <div class="modal-content" style="max-width: 400px;">
 <h3>📋 정책 개체 생성</h3>
@@ -1232,7 +1233,7 @@
 </div>
 </div>
 </div>
-접두사 목록 모달
+
 <div class="modal" id="prefix-list-modal">
 <div class="modal-content">
 <h3>📝 접두사 목록 구성</h3>
@@ -1265,7 +1266,7 @@
 </form>
 </div>
 </div>
-AS 경로 목록 모달
+
 <div class="modal" id="aspath-list-modal">
 <div class="modal-content">
 <h3>🛣️ AS 경로 액세스 목록</h3>
@@ -1295,7 +1296,7 @@ AS 경로 목록 모달
 </form>
 </div>
 </div>
-커뮤니티 목록 모달
+
 <div class="modal" id="community-list-modal">
 <div class="modal-content">
 <h3>🏷️ 커뮤니티 목록</h3>
@@ -1328,7 +1329,7 @@ AS 경로 목록 모달
 </form>
 </div>
 </div>
-경로 지도 모달
+
 <div class="modal" id="routemap-modal">
 <div class="modal-content">
 <h3>🗺️ 경로 지도 작성기</h3>
@@ -1368,7 +1369,7 @@ AS 경로 목록 모달
 </form>
 </div>
 </div>
-노드 모달
+
 <div class="modal" id="node-modal">
 <div class="modal-content">
 <h3>⚙️ 노드 구성</h3>
@@ -1418,7 +1419,7 @@ AS 경로 목록 모달
 </form>
 </div>
 </div>
-경로 지도 드롭다운이 포함된 향상된 에지 모달
+
 <div class="modal" id="edge-modal">
 <div class="modal-content">
 <h3>🔗 BGP 피어링 구성</h3>
@@ -1534,32 +1535,32 @@ AS 경로 목록 모달
 </form>
 </div>
 </div>
-템플릿 라이브러리 모달
+
 <div class="modal" id="template-library-modal">
 <div class="modal-content" style="max-width: 700px;">
 <h3>📚 BGP 토폴로지 템플릿</h3>
 <div class="modal-section">
 <p style="color: #9e9e9e; font-size: 13px; margin-bottom: 20px;">빠르게 시작하려면 사전 구축된 BGP 토폴로지를 로드하세요. 각 템플릿에는 모범 사례 구성이 포함되어 있습니다.</p>
 <div class="template-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-템플릿 1: 단일 ISP 에지
+
 <div class="template-card" onclick="BGPApp.loadTemplate('single-isp')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
 <h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">🌐 단일 ISP 엣지</h4>
 <p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">하나의 ISP 연결을 갖춘 기본 인터넷 에지입니다. 소규모 지점 사무실이나 BGP 기본 학습에 적합합니다.</p>
 <div style="font-size: 10px; color: #81c784;">✓ 라우터 1개 • 캐리어 1개 • eBGP 세션 • 기본 경로 맵</div>
 </div>
-템플릿 2: 듀얼 홈 ISP
+
 <div class="template-card" onclick="BGPApp.loadTemplate('dual-homed')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
 <h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">🔄 듀얼 홈 ISP</h4>
 <p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">두 개의 ISP 연결을 갖춘 중복 인터넷. 로컬 기본 설정 조작을 사용한 활성/백업.</p>
 <div style="font-size: 10px; color: #81c784;">✓ 라우터 1개 • 캐리어 2개 • 로드 밸런싱 • 장애 조치</div>
 </div>
-템플릿 3: 경로 리플렉터
+
 <div class="template-card" onclick="BGPApp.loadTemplate('route-reflector')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
 <h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">🔁 경로 리플렉터 토폴로지</h4>
 <p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">경로 반사기를 갖춘 확장 가능한 iBGP 설계. 대규모 네트워크에 대한 전체 메시 요구 사항을 피합니다.</p>
 <div style="font-size: 10px; color: #81c784;">✓ 라우터 4개 • RR 클러스터 • 클라이언트 피어 • eBGP 종료</div>
 </div>
-템플릿 4: 다중 사이트 WAN
+
 <div class="template-card" onclick="BGPApp.loadTemplate('multi-site')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
 <h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">🏢 다중 사이트 기업</h4>
 <p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">중복 인터넷과 MPLS 백본을 갖춘 3개 사이트. 복잡한 BGP 정책을 보여줍니다.</p>
@@ -1572,7 +1573,7 @@ AS 경로 목록 모달
 </div>
 </div>
 </div>
-BGP 결정 프로세스 뷰어 모달
+
 <div class="modal" id="decision-process-modal">
 <div class="modal-content" style="max-width: 800px;">
 <h3>🔍 BGP 최적 경로 결정 프로세스</h3>
@@ -1582,7 +1583,7 @@ BGP 결정 프로세스 뷰어 모달
 <div id="decision-router" style="font-size: 11px; color: #9e9e9e; margin-top: 5px;"></div>
 </div>
 <div id="decision-steps" style="max-height: 500px; overflow-y: auto;">
-결정 단계가 여기에 입력됩니다.
+
 </div>
 </div>
 <div class="modal-actions">

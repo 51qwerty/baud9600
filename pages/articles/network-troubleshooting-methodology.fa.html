@@ -207,19 +207,19 @@ tr:nth-child(even) {
 <h1>روش عیب یابی شبکه: رویکرد سیستماتیک</h1>
 <div class="intro-box">
 <h2>چرا زبان شناسی اهمیت دارد</h2>
-<p><strong>مشکل:</strong></p>
-<p><strong>راه حل:</strong></p>
-<p><strong>هزینه عیب یابی Haphazard :</strong></p>
+<p><strong>The Problem:</strong> A database application is "slow." The network team blames the server team. The server team blames the network. Meanwhile, users are frustrated, and hours are wasted in circular debugging.</p>
+<p><strong>The Solution:</strong> A systematic, scientific approach to troubleshooting that uses evidence, not assumptions, to identify root causes.</p>
+<p><strong>The Cost of Haphazard Troubleshooting:</strong> Wasted time, incorrect fixes that mask real problems, finger-pointing between teams, and degraded user experience.</p>
 </div>
 <h2>مقدمه: روش علمی کاربردی برای شبکه سازی</h2>
 <p>عیب یابی شبکه اساسا یک تمرین در روش علمی است:</p>
 <ol>
-<li><strong>مشاهده کننده</strong></li>
-<li><strong>شکل گیری فرضیه</strong></li>
-<li><strong>آزمون فرضیه</strong></li>
-<li><strong>تحلیل نتایج</strong></li>
-<li><strong>پیاده سازی یک تعمیر</strong></li>
-<li><strong>بررسی</strong></li>
+<li><strong>Observe</strong> the symptoms and gather data</li>
+<li><strong>Form a hypothesis</strong> about the root cause</li>
+<li><strong>Test the hypothesis</strong> with diagnostic tools</li>
+<li><strong>Analyze results</strong> and confirm or reject the hypothesis</li>
+<li><strong>Implement a fix</strong> based on confirmed root cause</li>
+<li><strong>Verify</strong> the problem is resolved</li>
 </ol>
 <p>این مقاله یک چارچوب ساختاری برای عیب یابی شبکه فراهم می کند که از مشکلات رایج مانند:</p>
 <ul>
@@ -231,67 +231,106 @@ tr:nth-child(even) {
 <h2>پنج سوال کلیدی</h2>
 <p>قبل از غواصی در تشخیص های فنی، به این پنج سوال مهم برای محدود کردن دامنه تحقیقات خود پاسخ دهید:</p>
 <div class="flowchart">
-<div class="flowchart-step decision"><strong>سوال 1: چه چیزی اخیرا تغییر کرده است؟</strong><ul><li>گزینه Change Management logs را بررسی کنید</li><li>تعهد اخیر در سیستم های مدیریت پیکربندی</li><li>بپرسید: «آیا دیروز کار می کند؟»</li></ul></div>
+<div class="flowchart-step decision"><strong>سوال 1: چه چیزی اخیرا تغییر کرده است؟</strong>
+<p>Configuration changes? New hardware? Software updates? Topology modifications?</p><ul><li>گزینه Change Management logs را بررسی کنید</li><li>تعهد اخیر در سیستم های مدیریت پیکربندی</li><li>بپرسید: «آیا دیروز کار می کند؟»</li></ul></div>
 <div class="flowchart-arrow">↓ ↓</div>
-<div class="flowchart-step decision"><strong>سوال دوم: چه کسی تحت تاثیر قرار می گیرد؟</strong><ul><li><strong>یک دستگاه:</strong> یک مسئله محلی (NIC، کابل، پیکربندی)</li><li><strong>یک Subnet :</strong> Gateway، DHCP یا Change Issue</li><li><strong>همه:</strong> زیرساخت های اصلی، ISP یا مسئله گسترده</li><li><strong>برنامه خاص:</strong> سرور کاربردی، قانون فایروال یا DNS</li></ul></div>
+<div class="flowchart-step decision"><strong>سوال دوم: چه کسی تحت تاثیر قرار می گیرد؟</strong>
+<p>One user? One building? Everyone? Specific application only?</p><ul><li><strong>یک دستگاه:</strong> یک مسئله محلی (NIC، کابل، پیکربندی)</li><li><strong>یک Subnet :</strong> Gateway، DHCP یا Change Issue</li><li><strong>همه:</strong> زیرساخت های اصلی، ISP یا مسئله گسترده</li><li><strong>برنامه خاص:</strong> سرور کاربردی، قانون فایروال یا DNS</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>سوال سوم: آیا این روند دائمی یا متقابل است؟</strong><ul><li><strong>ثابت:</strong> شکست سخت (کاهش، پیکربندی نادرست، خدمات پایین)</li><li><strong>زمان بر اساس:</strong> در طول ساعات کاری، فرآیندهای برنامه ریزی شده</li><li><strong>Intermittent/Random:</strong> عدم تطابق دوگانه، شکست سخت افزار، لینک متناوب</li></ul></div>
+<div class="flowchart-step decision"><strong>سوال سوم: آیا این روند دائمی یا متقابل است؟</strong>
+<p>Happens all the time? Only during certain hours? Random occurrences?</p><ul><li><strong>ثابت:</strong> شکست سخت (کاهش، پیکربندی نادرست، خدمات پایین)</li><li><strong>زمان بر اساس:</strong> در طول ساعات کاری، فرآیندهای برنامه ریزی شده</li><li><strong>Intermittent/Random:</strong> عدم تطابق دوگانه، شکست سخت افزار، لینک متناوب</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>سوال 4: آیا می توانید آن را تکرار کنید؟</strong><ul><li><strong>بله:</strong> بسیار آسان تر برای تشخیص (می تواند فرضیه های آزمایشی)</li><li><strong>نه:</strong> تنظیم نظارت / ارسال و منتظر بازگشت</li></ul></div>
+<div class="flowchart-step decision"><strong>سوال 4: آیا می توانید آن را تکرار کنید؟</strong>
+<p>Can you trigger the problem on demand?</p><ul><li><strong>بله:</strong> بسیار آسان تر برای تشخیص (می تواند فرضیه های آزمایشی)</li><li><strong>نه:</strong> تنظیم نظارت / ارسال و منتظر بازگشت</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>سوال پنجم: طرف دیگر چه می بیند؟</strong><ul><li>دیدگاه مشتری در مقابل دیدگاه سرور</li><li>ثبت بسته در منبع در مقابل مقصد</li><li>مسیریابی نامتقارن؟ راه های مختلف برای ارسال در مقابل دریافت کنید؟</li></ul></div>
+<div class="flowchart-step decision"><strong>سوال پنجم: طرف دیگر چه می بیند؟</strong>
+<p>Check both ends of the connection</p><ul><li>دیدگاه مشتری در مقابل دیدگاه سرور</li><li>ثبت بسته در منبع در مقابل مقصد</li><li>مسیریابی نامتقارن؟ راه های مختلف برای ارسال در مقابل دریافت کنید؟</li></ul></div>
 </div>
 <h2>رویکرد تشخیصی مبتنی بر مدل OSI</h2>
 <p>مدل OSI یک چارچوب ساختاری برای عیب یابی فراهم می کند. کار از لایه 1 (Physical) به سمت بالا یا از لایه 7 (درخواست) به سمت پایین، بسته به علائم.</p>
 <h3>پایین-Up Approach (Layer 1 – Layer 7)</h3>
-<p><strong>هنگام استفاده:</strong></p>
+<p><strong>When to use:</strong> Complete connectivity loss, no link light, or physical layer symptoms</p>
 <div class="flowchart">
-<div class="flowchart-step"><strong>لایه 1: فیزیکی</strong></div>
+<div class="flowchart-step"><strong>لایه 1: فیزیکی</strong>
+<ul>
+            <li>Check: Cable connected? Link lights on? Fiber clean?</li>
+            <li>Commands: <code>show interfaces</code>, <code>ethtool eth0</code></li>
+            <li>Look for: CRC errors, collisions, late collisions, runts, giants</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>لایه دوم: Data Link</strong></div>
+<div class="flowchart-step"><strong>لایه دوم: Data Link</strong>
+<ul>
+            <li>Check: Correct VLAN? Port enabled? STP blocking?</li>
+            <li>Commands: <code>show mac address-table</code>, <code>show spanning-tree</code></li>
+            <li>Look for: MAC flapping, STP topology changes, VLAN mismatches</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>لایه 3: Network</strong></div>
+<div class="flowchart-step"><strong>لایه 3: Network</strong>
+<ul>
+            <li>Check: Can ping default gateway? Routing table correct?</li>
+            <li>Commands: <code>ping</code>, <code>traceroute</code>, <code>show ip route</code></li>
+            <li>Look for: Missing routes, incorrect next-hop, routing loops</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>لایه 4: حمل و نقل</strong></div>
+<div class="flowchart-step"><strong>لایه 4: حمل و نقل</strong>
+<ul>
+            <li>Check: Can establish TCP connection? Firewall blocking port?</li>
+            <li>Commands: <code>telnet host port</code>, <code>netstat -an</code>, packet capture</li>
+            <li>Look for: TCP retransmissions, zero windows, RST packets</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>لایه 5-7: جلسه / آمادگی / درخواست</strong></div>
+<div class="flowchart-step"><strong>لایه 5-7: جلسه / آمادگی / درخواست</strong>
+<ul>
+            <li>Check: DNS resolving? Application responding? Authentication working?</li>
+            <li>Commands: <code>nslookup</code>, <code>dig</code>, <code>curl -v</code></li>
+            <li>Look for: DNS failures, application errors, timeout issues</li>
+        </ul></div>
 </div>
 <h3>Top-Down Approach (Layer 7) Layer 1)</h3>
-<p><strong>هنگام استفاده:</strong></p>
+<p><strong>When to use:</strong> Application-specific problems where basic connectivity exists</p>
 <div class="info-box"><strong>مثال:</strong><p>شروع در Layer 7 (آیا سرویس شیرپوینت در حال اجرا است؟) راه حل DNS برای تصحیح IP؟ و تنها در صورت نیاز کار می کند.</p></div>
 <h2>درخت تصمیم: آیا لایه 1، 2 یا 3 است؟</h2>
 <p>از این درخت تشخیصی سریع برای شناسایی اینکه کدام لایه شکست خورده است استفاده کنید:</p>
 <div class="flowchart">
 <div class="flowchart-step decision"><strong>آیا می توانید یک میزبان محلی (127.0.0.1) داشته باشید؟</strong></div>
 <div class="flowchart-arrow">↓ نه ↓</div>
-<div class="flowchart-step danger"><strong>مشکل: سیستم عامل / مسئله نرم افزار</strong></div>
+<div class="flowchart-step danger"><strong>مشکل: سیستم عامل / مسئله نرم افزار</strong>
+<p>TCP/IP stack not functioning. Check OS services, reinstall network drivers.</p></div>
 <div class="flowchart-arrow">↓ بله</div>
 <div class="flowchart-step decision"><strong>آیا می توانید آدرس IP خود را تایپ کنید؟</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>مشکل: Layer 1/2 – Local Network Interface</strong></div>
+<div class="flowchart-step danger"><strong>مشکل: Layer 1/2 – Local Network Interface</strong>
+<p>NIC disabled, wrong driver, cable unplugged. Check: <code>ip link show</code> or Device Manager</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>آیا می توانید دروازه پیش فرض را بزنید؟</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>مشکل: Layer 1/2 – Local Network</strong></div>
+<div class="flowchart-step danger"><strong>مشکل: Layer 1/2 – Local Network</strong>
+<p>Check: Physical cable, switch port status, VLAN assignment, ARP table</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>آیا می توانید میزبان از راه دور را با آدرس IP ارسال کنید؟</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>مشکل: Layer 3 – Routing</strong></div>
+<div class="flowchart-step danger"><strong>مشکل: Layer 3 – Routing</strong>
+<p>Check: Routing table, firewall rules, ACLs. Use <code>traceroute</code> to find where packets stop</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>آیا می توانید DNS (Slookup Hostname) را حل کنید؟</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>مشکل: DNS Configuration</strong></div>
+<div class="flowchart-step danger"><strong>مشکل: DNS Configuration</strong>
+<p>Check: DNS server settings, DNS server availability, firewall blocking port 53</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>آیا می توانید به پورت درخواست دسترسی پیدا کنید؟</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>مشکل: فایروال / Port Blocking</strong></div>
+<div class="flowchart-step danger"><strong>مشکل: فایروال / Port Blocking</strong>
+<p>Check: Firewall rules, security groups, service listening on port</p></div>
 <div class="flowchart-arrow">↓ YES</div>
-<div class="flowchart-step success"><strong>شبکه خوب است – Application Layer Issue</strong></div>
+<div class="flowchart-step success"><strong>شبکه خوب است – Application Layer Issue</strong>
+<p>Problem is with the application itself, authentication, or application configuration</p></div>
 </div>
 <h2>تکنیک های حل</h2>
 <p>هنگامی که شما یک فرضیه در مورد علت ریشه دارید، از این تکنیک های انزوا برای تأیید یا رد آن استفاده کنید:</p>
 <h3>۱- جایگزین کردن قطعات Systematic</h3>
-<div class="tip-box"><strong>نکته:</strong></div>
+<div class="tip-box">
+    <strong>Tip:</strong> Change ONE variable at a time. If you swap both the cable AND the switch port, you won't know which fixed it.
+</div>
 <ul class="checklist">
 <li>کابل پچ با کابل شناخته شده</li>
 <li>تست در پورت سوئیچ مختلف</li>
@@ -380,7 +419,9 @@ with no errors.
 <strong>Time to Resolution:</strong> 25 minutes
 </code>
 </div>
-<div class="warning-box"><strong>چرا مستندسازی اهمیت دارد:</strong></div>
+<div class="warning-box">
+    <strong>Why Documentation Matters:</strong> Without this record, the next time someone sees CRC errors on that switch, they might waste time replacing cables and testing ports instead of immediately checking fiber cleanliness.
+</div>
 <h2>مطالعات موردی در دنیای واقعی</h2>
 <h3>مطالعه موردی 1: "شبکه آهسته است" (به طور واقعی: خستگی پنجره TCP)</h3>
 <div class="case-study">
@@ -394,10 +435,10 @@ with no errors.
 </ul>
 <h3>فرآیند تشخیصی</h3>
 <ol>
-<li><strong>تست پینگ:</strong></li>
-<li><strong>تست پهنای باند (iperf):</strong></li>
-<li><strong>ثبت نام:</strong></li>
-<li><strong>بازرسی سرور:</strong></li>
+<li><strong>Ping test:</strong> RTT = 2ms (excellent, rules out Layer 3 latency)</li>
+<li><strong>Bandwidth test (iperf):</strong> 950 Mbps on 1 Gbps link (no congestion)</li>
+<li><strong>Packet capture:</strong> Revealed TCP Zero Window packets from database server</li>
+<li><strong>Server inspection:</strong> Database server receive buffers = 64KB (tiny!)</li>
 </ol>
 <h3>ریشه علت</h3>
 <p>بافرهای سیستم عامل پایگاه داده برای محصول تاخیر با پهنای باند بالا بسیار کوچک بودند. پنجره TCP پر می شود و فرستنده را مجبور می کند منتظر بماند.</p>
@@ -409,7 +450,7 @@ sysctl -w net.core.rmem_max=16777216
 </code>
 </div>
 <h3>درس خواندن</h3>
-<p><strong>فرض نکنید:</strong></p>
+<p><strong>Don't assume:</strong> "Slow" doesn't always mean "network latency." Always gather evidence (ping for latency, packet capture for behavior) before jumping to conclusions.</p>
 </div>
 <h3>مطالعه موردی 2: اتصال متقابل (Actually: Duplex Mismatch)</h3>
 <div class="case-study">
@@ -423,9 +464,9 @@ sysctl -w net.core.rmem_max=16777216
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>بررسی رابط:</strong></li>
-<li><strong>خطای مقابله:</strong></li>
-<li><strong>برخورد های اخیر:</strong></li>
+<li><strong>Interface inspection:</strong> Server NIC = 1000/Full, Switch port = 1000/Half (mismatch!)</li>
+<li><strong>Error counters:</strong> Massive collision count on switch port</li>
+<li><strong>Late collisions:</strong> Indicator of duplex mismatch</li>
 </ol>
 <h3>Root Cause</h3>
 <p>شکست Auto-negotiation شکست خورد. سرور به طور کامل مذاکره کرد، سوئیچ به نیمه پیچیده بازگشت. تشنج ها تنها زمانی اتفاق افتاد که هر دو طرف سعی کردند به طور همزمان انتقال دهند.</p>
@@ -438,7 +479,7 @@ interface GigabitEthernet1/0/10
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>هر دو پایان را بررسی کنید:</strong></p>
+<p><strong>Check both ends:</strong> Interface status shows the negotiated settings. A mismatch means auto-negotiation failed. Always hard-code speed/duplex for servers.</p>
 </div>
 <h3>مطالعه موردی 3: "نمی تواند به برخی از وب سایت ها" (به طور واقعی: MTU / PMTUD سیاه چاله)</h3>
 <div class="case-study">
@@ -452,12 +493,12 @@ interface GigabitEthernet1/0/10
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>DNS Resolution:</strong></li>
-<li><strong>تست پینگ:</strong></li>
-<li><strong>درخواست کوچک HTTP (curl):</strong></li>
-<li><strong>دانلود بزرگ:</strong></li>
+<li><strong>DNS resolution:</strong> Works fine for all sites</li>
+<li><strong>Ping test:</strong> Can ping the "unreachable" sites</li>
+<li><strong>Small HTTP request (curl):</strong> Works for small pages</li>
+<li><strong>Large download:</strong> Stalls after TCP handshake</li>
 <li><strong>تست MTU:</strong><code>ping -M do -s 1472</code><code>ping -M do -s 1473</code></li>
-<li><strong>نظارت ICMP:</strong></li>
+<li><strong>ICMP monitoring:</strong> No "Fragmentation Needed" (Type 3 Code 4) messages received</li>
 </ol>
 <h3>Root Cause</h3>
 <p>تونل VPN MTU را به 1400 کاهش داد، اما فایروال پیام های ICMP را مسدود کرد. Path MTU Discovery (PMTUD) نمی تواند کار کند، ایجاد یک سیاه چاله MTU. بسته های کوچک مناسب هستند، بسته های بزرگ با تنظیمات DF کمی در سکوت کاهش یافت.</p>
@@ -472,7 +513,7 @@ access-list 101 permit icmp any any packet-too-big
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>موضوعات:</strong></p>
+<p><strong>Size matters:</strong> If small requests work but large transfers fail, suspect MTU/fragmentation issues. Use ping with DF bit to test path MTU.</p>
 </div>
 <h3>مطالعه موردی 4: مسائل کیفیت VoIP (به طور واقعی: QoS Misconfiguration)</h3>
 <div class="case-study">
@@ -486,10 +527,10 @@ access-list 101 permit icmp any any packet-too-big
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>تست پهنای باند:</strong></li>
-<li><strong>بررسی QoS:</strong></li>
-<li><strong>بازرسی Queue:</strong></li>
-<li><strong>ثبت نام:</strong></li>
+<li><strong>Bandwidth test:</strong> Link only 40% utilized during busy hour</li>
+<li><strong>QoS inspection:</strong> Voice traffic marked with DSCP EF (46) correctly</li>
+<li><strong>Queue inspection:</strong> Voice queue had only 5% bandwidth allocation (should be 33%)</li>
+<li><strong>Packet capture:</strong> Voice packets being dropped during congestion</li>
 </ol>
 <h3>Root Cause</h3>
 <p>سیاست QoS وجود داشت اما تخصیص پهنای باند به عقب بود: بهترین بازده 60٪ رسید، صدا 5٪ رسید. در ساعات کسب و کار زمانی که ترافیک داده افزایش یافت، بسته های صوتی به دلیل سرریز صف کاهش یافت.</p>
@@ -508,7 +549,7 @@ policy-map WAN-QOS
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>مسائل مبتنی بر زمان = ظرفیت:</strong></p>
+<p><strong>Time-based issues = capacity:</strong> If problems only occur during busy hours, it's not a hard failure but a capacity/QoS issue. Check queue statistics, not just total bandwidth.</p>
 </div>
 <h2>مرجع فرماندهی توسط Symptom</h2>
 <table>
@@ -666,7 +707,7 @@ policy-map WAN-QOS
 <h2>نتیجه گیری</h2>
 <p>عیب یابی شبکه هم علم و هم هنر است. علم یک روش سیستماتیک را دنبال می کند، با استفاده از ابزارهای تشخیصی به درستی و پروتکل های درک. هنر دانستن این است که کدام تست ها برای اجرای اول بر اساس علائم، تشخیص الگوها از تجربه، و دانستن چه زمانی برای افزایش.</p>
 <p>با پیروی از رویکرد سیستماتیک مندرج در این مقاله - با استفاده از سوالات درست، روش کار کردن از طریق مدل OSI، مستندسازی مراحل خود و یادگیری از هر مسئله - شما در عیب یابی و جلوگیری از مشکلات رایج که منجر به هدر رفتن زمان و اصلاح نادرست می شود، کارآمد تر خواهید شد.</p>
-<p><strong>به یاد داشته باشید:</strong></p>
+<p><strong>Remember:</strong> The goal isn't just to restore service, but to understand WHY it failed so you can prevent it from happening again.</p>
 <hr style="margin-top: 40px;"/>
 <p style="text-align: center; color: #6c757d;"><em>آخرین به روز رسانی: فوریه 2، 2026 نویسنده: Baud9600 تیم فنی</em></p>
 </div>

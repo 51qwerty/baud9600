@@ -203,12 +203,12 @@ code {
 <div class="comparison-card">
 <h4>Egymódú rostlemez (SMF)</h4>
 <div class="fiber-spec"><strong>Törzsméret:</strong><br/> 125 µm<strong>Wavelenship:</strong><br/> Egy fényút<strong>Távolság:</strong><br/> Magasabb adóvevő költsége<strong>Szín:</strong></div>
-<p><strong>Az eset használata:</strong></p>
+<p><strong>Use Case:</strong> Long distance, campus backbone, datacenter interconnect, metro/WAN links</p>
 </div>
 <div class="comparison-card">
 <h4>Multimodális Fiber (MMF)</h4>
 <div class="fiber-spec"><strong>Törzsméret:</strong><br/> 125 µm<strong>Wavelenship:</strong><br/> Több fényút<strong>Távolság:</strong><br/> Az adóvevő alacsonyabb költsége<strong>Szín:</strong></div>
-<p><strong>Az eset használata:</strong></p>
+<p><strong>Use Case:</strong> Short distance, within building, server-to-switch connections</p>
 </div>
 </div>
 <h3>Többmódos rosttípusok</h3>
@@ -245,7 +245,7 @@ code {
 <td>50/125 µm</td>
 <td>2000 MHz · km</td>
 <td>300m</td>
-<td>100 m (40G / 100G SR cikk)</td>
+<td>100m (40G/100G SR4)</td>
 <td>Aqua</td>
 </tr>
 <tr>
@@ -253,7 +253,7 @@ code {
 <td>50/125 µm</td>
 <td>4700 MHz · km</td>
 <td>400 m</td>
-<td>150m (40G / 100G SR cikk)</td>
+<td>150m (40G/100G SR4)</td>
 <td>Aqua</td>
 </tr>
 <tr>
@@ -266,7 +266,9 @@ code {
 </tr>
 </tbody>
 </table>
-<div class="warning-box"><strong>Fontos:</strong></div>
+<div class="warning-box">
+    <strong>⚠️ Important:</strong> When mixing OM3 and OM4, use the lower specification (OM3). Using OM4 transceivers with OM3 fiber limits you to OM3 distances.
+</div>
 <h2>Transceiver Form Factors</h2>
 <table>
 <thead>
@@ -500,37 +502,37 @@ code {
 <p><strong>Hosszúság:</strong></p>
 <p><strong>Teljesítmény:</strong></p>
 <p><strong>Költségek:</strong></p>
-<p><strong>Az eset használata:</strong></p>
-<p><strong>Pros:</strong></p>
-<p><strong>Álcák:</strong></p>
+<p><strong>Use Case:</strong> Within rack or adjacent racks</p>
+<p><strong>Pros:</strong> Cheapest option, no power consumption</p>
+<p><strong>Cons:</strong> Limited to 7m, less flexible than fiber</p>
 </div>
 <div class="comparison-card">
 <h4>Aktív DAC</h4>
-<p><strong>Hosszúság:</strong></p>
+<p><strong>Length:</strong> 7-15 meters</p>
 <p><strong>Teljesítmény:</strong></p>
 <p><strong>Költségek:</strong></p>
-<p><strong>Az eset használata:</strong></p>
-<p><strong>Pros:</strong></p>
-<p><strong>Álcák:</strong></p>
+<p><strong>Use Case:</strong> Across multiple racks</p>
+<p><strong>Pros:</strong> Longer than passive, still cheaper than optics</p>
+<p><strong>Cons:</strong> More power, less flexible than fiber</p>
 </div>
 <div class="comparison-card">
 <h4>Aktív optikai kábel (AOC)</h4>
-<p><strong>Hosszúság:</strong></p>
+<p><strong>Length:</strong> Up to 100+ meters</p>
 <p><strong>Teljesítmény:</strong></p>
 <p><strong>Költségek:</strong></p>
-<p><strong>Az eset használata:</strong></p>
-<p><strong>Pros:</strong></p>
-<p><strong>Álcák:</strong></p>
+<p><strong>Use Case:</strong> Long rack rows, different rooms</p>
+<p><strong>Pros:</strong> Lightweight, immune to EMI</p>
+<p><strong>Cons:</strong> Fixed length, can't replace transceivers</p>
 </div>
 </div>
 <div class="info-box">
 <h3>Mikor kell használni DAC vs. fiber:</h3>
 <ul>
-<li><strong>< 7 m:</strong></li>
-<li><strong>7- 15 m:</strong></li>
-<li><strong>> 15 m:</strong></li>
-<li><strong>Rugalmasságra van szükség:</strong></li>
-<li><strong>Magas EMI környezet:</strong></li>
+<li><strong>< 7m:</strong> Use Passive DAC (cheapest, lowest power)</li>
+<li><strong>7-15m:</strong> Use Active DAC or AOC</li>
+<li><strong>> 15m:</strong> Use fiber optic transceivers (most flexible)</li>
+<li><strong>Need flexibility:</strong> Use fiber (can change transceivers for different distances)</li>
+<li><strong>High EMI environment:</strong> Use fiber or AOC (immune to electromagnetic interference)</li>
 </ul>
 </div>
 <h2>Optikai teljesítményköltségvetés kiszámítása</h2>
@@ -544,15 +546,37 @@ Kapható árrés (dB) = Power Budget - Teljes veszteség
 Ahol a teljes veszteség = fiber loss + Connector Loss + Splice Loss + Safety Margin
  </div>
 <h3>Példa számítás: 10GBASE- LR 5km felett</h3>
-<div class="formula"><strong>Lásd:</strong><strong>Számítás:</strong><strong>Kapható határ = 11 dB - 6,75 dB = 4,25 dB</strong></div>
+<div class="formula">
+<strong>Given:</strong>
+- TX Power: -3 dBm (typical 10GBASE-LR)
+- RX Sensitivity: -14 dBm (typical 10GBASE-LR)
+- Distance: 5 km
+- Fiber attenuation: 0.35 dB/km @ 1310nm (SMF)
+- Connectors: 4 connectors × 0.5 dB each
+- Splices: 0 splices
+- Safety margin: 3 dB
+
+<strong>Calculation:</strong>
+Power Budget = -3 dBm - (-14 dBm) = 11 dB
+
+Fiber Loss = 5 km × 0.35 dB/km = 1.75 dB
+Connector Loss = 4 × 0.5 dB = 2.0 dB
+Splice Loss = 0 dB
+Safety Margin = 3 dB
+Total Loss = 1.75 + 2.0 + 0 + 3 = 6.75 dB
+
+<strong>Available Margin = 11 dB - 6.75 dB = 4.25 dB</strong>
+
+<strong>Result: ✅ Link will work (positive margin)</strong>
+    </div>
 </div>
 <div class="success-box">
 <h3>A hüvelykujj szabálya: Link margin</h3>
 <ul>
-<li><strong>> 3 dB:</strong></li>
-<li><strong>1103 dB:</strong></li>
-<li><strong>0- dB:</strong></li>
-<li><strong>< 0 dB:</strong></li>
+<li><strong>> 3 dB:</strong> Excellent (recommended for production)</li>
+<li><strong>1-3 dB:</strong> Acceptable (but monitor over time)</li>
+<li><strong>0-1 dB:</strong> Marginal (may fail as fiber ages)</li>
+<li><strong>< 0 dB:</strong> Will not work reliably</li>
 </ul>
 </div>
 <h3>Jellemző veszteségértékek</h3>
@@ -597,7 +621,7 @@ Ahol a teljes veszteség = fiber loss + Connector Loss + Splice Loss + Safety Ma
 </tr>
 <tr>
 <td>Fúziós szilánk</td>
-<td>0, 5 dB</td>
+<td>0.05-0.1 dB</td>
 <td>Állandó, nagyon alacsony veszteség</td>
 </tr>
 <tr>
@@ -697,7 +721,9 @@ RX Teljesítmény: -8,5 dBm
 <div class="troubleshooting-step">
 <h4>lépés: Tiszta szálas csatlakozók</h4>
 <p><strong>Ez az első számú oka a szálproblémáknak!</strong></p>
-<div class="danger-box"><strong>Soha ne hagyd ki a takarítást!</strong></div>
+<div class="danger-box">
+        <strong>Never skip cleaning!</strong> Even a small amount of dust or oil (from fingerprints) can cause dB of loss or complete link failure.
+    </div>
 <p><strong>Megfelelő tisztítási eljárás:</strong></p>
 <ol>
 <li>Megfelelő rosttisztító készlet (lint- mentes törlőkendő, tisztítótoll vagy kazetta) használata</li>
@@ -720,21 +746,21 @@ RX Teljesítmény: -8,5 dBm
 <h4>lépés: Optikai teljesítménymérő / fényforrás használata</h4>
 <p>A professzionális hibaelhárításhoz használja a megfelelő tesztfelszerelést:</p>
 <ul>
-<li><strong>Optikai teljesítménymérő:</strong></li>
-<li><strong>Fényforrás:</strong></li>
-<li><strong>Vizuális hiba lokátor (VFL):</strong></li>
-<li><strong>TDR:</strong></li>
+<li><strong>Optical Power Meter:</strong> Measures exact dBm received</li>
+<li><strong>Light Source:</strong> Injects known power level for testing</li>
+<li><strong>Visual Fault Locator (VFL):</strong> Red laser to find breaks (< 5km)</li>
+<li><strong>OTDR:</strong> Optical Time-Domain Reflectometer for precise fault location and characterization</li>
 </ul>
 </div>
 <h3>Gyakori szintaxisok: Időszakos kapcsolat cseppek</h3>
 <div class="troubleshooting-step">
 <h4>Lehetséges okok:</h4>
 <ul>
-<li><strong>Marginális optikai teljesítmény:</strong></li>
-<li><strong>Hőmérséklet-ingadozások:</strong></li>
-<li><strong>Piszkos csatlakozók:</strong></li>
-<li><strong>Sérült rost:</strong></li>
-<li><strong>A továbbító kompatibilitás:</strong></li>
+<li><strong>Marginal optical power:</strong> RX power near sensitivity threshold, occasional drops below</li>
+<li><strong>Temperature fluctuations:</strong> Transceiver performance changes with temperature</li>
+<li><strong>Dirty connectors:</strong> Intermittent contact</li>
+<li><strong>Damaged fiber:</strong> Micro-bends or stress on cable</li>
+<li><strong>Transceiver compatibility:</strong> Marginal compatibility causing flapping</li>
 </ul>
 <h4>Diagnosztikai lépések:</h4>
 <ol>
@@ -811,38 +837,38 @@ RX Teljesítmény: -8,5 dBm
 </div>
 <h3>Kompatibilis átvevő legjobb gyakorlatok</h3>
 <ol>
-<li><strong>Vásárlás jó hírű kereskedőktől</strong></li>
-<li><strong>Alapos vizsgálat</strong></li>
-<li><strong>Eredeti tartalék megtartása</strong></li>
+<li><strong>Buy from reputable vendors</strong> with good return policies</li>
+<li><strong>Test thoroughly</strong> in lab before production deployment</li>
+<li><strong>Keep OEM spares</strong> for troubleshooting (to isolate if issue is transceiver)</li>
 <li><strong>A kompatibilitási adatbázisok ellenőrzése</strong></li>
 <li><strong>A DOM / DDM támogatás biztosítása</strong></li>
-<li><strong>Dokumentálja, mit használ</strong></li>
+<li><strong>Document what you're using</strong> (brand, model, where installed)</li>
 </ol>
 <h2>Gyakori hibák és hogyan kerüljük el őket</h2>
 <div class="danger-box">
 <h3>1: 850nm-t használó Optics with SMF</h3>
-<p><strong>Miért nem sikerül:</strong></p>
-<p><strong>Oldatos injekció:</strong></p>
+<p><strong>Why it fails:</strong> 850nm wavelength designed for MMF (50/62.5µm core). SMF has 9µm core - most light escapes, massive loss.</p>
+<p><strong>Solution:</strong> Use 1310nm or 1550nm for SMF, 850nm only for MMF</p>
 </div>
 <div class="danger-box">
 <h3>2-es számú Mültake: A DAC kábelhosszúsági besorolását meghaladja</h3>
-<p><strong>Miért nem sikerül:</strong></p>
-<p><strong>Oldatos injekció:</strong></p>
+<p><strong>Why it fails:</strong> Passive DAC relies on strong signal from switch. Beyond 7m, signal degrades too much.</p>
+<p><strong>Solution:</strong> Use active DAC for 7-15m, or switch to fiber</p>
 </div>
 <div class="danger-box">
 <h3>3.: A Patch Panel veszteségének elszámolása</h3>
-<p><strong>Miért nem sikerül:</strong></p>
-<p><strong>Oldatos injekció:</strong></p>
+<p><strong>Why it fails:</strong> Each patch panel adds 2 connectors (0.5-0.75 dB total). Multiple panels can consume your margin.</p>
+<p><strong>Solution:</strong> Include all connectors in power budget calculation</p>
 </div>
 <div class="danger-box">
 <h3>4.: Elfelejteni a Bend Radiust</h3>
-<p><strong>Miért nem sikerül:</strong></p>
-<p><strong>Oldatos injekció:</strong></p>
+<p><strong>Why it fails:</strong> Tight bends cause micro-bending loss, can add dB of attenuation or break fiber.</p>
+<p><strong>Solution:</strong> Follow minimum bend radius (typically 10× cable diameter)</p>
 </div>
 <div class="danger-box">
 <h3>5.: Az OM3 és OM4 keverése megfontolás nélkül</h3>
-<p><strong>Miért nem sikerül:</strong></p>
-<p><strong>Oldatos injekció:</strong></p>
+<p><strong>Why it can fail:</strong> If you design for OM4 distance (400m @ 10G) but cable plant has any OM3 sections, you're limited to OM3 distance (300m).</p>
+<p><strong>Solution:</strong> Always use the lowest spec in the path</p>
 </div>
 <h2>Költségoptimalizálási stratégiák</h2>
 <h3>Mikor kell használni minden technológiát</h3>
@@ -859,7 +885,7 @@ RX Teljesítmény: -8,5 dBm
 <tr>
 <td>0- 7m</td>
 <td>Passzív DAC</td>
-<td>20-50 dollár.</td>
+<td>$20-50</td>
 <td>A gerinc felső része (ugyanaz a sor)</td>
 </tr>
 <tr>
@@ -871,7 +897,7 @@ RX Teljesítmény: -8,5 dBm
 <tr>
 <td>15- 100m</td>
 <td>PPA (SR) + AOC opció</td>
-<td>150-400 dollár.</td>
+<td>$150-400</td>
 <td>Épületen belül, adatbeviteli sorok</td>
 </tr>
 <tr>
@@ -889,7 +915,7 @@ RX Teljesítmény: -8,5 dBm
 <tr>
 <td>10- 40km</td>
 <td>SMF (ER)</td>
-<td>800- 2000 dollár</td>
+<td>$800-2000</td>
 <td>Metro, WAN</td>
 </tr>
 <tr>
@@ -902,17 +928,17 @@ RX Teljesítmény: -8,5 dBm
 </table>
 <h3>A költségtakarékossági kábelek bontása</h3>
 <div class="info-box">
-<p><strong>Példa:</strong></p>
-<p><strong>Megtakarítások:</strong></p>
-<p><strong>Az eset használata:</strong></p>
+<p><strong>Example:</strong> Instead of buying four 10G SFP+ transceivers and four fiber cables, buy one 40G QSFP+ transceiver and a 40G-to-4×10G breakout cable.</p>
+<p><strong>Savings:</strong> 40-50% cost reduction in some scenarios</p>
+<p><strong>Use Case:</strong> Connecting 4 servers with 10G NICs to a 40G switch port</p>
 </div>
 <h2>Tényleges - Bizonyító megfontolások</h2>
 <h3>Fiber választás új létesítmények</h3>
 <ul>
-<li><strong>PPA esetében OM4 vagy OM5:</strong></li>
-<li><strong>SMF minden > 300m:</strong></li>
-<li><strong>Extra sötét szál:</strong></li>
-<li><strong>MPO / MTP törzsek használata:</strong></li>
+<li><strong>OM4 or OM5 for MMF:</strong> Don't install OM3 today (marginal cost difference, better future support)</li>
+<li><strong>SMF for anything > 300m:</strong> Even if starting with 1G, SMF supports future 100G+ upgrades</li>
+<li><strong>Run extra dark fiber:</strong> Costs very little during installation, impossible to add later</li>
+<li><strong>Use MPO/MTP trunks:</strong> 12 or 24 fiber arrays for easy 40G/100G migration</li>
 </ul>
 <h2>Összefoglaló ellenőrző lista</h2>
 <div class="success-box">

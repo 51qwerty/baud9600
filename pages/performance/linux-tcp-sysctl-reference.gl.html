@@ -55,31 +55,35 @@ code { background: #f0f0f0; padding: 2px 5px; border-radius: 3px; font-family: '
 .copy-all-btn { display: block; margin-top: 10px; padding: 12px 20px; background: #4CAF50; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; transition: all 0.3s ease; }
 .copy-all-btn:hover { background: #45a049; transform: translateY(-1px); }
 @media (max-width: 768px) { .param-header { flex-direction: column; align-items: flex-start; } .preset-row { gap: 8px; } }
-</style><div class="calc-container">
+</style>
+
+<div class="calc-container">
     <div class="calc-header">
-        <h2>Utennoha TCP Sysctl Tuning Reference</h2>
-        <p>Interactive <code style="color:rgba(255,255,255,0.9)">net.ipv4.tcp_*</code> la <code style="color:rgba(255,255,255,0.9)">net.core.*</code> parameter guide for iş yükü ön ayarları, toplu aktarım, gecikmeye duyarlı RPC, yüksek bağlantı web sunucusu ve uzun-geniş-boru WAN.</p>
+        <h2>Linux TCP Sysctl Tuning Reference</h2>
+        <p>Interactive <code style="color:rgba(255,255,255,0.9)">net.ipv4.tcp_*</code> and <code style="color:rgba(255,255,255,0.9)">net.core.*</code> parameter guide with workload presets for bulk transfer, latency-sensitive RPC, high-connection web server, and long-fat-pipe WAN.</p>
         <div class="input-grid">
             <div class="input-group">
-                <label for="searchInput">Ara / Filtrele</label>
-                <input type="text" id="searchInput" placeholder="Parametre ara..." oninput="filterParams(this.value)">
+                <label for="searchInput">Search / Filter</label>
+                <input type="text" id="searchInput" placeholder="Search parameters..." oninput="filterParams(this.value)">
             </div>
             <div class="input-group">
-                <label>İş Yükü Ön Ayarları</label>
+                <label>Workload Presets</label>
                 <div class="preset-row" id="presetRow"></div>
             </div>
         </div>
     </div>
 
     <div class="result-section">
-        <div class="section-header">TCP Sysctl Parametreleri</div>
+        <div class="section-header">TCP Sysctl Parameters</div>
         <div class="section-content" id="paramList">
         </div>
         <div style="padding: 20px; background: #fafafa; border-top: 1px solid #e0e0e0;">
-            <button class="copy-all-btn" onclick="copyAll()">Gösterilen Tüm Parametreleri sysctl Komutları Olarak Kopyala</button>
+            <button class="copy-all-btn" onclick="copyAll()">Copy All Shown Parameters as sysctl Commands</button>
         </div>
     </div>
-</div><script>
+</div>
+
+<script>
 const PARAMS = [
     {
         name: 'net.ipv4.tcp_rmem',

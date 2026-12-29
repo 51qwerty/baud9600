@@ -1,13 +1,14 @@
-
-
-.. cím: BGP Network Design &amp; Simulation Tool
-.. slug: bgp-tervezés
-.. dátum: 2025-02-03 16:00:00 UTC
-.. címkék: hálózat, bgp, útválasztás, szimuláció, tervezés, eszköz
-.. kategória: Eszközök
+<!--
+.. title: BGP Network Design & Simulation Tool
+.. slug: bgp-planning
+.. date: 2025-02-03 16:00:00 UTC
+.. tags: networking, bgp, routing, simulation, design, tool
+.. category: Tools
 .. link:
-.. leírás: Vizuális BGP hálózattervező és szimulációs eszköz vivőintelligenciával és legjobb útvonal algoritmussal
-.. típusa: szöveg
+.. description: Vizuális BGP hálózattervező és szimulációs eszköz vivőintelligenciával és legjobb útvonal algoritmussal
+.. type: text
+-->
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.26.0/cytoscape.min.js"></script>
 <style>
     * {
@@ -1100,7 +1101,7 @@
 <div id="bgp-app">
 <div id="bgp-sidebar">
 <h2>🛠️ BGP tervezőeszköz</h2>
-Üzemmód váltás
+
 <div class="mode-toggle-container" style="margin-bottom: 15px; padding: 10px; background: #2d2d2d; border-radius: 6px;">
 <div style="display: flex; align-items: center; gap: 10px;">
 <span style="color: #9e9e9e; font-size: 12px; flex: 1;">Felület:</span>
@@ -1122,13 +1123,13 @@
 <div class="palette-item carrier" data-asn="6939" data-carrier="HE" data-type="carrier" draggable="true">☁️ HE (AS6939)</div>
 <div class="palette-item carrier" data-asn="2914" data-carrier="NTT" data-type="carrier" draggable="true">☁️ NTT (AS2914)</div>
 </div>
-ÚJ: Szakpolitikai célok szekció
+
 <div class="palette-section">
 <h3>📋 Politikai objektumok<button class="add-btn" onclick="BGPApp.showPolicyMenu()">➕</button>
 </h3>
 <div id="policy-objects-list"></div>
 </div>
-3.5. fázis: Érvényesítési panel
+
 <div class="palette-section">
 <h3>⚠️ Érvényesítés</h3>
 <button class="btn btn-primary btn-small validate-btn" onclick="BGPApp.runValidation()">🔍 Futtassa az ellenőrzéseket</button>
@@ -1136,7 +1137,7 @@
 <div id="validation-results"></div>
 </div>
 </div>
-Tömeges műveletek panel
+
 <div class="palette-section advanced-only">
 <h3>⚡ Tömeges műveletek</h3>
 <div style="font-size: 11px; color: #9e9e9e; margin-bottom: 10px;">Ctrl+kattintás az élekre több kiválasztásához</div>
@@ -1217,7 +1218,7 @@ Tömeges műveletek panel
 </div>
 </div>
 </div>
-Irányelv menü mód
+
 <div class="modal" id="policy-menu-modal">
 <div class="modal-content" style="max-width: 400px;">
 <h3>📋 Irányelvobjektum létrehozása</h3>
@@ -1232,7 +1233,7 @@ Irányelv menü mód
 </div>
 </div>
 </div>
-Előtag lista modális
+
 <div class="modal" id="prefix-list-modal">
 <div class="modal-content">
 <h3>📝 Előtaglista konfigurálása</h3>
@@ -1265,7 +1266,7 @@ Előtag lista modális
 </form>
 </div>
 </div>
-AS-Path List Modal
+
 <div class="modal" id="aspath-list-modal">
 <div class="modal-content">
 <h3>🛣️ AS-Path hozzáférési lista</h3>
@@ -1295,7 +1296,7 @@ AS-Path List Modal
 </form>
 </div>
 </div>
-Community List Modal
+
 <div class="modal" id="community-list-modal">
 <div class="modal-content">
 <h3>🏷️ Közösségi lista</h3>
@@ -1328,7 +1329,7 @@ Community List Modal
 </form>
 </div>
 </div>
-Route-Map Modal
+
 <div class="modal" id="routemap-modal">
 <div class="modal-content">
 <h3>🗺️ Útvonal-térképkészítő</h3>
@@ -1368,7 +1369,7 @@ Tesztpolitikai szakasz
 </form>
 </div>
 </div>
-Node Modal
+
 <div class="modal" id="node-modal">
 <div class="modal-content">
 <h3>⚙️ Konfigurálja a csomópontot</h3>
@@ -1418,7 +1419,7 @@ Node Modal
 </form>
 </div>
 </div>
-Továbbfejlesztett Edge Modal Route-Map legördülő menükkel
+
 <div class="modal" id="edge-modal">
 <div class="modal-content">
 <h3>🔗 BGP Peering konfigurálása</h3>
@@ -1534,32 +1535,32 @@ Továbbfejlesztett Edge Modal Route-Map legördülő menükkel
 </form>
 </div>
 </div>
-Sablonkönyvtár modális
+
 <div class="modal" id="template-library-modal">
 <div class="modal-content" style="max-width: 700px;">
 <h3>📚 BGP topológia sablonok</h3>
 <div class="modal-section">
 <p style="color: #9e9e9e; font-size: 13px; margin-bottom: 20px;">Töltsön be előre elkészített BGP topológiákat a gyors kezdéshez. Minden sablon a legjobb gyakorlatnak megfelelő konfigurációkat tartalmazza.</p>
 <div class="template-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-1. sablon: Single ISP Edge
+
 <div class="template-card" onclick="BGPApp.loadTemplate('single-isp')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
 <h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">🌐 Single ISP Edge</h4>
 <p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">Alapvető internet-perem egyetlen ISP-kapcsolattal. Ideális kis fiókirodák számára vagy a BGP alapjainak elsajátítására.</p>
 <div style="font-size: 10px; color: #81c784;">✓ 1 router • 1 szolgáltató • eBGP munkamenet • Alapvető útvonaltérképek</div>
 </div>
-2. sablon: Dual-Homed ISP
+
 <div class="template-card" onclick="BGPApp.loadTemplate('dual-homed')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
 <h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">🔄 Dual-Homed ISP</h4>
 <p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">Redundáns internet két ISP kapcsolattal. Aktív/mentés a Local-Preference manipulációval.</p>
 <div style="font-size: 10px; color: #81c784;">✓ 1 útválasztó • 2 hordozó • terheléselosztás • feladatátvétel</div>
 </div>
-3. sablon: Útvonal-visszaverő
+
 <div class="template-card" onclick="BGPApp.loadTemplate('route-reflector')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
 <h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">🔁 Útvonal-visszaverő topológia</h4>
 <p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">Méretezhető iBGP kialakítás útvonalreflektorokkal. Elkerüli a teljes mesh-igényt nagy hálózatok esetén.</p>
 <div style="font-size: 10px; color: #81c784;">✓ 4 router • RR-fürt • Ügyféltársak • eBGP-kilépés</div>
 </div>
-4. sablon: Több webhelyes WAN
+
 <div class="template-card" onclick="BGPApp.loadTemplate('multi-site')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
 <h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">🏢 Többoldalas vállalat</h4>
 <p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">Három webhely redundáns internettel és MPLS gerinchálózattal. Komplex BGP-politikát mutat be.</p>
@@ -1572,7 +1573,7 @@ Sablonkönyvtár modális
 </div>
 </div>
 </div>
-BGP döntési folyamat megjelenítő mód
+
 <div class="modal" id="decision-process-modal">
 <div class="modal-content" style="max-width: 800px;">
 <h3>🔍 A BGP legjobb döntési folyamata</h3>
@@ -1582,7 +1583,7 @@ BGP döntési folyamat megjelenítő mód
 <div id="decision-router" style="font-size: 11px; color: #9e9e9e; margin-top: 5px;"></div>
 </div>
 <div id="decision-steps" style="max-height: 500px; overflow-y: auto;">
-A döntés lépései itt lesznek kitöltve
+
 </div>
 </div>
 <div class="modal-actions">

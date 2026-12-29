@@ -1,14 +1,12 @@
-
-
 <!--
-.. عنوان: DHCP آپشن 52
+.. title: DHCP آپشن 52
 .. slug: dhcp-option53_ipv6capwap
-.. تاریخ: 26-12-2025 15:00:00 UTC
-.. ٹیگز: نیٹ ورکنگ، کیلکولیٹر، ٹول
-زمرہ:
-.. لنک:
-.. تفصیل: DHCP آپشن 52 - نیٹ ورکنگ حوالہ مضمون
-.. قسم: متن
+.. date: 2025-12-26 15:00:00 UTC
+.. tags: networking, calculator, tool
+.. category:
+.. link:
+.. description: DHCP آپشن 52 - نیٹ ورکنگ حوالہ مضمون
+.. type: text
 -->
 
 ### تفصیلی ترتیب

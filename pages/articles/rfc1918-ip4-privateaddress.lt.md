@@ -9,29 +9,38 @@
 .. type: text
 -->
 
-<p>RFC 1918 buvo sukurtas 1996 metais ir paskirsto kelis adresų blokus, skirtus naudoti privačių įmonių tinkluose. Dokumentas buvo parengtas, nes jis tapo įrodymu, kad IPv4 adresų erdvė buvo ribota ir galiausiai bus suvartojama. Visą organizaciją, kurią sudaro tūkstančiai kompiuterinių sistemų, paskirstant adresų erdvę viešam naudojimui ir naudojant NAT taisykles, galėjo gyventi už vieno ar kelių viešų adresų. RFC buvo įprasta organizacijoms pirkti didelius langelius adresų vietos asmeniniam naudojimui. Kartais šios sistemos negali kada nors bendrauti su platesniu internetu. Geri pavyzdžiai: General Electric Company, kuriai priklauso 3.0.0.0 / 8, IBM, kuriai priklauso 9.0.0 / 8, ir Hewlett- Packert Company, kuriai priklauso 15.0.0 / 8 ir 16.0.0 / 8. Papildoma informacija apie viešą adreso skirstymą<a href="http://www.iana.org/">IANA</a>. RFC yra trys katalorijos kompiuterinės sistemos, privačių adresų erdvės paskirstymo, privalumus ir nesėkmės naudojant privačius adresų erdvę, taip pat kai kurių veiklos aspektus.</p>
-<h4>Kaštainiai</h4>
-<p>RFC skelbia tris konkrečias šeimininkų katagijas įmonėje. Jas sudaro:</p>
-<ul>
-<li>Vadovai organizacijoje, kuri nori bendrauti už organizacijos ribų</li>
-<li>Organizacijos vadovai, kuriems reikia ribotos prieigos prie išorės sistemų</li>
-<li>Vadovai, kuriems reikia tinklo ryšio už organizacijos ribų.</li>
-</ul>
-<p>Pirmoji ir antroji grupės laikomos &quot;privačiomis&quot; sistemomis, kai trečioji grupė - &quot;viešomis&quot;. Priežastis sistemos yra sugrupuotos į tris katagorijų tai padeda palengvinti adresų naudojimą organizacijos viduje ir yra pagrindas, kur naudoti viešo adreso erdvę, palyginti su privataus adreso erdvę.</p>
-<h4>NAME OF TRANSLATORS</h4>
-<p>IANA kaip privačius adresų blokus rezervavo 10.0.0 / 8, 172.16.0.0 / 12 ir 192.168.0.0 / 16. Rulting 10 / 8 yra vienos klasės A tinklas. 172.16 / 12 yra 16 gretimų B klasės tinklų rinkinys, ir 192.168 / 16 yra 256 contigous C klasės tinklų grupė. Nes ši adresų erdvė yra skirta privačioms organizacijoms, todėl naudojant adresų erdvę nebūtina bendrauti su IANA. Dar viena svarbi pastaba yra tai, kad bet kokia privati adreso erdvė nėra rizikinga viešajame internete.</p>
-<h4>Pranašumai ir trūkumai</h4>
-<p>Pranašumai</p>
-<ol>
-<li>asmeninių adresų naudojimas kosmose sumažins viešųjų adresų naudojimą</li>
-<li>Įmonės gali laisvai naudotis daugeliu asmeninių adresų, nesąveikaudamos su IANA</li>
-<li>Tose sistemose, kurios iš pradžių nereikalavo viešos interneto prieigos, įmonės gali naudoti joms nepriklausančią erdvę. Vėlgi, ši sistema tampa viešuoju internetu, dėl kurio slapstosi ir nepavyksta nuvažiuoti į įvairias sistemas.</li>
-</ol>
-<p>Trūkumai</p>
-<ol>
-<li>Miškininkystės ministro reglamentas P12 / 2014.</li>
-<li>Kylant į privatų kreipimąsi, įmonė patiria išlaidų, susijusių su visų programėlių šeimininkų ir programų pertvarkymu</li>
-<li>Sujungiant kai kuriuos arba visus iš dviejų tinklų, DHCP, priklausomai nuo jų naudojimo, gali padėti sumažinti numeracijos keitimo išlaidas.</li>
-</ol>
-<h4>Darbiniai aspektai</h4>
-<p>RFC, dirbdamas su privačia adreso vieta, turi tam tikrų su tinklo projektavimu ir eksploatavimu susijusių aspektų. Taipogi, kuriant tinklo privatų adresų erdvę, pirmiausia galima sukurti ten, kur reikia viešos interneto prieigos, kad segmentas galėtų būti pritaikytas prie įmonių masto. Taipogi, bendraujant su internetu apskritai, svarbu prisiminti, kad maršrutizatorius turi būti prijungtas prie maršruto filtro, kad asmeniniai adresai nebūtų įtraukti į maršruto lentelę ir patekti į internetą. Taipogi, kai dvi organizacijos turi bendrauti, jos gali koordinuoti savo asmeninio adreso kosmoso naudojimą, kad jos galėtų bendrauti nekeliaudamos viešuoju internetu, bet vietoj to būtų tiesiogiai sujungtos. Paskutinis svarbus argumentas susijęs su tuo, kaip įmonės DNS paslaugos galėtų tapti saugios, nes joms nereikia bendrauti su išoriniais DNS serveriais, dėl kurių viešojo interneto naudotojai negali naudotis įmonės ištekliais.</p>
+
+
+RFC 1918 was written in 1996 and allocates several address blocks for use on private enterprises internets. The document was written as it became evidant that IPv4 address space was limited and would eventually be consumed. By allocating address space for public use and using NAT rules an entire organization comprised of thousands of computer systems could resied behind one or more public addresses. Prior to this RFC it was common for organizations to purchase large blocks of address space for private use. In some cases these systems may not ever communicate with the broader internet. Some examples of well known allocations are General Electric Company who owns 3.0.0.0/8, IBM who owns 9.0.0.0/8, and Hewlett-Packert Company who owns 15.0.0.0/8 and 16.0.0.0/8. For additional details on public address allocation visit the [IANA](<http://www.iana.org/>). This RFC contains three catagories of computer system, Private Address Space allocations, the advantages to and disadvatages to using private address space, as well as some operational considerations.
+
+#### Catagories
+
+The RFC calls out three specific catagories of hosts within an enterprise. They are: 
+
+  * Hosts within the organization that wont communicate outside the organization
+  * Hosts within the organization that need limited access to outside systems
+  * Hosts that need network connectivity outside the organization.
+
+The first and second group are considered "private" systems where as the third group are considered "public". The reason systems are grouped into three catagories is it helps facilitate address use within an organization and is a framework for where to use public address space versus private address space.
+
+#### Private Address Ranges
+
+The IANA reserved 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16 as private address blocks. Prior to Classless Interdomain Routing 10/8 is a single class A network. 172.16/12 is a set of 16 contiguous class B networks, and 192.168/16 is a group of 256 contigous class C networks. Since this address space has been reserved for private use organizations do not need to interact with the IANA when using the address space. Another important note is that all private address space is not routable on the public internet.
+
+#### Advantages and Disadvantages
+
+Advantages
+
+  1. private address space usage will decrease the consumption of public addresses
+  2. Enterprises have freedom to use a large number of private address space without interacting with the IANA
+  3. Enterprises may used space that didn't belong to them on a system that initially didn't require public internet access. Then later that system to the public internet which results in abmigouse addressing and an inability to route to the various systems.
+
+Disadvantages
+
+  1. An enterprise should use either all public or all private addressing or internal routing can become a problem.
+  2. As an enterprise moves towards private addressing there is a cost associated to re-addressing all the hosts and re-configuring applications
+  3. When companies merge some or all one of the two networks will need to be re-numbered, however DHCP may help reduce the cost of renumbering systems depending on their use.
+
+#### Operational Considerations
+
+When working with private address space there are some considerations provided within this RFC relating to network design and operations. For example, when designing a network private address space can be designed first then where public internet access is required that segment can be designed to faciliate enterprise wide accedd. Also when interacting with the internet at large its important to remember to place a route filter on the enterprise router to prevent private addresses from being added to the route table and injected into the internet at large. Likewise when two organizations need to communicate they can coordinate their private address space usage such that they can communicate without traversing the public internet but instead be directly connected. The final major consideration related to how enterprise DNS services could become secure as they don't need to communicate with external DNS servers which prevents users on the public internet from accessing enterprise resources.

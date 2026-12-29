@@ -624,32 +624,38 @@
     }
 </style>
 <div class="packet-viz-container">
-<div class="calc-header"><h2>Pakkauksen otsikko Visualizer</h2><div class="config-grid"><div class="config-panel"><h4>Kehyksen asetukset</h4><div class="input-row"><div class="input-group"><label for="mtuInput">MTU (tavut):</label><input id="mtuInput" max="65535" min="576" step="1" type="number" value="1500"/></div><div class="input-group"><label for="mtuPreset">Yleiset MTU:</label><select id="mtuPreset" onchange="applyMtuPreset()"><option value="">Oma</option><option selected="" value="1500">Ethernet (1500)</option><option value="1492">PPPoE (1492)</option><option value="1480">GRE-tunneli (1480)</option><option value="1450">VXLAN (1450)</option><option value="1400">IPsec (1400)</option><option value="9000">Jumbo Frame (9000)</option><option value="9216">Jumbo Max (9216)</option></select></div></div><div class="preset-section"><h4>Nopeat esiasetukset</h4><div class="preset-buttons"><button class="preset-btn" onclick="applyPreset('standard')" type="button">Standard TCP/IP</button><button class="preset-btn" onclick="applyPreset('vxlan')" type="button">VXLAN Overlay</button><button class="preset-btn" onclick="applyPreset('ipsec')" type="button">IPsec VPN</button><button class="preset-btn" onclick="applyPreset('gre')" type="button">GRE-tunneli</button><button class="preset-btn" onclick="applyPreset('double-vxlan')" type="button">Tupla-VXLAN</button><button class="preset-btn" onclick="applyPreset('vxlan-gre')" type="button">VXLAN GRE:ssä</button><button class="preset-btn" onclick="applyPreset('clear')" type="button">Tyhjennä kaikki</button></div></div></div><div class="config-panel"><h4>Header Stack Builder</h4><div class="stack-builder"><div class="add-header-row"><select id="headerSelect"><optgroup label="Layer 2 - Data Link"><option value="ethernet">Ethernet II (14 tavua)</option><option value="vlan">802.1Q VLAN Tag (4 tavua)</option><option value="qinq">Q-in-Q Double VLAN (8 tavua)</option><option value="pppoe">PPPoE (8 tavua)</option></optgroup><optgroup label="Layer 2.5 - MPLS"><option value="mpls">MPLS-tunnus (4 tavua)</option></optgroup><optgroup label="Layer 3 - Network"><option value="ipv4">IPv4 (20 tavua)</option><option value="ipv6">IPv6 (40 tavua)</option></optgroup><optgroup label="Layer 4 - Transport"><option value="tcp">TCP (20 tavua)</option><option value="udp">UDP (8 tavua)</option></optgroup><optgroup label="Tunnel Protocols"><option value="vxlan">VXLAN (8 tavua)</option><option value="geneve">GENEVE (8 tavua)</option><option value="gre">GRE (4 tavua)</option><option value="gre-key">GRE avain (8 tavua)</option><option value="nvgre">NVGRE (8 tavua)</option><option value="ipsec">IPsec ESP (~50 tavua)</option><option value="l2tp">L2TP (8 tavua)</option><option value="gtp">GTP-U (8 tavua)</option><option value="wireguard">WireGuard (32 tavua)</option><option value="erspan">ERSPAN tyyppi II (8 tavua)</option></optgroup></select><button class="add-btn" onclick="addHeader()" type="button">+ Lisää</button></div><div class="tunnel-shortcuts"><span style="color: rgba(255,255,255,0.7); font-size: 11px; margin-right: 5px;">Nopea lisäys:</span><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('vxlan')" type="button">+ VXLAN- ryhmä</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('geneve')" type="button">+ GENEVE- ryhmä</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('gre')" type="button">+ GRE-ryhmä</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('ipsec')" type="button">+ IPsec- ryhmä</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('inner-tcp')" type="button">+ sisäinen TCP/IP</button></div><div class="header-stack" id="headerStack"><div class="stack-empty">Klikkaa "Lisää" tai käytä esiasetuksia rakentaaksesi otsikkopinon</div></div><div class="stack-summary" id="stackSummary"><span>Otsikko: <strong id="summaryCount">0</strong></span><span>Kokonaisylitys: <strong id="summaryOverhead">0</strong> tavua</span></div></div></div></div><button class="calc-button" onclick="visualizePacket()" type="button">Visualize Packet Structure</button></div>
+<div class="calc-header"><h2>Pakkauksen otsikko Visualizer</h2>
+<p>Visualize the impact of network encapsulation on your payload. Build a custom header stack to see how MTU is consumed by protocol overhead. Supports nested tunnels (VXLAN inside VXLAN, GRE inside IPsec, etc.).</p><div class="config-grid"><div class="config-panel"><h4>Kehyksen asetukset</h4><div class="input-row"><div class="input-group"><label for="mtuInput">MTU (tavut):</label><input id="mtuInput" max="65535" min="576" step="1" type="number" value="1500"/></div><div class="input-group"><label for="mtuPreset">Yleiset MTU:</label><select id="mtuPreset" onchange="applyMtuPreset()"><option value="">Oma</option><option selected="" value="1500">Ethernet (1500)</option><option value="1492">PPPoE (1492)</option><option value="1480">GRE-tunneli (1480)</option><option value="1450">VXLAN (1450)</option><option value="1400">IPsec (1400)</option><option value="9000">Jumbo Frame (9000)</option><option value="9216">Jumbo Max (9216)</option></select></div></div><div class="preset-section"><h4>Nopeat esiasetukset</h4><div class="preset-buttons"><button class="preset-btn" onclick="applyPreset('standard')" type="button">Standard TCP/IP</button><button class="preset-btn" onclick="applyPreset('vxlan')" type="button">VXLAN Overlay</button><button class="preset-btn" onclick="applyPreset('ipsec')" type="button">IPsec VPN</button><button class="preset-btn" onclick="applyPreset('gre')" type="button">GRE-tunneli</button><button class="preset-btn" onclick="applyPreset('double-vxlan')" type="button">Tupla-VXLAN</button><button class="preset-btn" onclick="applyPreset('vxlan-gre')" type="button">VXLAN GRE:ssä</button><button class="preset-btn" onclick="applyPreset('clear')" type="button">Tyhjennä kaikki</button></div></div></div><div class="config-panel"><h4>Header Stack Builder</h4><div class="stack-builder"><div class="add-header-row"><select id="headerSelect"><optgroup label="Layer 2 - Data Link"><option value="ethernet">Ethernet II (14 tavua)</option><option value="vlan">802.1Q VLAN Tag (4 tavua)</option><option value="qinq">Q-in-Q Double VLAN (8 tavua)</option><option value="pppoe">PPPoE (8 tavua)</option></optgroup><optgroup label="Layer 2.5 - MPLS"><option value="mpls">MPLS-tunnus (4 tavua)</option></optgroup><optgroup label="Layer 3 - Network"><option value="ipv4">IPv4 (20 tavua)</option><option value="ipv6">IPv6 (40 tavua)</option></optgroup><optgroup label="Layer 4 - Transport"><option value="tcp">TCP (20 tavua)</option><option value="udp">UDP (8 tavua)</option></optgroup><optgroup label="Tunnel Protocols"><option value="vxlan">VXLAN (8 tavua)</option><option value="geneve">GENEVE (8 tavua)</option><option value="gre">GRE (4 tavua)</option><option value="gre-key">GRE avain (8 tavua)</option><option value="nvgre">NVGRE (8 tavua)</option><option value="ipsec">IPsec ESP (~50 tavua)</option><option value="l2tp">L2TP (8 tavua)</option><option value="gtp">GTP-U (8 tavua)</option><option value="wireguard">WireGuard (32 tavua)</option><option value="erspan">ERSPAN tyyppi II (8 tavua)</option></optgroup></select><button class="add-btn" onclick="addHeader()" type="button">+ Lisää</button></div><div class="tunnel-shortcuts"><span style="color: rgba(255,255,255,0.7); font-size: 11px; margin-right: 5px;">Nopea lisäys:</span><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('vxlan')" type="button">+ VXLAN- ryhmä</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('geneve')" type="button">+ GENEVE- ryhmä</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('gre')" type="button">+ GRE-ryhmä</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('ipsec')" type="button">+ IPsec- ryhmä</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('inner-tcp')" type="button">+ sisäinen TCP/IP</button></div><div class="header-stack" id="headerStack"><div class="stack-empty">Klikkaa "Lisää" tai käytä esiasetuksia rakentaaksesi otsikkopinon</div></div><div class="stack-summary" id="stackSummary"><span>Otsikko: <strong id="summaryCount">0</strong></span><span>Kokonaisylitys: <strong id="summaryOverhead">0</strong> tavua</span></div></div></div></div><button class="calc-button" onclick="visualizePacket()" type="button">Visualize Packet Structure</button></div>
 <div class="results-section" id="resultsSection" style="display: none;">
 <div class="summary-cards" id="summaryCards">
 <div class="summary-card" id="cardMtu">
 <div class="card-label">MTU yhteensä</div>
-<div class="card-value"><span id="valueMtu">1500</span></div>
+<div class="card-value"><span id="valueMtu">1500</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">Kehyksen koko</div>
 </div>
 <div class="summary-card" id="cardOverhead">
 <div class="card-label">Otsikko</div>
-<div class="card-value"><span id="valueOverhead">54</span></div>
+<div class="card-value"><span id="valueOverhead">54</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext" id="subtextOverhead">Kaikki otsikot yhteensä</div>
 </div>
 <div class="summary-card" id="cardPayload">
 <div class="card-label">Saatavilla oleva maksu</div>
-<div class="card-value"><span id="valuePayload">1446</span></div>
+<div class="card-value"><span id="valuePayload">1446</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">Sovellustiedot</div>
 </div>
 <div class="summary-card" id="cardEfficiency">
 <div class="card-label">Tehokkuus</div>
-<div class="card-value"><span id="valueEfficiency">96. 4</span></div>
+<div class="card-value"><span id="valueEfficiency">96. 4</span>
+<span class="card-unit">%</span></div>
 <div class="card-subtext">Payload / MTU</div>
 </div>
 <div class="summary-card" id="cardMss">
 <div class="card-label">Inner TCP MSS</div>
-<div class="card-value"><span id="valueMss">1406</span></div>
+<div class="card-value"><span id="valueMss">1406</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">Suositeltu MSS</div>
 </div>
 </div>
@@ -693,23 +699,23 @@
 <p>Ymmärtää, miten protokolla otsikot kuluttaa MTU on kriittinen optimoida verkon suorituskykyä. Jokainen kerros kapselointi lisää yläpuolella, joka vähentää käytettävissä olevaa tilaa varsinaisen sovelluksen tiedot (maksaa).</p>
 <p><strong>Mitä väliä sillä on?</strong></p>
 <ul>
-<li><strong>Sirpaloituminen:</strong></li>
-<li><strong>Throughput:</strong></li>
-<li><strong>MSS Viritys:</strong></li>
-<li><strong>Pesätunnelit:</strong></li>
+<li><strong>Fragmentation:</strong> If your packet exceeds the path MTU, it will be fragmented (IPv4) or dropped (IPv6), causing retransmissions and latency</li>
+<li><strong>Throughput:</strong> More overhead means less payload per packet, reducing effective throughput</li>
+<li><strong>MSS Tuning:</strong> TCP's Maximum Segment Size should account for all encapsulation to avoid fragmentation</li>
+<li><strong>Nested Tunnels:</strong> Technologies like VXLAN, GRE, and IPsec can be stacked, compounding overhead significantly</li>
 </ul>
 <p><strong>Otsikkokoon viite:</strong></p>
 <ul>
-<li><strong>Ethernet II:</strong></li>
-<li><strong>802.1Q VLAN:</strong></li>
-<li><strong>MPLS:</strong></li>
-<li><strong>IPv4:</strong></li>
-<li><strong>IPv6:</strong></li>
-<li><strong>TCP:</strong></li>
+<li><strong>Ethernet II:</strong> 14 bytes (Dst MAC 6 + Src MAC 6 + EtherType 2)</li>
+<li><strong>802.1Q VLAN:</strong> 4 bytes per tag</li>
+<li><strong>MPLS:</strong> 4 bytes per label</li>
+<li><strong>IPv4:</strong> 20 bytes (minimum, up to 60 with options)</li>
+<li><strong>IPv6:</strong> 40 bytes (fixed base header)</li>
+<li><strong>TCP:</strong> 20 bytes (minimum, up to 60 with options)</li>
 <li><strong>UDP:</strong></li>
-<li><strong>VXLAN/GENEVE:</strong></li>
-<li><strong>-Ei.</strong></li>
-<li><strong>IPSec ESP:</strong></li>
+<li><strong>VXLAN/GENEVE:</strong> 8 bytes (tunnel header only)</li>
+<li><strong>GRE:</strong> 4 bytes basic, 8 bytes with key</li>
+<li><strong>IPsec ESP:</strong> ~50 bytes typical (varies by cipher)</li>
 </ul>
 </div>
 </div>

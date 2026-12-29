@@ -40,16 +40,16 @@ pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; bord
 <table>
 <tr><th>Hook</th><th>Vendodhja</th><th>Vonesa</th><th>Përdor shkronja të mëdha/vogla</th></tr>
 <tr><td>XDP</td><td>NIC driver, para se të kufizohesh</td><td>Më i ulti</td><td>DDoS hedhje, baraspeshim</td></tr>
-<tr><td>tc ingers/egress</td><td>mbas</td><td>E ulët</td><td>Trafiku i formës, shënimit, ridrejtimit</td></tr>
+<tr><td>tc ingers/egress</td><td>After sk_buff allocation</td><td>E ulët</td><td>Trafiku i formës, shënimit, ridrejtimit</td></tr>
 <tr><td>Filtri</td><td>Socket merr rrugën</td><td>Mesatare</td><td>Filtri</td></tr>
 <tr><td>kprobe/tracesize</td><td>Kernel</td><td>Vjerat</td><td>Vëzhgueshmëria, gjurmimi</td></tr>
 </table>
 <h3 id="xdp-hooks">2. XDP Hook Points</h3>
 <p>Programet XDP (EXpress Data Stath) funksionojnë në pikën më të hershme të mundshme në rrjetin e stivave ⇩ brenda shoferit NIC, para se kokrra të caktojë një Kjo do të thotë:</p>
 <ul>
-<li><strong>XDP vendase</strong></li>
-<li><strong>Të përgjithshme XDP</strong><code>sk_buff</code></li>
-<li><strong>XDP e shkarkuar</strong></li>
+<li><strong>Native XDP</strong>: Driver supports XDP natively (Intel i40e, Mellanox mlx5, etc.). Fastest — runs in driver context.</li>
+<li><strong>Generic XDP</strong>: Fallback for drivers without native support. Runs after <code>sk_buff</code> allocation — still faster than iptables but not as fast as native.</li>
+<li><strong>Offloaded XDP</strong>: Program runs on the NIC ASIC itself. Requires SmartNIC hardware (e.g. Netronome). Zero CPU cost.</li>
 </ul>
 <p>Një program i XDP kthen një nga pesë vendimet:</p>
 <table>
@@ -63,11 +63,11 @@ pre, .code-block { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; bord
 <h3 id="xdp-example">3.</h3>
 <p>Programi i mëposhtëm lëshon të gjitha paketat e UDP nga një burim i regjistruar në një hartë eBPF, duke lejuar që një aeroplan i kontrollit të hapësirës së përdoruesit të azhornojë listën e blloqeve në kohën e vrapimit.</p>
 <pre><code>// xdp_drop_udp.c — Drop UDP from IPs in a BPF map
-#include <linux/bpf.h>
-#include <linux/if_ether.h>
-#include <linux/ip.h>
-#include <linux/udp.h>
-#include <bpf/bpf_helpers.h>
+#include &lt;linux/bpf.h&gt;
+#include &lt;linux/if_ether.h&gt;
+#include &lt;linux/ip.h&gt;
+#include &lt;linux/udp.h&gt;
+#include &lt;bpf/bpf_helpers.h&gt;
 
 // BPF map: src IP → drop flag (1 = drop)
 struct {
@@ -79,29 +79,31 @@ struct {
 
 SEC("xdp")
 int xdp_drop_udp(struct xdp_md *ctx) {
-    void *data     = (void *)(long)ctx->data;
-    void *data_end = (void *)(long)ctx->data_end;
+    void *data     = (void *)(long)ctx-&gt;data;
+    void *data_end = (void *)(long)ctx-&gt;data_end;
 
     // Parse Ethernet header
     struct ethhdr *eth = data;
-    if ((void *)(eth + 1) > data_end) return XDP_PASS;
-    if (eth->h_proto != __constant_htons(ETH_P_IP)) return XDP_PASS;
+    if ((void *)(eth + 1) &gt; data_end) return XDP_PASS;
+    if (eth-&gt;h_proto != __constant_htons(ETH_P_IP)) return XDP_PASS;
 
     // Parse IPv4 header
     struct iphdr *ip = (void *)(eth + 1);
-    if ((void *)(ip + 1) > data_end) return XDP_PASS;
-    if (ip->protocol != IPPROTO_UDP) return XDP_PASS;
+    if ((void *)(ip + 1) &gt; data_end) return XDP_PASS;
+    if (ip-&gt;protocol != IPPROTO_UDP) return XDP_PASS;
 
     // Check blocklist map
-    __u32 src = ip->saddr;
-    __u32 *val = bpf_map_lookup_elem(&blocklist, &src);
-    if (val && *val == 1) return XDP_DROP;
+    __u32 src = ip-&gt;saddr;
+    __u32 *val = bpf_map_lookup_elem(&amp;blocklist, &amp;src);
+    if (val &amp;&amp; *val == 1) return XDP_DROP;
 
     return XDP_PASS;
 }
 
 char _license[] SEC("license") = "GPL";</code></pre>
-<div class="callout"><strong>Kontrolli i kufijve është i detyrueshëm.</strong><code>data_end</code></div>
+<div class="callout">
+          <strong>Bounds checking is mandatory.</strong> The eBPF verifier rejects programs that access memory beyond <code>data_end</code>. Every pointer arithmetic operation must be followed by a bounds check or the program will not load.
+      </div>
 <p>Ngarko dhe bashkangjit me :</p>
 <pre><code># Compile
 clang -O2 -target bpf -c xdp_drop_udp.c -o xdp_drop_udp.o
@@ -115,44 +117,44 @@ bpftool map update name blocklist key 0x01 0x02 0x03 0x04 value 0x01 0x00 0x00 0
 # Remove XDP program
 ip link set eth0 xdp off</code></pre>
 <h3 id="af-xdp">4. AF XDP: Kernel-Sipass</h3>
-<p><code>AF_XDP</code><code>XDP_REDIRECT</code></p>
+<p><code>AF_XDP</code> is a socket family that, combined with XDP's <code>XDP_REDIRECT</code> verdict, delivers packets directly to a userspace memory region (UMEM) without kernel involvement per-packet. This is the eBPF ecosystem's answer to DPDK's kernel-bypass model.</p>
 <p>Elementët e kyçit:</p>
 <ul>
-<li><strong>UMEM</strong></li>
-<li><strong>Unazat</strong></li>
-<li><strong>modaliteti</strong></li>
+<li><strong>UMEM</strong>: A userspace-registered memory region divided into frames. Shared between kernel and userspace via shared memory.</li>
+<li><strong>Rings</strong>: Four lock-free rings per socket: Fill (userspace → kernel with free frames), Completion (kernel → userspace with TX-done frames), RX ring (kernel → userspace with received frames), TX ring (userspace → kernel with frames to send).</li>
+<li><strong>Zero-copy mode</strong>: If the driver supports it, frames are transferred without any copy — just a pointer hand-off.</li>
 </ul>
 <p>AF XDP është ideal për procesimin e paketës së personalizuar në normën e vijës pa kompleksitetin operacional të DPDK (jo faqe të mëdha, nuk ka bazë CPU që kërkohet për përdorim bazë).</p>
 <h3 id="tc-bpf">5.</h3>
-<p><code>tc</code><code>clsact</code><code>sk_buff</code></p>
+<p><code>tc</code> (traffic control) BPF programs attach at the <code>clsact</code> qdisc and can run on ingress or egress. Unlike XDP, they see the full <code>sk_buff</code> and can access socket metadata, VLANs, and tunnel headers.</p>
 <pre><code>// tc_mark.c — Mark packets with DSCP EF (46) for VoIP traffic on port 5060
-#include <linux/bpf.h>
-#include <linux/if_ether.h>
-#include <linux/ip.h>
-#include <linux/udp.h>
-#include <bpf/bpf_helpers.h>
+#include &lt;linux/bpf.h&gt;
+#include &lt;linux/if_ether.h&gt;
+#include &lt;linux/ip.h&gt;
+#include &lt;linux/udp.h&gt;
+#include &lt;bpf/bpf_helpers.h&gt;
 
 SEC("classifier")
 int tc_mark_voip(struct __sk_buff *skb) {
-    void *data     = (void *)(long)skb->data;
-    void *data_end = (void *)(long)skb->data_end;
+    void *data     = (void *)(long)skb-&gt;data;
+    void *data_end = (void *)(long)skb-&gt;data_end;
 
     struct ethhdr *eth = data;
-    if ((void *)(eth + 1) > data_end) return TC_ACT_OK;
-    if (eth->h_proto != __constant_htons(ETH_P_IP)) return TC_ACT_OK;
+    if ((void *)(eth + 1) &gt; data_end) return TC_ACT_OK;
+    if (eth-&gt;h_proto != __constant_htons(ETH_P_IP)) return TC_ACT_OK;
 
     struct iphdr *ip = (void *)(eth + 1);
-    if ((void *)(ip + 1) > data_end) return TC_ACT_OK;
-    if (ip->protocol != IPPROTO_UDP) return TC_ACT_OK;
+    if ((void *)(ip + 1) &gt; data_end) return TC_ACT_OK;
+    if (ip-&gt;protocol != IPPROTO_UDP) return TC_ACT_OK;
 
     struct udphdr *udp = (void *)(ip + 1);
-    if ((void *)(udp + 1) > data_end) return TC_ACT_OK;
+    if ((void *)(udp + 1) &gt; data_end) return TC_ACT_OK;
 
     // Mark SIP traffic (port 5060) with DSCP EF (46 = 0xB8 in TOS byte)
-    if (udp->dest == __constant_htons(5060) || udp->source == __constant_htons(5060)) {
+    if (udp-&gt;dest == __constant_htons(5060) || udp-&gt;source == __constant_htons(5060)) {
         // DSCP EF = 46, shifted left 2 bits in TOS field = 184 (0xB8)
         bpf_skb_store_bytes(skb, offsetof(struct iphdr, tos) + sizeof(struct ethhdr),
-                            &((__u8){184}), 1, BPF_F_RECOMPUTE_CSUM);
+                            &amp;((__u8){184}), 1, BPF_F_RECOMPUTE_CSUM);
     }
     return TC_ACT_OK;
 }
@@ -162,7 +164,7 @@ char _license[] SEC("license") = "GPL";</code></pre>
 tc qdisc add dev eth0 clsact
 tc filter add dev eth0 egress bpf da obj tc_mark.o sec classifier</code></pre>
 <h3 id="rate-limiting">6. Rate limiting me eBPF Maps</h3>
-<p>Hartat eBPF bëjnë të mundur përpunimin statik. në vazhdim :</p>
+<p>eBPF maps enable stateful processing. The following pattern implements per-source-IP rate limiting using a token bucket stored in a <code>BPF_MAP_TYPE_LRU_HASH</code>:</p>
 <pre><code>// Conceptual token bucket per source IP — checks tokens, drops if exceeded
 struct ratelimit_entry {
     __u64 tokens;        // current token count
@@ -213,7 +215,9 @@ bpftrace -e 'tracepoint:net:netif_receive_skb /args->name == "eth0"/ { @size = h
 <tr><td>Përdorimi shkronja të mëdha/vogla</td><td>DDoS zbutje, LB, observabilitet</td><td>Virtual</td><td>Magazinim (NVMe-oF), HPC MPI</td></tr>
 <tr><td>Gjuha</td><td>C / Rust</td><td>C / Rust</td><td>Verbs API (C)</td></tr>
 </table>
-<div class="callout"><strong>Rregulli i gishtit të madh:</strong></div>
+<div class="callout">
+          <strong>Rule of thumb:</strong> Start with eBPF/XDP — it integrates with existing kernel tools, requires no special hardware or huge pages, and handles most high-performance networking use cases under 100 Gbps. Move to DPDK only when you need dedicated CPU cores and cannot tolerate any kernel scheduling overhead.
+      </div>
 </div>
 </div>
 </div>

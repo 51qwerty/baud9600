@@ -207,19 +207,19 @@ tr:nth-child(even) {
 <h1>Networkshooting Methodology: The Systematic Access</h1>
 <div class="intro-box">
 <h2>למה מתודולוגיה משנה</h2>
-<p><strong>הבעיה:</strong></p>
-<p><strong>הפתרון:</strong></p>
-<p><strong>עלות בעיות הphazard:</strong></p>
+<p><strong>The Problem:</strong> A database application is "slow." The network team blames the server team. The server team blames the network. Meanwhile, users are frustrated, and hours are wasted in circular debugging.</p>
+<p><strong>The Solution:</strong> A systematic, scientific approach to troubleshooting that uses evidence, not assumptions, to identify root causes.</p>
+<p><strong>The Cost of Haphazard Troubleshooting:</strong> Wasted time, incorrect fixes that mask real problems, finger-pointing between teams, and degraded user experience.</p>
 </div>
 <h2>המונחים: The Scientific Method Applied to Networking</h2>
 <p>פתרון רשת הוא ביסודו תרגיל בשיטה המדעית:</p>
 <ol>
-<li><strong>הצצה</strong></li>
-<li><strong>ליצור השערה</strong></li>
-<li><strong>בדקו את ההשערה</strong></li>
-<li><strong>תוצאות Analyze</strong></li>
-<li><strong>יישום תיקון</strong></li>
-<li><strong>לבדוק</strong></li>
+<li><strong>Observe</strong> the symptoms and gather data</li>
+<li><strong>Form a hypothesis</strong> about the root cause</li>
+<li><strong>Test the hypothesis</strong> with diagnostic tools</li>
+<li><strong>Analyze results</strong> and confirm or reject the hypothesis</li>
+<li><strong>Implement a fix</strong> based on confirmed root cause</li>
+<li><strong>Verify</strong> the problem is resolved</li>
 </ol>
 <p>מאמר זה מספק מסגרת מובנית לפתרון בעיות רשת המונעת נפילות נפוצות כגון:</p>
 <ul>
@@ -231,67 +231,106 @@ tr:nth-child(even) {
 <h2>חמשת השאלות המרכזיות</h2>
 <p>לפני צלילה לאבחון טכני, לענות על חמשת השאלות הקריטיות האלה כדי לצמצם את היקף החקירה:</p>
 <div class="flowchart">
-<div class="flowchart-step decision"><strong>שאלה: מה השתנה לאחרונה?</strong><ul><li>בדיקת יומני ניהול שינוי</li><li>לאחרונה מבצעים במערכות ניהול תצורה</li><li>שאל: "זה עובד אתמול?"</li></ul></div>
+<div class="flowchart-step decision"><strong>שאלה: מה השתנה לאחרונה?</strong>
+<p>Configuration changes? New hardware? Software updates? Topology modifications?</p><ul><li>בדיקת יומני ניהול שינוי</li><li>לאחרונה מבצעים במערכות ניהול תצורה</li><li>שאל: "זה עובד אתמול?"</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>שאלה 2: מי משפיע?</strong><ul><li><strong>מכשיר אחד:</strong> כמו כן, בעיה מקומית (NIC, Cable, תצורה)</li><li><strong>One Subnet:</strong> שער, DHCP, או בעיית מתג</li><li><strong>כולם:</strong> תשתיות הליבה, ISP או נושאים נרחבים</li><li><strong>אפליקציה ספציפית:</strong> שרת יישומים, חומת אש או DNS</li></ul></div>
+<div class="flowchart-step decision"><strong>שאלה 2: מי משפיע?</strong>
+<p>One user? One building? Everyone? Specific application only?</p><ul><li><strong>מכשיר אחד:</strong> כמו כן, בעיה מקומית (NIC, Cable, תצורה)</li><li><strong>One Subnet:</strong> שער, DHCP, או בעיית מתג</li><li><strong>כולם:</strong> תשתיות הליבה, ISP או נושאים נרחבים</li><li><strong>אפליקציה ספציפית:</strong> שרת יישומים, חומת אש או DNS</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>שאלה 3: האם זה קבוע או לסירוגין?</strong><ul><li><strong>קבוע:</strong> כשל קשה (קיצוץ קל, עיוות, שירות למטה)</li><li><strong>מבוסס זמן:</strong> שעות עבודה, תהליכים מתוכננים</li><li><strong>לסירוגין/Random:</strong> ערפל דו-משמעי, חומרה כושלת, קישור לסירוגין</li></ul></div>
+<div class="flowchart-step decision"><strong>שאלה 3: האם זה קבוע או לסירוגין?</strong>
+<p>Happens all the time? Only during certain hours? Random occurrences?</p><ul><li><strong>קבוע:</strong> כשל קשה (קיצוץ קל, עיוות, שירות למטה)</li><li><strong>מבוסס זמן:</strong> שעות עבודה, תהליכים מתוכננים</li><li><strong>לסירוגין/Random:</strong> ערפל דו-משמעי, חומרה כושלת, קישור לסירוגין</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>שאלה 4: אתה יכול להחזיר את זה?</strong><ul><li><strong>כן:</strong> הרבה יותר קל לאבחן (אפשר לבדוק השערות)</li><li><strong>לא:</strong> הגדר מעקב / כניסה והמתנה לחזרה</li></ul></div>
+<div class="flowchart-step decision"><strong>שאלה 4: אתה יכול להחזיר את זה?</strong>
+<p>Can you trigger the problem on demand?</p><ul><li><strong>כן:</strong> הרבה יותר קל לאבחן (אפשר לבדוק השערות)</li><li><strong>לא:</strong> הגדר מעקב / כניסה והמתנה לחזרה</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>שאלה 5: מה הצד השני רואה?</strong><ul><li>נקודת מבט לקוח לעומת פרספקטיבה של השרת</li><li>עקבו אחרי Source vs. Target</li><li>סימטרית? דרכים שונות לשלוח לעומת לקבל?</li></ul></div>
+<div class="flowchart-step decision"><strong>שאלה 5: מה הצד השני רואה?</strong>
+<p>Check both ends of the connection</p><ul><li>נקודת מבט לקוח לעומת פרספקטיבה של השרת</li><li>עקבו אחרי Source vs. Target</li><li>סימטרית? דרכים שונות לשלוח לעומת לקבל?</li></ul></div>
 </div>
 <h2>גישה אבחון מבוססת מודל OSI</h2>
 <p>מודל OSI מספק מסגרת מובנה לפתרון בעיות. עבודה משכבה 1 (Physical) למעלה, או משכבה 7 (Application) כלפי מטה, בהתאם לתסמינים.</p>
 <h3>המונחים: Layer 1</h3>
-<p><strong>מתי להשתמש:</strong></p>
+<p><strong>When to use:</strong> Complete connectivity loss, no link light, or physical layer symptoms</p>
 <div class="flowchart">
-<div class="flowchart-step"><strong>שכבה 1: פיזית</strong></div>
+<div class="flowchart-step"><strong>שכבה 1: פיזית</strong>
+<ul>
+            <li>Check: Cable connected? Link lights on? Fiber clean?</li>
+            <li>Commands: <code>show interfaces</code>, <code>ethtool eth0</code></li>
+            <li>Look for: CRC errors, collisions, late collisions, runts, giants</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>המונחים: data Link</strong></div>
+<div class="flowchart-step"><strong>המונחים: data Link</strong>
+<ul>
+            <li>Check: Correct VLAN? Port enabled? STP blocking?</li>
+            <li>Commands: <code>show mac address-table</code>, <code>show spanning-tree</code></li>
+            <li>Look for: MAC flapping, STP topology changes, VLAN mismatches</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>שכבה 3: Network</strong></div>
+<div class="flowchart-step"><strong>שכבה 3: Network</strong>
+<ul>
+            <li>Check: Can ping default gateway? Routing table correct?</li>
+            <li>Commands: <code>ping</code>, <code>traceroute</code>, <code>show ip route</code></li>
+            <li>Look for: Missing routes, incorrect next-hop, routing loops</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>דרגה 4: תחבורה</strong></div>
+<div class="flowchart-step"><strong>דרגה 4: תחבורה</strong>
+<ul>
+            <li>Check: Can establish TCP connection? Firewall blocking port?</li>
+            <li>Commands: <code>telnet host port</code>, <code>netstat -an</code>, packet capture</li>
+            <li>Look for: TCP retransmissions, zero windows, RST packets</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>שכבה 5-7: ישיבה / אישור / Application</strong></div>
+<div class="flowchart-step"><strong>שכבה 5-7: ישיבה / אישור / Application</strong>
+<ul>
+            <li>Check: DNS resolving? Application responding? Authentication working?</li>
+            <li>Commands: <code>nslookup</code>, <code>dig</code>, <code>curl -v</code></li>
+            <li>Look for: DNS failures, application errors, timeout issues</li>
+        </ul></div>
 </div>
 <h3>Top-Down Access (Layer 7) Layer 1)</h3>
-<p><strong>מתי להשתמש:</strong></p>
+<p><strong>When to use:</strong> Application-specific problems where basic connectivity exists</p>
 <div class="info-box"><strong>דוגמה:</strong><p>התחל בשכבה 7 (האם שירות SharePoint פועל? פתרון DNS לתקן IP?) ולעבוד רק אם צריך.</p></div>
 <h2>עץ ההחלטות: האם זה שכבה 1, 2 או 3?</h2>
 <p>השתמש עץ אבחון מהיר זה כדי לזהות איזו שכבה נכשל:</p>
 <div class="flowchart">
 <div class="flowchart-step decision"><strong>האם אתה יכול להזיז את עוין (7.0.0.1)?</strong></div>
 <div class="flowchart-arrow">לא</div>
-<div class="flowchart-step danger"><strong>מערכת הפעלה / Software Issue</strong></div>
+<div class="flowchart-step danger"><strong>מערכת הפעלה / Software Issue</strong>
+<p>TCP/IP stack not functioning. Check OS services, reinstall network drivers.</p></div>
 <div class="flowchart-arrow">כן</div>
 <div class="flowchart-step decision"><strong>האם אתה יכול לשלוח כתובת IP משלך?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>שם הסרטון: Layer 1/2 - Local Network Interface</strong></div>
+<div class="flowchart-step danger"><strong>שם הסרטון: Layer 1/2 - Local Network Interface</strong>
+<p>NIC disabled, wrong driver, cable unplugged. Check: <code>ip link show</code> or Device Manager</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>האם אתה יכול לעשות שער ברירת מחדל?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>קטגוריה: Layer 1/2 - Local Network</strong></div>
+<div class="flowchart-step danger"><strong>קטגוריה: Layer 1/2 - Local Network</strong>
+<p>Check: Physical cable, switch port status, VLAN assignment, ARP table</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>האם ניתן למקם מרחוק באמצעות כתובת IP?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>שם הסרטון: Layer 3 - Routing</strong></div>
+<div class="flowchart-step danger"><strong>שם הסרטון: Layer 3 - Routing</strong>
+<p>Check: Routing table, firewall rules, ACLs. Use <code>traceroute</code> to find where packets stop</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>האם אתה יכול לפתור DNS (SAppup Hostname)?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>תגית: DNS Configuration</strong></div>
+<div class="flowchart-step danger"><strong>תגית: DNS Configuration</strong>
+<p>Check: DNS server settings, DNS server availability, firewall blocking port 53</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>האם אתה יכול להגיע לנמל יישומים (נמל מארח אינטרנט)?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>תגית: Firewall / Port Blocking</strong></div>
+<div class="flowchart-step danger"><strong>תגית: Firewall / Port Blocking</strong>
+<p>Check: Firewall rules, security groups, service listening on port</p></div>
 <div class="flowchart-arrow">↓ YES</div>
-<div class="flowchart-step success"><strong>Network is OK - Application Layer Issue</strong></div>
+<div class="flowchart-step success"><strong>Network is OK - Application Layer Issue</strong>
+<p>Problem is with the application itself, authentication, or application configuration</p></div>
 </div>
 <h2>טכניקת בידוד</h2>
 <p>כאשר יש לך השערה על שורש הסיבה, השתמש בטכניקות בידוד אלה כדי לאשר או לדחות אותו:</p>
 <h3>1.החלפת עבריינים באופן שיטתי</h3>
-<div class="tip-box"><strong>טיפ:</strong></div>
+<div class="tip-box">
+    <strong>Tip:</strong> Change ONE variable at a time. If you swap both the cable AND the switch port, you won't know which fixed it.
+</div>
 <ul class="checklist">
 <li>כבל קופון עם כבל ידוע-טוב</li>
 <li>מבחן על נמל מתג שונה</li>
@@ -380,7 +419,9 @@ with no errors.
 <strong>Time to Resolution:</strong> 25 minutes
 </code>
 </div>
-<div class="warning-box"><strong>מדוע המסמכים חשובים:</strong></div>
+<div class="warning-box">
+    <strong>Why Documentation Matters:</strong> Without this record, the next time someone sees CRC errors on that switch, they might waste time replacing cables and testing ports instead of immediately checking fiber cleanliness.
+</div>
 <h2>מחקרים אמיתיים בעולם</h2>
 <h3>מקרה מחקר 1: "רשת היא איטית" (למעשה: TCP Window Exhaustion)</h3>
 <div class="case-study">
@@ -388,16 +429,16 @@ with no errors.
 <p>זמני תגובה של מסד נתונים נדחו מ <100ms ל-5 שניות. צוות היישום האשים את "עקביות רשת".</p>
 <h3>הנחות ראשונות (Wrong)</h3>
 <ul>
-<li>רשת</li>
+<li>Network congestion</li>
 <li>קישור מובנה</li>
 <li>חומת האש</li>
 </ul>
 <h3>תהליך אבחון</h3>
 <ol>
-<li><strong>מבחן Ping:</strong></li>
-<li><strong>מבחן Bandwidth (iperf):</strong></li>
-<li><strong>לכידת Packet:</strong></li>
-<li><strong>בדיקה:</strong></li>
+<li><strong>Ping test:</strong> RTT = 2ms (excellent, rules out Layer 3 latency)</li>
+<li><strong>Bandwidth test (iperf):</strong> 950 Mbps on 1 Gbps link (no congestion)</li>
+<li><strong>Packet capture:</strong> Revealed TCP Zero Window packets from database server</li>
+<li><strong>Server inspection:</strong> Database server receive buffers = 64KB (tiny!)</li>
 </ol>
 <h3>שורש</h3>
 <p>שרת מסד הנתונים OS Buffers היו קטנים מדי עבור מוצר עיכוב × גבוה. חלון ה-TCP ימלא ויאלץ את השולח להמתין.</p>
@@ -409,7 +450,7 @@ sysctl -w net.core.rmem_max=16777216
 </code>
 </div>
 <h3>השיעור למד</h3>
-<p><strong>אל תניחו:</strong></p>
+<p><strong>Don't assume:</strong> "Slow" doesn't always mean "network latency." Always gather evidence (ping for latency, packet capture for behavior) before jumping to conclusions.</p>
 </div>
 <h3>מקרה מחקר 2: לסירוגין קישוריות (למעשה: דו-משמעית)</h3>
 <div class="case-study">
@@ -423,9 +464,9 @@ sysctl -w net.core.rmem_max=16777216
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>ביקורת:</strong></li>
-<li><strong>טעויות:</strong></li>
-<li><strong>התנגשות מאוחרת:</strong></li>
+<li><strong>Interface inspection:</strong> Server NIC = 1000/Full, Switch port = 1000/Half (mismatch!)</li>
+<li><strong>Error counters:</strong> Massive collision count on switch port</li>
+<li><strong>Late collisions:</strong> Indicator of duplex mismatch</li>
 </ol>
 <h3>Root Cause</h3>
 <p>נקמה אוטומטית נכשלה. השרת ניהל משא ומתן מלא, מתג ירד חזרה ל- half-duplex. התנגשויות התרחשו רק תחת עומס כאשר שני הצדדים ניסו להעביר בו-זמנית.</p>
@@ -438,7 +479,7 @@ interface GigabitEthernet1/0/10
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>בדוק את שני הקצוות:</strong></p>
+<p><strong>Check both ends:</strong> Interface status shows the negotiated settings. A mismatch means auto-negotiation failed. Always hard-code speed/duplex for servers.</p>
 </div>
 <h3>מקרה מחקר 3: "Can't Reach Certain Sites" (למעשה: MTU/PMTUD Black Hole)</h3>
 <div class="case-study">
@@ -452,12 +493,12 @@ interface GigabitEthernet1/0/10
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>החלטת DNS:</strong></li>
-<li><strong>מבחן Ping:</strong></li>
-<li><strong>בקשת HTTP קטנה (curl):</strong></li>
-<li><strong>הורדה גדולה:</strong></li>
+<li><strong>DNS resolution:</strong> Works fine for all sites</li>
+<li><strong>Ping test:</strong> Can ping the "unreachable" sites</li>
+<li><strong>Small HTTP request (curl):</strong> Works for small pages</li>
+<li><strong>Large download:</strong> Stalls after TCP handshake</li>
 <li><strong>מבחן MTU:</strong><code>ping -M do -s 1472</code><code>ping -M do -s 1473</code></li>
-<li><strong>ניטור ICMP:</strong></li>
+<li><strong>ICMP monitoring:</strong> No "Fragmentation Needed" (Type 3 Code 4) messages received</li>
 </ol>
 <h3>Root Cause</h3>
 <p>מנהרת VPN הפחיתה את MTU ל-1,400, אך חומת האש חוסמת הודעות ICMP "Fragmentation Needed" נתיב MTU Discovery (PMTUD) לא יכול לעבוד, יצירת חור שחור MTU. חפיסות קטנות מתאימות, חבילות גדולות עם DF bit להגדיר בוטלו בשקט.</p>
@@ -472,7 +513,7 @@ access-list 101 permit icmp any any packet-too-big
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>המונחים:</strong></p>
+<p><strong>Size matters:</strong> If small requests work but large transfers fail, suspect MTU/fragmentation issues. Use ping with DF bit to test path MTU.</p>
 </div>
 <h3>מקרה מחקר 4: בעיות איכות VoIP (למעשה: QoS Misconfiguration)</h3>
 <div class="case-study">
@@ -486,10 +527,10 @@ access-list 101 permit icmp any any packet-too-big
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>מבחן Bandwidth:</strong></li>
-<li><strong>בדיקת QoS:</strong></li>
-<li><strong>בדיקה:</strong></li>
-<li><strong>לכידת Packet:</strong></li>
+<li><strong>Bandwidth test:</strong> Link only 40% utilized during busy hour</li>
+<li><strong>QoS inspection:</strong> Voice traffic marked with DSCP EF (46) correctly</li>
+<li><strong>Queue inspection:</strong> Voice queue had only 5% bandwidth allocation (should be 33%)</li>
+<li><strong>Packet capture:</strong> Voice packets being dropped during congestion</li>
 </ol>
 <h3>Root Cause</h3>
 <p>מדיניות QoS הייתה קיימת אך הקצאת רוחב הפס הייתה לאחור: המאמץ הטוב ביותר קיבל 60%, הקול קיבל 5%. במהלך שעות עסקיות כאשר תעבורת נתונים עלתה, חפיסות קוליות הוטלו עקב זרימת תור.</p>
@@ -508,7 +549,7 @@ policy-map WAN-QOS
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>בעיות מבוססות זמן = יכולת:</strong></p>
+<p><strong>Time-based issues = capacity:</strong> If problems only occur during busy hours, it's not a hard failure but a capacity/QoS issue. Check queue statistics, not just total bandwidth.</p>
 </div>
 <h2>המונחים: Symptom</h2>
 <table>
@@ -666,7 +707,7 @@ policy-map WAN-QOS
 <h2>מסקנה</h2>
 <p>פתרון רשת הוא מדע ואמנות. המדע עוקב אחר מתודולוגיה שיטתית, תוך שימוש בכלים אבחון נכון ובפרוטוקולי הבנה. האמנות יודעת אילו בדיקות לרוץ תחילה על סמך הסימפטומים, לזהות דפוסים מחוויה, ולדעת מתי להסלים.</p>
 <p>על ידי מעקב אחר הגישה השיטתית המתוארת במאמר זה – תוך שימוש בשאלות הנכונות, עבודה באופן שיטתי באמצעות מודל OSI, מתעד את השלבים שלך, ולמידה מכל נושא – אתה תהיה יעיל יותר בפתרון בעיות ולהימנע מהמכשולים הנפוצים שמובילים לבזבוז זמן ותיקוןים לא נכונים.</p>
-<p><strong>זכור:</strong></p>
+<p><strong>Remember:</strong> The goal isn't just to restore service, but to understand WHY it failed so you can prevent it from happening again.</p>
 <hr style="margin-top: 40px;"/>
 <p style="text-align: center; color: #6c757d;"><em>עדכון אחרון: 2 בפברואר 2026 | Author: Baud9600 Technical Team</em></p>
 </div>

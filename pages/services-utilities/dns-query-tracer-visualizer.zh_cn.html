@@ -1020,7 +1020,7 @@
             </button></div>
 <!-- Tab panel: Simulate (existing UI) -->
 <div aria-labelledby="tabSimulate" class="tab-panel active" id="panelSimulate" role="tabpanel"><div class="form-grid"><div class="form-group full-width"><label for="dnsInput">域名 :</label><input aria-label="Domain name to resolve" autocomplete="off" id="dnsInput" placeholder="e.g. www.example.com" spellcheck="false" type="text" value="www.example.com"/></div><div class="form-group"><label for="resolverSelect">递归解析器 :</label><select aria-label="Choose recursive resolver" id="resolverSelect"><option value="8.8.8.8">谷歌公共DNS (8.8.8) (英语).</option><option value="1.1.1.1">云花(1.1.1)</option><option value="9.9.9.9">四方会议9(9.9.9)</option><option value="custom">自定义解析器...</option></select></div><div class="form-group"><label for="recordType">记录类型 :</label><select aria-label="DNS record type" id="recordType"><option selected="" value="A">A(IPv4地址)</option><option value="AAAA">AAA( IPv6 地址)</option><option value="MX">MX (邮件交换器)</option><option value="NS">NS( 名服务器)</option><option value="TXT">TXT (文本记录)</option></select></div><div class="form-group" id="customResolverGroup" style="display:none"><label for="customResolver">自定义解析器IP :</label><input aria-label="Custom resolver IP address" id="customResolver" placeholder="e.g. 192.168.1.1" type="text"/></div></div><div style="margin-top: 14px;"><label style="font-size:13px;color:rgba(255,255,255,0.8);font-weight:600;">快速实例 :
- </label><div aria-label="Example domains" class="domain-pills" id="builtinPills" role="group"><span class="domain-pill" onclick="setDomain('www.example.com')" role="button" tabindex="0">www.example.com (中文(简体) ).</span><span class="domain-pill" onclick="setDomain('mail.example.com')" role="button" tabindex="0">邮件. example.com</span><span class="domain-pill" onclick="setDomain('www.google.com')" role="button" tabindex="0">www.google.com (中文(简体) ).</span><span class="domain-pill" onclick="setDomain('github.com')" role="button" tabindex="0">github.com (英语).</span><span class="domain-pill" onclick="setDomain('api.cloudflare.com')" role="button" tabindex="0">api.cloudflare.com (中文(简体) ).</span><span class="domain-pill" onclick="setDomain('www.amazon.com')" role="button" tabindex="0">www.amazon.com (中文(简体) ).</span><span class="domain-pill" onclick="setDomain('www.wikipedia.org')" role="button" tabindex="0">联合国</span><span class="domain-pill" onclick="setDomain('smtp.fastmail.com')" role="button" tabindex="0">smtp.fastmail.com 请检查date=中的日期值 (帮助) Smtp.fastmail.com</span><span class="domain-pill" onclick="setDomain('mx.example.net')" role="button" tabindex="0">mx.example.net (中文(简体) ).</span><span class="domain-pill" onclick="setDomain('nxdomain.example.com')" role="button" tabindex="0">NXDOMAIN 实例</span></div></div><div class="btn-row">
+ </label><div aria-label="Example domains" class="domain-pills" id="builtinPills" role="group"><span class="domain-pill" onclick="setDomain('www.example.com')" role="button" tabindex="0">www.example.com</span><span class="domain-pill" onclick="setDomain('mail.example.com')" role="button" tabindex="0">mail.example.com</span><span class="domain-pill" onclick="setDomain('www.google.com')" role="button" tabindex="0">www.google.com</span><span class="domain-pill" onclick="setDomain('github.com')" role="button" tabindex="0">github.com</span><span class="domain-pill" onclick="setDomain('api.cloudflare.com')" role="button" tabindex="0">api.cloudflare.com</span><span class="domain-pill" onclick="setDomain('www.amazon.com')" role="button" tabindex="0">www.amazon.com</span><span class="domain-pill" onclick="setDomain('www.wikipedia.org')" role="button" tabindex="0">www.wikipedia.org</span><span class="domain-pill" onclick="setDomain('smtp.fastmail.com')" role="button" tabindex="0">smtp.fastmail.com</span><span class="domain-pill" onclick="setDomain('mx.example.net')" role="button" tabindex="0">mx.example.net</span><span class="domain-pill" onclick="setDomain('nxdomain.example.com')" role="button" tabindex="0">NXDOMAIN 实例</span></div></div><div class="btn-row">
 <button aria-label="Trace DNS query" class="submit-btn" id="traceBtn" onclick="startTrace()">
                 Trace DNS Query
             </button>
@@ -1030,25 +1030,51 @@
 </div><div class="error-box" id="errorBox" role="alert"></div><div class="unknown-domain-box" id="unknownDomainBox" role="alert"></div><div class="sim-notice"><strong>模拟数据库 :</strong> 此工具使用内置的 DNS 数据库
 (浏览器无法进行真正的网络查询). 使用区域构建器
 下面添加您要测试的任何域。
- </div><button aria-expanded="false" class="zone-builder-toggle" id="zoneBuilderToggle" onclick="toggleZoneBuilder()">
+ </div>
+<div class="help-text" style="margin-top:10px;">
+            <strong>How it works:</strong> Your resolver asks the root nameservers for the
+            TLD, then queries the TLD servers for the authoritative nameserver, then
+            fetches the record. Each hop shows RTT and whether the answer was cached.
+        </div><button aria-expanded="false" class="zone-builder-toggle" id="zoneBuilderToggle" onclick="toggleZoneBuilder()">
 <span>+</span> Create / Manage Custom Zones
             <span id="customZoneCount" style="margin-left:auto;font-size:11px;opacity:0.7;"></span>
-</button> 自定义区域构建器 <div class="zone-builder-panel" id="zoneBuilderPanel"><div style="font-size:14px;font-weight:600;color:rgba(255,255,255,0.95);margin-bottom:12px;">定义自定义区域——然后像其他域一样查询
+</button>  <div class="zone-builder-panel" id="zoneBuilderPanel"><div style="font-size:14px;font-weight:600;color:rgba(255,255,255,0.95);margin-bottom:12px;">定义自定义区域——然后像其他域一样查询
  </div><div class="zone-form-grid"><div style="grid-column:1/-1;"><label class="zone-form-label" for="zoneNameInput">区名( 域名) :</label><input autocomplete="off" class="zone-form-input" id="zoneNameInput" placeholder="e.g. mycompany.com" spellcheck="false" type="text"/></div><div style="grid-column:1/-1;"><label class="zone-form-label" for="zoneNs1">主名服务器主机名 :</label><input class="zone-form-input" id="zoneNs1" placeholder="ns1.mycompany.com" type="text"/></div><div><label class="zone-form-label" for="zoneNs1Ip">NS1 IP地址:</label><input class="zone-form-input" id="zoneNs1Ip" placeholder="203.0.113.1" type="text"/></div><div><label class="zone-form-label" for="zoneNs2Ip">NS2 IP( 可选) :</label><input class="zone-form-input" id="zoneNs2Ip" placeholder="203.0.113.2" type="text"/></div><div style="grid-column:1/-1;"><label class="zone-form-label" for="zoneRecordsArea">区域记录(每行1个):</label><textarea class="zone-records-area" id="zoneRecordsArea" placeholder='@ A 203.0.113.10 3600
 www A 203.0.113.10 300
 mail A 203.0.113.20 3600
 @ MX mail.mycompany.com 3600 10
 @ TXT "v=spf1 ip4:203.0.113.0/24 ~all" 3600
 api CNAME www.mycompany.com 300'></textarea><div class="zone-hint">格式 : <code>label type value TTL [priority]</code><br/>使用 <code>@</code> 为区顶. MX记录需要额外的优先字段.<br/>支持类型:A、AAAA、MX、NS、TXT、CNAME
- </div></div></div><div class="zone-error-msg" id="zoneErrorMsg"></div><button class="zone-save-btn" onclick="saveCustomZone()">保存区域</button> 已保存的区域列表 <div class="saved-zones-wrap" id="savedZonesWrap" style="display:none;"><div class="zone-meta-row" style="margin-top:14px;margin-bottom:8px;"><span class="saved-zones-label" style="margin-bottom:0;">保存自定义区域 :</span><button class="zone-clear-btn" onclick="clearAllZones()">全部清除</button></div><div class="saved-zones-list" id="savedZonesList"></div><div class="zone-meta-row"><span id="storageInfo"></span></div></div></div></div><!-- /.tab-panel#panelSimulate -->
+ </div></div></div><div class="zone-error-msg" id="zoneErrorMsg"></div><button class="zone-save-btn" onclick="saveCustomZone()">保存区域</button>  <div class="saved-zones-wrap" id="savedZonesWrap" style="display:none;"><div class="zone-meta-row" style="margin-top:14px;margin-bottom:8px;"><span class="saved-zones-label" style="margin-bottom:0;">保存自定义区域 :</span><button class="zone-clear-btn" onclick="clearAllZones()">全部清除</button></div><div class="saved-zones-list" id="savedZonesList"></div><div class="zone-meta-row"><span id="storageInfo"></span></div></div></div></div><!-- /.tab-panel#panelSimulate -->
 <!-- Tab panel: Import Real Query -->
 <div aria-labelledby="tabImport" class="tab-panel" id="panelImport" role="tabpanel">
 <div class="import-step">
-<div class="import-step-label"><span class="import-step-num">1个</span></div>
-<div class="cmd-block"><span class="cmd-os" style="color: #4CAF50; font-weight: bold;">建议(最可靠——任何领域的工作):</span><span class="cmd-os" style="margin-top:10px;">或 Windows / Linux / macOS 键盘 :</span><span class="cmd-os" style="margin-top:15px; color: #FF9800;">对于完全解析路径( 可能在 CDN 或复杂的 DNS 上失败) :</span><span class="cmd-os" style="margin-top:15px;">要使用特定的公共 DNS 服务器:</span><span class="cmd-line" style="margin-top:5px;">挖掘@1.1.1.1 实例.com</span><span class="cmd-os" style="color: #666; font-size: 13px; margin-top: 5px;">这在许多域都失败了(CDN托管,配置错误的DNS). 使用上面的命令代替 。<br/>注: 已挖掘@8.8.8。 +trace 也失败了 — @ lag只影响第一个 hop.</span></div>
+<div class="import-step-label">
+                    <span class="import-step-num">1</span>
+                    Run this command on your system:
+                </div>
+<div class="cmd-block">
+                    <span class="cmd-os" style="color: #4CAF50; font-weight: bold;">RECOMMENDED (most reliable — works on any domain):</span>
+                    <span class="cmd-line">dig example.com</span>
+                    <span class="cmd-os" style="margin-top:10px;">Or Windows / Linux / macOS:</span>
+                    <span class="cmd-line">nslookup example.com</span>
+
+                    <span class="cmd-os" style="margin-top:15px; color: #FF9800;">For full resolution path (may fail on CDN or complex DNS):</span>
+                    <span class="cmd-line">dig +trace +tries=1 +nodnssec example.com</span>
+
+                    <span class="cmd-os" style="margin-top:15px;">To use a specific public DNS server:</span>
+                    <span class="cmd-line">dig @8.8.8.8 example.com</span>
+                    <span class="cmd-line" style="margin-top:5px;">dig @1.1.1.1 example.com</span>
+
+                    <span class="cmd-os" style="margin-top:15px; color: #f44336; font-weight: bold;">⚠️ AVOID: dig +trace alone</span>
+                    <span class="cmd-os" style="color: #666; font-size: 13px; margin-top: 5px;">This fails on many domains (CDN-hosted, misconfigured DNS). Use the commands above instead.<br>Note: dig @8.8.8.8 +trace also fails — the @ flag only affects the first hop.</span>
+                </div>
 </div>
 <div class="import-step">
-<div class="import-step-label"><span class="import-step-num">2个</span></div>
+<div class="import-step-label">
+                    <span class="import-step-num">2</span>
+                    Copy the entire output and paste it below:
+                </div>
 <textarea aria-label="Paste dig or nslookup output" autocomplete="off" class="import-textarea" id="importTextarea" oninput="importOnInput()" placeholder="Paste dig or nslookup output here...
 
 Example (dig +trace):
@@ -1065,7 +1091,10 @@ Address: 140.82.113.4" rows="10" spellcheck="false"></textarea>
 <div class="import-parse-success" id="importParseSuccess" role="status"></div>
 </div>
 <div class="import-step">
-<div class="import-step-label"><span class="import-step-num">3个</span></div>
+<div class="import-step-label">
+                    <span class="import-step-num">3</span>
+                    Visualize the parsed query path:
+                </div>
 <div class="btn-row"><button class="submit-btn" id="importParseBtn" onclick="parseAndVisualize()">解析和可视化
  </button><button class="btn-secondary" id="importClearBtn" onclick="clearImport()">
                         Clear
@@ -1095,7 +1124,7 @@ Address: 140.82.113.4" rows="10" spellcheck="false"></textarea>
 <table aria-label="DNS resolution steps" class="step-table" id="stepsTable">
 <thead>
 <tr>
-<th style="width:40px;">{\fn方正粗倩简体\fs12\an8\1cHFFFF00\b0}</th>
+<th style="width:40px;">#</th>
 <th>服务器</th>
 <th style="width:70px;">RTT 服务器</th>
 <th>查询/答复</th>
@@ -1138,15 +1167,58 @@ Address: 140.82.113.4" rows="10" spellcheck="false"></textarea>
 </div>
 <div class="section-content">
 <div class="concept-wrap"><button aria-expanded="false" class="concept-toggle" onclick="toggleConcept(this)">递归式与惯性分辨率
- <span class="arrow">▶</span></button></div>
+ <span class="arrow">▶</span></button>
+<div class="concept-body">
+                    <strong>Recursive:</strong> Your stub resolver sends one query to a recursive resolver
+                    (e.g., 8.8.8.8). That resolver handles all the iterative work on your behalf and
+                    returns the final answer.<br><br>
+                    <strong>Iterative:</strong> Each nameserver returns a <em>referral</em> — "I don't
+                    know, but try this server". The recursive resolver follows referrals until it reaches
+                    the authoritative nameserver.<br><br>
+                    This tool simulates the <em>iterative</em> queries the recursive resolver makes
+                    internally: root → TLD → authoritative.
+                </div></div>
 <div class="concept-wrap" style="margin-top:6px;"><button aria-expanded="false" class="concept-toggle" onclick="toggleConcept(this)">TTL( 生活时间) 和缓存
- <span class="arrow">▶</span></button></div>
+ <span class="arrow">▶</span></button>
+<div class="concept-body">
+                    Every DNS record carries a TTL in seconds. Resolvers cache answers for that duration.
+                    While cached, subsequent queries are answered instantly (no network round-trips).<br><br>
+                    Common TTLs:
+                    <ul>
+                        <li><code>A/AAAA</code> — 300 s (5 min) to 3600 s (1 hr)</li>
+                        <li><code>MX</code> — 3600 s typical</li>
+                        <li><code>NS</code> — 86400 s (24 hr) typical</li>
+                        <li><code>TXT (SPF)</code> — 3600 s typical</li>
+                    </ul>
+                    Low TTLs allow fast record changes; high TTLs reduce resolver load.
+                </div></div>
 <div class="concept-wrap" style="margin-top:6px;"><button aria-expanded="false" class="concept-toggle" onclick="toggleConcept(this)">权威 vs 递归命名器
- <span class="arrow">▶</span></button></div>
+ <span class="arrow">▶</span></button>
+<div class="concept-body">
+                    <strong>Authoritative nameserver:</strong> Holds the actual zone data (A records, MX
+                    records, etc.) for a domain. It answers with <code>AA=1</code> (Authoritative Answer)
+                    set in the DNS header.<br><br>
+                    <strong>Recursive (caching) resolver:</strong> Does not hold zone data. It queries
+                    other servers on behalf of clients, caches results, and returns answers. Examples:
+                    8.8.8.8, 1.1.1.1.
+                </div></div>
 <div class="concept-wrap" style="margin-top:6px;"><button aria-expanded="false" class="concept-toggle" onclick="toggleConcept(this)">NXDOMAIN 和 负缓冲
- <span class="arrow">▶</span></button></div>
+ <span class="arrow">▶</span></button>
+<div class="concept-body">
+                    When a domain does not exist, the authoritative nameserver returns
+                    <code>RCODE=NXDOMAIN</code>. Resolvers cache this negative response for the duration
+                    of the zone's <strong>SOA minimum TTL</strong> (often 300–3600 s).<br><br>
+                    Negative caching (RFC 2308) prevents repeated queries for non-existent names.
+                </div></div>
 <div class="concept-wrap" style="margin-top:6px;"><button aria-expanded="false" class="concept-toggle" onclick="toggleConcept(this)">粘贴记录
- <span class="arrow">▶</span></button></div>
+ <span class="arrow">▶</span></button>
+<div class="concept-body">
+                    When a zone's authoritative nameserver is <em>within</em> the zone itself
+                    (e.g., <code>ns1.example.com</code> for <code>example.com</code>), a circular
+                    dependency would arise. The parent TLD zone resolves this by including
+                    <strong>glue records</strong> — A records for the nameserver provided directly
+                    in the referral response, bypassing the need for an extra lookup.
+                </div></div>
 </div>
 </div>
 </div><!-- /.calc-container -->

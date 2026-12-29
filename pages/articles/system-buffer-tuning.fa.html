@@ -78,10 +78,10 @@ pre {
 <p>TCP از یک مکانیسم کنترل جریان استفاده می کند که در آن گیرنده یک "اندازه پنجره" را تبلیغ می کند که نشان می دهد چه مقدار داده می تواند بپذیرد. هنگامی که بافر سیستم پر می شود، این پنجره به صفر کاهش می یابد و فرستنده را مجبور می کند منتظر بماند. این به عنوان یک مشکل شبکه به نظر می رسد اما در واقع یک مسئله منبع میزبان است.</p>
 <h3>جایی که Buffer Matter</h3>
 <ul>
-<li><strong>سوکت بافر (SO SNDBUF/SO RCVBUF):</strong></li>
-<li><strong>پنجره TCP بافر:</strong></li>
-<li><strong>دستگاه شبکه بافر:</strong></li>
-<li><strong>حافظه گسترده سیستم:</strong></li>
+<li><strong>Socket Buffers (SO_SNDBUF/SO_RCVBUF):</strong> Per-socket send and receive buffers</li>
+<li><strong>TCP Window Buffers:</strong> Maximum TCP window size for connections</li>
+<li><strong>Network Device Buffers:</strong> NIC ring buffers for packet queuing</li>
+<li><strong>System-wide Memory:</strong> Overall memory allocated for networking</li>
 </ul>
 <h2>دستورالعمل های تشخیصی</h2>
 <div class="diagnostic-box">
@@ -174,7 +174,7 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>Net.ipv4.tcp mem</td>
-<td>196608 26144 393216</td>
+<td>196608 262144 393216</td>
 <td>صفحات حافظه TCP: پایین، فشار، بالا</td>
 </tr>
 <tr>
@@ -227,7 +227,7 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>net.ipv4.tcp_mem</td>
-<td>38308 12582912 16777216</td>
+<td>8388608 12582912 16777216</td>
 <td>صفحات حافظه TCP: سیستم حافظه پایین، فشار، بالا (64 گیگابایت)</td>
 </tr>
 <tr>
@@ -247,7 +247,7 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>Net.ipv4.tcp Windows scaling</td>
-<td>1 1</td>
+<td>1</td>
 <td>فعال کردن اندازه گیری پنجره TCP (RFC 1323)</td>
 </tr>
 <tr>
@@ -267,7 +267,7 @@ netstat -an -p tcp
 </tr>
 </table>
 <h3>لینوکس Configuration Application</h3>
-<p>این تنظیمات را اضافه کنید  یا یک فایل جدید ایجاد کنید :</p>
+<p>Add these settings to <code>/etc/sysctl.conf</code> or create a new file <code>/etc/sysctl.d/99-network-tuning.conf</code>:</p>
 <pre>
 # Network Buffer Tuning for High-Performance Applications
 # Optimized for 10GbE+ networks with RTT up to 300ms
@@ -322,7 +322,7 @@ ethtool -G eth0 rx 4096 tx 4096
 </tr>
 <tr>
 <td>TcpWindowsize</td>
-<td>65:35 (64KB)</td>
+<td>65535 (64KB)</td>
 <td>بایگانی برچسب ها: HKLM\system\CurrentControlSet\Tcpip\Parameters</td>
 </tr>
 <tr>
@@ -347,7 +347,7 @@ ethtool -G eth0 rx 4096 tx 4096
 </tr>
 <tr>
 <td>اتصال TcpNumConnections</td>
-<td>۱۶۷۵</td>
+<td>16777214</td>
 <td>حداکثر اتصالات TCP</td>
 </tr>
 </table>
@@ -465,7 +465,9 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 # Number of TCP Timed Wait Delay
 # TcpTimedWaitDelay = 30 - REG_DWORD (default 240)
 </pre>
-<div class="warning-box"><strong>هشدار:</strong></div>
+<div class="warning-box">
+        <strong>Warning:</strong> On modern Windows (10/11/Server 2019+), avoid manual registry modifications unless auto-tuning is causing issues. The auto-tuning algorithms are generally superior to static settings.
+    </div>
 </div>
 <h2>macOS Buffer Tuning</h2>
 <div class="os-section">
@@ -478,7 +480,7 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 </tr>
 <tr>
 <td>kern.ipc.maxsockbuf</td>
-<td>26144 (256KB)</td>
+<td>262144 (256KB)</td>
 <td>حداکثر اندازه سوکت</td>
 </tr>
 <tr>
@@ -516,7 +518,7 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 </tr>
 <tr>
 <td>kern.ipc.maxsockbuf</td>
-<td>808 (8MB)</td>
+<td>8388608 (8MB)</td>
 <td>Maximum socket buffer size</td>
 </tr>
 <tr>
@@ -551,7 +553,7 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 </tr>
 <tr>
 <td>Net.inet.tcp.ms pdflt</td>
-<td>۱۴</td>
+<td>1440</td>
 <td>پیش بینی حداکثر اندازه TCP</td>
 </tr>
 <tr>
@@ -579,7 +581,7 @@ sudo sysctl -w net.inet.tcp.rfc1323=1
 sudo sysctl -w net.inet.tcp.sack=1
 
 # Make settings persistent (create /etc/sysctl.conf)
-sudo tee /etc/sysctl.conf <<EOF
+sudo tee /etc/sysctl.conf &lt;&lt;EOF
 kern.ipc.maxsockbuf=8388608
 net.inet.tcp.sendspace=131072
 net.inet.tcp.recvspace=131072
@@ -597,29 +599,31 @@ EOF
 <h3>ایجاد یک LaunchDaemon برای تنظیمات مداوم</h3>
 <pre>
 # Create /Library/LaunchDaemons/com.local.sysctl.plist
-sudo tee /Library/LaunchDaemons/com.local.sysctl.plist <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>Label</key>
-    <string>com.local.sysctl</string>
-    <key>ProgramArguments</key>
-    <array>
-        <string>/usr/sbin/sysctl</string>
-        <string>-w</string>
-        <string>kern.ipc.maxsockbuf=8388608</string>
-    </array>
-    <key>RunAtLoad</key>
-    <true/>
-</dict>
-</plist>
+sudo tee /Library/LaunchDaemons/com.local.sysctl.plist &lt;&lt;EOF
+&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"&gt;
+&lt;plist version="1.0"&gt;
+&lt;dict&gt;
+    &lt;key&gt;Label&lt;/key&gt;
+    &lt;string&gt;com.local.sysctl&lt;/string&gt;
+    &lt;key&gt;ProgramArguments&lt;/key&gt;
+    &lt;array&gt;
+        &lt;string&gt;/usr/sbin/sysctl&lt;/string&gt;
+        &lt;string&gt;-w&lt;/string&gt;
+        &lt;string&gt;kern.ipc.maxsockbuf=8388608&lt;/string&gt;
+    &lt;/array&gt;
+    &lt;key&gt;RunAtLoad&lt;/key&gt;
+    &lt;true/&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;
 EOF
 
 sudo chmod 644 /Library/LaunchDaemons/com.local.sysctl.plist
 sudo launchctl load /Library/LaunchDaemons/com.local.sysctl.plist
 </pre>
-<div class="warning-box"><strong>هشدار:</strong></div>
+<div class="warning-box">
+        <strong>Warning:</strong> macOS Ventura (13) and later have System Integrity Protection (SIP) restrictions. Some kernel parameters may not be modifiable even with sudo. Test settings in your specific environment.
+    </div>
 </div>
 <h2>تست عملکرد و اعتبار</h2>
 <h3>ابزارهای تست Buffer Performance</h3>
@@ -725,24 +729,24 @@ This is why modern settings recommend 128MB maximum buffers.
 <div class="warning-box">
 <h3>اشتباهات برای اجتناب از</h3>
 <ul>
-<li><strong>بیش از حد:</strong></li>
-<li><strong>تشخیص محدودیت های حافظه:</strong></li>
-<li><strong>تعمیر خودکار بدون دلیل:</strong></li>
-<li><strong>تست نکردن پس از تغییرات:</strong></li>
-<li><strong>فراموش کردن بافرهای NIC:</strong></li>
-<li><strong>تنظیمات احتمالی:</strong></li>
-<li><strong>تشخیص کنترل ترافیک:</strong></li>
+<li><strong>Over-buffering:</strong> Excessively large buffers can cause bufferbloat, increasing latency</li>
+<li><strong>Ignoring memory constraints:</strong> Large buffers multiply by connection count; a server with 10,000 connections and 128MB buffers needs 1.25TB of RAM</li>
+<li><strong>Disabling auto-tuning without reason:</strong> Modern OS auto-tuning is usually better than static settings</li>
+<li><strong>Not testing after changes:</strong> Always validate performance improvements with real workloads</li>
+<li><strong>Forgetting NIC buffers:</strong> Ring buffer exhaustion can occur independently of socket buffers</li>
+<li><strong>Inconsistent settings:</strong> Client and server should have compatible buffer configurations</li>
+<li><strong>Ignoring congestion control:</strong> BBR and CUBIC are significantly better than older algorithms</li>
 </ul>
 </div>
 <h2>عیب یابی گردش کار</h2>
 <ol>
-<li><strong>ایجاد پایه:</strong></li>
-<li><strong>بسته های ضبط:</strong></li>
-<li><strong>بررسی آمار سیستم:</strong></li>
-<li><strong>محاسبه BDP:</strong></li>
-<li><strong>اعمال تغییرات افزایشی:</strong></li>
-<li><strong>آزمون و اعتبار:</strong></li>
-<li><strong>نظارت بر زمان:</strong></li>
+<li><strong>Establish baseline:</strong> Measure current performance with iperf3 or similar tools</li>
+<li><strong>Capture packets:</strong> Use tcpdump/Wireshark to identify TCP window behavior</li>
+<li><strong>Check system statistics:</strong> Look for drops, buffer exhaustion, retransmissions</li>
+<li><strong>Calculate BDP:</strong> Determine theoretically optimal buffer sizes</li>
+<li><strong>Apply incremental changes:</strong> Don't change everything at once</li>
+<li><strong>Test and validate:</strong> Measure actual performance improvement</li>
+<li><strong>Monitor over time:</strong> Ensure settings remain optimal under varying loads</li>
 </ol>
 <h2>ارجاعات و خواندن بیشتر</h2>
 <ul>

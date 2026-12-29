@@ -198,19 +198,25 @@
 <th>Src MAC (facultatief)</th>
 <th>Dst MAC (facultatief)</th>
 <th>Omschrijving</th>
-<th style="width:36px;">*</th>
+<th style="width:36px;">&#x2715;</th>
 </tr>
 </thead>
 <tbody id="flow-tbody"></tbody>
 </table>
 </div>
-<div style="margin-top:6px;font-size:12px;color:rgba(255,255,255,0.7);">MAC-adressen alleen nodig voor MAC-gebaseerde hash-algoritmen. Havens die nodig zijn voor poortgebaseerde algoritmen.
+<div style="margin-top:6px;font-size:12px;color:rgba(255,255,255,0.7);">
+<kbd style="background:rgba(255,255,255,0.2);border-radius:3px;padding:1px 5px;">Ctrl+Enter</kbd>MAC-adressen alleen nodig voor MAC-gebaseerde hash-algoritmen. Havens die nodig zijn voor poortgebaseerde algoritmen.
 Drukken  om te simuleren.
  </div>
 </div>
 <div class="button-group"><button class="submit-btn" onclick="simulate()" style="font-size:18px;padding:16px 40px;" type="button">Distributie simuleren
  </button></div>
-<div class="help-text"><strong>Cisco IOS:</strong><strong>Cisco NX-OS:</strong><strong>Juniper:</strong><strong>SONiC:</strong></div>
+<div class="help-text">
+      <strong>Cisco IOS:</strong> show etherchannel load-balance &amp; show etherchannel summary &nbsp;|&nbsp;
+      <strong>Cisco NX-OS:</strong> show port-channel load-balance &amp; show port-channel summary &nbsp;|&nbsp;
+      <strong>Juniper:</strong> show lacp interfaces ae0 &nbsp;|&nbsp;
+      <strong>SONiC:</strong> show interfaces portchannel
+    </div>
 </div><!-- end calc-header -->
 <!-- ======================================================= RESULTS AREA -->
 <div id="results-area" style="display:none;">
@@ -221,15 +227,15 @@ Drukken  om te simuleren.
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
 <div class="data-row">
 <div class="data-label">Hash-algoritme</div>
-<div class="data-value highlight" id="cfg-algorithm">Wat?</div>
+<div class="data-value highlight" id="cfg-algorithm">—</div>
 </div>
 <div class="data-row">
 <div class="data-label">Actieve links</div>
-<div class="data-value highlight" id="cfg-links">Wat?</div>
+<div class="data-value highlight" id="cfg-links">—</div>
 </div>
 <div class="data-row">
 <div class="data-label">Gesimuleerde stromen</div>
-<div class="data-value" id="cfg-flows">Wat?</div>
+<div class="data-value" id="cfg-flows">—</div>
 </div>
 <div class="data-row">
 <div class="data-label">Bron</div>
@@ -238,7 +244,7 @@ Drukken  om te simuleren.
 </div>
 <div class="data-row" id="cfg-portchannel-row" style="display:none;">
 <div class="data-label">Naam poortkanaal</div>
-<div class="data-value" id="cfg-portchannel">Wat?</div>
+<div class="data-value" id="cfg-portchannel">—</div>
 </div>
 </div>
 </div>
@@ -249,7 +255,11 @@ Drukken  om te simuleren.
 <div id="distribution-chart"></div>
 <div style="margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;"><span class="legend-badge"><span class="legend-dot" style="background:#4CAF50;"></span>Gebalanceerd (&lt;60%)
  </span><span class="legend-badge"><span class="legend-dot" style="background:#e74c3c;"></span>Gepolariseerd (≥80%)
- </span></div>
+ </span>
+<span class="legend-badge">
+            <span class="legend-dot" style="background:#e74c3c;"></span>Polarized (&ge;80%)
+          </span>
+<span class="legend-badge" style="color:#888;">Ideal = 100% &divide; N links</span></div>
 </div>
 </div>
 <!-- Section 3: Flow Assignments -->

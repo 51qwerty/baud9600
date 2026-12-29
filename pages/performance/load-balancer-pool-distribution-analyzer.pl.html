@@ -628,7 +628,7 @@
 <div class="calc-header">
 <h2>Ładunek Balancer Pool Distribution Analyzer</h2>
 <p>Symulować, jak różne algorytmy bilansowania obciążenia rozdzielają ruch pomiędzy członków basenu. Modelowe scenariusze awarii i porównanie wydajności redystrybucji.</p>
-<div class="header-controls"> Algorytm i liczba sesji  Suwak liczby sesji <div class="form-grid">
+<div class="header-controls">  <div class="form-grid">
 <div class="form-group">
 <label for="algorithmSelect">Load Balancing Algorithm:</label>
 <select id="algorithmSelect">
@@ -647,7 +647,8 @@
 <option value="300">300 virtual nodes</option>
 </select>
 </div>
-</div><div class="slider-group"><label for="sessionSlider">Sesje do symulacji:
+</div>
+<div class="control-group-label">Traffic Volume</div><div class="slider-group"><label for="sessionSlider">Sesje do symulacji:
  <span id="sessionCountLabel">1000</span></label><input id="sessionSlider" max="10000" min="100" oninput="updateSessionLabel(this.value)" step="100" type="range" value="1000"/></div><div class="control-group-label">Członkowie grup</div><div class="add-member-row">
 <div class="form-group">
 <label for="newMemberIp">Member IP Address:</label>
@@ -679,7 +680,13 @@
 <button class="secondary-btn" onclick="setMemberUp()" style="background:rgba(67,160,71,0.4); border-color:rgba(67,160,71,0.8);">Bring Up</button>
 </div>
 </div>
-</div> Symulacja awarii <button class="submit-btn" onclick="runSimulation()">Uruchom symulację</button></div>
+</div>  <button class="submit-btn" onclick="runSimulation()">Uruchom symulację</button>
+<div class="help-text">
+                <strong>How it works:</strong> Client IPs are sampled from a /16 subnet (10.0.0.0/16).
+                For source-based hashing, each unique client IP is deterministically mapped to a member.
+                Round robin ignores client IP and distributes sequentially. Weighted uses proportional
+                random assignment. Consistent hashing places both clients and members on a virtual ring.
+            </div></div>
 </div>
 <!-- ========== MEMBER TABLE ========== -->
 <div class="result-section show" id="memberTableSection">
@@ -742,7 +749,12 @@
 <canvas height="260" id="hashRingCanvas" width="260"></canvas>
 <div class="ring-legend" id="ringLegend"></div>
 </div>
-<div class="algo-explanation" style="margin-top: 15px;"><strong>Czytanie pierścienia:</strong></div>
+<div class="algo-explanation" style="margin-top: 15px;">
+                <strong>Reading the ring:</strong> Each member is placed at multiple points around the ring
+                (virtual nodes). A client IP is hashed to a position on the ring, then the request is sent
+                to the nearest member clockwise. Adding or removing a member only affects the arc of the
+                ring it owned — minimizing session disruption.
+            </div>
 </div>
 </div>
 <!-- ========== HELP / CONCEPTS ========== -->

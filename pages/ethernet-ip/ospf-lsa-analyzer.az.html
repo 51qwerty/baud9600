@@ -322,18 +322,20 @@
             font-size: 14px;
         }
     }
-</style><div class="calc-container">
+</style>
+
+<div class="calc-container">
 
     <!-- Purple header with inputs -->
     <div class="calc-header">
-        <h2>تحليل قاعدة بيانات OSPF LSA</h2>
-        <p>الصق ناتج <code style="background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:3px;">show ip ospf database</code> لتصور طوبولوجيا المنطقة، واكتشاف معرفات LSA القديمة (stale)، وتحليل شبكة OSPF الخاصة بك.</p>
+        <h2>OSPF LSA Database Analyzer</h2>
+        <p>Paste <code style="background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:3px;">show ip ospf database</code> output to visualize area topology, detect stale LSAs, and analyze your OSPF network.</p>
 
         <div class="input-group">
             <div class="input-field">
-                <label for="vendor-select">المُصنِّع</label>
+                <label for="vendor-select">Vendor</label>
                 <select id="vendor-select" class="vendor-select">
-                    <option value="auto">تلقائي</option>
+                    <option value="auto">Auto-detect</option>
                     <option value="cisco-ios">Cisco IOS / NX-OS</option>
                     <option value="juniper">Juniper JunOS</option>
                     <option value="aruba-aos-cx">Aruba AOS-CX</option>
@@ -344,23 +346,23 @@
         </div>
 
         <div class="input-field" style="margin-top:12px;">
-            <label for="cli-textarea">إخراج واجهة سطر الأوامر (CLI)</label>
-            <textarea id="cli-textarea" class="cli-textarea" rows="10" placeholder="الصق ناتج show ip ospf database هنا...&#10;&#10;مثال: Cisco IOS&#10;  show ip ospf database&#10;&#10;Juniper:&#10;  show ospf database&#10;&#;&#10;SONiC (vtysh):&#10;  show ip ospf database"></textarea>
+            <label for="cli-textarea">CLI Output</label>
+            <textarea id="cli-textarea" class="cli-textarea" rows="10" placeholder="Paste show ip ospf database output here...&#10;&#10;Example: Cisco IOS&#10;  show ip ospf database&#10;&#10;Juniper:&#10;  show ospf database&#10;&#10;SONiC (vtysh):&#10;  show ip ospf database"></textarea>
         </div>
 
         <div class="button-group">
-            <button onclick="analyzeOSPF()" class="submit-btn" type="button">تحليل</button>
-            <button onclick="loadExample()" class="submit-btn" style="background:#607d8b;" type="button">تحميل مثال</button>
+            <button onclick="analyzeOSPF()" class="submit-btn" type="button">Analyze</button>
+            <button onclick="loadExample()" class="submit-btn" style="background:#607d8b;" type="button">Load Example</button>
         </div>
 
         <div class="help-text">
-            <strong>الأوامر:</strong>
+            <strong>Commands:</strong>
             Cisco IOS/NX-OS: <code style="background:rgba(255,255,255,0.15);padding:1px 5px;border-radius:3px;">show ip ospf database</code> &nbsp;|&nbsp;
             Juniper: <code style="background:rgba(255,255,255,0.15);padding:1px 5px;border-radius:3px;">show ospf database</code> &nbsp;|&nbsp;
             Aruba AOS-CX: <code style="background:rgba(255,255,255,0.15);padding:1px 5px;border-radius:3px;">show ip ospf database</code> &nbsp;|&nbsp;
             SONiC (vtysh): <code style="background:rgba(255,255,255,0.15);padding:1px 5px;border-radius:3px;">show ip ospf database</code><br>
-            التفاصيل الاختيارية: أضف <code style="background:rgba(255,255,255,0.15);padding:1px 5px;border-radius:3px;">summary</code>، أو <code style="background:rgba(255,255,255,0.15);padding:1px 5px;border-radius:3px;">external</code>، أو <code style="background:rgba(255,255,255,0.15);padding:1px 5px;border-radius:3px;">router</code> للتصفية حسب نوع LSA.
-            إخراج SONiC/FRR مطابق لتنسيق Cisco IOS.
+            Optional detail: append <code style="background:rgba(255,255,255,0.15);padding:1px 5px;border-radius:3px;">summary</code>, <code style="background:rgba(255,255,255,0.15);padding:1px 5px;border-radius:3px;">external</code>, or <code style="background:rgba(255,255,255,0.15);padding:1px 5px;border-radius:3px;">router</code> to filter by LSA type.
+            SONiC/FRR output is identical to Cisco IOS format.
         </div>
     </div>
 
@@ -370,28 +372,28 @@
         <!-- Section 1: LSA Type Breakdown -->
         <div class="result-section">
             <div class="section-header">
-                تفصيل أنواع LSA
+                LSA Type Breakdown
                 <span style="float:right;font-size:13px;font-weight:normal;opacity:0.9;">
-                    معرِّف الموجه (Router ID): <strong id="router-id-display">—</strong>
+                    Router ID: <strong id="router-id-display">—</strong>
                     &nbsp;|&nbsp;
-                    المُعاملة (Process): <strong id="process-id-display">—</strong>
+                    Process: <strong id="process-id-display">—</strong>
                     &nbsp;|&nbsp;
-                    الإجمالي: <strong id="total-lsa-count">0</strong> LSA
+                    Total: <strong id="total-lsa-count">0</strong> LSAs
                     &nbsp;|&nbsp;
-                    المناطق (Areas): <strong id="area-count">0</strong>
+                    Areas: <strong id="area-count">0</strong>
                 </span>
             </div>
             <div class="section-content">
                 <div id="lsa-breakdown"></div>
                 <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
                     <span id="stale-badge" style="display:none;background:#f39c12;color:white;padding:4px 12px;border-radius:12px;font-size:13px;font-weight:bold;">
-                        &#9888; معرفات LSA قديمة (Stale LSAs): <span id="stale-count">0</span>
+                        &#9888; Stale LSAs: <span id="stale-count">0</span>
                     </span>
                     <span id="maxage-badge" style="display:none;background:#e74c3c;color:white;padding:4px 12px;border-radius:12px;font-size:13px;font-weight:bold;">
-                        &#10007; معرفات LSA بحد أقصى للعمر (MaxAge LSAs): <span id="maxage-count">0</span>
+                        &#10007; MaxAge LSAs: <span id="maxage-count">0</span>
                     </span>
                     <span style="background:#3498db;color:white;padding:4px 12px;border-radius:12px;font-size:13px;font-weight:bold;">
-                        معرِّفات LSA الخارجية (External LSAs): <span id="ext-count">0</span>
+                        External LSAs: <span id="ext-count">0</span>
                     </span>
                 </div>
             </div>
@@ -400,18 +402,18 @@
         <!-- Section 2: Area Topology Diagram -->
         <div class="result-section">
             <div class="section-header">
-                طوبولوجيا المنطقة
+                Area Topology
                 <span id="graph-badge" style="font-size:12px;font-weight:normal;opacity:0.85;margin-left:10px;"></span>
             </div>
             <div class="section-content" style="padding:15px;">
                 <div id="ospf-graph" style="width:100%;height:420px;border:1px solid #e0e0e0;border-radius:4px;background:#fafafa;"></div>
                 <div style="margin-top:12px;display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:#555;align-items:center;">
-                    <span><span class="legend-dot" style="background:#2ecc71;"></span>المنطقة 0 (العمود الفقري)</span>
-                    <span><span class="legend-dot" style="background:#3498db;"></span>منطقة غير أساسية</span>
-                    <span><span class="legend-dot" style="background:#ecf0f1;border:1px solid #bdc3c7;"></span>موجه (Router)</span>
+                    <span><span class="legend-dot" style="background:#2ecc71;"></span>Area 0 (Backbone)</span>
+                    <span><span class="legend-dot" style="background:#3498db;"></span>Non-backbone Area</span>
+                    <span><span class="legend-dot" style="background:#ecf0f1;border:1px solid #bdc3c7;"></span>Router</span>
                     <span><span class="legend-dot" style="background:#f39c12;"></span>ABR</span>
                     <span><span class="legend-dot" style="background:#e74c3c;"></span>ASBR</span>
-                    <span><span class="legend-dot" style="background:#95a5a6;"></span>مسارات خارجية (External Routes)</span>
+                    <span><span class="legend-dot" style="background:#95a5a6;"></span>External Routes</span>
                 </div>
             </div>
         </div>
@@ -419,7 +421,7 @@
         <!-- Section 3: Anomaly Findings -->
         <div class="result-section">
             <div class="section-header">
-                اكتشافات الشذوذ (Anomaly Findings)
+                Anomaly Findings
                 <span id="anomaly-header-badge" style="font-size:12px;font-weight:normal;opacity:0.85;margin-left:10px;"></span>
             </div>
             <div class="section-content">
@@ -429,13 +431,13 @@
 
         <!-- Section 4: LSA Table -->
         <div class="result-section">
-            <div class="section-header">قاعدة بيانات LSA</div>
+            <div class="section-header">LSA Database</div>
             <div class="section-content">
                 <!-- Filter bar -->
                 <div class="filter-bar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;background:white;border-radius:4px;border:1px solid #e0e0e0;">
-                    <label for="area-filter" style="font-weight:bold;font-size:13px;color:#555;">المنطقة:</label>
+                    <label for="area-filter" style="font-weight:bold;font-size:13px;color:#555;">Area:</label>
                     <select id="area-filter" onchange="currentAreaFilter=this.value;if(currentDB)renderLSATable(currentDB);" style="padding:6px 10px;border:1px solid #ddd;border-radius:4px;font-size:13px;"></select>
-                    <label style="font-weight:bold;font-size:13px;color:#555;margin-left:10px;">الأنواع:</label>
+                    <label style="font-weight:bold;font-size:13px;color:#555;margin-left:10px;">Types:</label>
                     <label style="font-size:12px;color:#555;"><input type="checkbox" checked onchange="toggleTypeFilter(1,this.checked)"> T1-Router</label>
                     <label style="font-size:12px;color:#555;"><input type="checkbox" checked onchange="toggleTypeFilter(2,this.checked)"> T2-Net</label>
                     <label style="font-size:12px;color:#555;"><input type="checkbox" checked onchange="toggleTypeFilter(3,this.checked)"> T3-Sum</label>
@@ -447,21 +449,21 @@
                     <table style="width:100%;border-collapse:collapse;font-size:13px;">
                         <thead>
                             <tr style="background:#f5f5f5;border-bottom:2px solid #ddd;">
-                                <th data-col="type" onclick="setSortCol('type')" style="padding:8px 10px;text-align:left;cursor:pointer;white-space:nowrap;">النوع<span class="sort-arrow"> &#8597;</span></th>
+                                <th data-col="type" onclick="setSortCol('type')" style="padding:8px 10px;text-align:left;cursor:pointer;white-space:nowrap;">Type<span class="sort-arrow"> &#8597;</span></th>
                                 <th data-col="linkId" onclick="setSortCol('linkId')" style="padding:8px 10px;text-align:left;cursor:pointer;">LSID<span class="sort-arrow"> &#8597;</span></th>
                                 <th data-col="advRouter" onclick="setSortCol('advRouter')" style="padding:8px 10px;text-align:left;cursor:pointer;">ADV Router<span class="sort-arrow"> &#8597;</span></th>
-                                <th data-col="age" onclick="setSortCol('age')" style="padding:8px 10px;text-align:right;cursor:pointer;">العمر<span class="sort-arrow"> &#8595;</span></th>
-                                <th style="padding:8px 10px;text-align:left;">رقم التسلسل</th>
-                                <th style="padding:8px 10px;text-align:left;">المجموع الاختباري</th>
-                                <th style="padding:8px 10px;text-align:center;">الروابط</th>
-                                <th style="padding:8px 10px;text-align:left;">الحالة</th>
+                                <th data-col="age" onclick="setSortCol('age')" style="padding:8px 10px;text-align:right;cursor:pointer;">Age<span class="sort-arrow"> &#8595;</span></th>
+                                <th style="padding:8px 10px;text-align:left;">Seq#</th>
+                                <th style="padding:8px 10px;text-align:left;">Checksum</th>
+                                <th style="padding:8px 10px;text-align:center;">Links</th>
+                                <th style="padding:8px 10px;text-align:left;">Status</th>
                             </tr>
                         </thead>
                         <tbody id="lsa-table-body">
                             <tr>
                                 <td colspan="8" style="text-align:center;padding:20px;color:#888;">
-                                    يرجى لصق إخراج واجهة سطر الأوامر والنقر على تحليل.
-                               </td>
+                                    Paste CLI output and click Analyze.
+                                </td>
                             </tr>
                         </tbody>
                     </table>
@@ -471,7 +473,9 @@
 
     </div><!-- end results-area -->
 
-</div><!-- end calc-container --><script src="/assets/js/auto-calc.js"></script>
+</div><!-- end calc-container -->
+
+<script src="/assets/js/auto-calc.js"></script>
 <script>
 'use strict';
 

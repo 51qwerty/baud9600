@@ -203,12 +203,12 @@ code {
 <div class="comparison-card">
 <h4>Unu-Mode Fiber (SMF)</h4>
 <div class="fiber-spec"><strong>Core Size:</strong><br/> 125 μm<strong>Ondlongo:</strong><br/> Unu malpeza vojo<strong>Distanco:</strong><br/> Pli alta transceiver kosto<strong>Koloro:</strong></div>
-<p><strong>Uzado:</strong></p>
+<p><strong>Use Case:</strong> Long distance, campus backbone, datacenter interconnect, metro/WAN links</p>
 </div>
 <div class="comparison-card">
 <h4>Multimode Fiber (MMF)</h4>
 <div class="fiber-spec"><strong>Core Size:</strong><br/> 125 μm<strong>Ondlongo:</strong><br/> Multoblaj malpezaj vojoj<strong>Distanco:</strong><br/> Pli malalta transceiver kosto<strong>Koloro:</strong></div>
-<p><strong>Uzado:</strong></p>
+<p><strong>Use Case:</strong> Short distance, within building, server-to-switch connections</p>
 </div>
 </div>
 <h3>Multimode Fiber Specoj</h3>
@@ -266,7 +266,9 @@ code {
 </tr>
 </tbody>
 </table>
-<div class="warning-box"><strong>Grava:</strong></div>
+<div class="warning-box">
+    <strong>⚠️ Important:</strong> When mixing OM3 and OM4, use the lower specification (OM3). Using OM4 transceivers with OM3 fiber limits you to OM3 distances.
+</div>
 <h2>Transceiver Form Factors</h2>
 <table>
 <thead>
@@ -381,7 +383,7 @@ code {
 <tr>
 <td><strong>1000BASE-ZX</strong></td>
 <td>SMF</td>
-<td>1550</td>
+<td>1550nm</td>
 <td>70–120 km</td>
 <td>Metro/WAN ligiloj</td>
 </tr>
@@ -498,39 +500,39 @@ code {
 <div class="comparison-card">
 <h4>Pasema DAC</h4>
 <p><strong>Length:</strong></p>
-<p><strong>Potenco:</strong></p>
+<p><strong>Power:</strong> Very low (~0.1W)</p>
 <p><strong>Kosto:</strong></p>
-<p><strong>Uzado:</strong></p>
-<p><strong>Pros:</strong></p>
-<p><strong>La jenaj:</strong></p>
+<p><strong>Use Case:</strong> Within rack or adjacent racks</p>
+<p><strong>Pros:</strong> Cheapest option, no power consumption</p>
+<p><strong>Cons:</strong> Limited to 7m, less flexible than fiber</p>
 </div>
 <div class="comparison-card">
 <h4>Aktiva DAC</h4>
-<p><strong>Length:</strong></p>
-<p><strong>Potenco:</strong></p>
+<p><strong>Length:</strong> 7-15 meters</p>
+<p><strong>Power:</strong> Moderate (~1-2W)</p>
 <p><strong>Kosto:</strong></p>
-<p><strong>Uzado:</strong></p>
-<p><strong>Pros:</strong></p>
-<p><strong>La jenaj:</strong></p>
+<p><strong>Use Case:</strong> Across multiple racks</p>
+<p><strong>Pros:</strong> Longer than passive, still cheaper than optics</p>
+<p><strong>Cons:</strong> More power, less flexible than fiber</p>
 </div>
 <div class="comparison-card">
 <h4>Aktiva Optika Kablo (AOC)</h4>
-<p><strong>Length:</strong></p>
-<p><strong>Potenco:</strong></p>
+<p><strong>Length:</strong> Up to 100+ meters</p>
+<p><strong>Power:</strong> Moderate (~1.5W)</p>
 <p><strong>Kosto:</strong></p>
-<p><strong>Uzado:</strong></p>
-<p><strong>Pros:</strong></p>
-<p><strong>La jenaj:</strong></p>
+<p><strong>Use Case:</strong> Long rack rows, different rooms</p>
+<p><strong>Pros:</strong> Lightweight, immune to EMI</p>
+<p><strong>Cons:</strong> Fixed length, can't replace transceivers</p>
 </div>
 </div>
 <div class="info-box">
 <h3>Se vi uzas DAC vs. Fiber:</h3>
 <ul>
-<li><strong>7m: 7m:</strong></li>
-<li><strong>7-15m:</strong></li>
-<li><strong>15m:</strong></li>
-<li><strong>Bezonata fleksebleco:</strong></li>
-<li><strong>Alta EMI-medio:</strong></li>
+<li><strong>< 7m:</strong> Use Passive DAC (cheapest, lowest power)</li>
+<li><strong>7-15m:</strong> Use Active DAC or AOC</li>
+<li><strong>> 15m:</strong> Use fiber optic transceivers (most flexible)</li>
+<li><strong>Need flexibility:</strong> Use fiber (can change transceivers for different distances)</li>
+<li><strong>High EMI environment:</strong> Use fiber or AOC (immune to electromagnetic interference)</li>
 </ul>
 </div>
 <h2>Optika potenco Buĝeto-Kulado</h2>
@@ -544,15 +546,37 @@ Havebla Margin (dB) = Power Budget - Total Loss
 Kie Total Loss = Fiber Loss + Connector Loss + Splice Loss + Safety Margin
  </div>
 <h3>Ekzemplo: 10GBASE-LR super 5 km</h3>
-<div class="formula"><strong>Surbaze:</strong><strong>Kalkulo:</strong><strong>Havebla Margin = 11 dB - 6.75 dB = 4.25 dB</strong></div>
+<div class="formula">
+<strong>Given:</strong>
+- TX Power: -3 dBm (typical 10GBASE-LR)
+- RX Sensitivity: -14 dBm (typical 10GBASE-LR)
+- Distance: 5 km
+- Fiber attenuation: 0.35 dB/km @ 1310nm (SMF)
+- Connectors: 4 connectors × 0.5 dB each
+- Splices: 0 splices
+- Safety margin: 3 dB
+
+<strong>Calculation:</strong>
+Power Budget = -3 dBm - (-14 dBm) = 11 dB
+
+Fiber Loss = 5 km × 0.35 dB/km = 1.75 dB
+Connector Loss = 4 × 0.5 dB = 2.0 dB
+Splice Loss = 0 dB
+Safety Margin = 3 dB
+Total Loss = 1.75 + 2.0 + 0 + 3 = 6.75 dB
+
+<strong>Available Margin = 11 dB - 6.75 dB = 4.25 dB</strong>
+
+<strong>Result: ✅ Link will work (positive margin)</strong>
+    </div>
 </div>
 <div class="success-box">
 <h3>Regulo de Thumb: Link Margin</h3>
 <ul>
-<li><strong>3 dB:</strong></li>
-<li><strong>1-3 dB:</strong></li>
-<li><strong>0-1 dB:</strong></li>
-<li><strong>0 dB:</strong></li>
+<li><strong>> 3 dB:</strong> Excellent (recommended for production)</li>
+<li><strong>1-3 dB:</strong> Acceptable (but monitor over time)</li>
+<li><strong>0-1 dB:</strong> Marginal (may fail as fiber ages)</li>
+<li><strong>< 0 dB:</strong> Will not work reliably</li>
 </ul>
 </div>
 <h3>Tipaj perdoj</h3>
@@ -567,7 +591,7 @@ Kie Total Loss = Fiber Loss + Connector Loss + Splice Loss + Safety Margin
 <tbody>
 <tr>
 <td>SMF @ 1310nm</td>
-<td>0,5 dB/km</td>
+<td>0.35 dB/km</td>
 <td>Pli malalta ĉe 1550nm (0.25 dB/km)</td>
 </tr>
 <tr>
@@ -582,7 +606,7 @@ Kie Total Loss = Fiber Loss + Connector Loss + Splice Loss + Safety Margin
 </tr>
 <tr>
 <td>LC/SC-konektilo (pura)</td>
-<td>0.5 dB</td>
+<td>0.3-0.5 dB</td>
 <td>Propera purigado</td>
 </tr>
 <tr>
@@ -602,7 +626,7 @@ Kie Total Loss = Fiber Loss + Connector Loss + Splice Loss + Safety Margin
 </tr>
 <tr>
 <td>Mekanika Splice</td>
-<td>0.5 dB</td>
+<td>0.2-0.5 dB</td>
 <td>Pli alta perdo ol fuzio</td>
 </tr>
 <tr>
@@ -697,7 +721,9 @@ RX Power: 8.5 dBm → Ricevi potencon (devas esti> sentemo)
 <div class="troubleshooting-step">
 <h4>Paŝo 4: Pura Fiber Konektantoj</h4>
 <p><strong>Tio estas la numero 1 kialo de fibroproblemoj!</strong></p>
-<div class="danger-box"><strong>Neniam ŝanceliĝu!</strong></div>
+<div class="danger-box">
+        <strong>Never skip cleaning!</strong> Even a small amount of dust or oil (from fingerprints) can cause dB of loss or complete link failure.
+    </div>
 <p><strong>Proper Cleaning Procedure:</strong></p>
 <ol>
 <li>Uzu bonordan fibron purigantan ilaron (lint-liberaj viŝafoj, purigante skribilon, aŭ kasedon)</li>
@@ -720,21 +746,21 @@ RX Power: 8.5 dBm → Ricevi potencon (devas esti> sentemo)
 <h4>Paŝo 6: Uzu Optical Power Meter / Light Source</h4>
 <p>Por profesiaj problemoj, uzu bonordan testekipaĵon:</p>
 <ul>
-<li><strong>Optika potenco Meter:</strong></li>
-<li><strong>Lumo Fonto:</strong></li>
-<li><strong>Visual Fault Locator (VFL):</strong></li>
-<li><strong>OTDR:</strong></li>
+<li><strong>Optical Power Meter:</strong> Measures exact dBm received</li>
+<li><strong>Light Source:</strong> Injects known power level for testing</li>
+<li><strong>Visual Fault Locator (VFL):</strong> Red laser to find breaks (< 5km)</li>
+<li><strong>OTDR:</strong> Optical Time-Domain Reflectometer for precise fault location and characterization</li>
 </ul>
 </div>
 <h3>Komuna Symptom: Intermittent Link Drops</h3>
 <div class="troubleshooting-step">
 <h4>Eblaj kialoj:</h4>
 <ul>
-<li><strong>Marĝela optika potenco:</strong></li>
-<li><strong>Temperaturoj:</strong></li>
-<li><strong>Malpuraj konektiloj:</strong></li>
-<li><strong>Difektita fibro:</strong></li>
-<li><strong>Transceiver-kongrueco:</strong></li>
+<li><strong>Marginal optical power:</strong> RX power near sensitivity threshold, occasional drops below</li>
+<li><strong>Temperature fluctuations:</strong> Transceiver performance changes with temperature</li>
+<li><strong>Dirty connectors:</strong> Intermittent contact</li>
+<li><strong>Damaged fiber:</strong> Micro-bends or stress on cable</li>
+<li><strong>Transceiver compatibility:</strong> Marginal compatibility causing flapping</li>
 </ul>
 <h4>Diagnozaj paŝoj:</h4>
 <ol>
@@ -811,38 +837,38 @@ RX Power: 8.5 dBm → Ricevi potencon (devas esti> sentemo)
 </div>
 <h3>Komputila Transceiver Best Practices</h3>
 <ol>
-<li><strong>Aĉetu de bonfamaj vendistoj</strong></li>
-<li><strong>Testo plene</strong></li>
-<li><strong>Konservu OEM rezervas</strong></li>
-<li><strong>Kontrolu kongruecajn datumbazojn</strong></li>
-<li><strong>Insure DOM/DDM subteno</strong></li>
-<li><strong>Dokumento, kion vi uzas</strong></li>
+<li><strong>Buy from reputable vendors</strong> with good return policies</li>
+<li><strong>Test thoroughly</strong> in lab before production deployment</li>
+<li><strong>Keep OEM spares</strong> for troubleshooting (to isolate if issue is transceiver)</li>
+<li><strong>Check compatibility databases</strong> maintained by compatible vendors</li>
+<li><strong>Ensure DOM/DDM support</strong> for monitoring</li>
+<li><strong>Document what you're using</strong> (brand, model, where installed)</li>
 </ol>
 <h2>Oftaj eraroj kaj kiel eviti la</h2>
 <div class="danger-box">
 <h3>Eraro numero 1: Uzante 850nm Optiko kun SMF</h3>
-<p><strong>Kial ĝi malsukcesas:</strong></p>
-<p><strong>solvo: solvo:</strong></p>
+<p><strong>Why it fails:</strong> 850nm wavelength designed for MMF (50/62.5µm core). SMF has 9µm core - most light escapes, massive loss.</p>
+<p><strong>Solution:</strong> Use 1310nm or 1550nm for SMF, 850nm only for MMF</p>
 </div>
 <div class="danger-box">
 <h3>Eraro numero 2: Ekscitado DAC Cable Length Ratings</h3>
-<p><strong>Kial ĝi malsukcesas:</strong></p>
-<p><strong>solvo: solvo:</strong></p>
+<p><strong>Why it fails:</strong> Passive DAC relies on strong signal from switch. Beyond 7m, signal degrades too much.</p>
+<p><strong>Solution:</strong> Use active DAC for 7-15m, or switch to fiber</p>
 </div>
 <div class="danger-box">
 <h3>Eraro numero 3: Ne Accounting por Patch Panel Loss</h3>
-<p><strong>Kial ĝi malsukcesas:</strong></p>
-<p><strong>solvo: solvo:</strong></p>
+<p><strong>Why it fails:</strong> Each patch panel adds 2 connectors (0.5-0.75 dB total). Multiple panels can consume your margin.</p>
+<p><strong>Solution:</strong> Include all connectors in power budget calculation</p>
 </div>
 <div class="danger-box">
 <h3>Eraro numero 4: Forgesante pri Bend Radius</h3>
-<p><strong>Kial ĝi malsukcesas:</strong></p>
-<p><strong>solvo: solvo:</strong></p>
+<p><strong>Why it fails:</strong> Tight bends cause micro-bending loss, can add dB of attenuation or break fiber.</p>
+<p><strong>Solution:</strong> Follow minimum bend radius (typically 10× cable diameter)</p>
 </div>
 <div class="danger-box">
 <h3>Eraro numero 5: Miksado OM3 kaj OM4 Sen Konsiderado</h3>
-<p><strong>Kial ĝi povas malsukcesi:</strong></p>
-<p><strong>solvo: solvo:</strong></p>
+<p><strong>Why it can fail:</strong> If you design for OM4 distance (400m @ 10G) but cable plant has any OM3 sections, you're limited to OM3 distance (300m).</p>
+<p><strong>Solution:</strong> Always use the lowest spec in the path</p>
 </div>
 <h2>Kosto Optimization Strategies</h2>
 <h3>Se oni uzu ĉiun teknologion</h3>
@@ -859,7 +885,7 @@ RX Power: 8.5 dBm → Ricevi potencon (devas esti> sentemo)
 <tr>
 <td>0-7m</td>
 <td>Pasema DAC</td>
-<td>20-50 $-50</td>
+<td>$20-50</td>
 <td>Pinto de rako al spino (sama vico)</td>
 </tr>
 <tr>
@@ -902,17 +928,17 @@ RX Power: 8.5 dBm → Ricevi potencon (devas esti> sentemo)
 </table>
 <h3>Rompitaj kabloj por Kostoj</h3>
 <div class="info-box">
-<p><strong>Ekzemplo:</strong></p>
-<p><strong>Ŝparaĵoj:</strong></p>
-<p><strong>Uzado:</strong></p>
+<p><strong>Example:</strong> Instead of buying four 10G SFP+ transceivers and four fiber cables, buy one 40G QSFP+ transceiver and a 40G-to-4×10G breakout cable.</p>
+<p><strong>Savings:</strong> 40-50% cost reduction in some scenarios</p>
+<p><strong>Use Case:</strong> Connecting 4 servers with 10G NICs to a 40G switch port</p>
 </div>
 <h2>Estonteco-Procenigo Pripensadoj</h2>
 <h3>Fiber Choice por New Installations</h3>
 <ul>
-<li><strong>OM4 aŭ OM5 por MMF:</strong></li>
-<li><strong>SMF por io ajn > 300m:</strong></li>
-<li><strong>Pli malhela fibro:</strong></li>
-<li><strong>Uzu MPO/MTP trunkojn:</strong></li>
+<li><strong>OM4 or OM5 for MMF:</strong> Don't install OM3 today (marginal cost difference, better future support)</li>
+<li><strong>SMF for anything > 300m:</strong> Even if starting with 1G, SMF supports future 100G+ upgrades</li>
+<li><strong>Run extra dark fiber:</strong> Costs very little during installation, impossible to add later</li>
+<li><strong>Use MPO/MTP trunks:</strong> 12 or 24 fiber arrays for easy 40G/100G migration</li>
 </ul>
 <h2>Resumo Checklist</h2>
 <div class="success-box">

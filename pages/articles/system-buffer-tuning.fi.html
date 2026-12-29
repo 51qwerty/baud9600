@@ -1,13 +1,14 @@
+<!--
+.. title: Järjestelmäpuskurin viritys - TCP ja verkon suorituskyvyn optimointi
+.. slug: system-buffer-tuning
+.. date: 2026-02-02 10:00:00 UTC
+.. tags: networking, performance, tuning, tcp, buffers
+.. category: articles
+.. link:
+.. description: Järjestelmäpuskureiden ymmärtäminen ja optimointi TCP-suorituskykyongelmien ratkaisemiseksi, jotka usein diagnosoidaan väärin verkko-ongelmiksi
+.. type: text
+-->
 
-
-.. otsikko: Järjestelmäpuskurin viritys - TCP ja verkon suorituskyvyn optimointi
-.. slug: järjestelmän puskurin viritys
-.. päivämäärä: 2026-02-02 10:00:00 UTC
-.. tunnisteet: verkko, suorituskyky, viritys, tcp, puskurit
-.. luokka: artikkelit
-.. linkki:
-.. kuvaus: Järjestelmäpuskureiden ymmärtäminen ja optimointi TCP-suorituskykyongelmien ratkaisemiseksi, jotka usein diagnosoidaan väärin verkko-ongelmiksi
-.. tyyppi: teksti
 <style>
 .buffer-table {
     width: 100%;
@@ -143,22 +144,22 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>net.core.rmem_default</td>
-<td>124928 (122 kt)</td>
+<td>124928 (122KB)</td>
 <td>Vastaanottoliittimen puskurin oletuskoko</td>
 </tr>
 <tr>
 <td>net.core.rmem_max</td>
-<td>131071 (128 kt)</td>
+<td>131071 (128KB)</td>
 <td>Vastaanottoliittimen puskurin enimmäiskoko</td>
 </tr>
 <tr>
 <td>net.core.wmem_default</td>
-<td>124928 (122 kt)</td>
+<td>124928 (122KB)</td>
 <td>Oletuslähetysvastakkeen puskurin koko</td>
 </tr>
 <tr>
 <td>net.core.wmem_max</td>
-<td>131071 (128 kt)</td>
+<td>131071 (128KB)</td>
 <td>Lähetysliittimen puskurin enimmäiskoko</td>
 </tr>
 <tr>
@@ -183,7 +184,7 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>net.core.optmem_max</td>
-<td>10 240 (10 kt)</td>
+<td>10240 (10KB)</td>
 <td>Apupuskurin enimmäiskoko liitäntää kohti</td>
 </tr>
 </table>
@@ -196,22 +197,22 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>net.core.rmem_default</td>
-<td>16777216 (16 Mt)</td>
+<td>16777216 (16MB)</td>
 <td>Vastaanottoliittimen puskurin oletuskoko</td>
 </tr>
 <tr>
 <td>net.core.rmem_max</td>
-<td>134217728 (128 Mt)</td>
+<td>134217728 (128MB)</td>
 <td>Vastaanottoliittimen puskurin enimmäiskoko</td>
 </tr>
 <tr>
 <td>net.core.wmem_default</td>
-<td>16777216 (16 Mt)</td>
+<td>16777216 (16MB)</td>
 <td>Oletuslähetysvastakkeen puskurin koko</td>
 </tr>
 <tr>
 <td>net.core.wmem_max</td>
-<td>134217728 (128 Mt)</td>
+<td>134217728 (128MB)</td>
 <td>Lähetysliittimen puskurin enimmäiskoko</td>
 </tr>
 <tr>
@@ -236,7 +237,7 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>net.core.optmem_max</td>
-<td>65536 (64 kt)</td>
+<td>65536 (64KB)</td>
 <td>Apupuskurin enimmäiskoko liitäntää kohti</td>
 </tr>
 <tr>
@@ -329,7 +330,7 @@ ethtool -G eth0 rx 4096 tx 4096
 </tr>
 <tr>
 <td>TcpWindowSize</td>
-<td>65535 (64 kt)</td>
+<td>65535 (64KB)</td>
 <td>Rekisteri: HKLM\System\CurrentControlSet\Services\Tcpip\Parameters</td>
 </tr>
 <tr>
@@ -339,17 +340,17 @@ ethtool -G eth0 rx 4096 tx 4096
 </tr>
 <tr>
 <td>DefaultReceiveWindow</td>
-<td>8192 (8 kt)</td>
+<td>8192 (8KB)</td>
 <td>Oletusvastaanottoikkuna</td>
 </tr>
 <tr>
 <td>DefaultSendWindow</td>
-<td>8192 (8 kt)</td>
+<td>8192 (8KB)</td>
 <td>Oletuslähetysikkuna</td>
 </tr>
 <tr>
 <td>GlobalMaxTcpWindowSize</td>
-<td>65535 (64 kt)</td>
+<td>65535 (64KB)</td>
 <td>TCP-ikkunan enimmäiskoko</td>
 </tr>
 <tr>
@@ -486,27 +487,27 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 </tr>
 <tr>
 <td>kern.ipc.maxsockbuf</td>
-<td>262144 (256 kt)</td>
+<td>262144 (256KB)</td>
 <td>Pistorasiapuskurin enimmäiskoko</td>
 </tr>
 <tr>
 <td>net.inet.tcp.sendspace</td>
-<td>32768 (32 kt)</td>
+<td>32768 (32KB)</td>
 <td>Oletusarvoinen TCP-lähetyspuskuri</td>
 </tr>
 <tr>
 <td>net.inet.tcp.recvspace</td>
-<td>32768 (32 kt)</td>
+<td>32768 (32KB)</td>
 <td>Oletusarvoinen TCP-vastaanottopuskuri</td>
 </tr>
 <tr>
 <td>net.inet.tcp.autorcvbufmax</td>
-<td>131072 (128 kt)</td>
+<td>131072 (128KB)</td>
 <td>Suurin automaattisesti viritetty vastaanottopuskuri</td>
 </tr>
 <tr>
 <td>net.inet.tcp.autosndbufmax</td>
-<td>131072 (128 kt)</td>
+<td>131072 (128KB)</td>
 <td>Automaattisesti viritetyn lähetyspuskurin enimmäismäärä</td>
 </tr>
 <tr>
@@ -524,27 +525,27 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 </tr>
 <tr>
 <td>kern.ipc.maxsockbuf</td>
-<td>8388608 (8 Mt)</td>
+<td>8388608 (8MB)</td>
 <td>Pistorasiapuskurin enimmäiskoko</td>
 </tr>
 <tr>
 <td>net.inet.tcp.sendspace</td>
-<td>131072 (128 kt)</td>
+<td>131072 (128KB)</td>
 <td>Oletusarvoinen TCP-lähetyspuskuri</td>
 </tr>
 <tr>
 <td>net.inet.tcp.recvspace</td>
-<td>131072 (128 kt)</td>
+<td>131072 (128KB)</td>
 <td>Oletusarvoinen TCP-vastaanottopuskuri</td>
 </tr>
 <tr>
 <td>net.inet.tcp.autorcvbufmax</td>
-<td>16777216 (16 Mt)</td>
+<td>16777216 (16MB)</td>
 <td>Suurin automaattisesti viritetty vastaanottopuskuri</td>
 </tr>
 <tr>
 <td>net.inet.tcp.autosndbufmax</td>
-<td>16777216 (16 Mt)</td>
+<td>16777216 (16MB)</td>
 <td>Automaattisesti viritetyn lähetyspuskurin enimmäismäärä</td>
 </tr>
 <tr>
@@ -701,32 +702,32 @@ This is why modern settings recommend 128MB maximum buffers.
 </tr>
 <tr>
 <td>Verkkopalvelin (pieni latenssi)</td>
-<td>4-16 Mt</td>
+<td>4-16 MB</td>
 <td>Pienemmät puskurit, enemmän yhteyksiä, nopea vastaus</td>
 </tr>
 <tr>
 <td>Tietokantapalvelin</td>
-<td>16-32 Mt</td>
+<td>16-32 MB</td>
 <td>Kohtuulliset puskurit, tasainen suorituskyky</td>
 </tr>
 <tr>
 <td>Tiedoston siirto / varmuuskopiointi</td>
-<td>64-128 Mt</td>
+<td>64-128 MB</td>
 <td>Maksimipuskurit, korkea suorituskyvyn prioriteetti</td>
 </tr>
 <tr>
 <td>Videon suoratoisto</td>
-<td>32-64 Mt</td>
+<td>32-64 MB</td>
 <td>Suuret puskurit, tasainen toimitusnopeus</td>
 </tr>
 <tr>
 <td>HPC / Data Center</td>
-<td>128-256 Mt</td>
+<td>128-256 MB</td>
 <td>Maksimipuskurit, erikoistunut ruuhkanhallinta</td>
 </tr>
 <tr>
 <td>Langaton / mobiili</td>
-<td>2-8 Mt</td>
+<td>2-8 MB</td>
 <td>Konservatiiviset puskurit, muuttuvan latenssin käsittely</td>
 </tr>
 </table>

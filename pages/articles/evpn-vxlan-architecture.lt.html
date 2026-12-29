@@ -37,40 +37,44 @@ tr:nth-child(even) td { background: #f5f5f5; }
 <div class="result-section">
 <div class="section-content article-body">
 <h3 id="why-vxlan">1. Kodėl VXLAN?</h3>
-<p>IEEE 802.1Q VLAN yra apriboti iki 4 094 identifikatorių vienam transliavimo domenui - tai griežtas apribojimas daugianacionaliniuose duomenų centruose, kuriuose bendra infrastruktūra turi veikti tūkstančiai klientų segmentų. VXLAN (virtualus eXtensible LAN, ) Išsprendžia tai įgaubdami Ethernet rėmelius UDP / IP viduje, naudojant 24 bitų VNI (VXLAN tinklo Identifier), kad būtų galima palaikyti iki 16,7 milijono loginių segmentų.</p>
-<p>VXLAN atskiria virtualią 2 lygmens topologiją nuo fizinio 3 lygmens pagrindo, todėl tarp VXLAN tunelio galinių taškų (VTEP) be tempimo VLAN galima naudoti standartinį IP maršrutą (ECMP, OSPF, BGP). Išorinė UDP antraštė naudoja paskirties prievadą  (paskirtas IANA; dislokavimo pradžia - 8472). IPv4, IPv6 yra apie 50 baitų.</p>
-<div class="callout"><strong>Sandarinimo stekas (RFC 7348):</strong></div>
+<p>IEEE 802.1Q VLANs are capped at 4,094 IDs per broadcast domain — a hard constraint in multi-tenant data centers where thousands of customer segments must coexist on shared infrastructure. VXLAN (Virtual eXtensible LAN, <a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a>) solves this by encapsulating Ethernet frames inside UDP/IP, using a 24-bit VNI (VXLAN Network Identifier) to support up to 16.7 million logical segments.</p>
+<p>VXLAN decouples the virtual Layer 2 topology from the physical Layer 3 underlay, allowing standard IP routing (ECMP, OSPF, BGP) between VXLAN Tunnel Endpoints (VTEPs) without stretching VLANs. The outer UDP header uses destination port <strong>4789</strong> (IANA-assigned; early deployments used 8472). Total encapsulation overhead is ~50 bytes over IPv4, ~70 bytes over IPv6.</p>
+<div class="callout">
+        <strong>Encapsulation stack (RFC 7348):</strong> Outer Ethernet (14 B) + Outer IPv4 header (20 B) + Outer UDP header (8 B, dst port 4789) + VXLAN header (8 B, includes 24-bit VNI in bits 32–55) + original inner Ethernet frame.
+      </div>
 <h3 id="vtep-discovery">2. VTEP paieškos metodai</h3>
 <p>VTEP turi atrasti tarpusavio VTEP sukurti tunelius ir platinti BUM (Broadcast, Unincast, Multicast) eismo. praktikoje taikomi trys mechanizmai:</p>
 <table>
-<tr><th>metodas</th><th>NAME OF TRANSLATORS</th><th>Protai</th><th>Konai</th></tr>
+<tr><th>metodas</th><th>How it works</th><th>Protai</th><th>Konai</th></tr>
 <tr><td><strong>Multicast</strong></td><td>Kiekvienas VNI žemėlapiai PIM multiast grupės grindinio; BUM srautas užtvindytas į tą grupę</td><td>Paprastas; automatinis tarpusavio atradimas</td><td>reikalauja PIM multiast į pamušalas; daugelis operatorių atima multiast</td></tr>
 <tr><td><strong>Naikinimas</strong></td><td>Kiekvienas VTEP turi aiškų unicast sąrašą nuotolinio VTEP vienam VNI; BUM srauto atkartoja kiekvieno tarpusavio</td><td>Nereikia daugiakampio</td><td>Head- end O (N) replikacija vienam BUM paketui; statiniai tarpusavio sąrašai reikalauja rankinės priežiūros</td></tr>
 <tr><td><strong>BGP EVPN</strong></td><td>RT3 IMET maršrutai reklamuoja VTEP narystę; RT2 maršrutai platina MAC + IP žymes; nėra flood-and-learning</td><td>Kontrolinės plokštumos MAC mokymasis; ARP slopinimas; skalės iki tūkstančių VTEP; standartinis</td><td>BGP stekas reikalingas visiems VTEP arba route-reflektoriams</td></tr>
 </table>
 <p>Modernūs duomenų centrai naudoja BGP EVPN išimtinai. Daugiataškė replikacija - tai senieji metodai, vis dar rasti apleistų laukų aplinkoje.</p>
 <h3 id="bgp-evpn">3. BGP EVPN maršruto tipai</h3>
-<p>BGP EVPN () naudoja AFI 25 (L2VPN) / SAFI 70 (EVPN) penkiems maršrutų tipams paskirstyti. RT- 5 buvo nustatytas atskirai  (2021 m. spalio mėn.).</p>
+<p>BGP EVPN (<a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a>) uses AFI 25 (L2VPN) / SAFI 70 (EVPN) to distribute five route types. RT-5 was defined separately in <a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136</a> (October 2021).</p>
 <table>
 <tr><th>RT</th><th>Pavadinimas</th><th>Tikslas</th><th>Raktų NLRI laukai</th></tr>
-<tr><td><strong>1</strong></td><td>Comment</td><td>• • • • • • • • • • • • • • •</td><td>RD, ESI, Ethernet Tag ID, MPLS etiketė</td></tr>
-<tr><td><strong>2</strong></td><td>MC / IP reklama</td><td>@ info: whatsthis</td><td>RD, ESI, VLAN žymenys, MAC adresas, IP adresas (neprivaloma), L2VNI + L3VNI etiketės</td></tr>
+<tr><td><strong>1</strong></td><td>Ethernet Auto-Discovery</td><td>Per-ES and per-EVI mass-withdraw on link failure; aliasing for all-active multi-homing load-balancing</td><td>RD, ESI, Ethernet Tag ID, MPLS etiketė</td></tr>
+<tr><td><strong>2</strong></td><td>MC / IP reklama</td><td>Distribute MAC addresses (and optionally the bound IP) to enable ARP suppression and eliminate flood-and-learn</td><td>RD, ESI, VLAN žymenys, MAC adresas, IP adresas (neprivaloma), L2VNI + L3VNI etiketės</td></tr>
 <tr><td><strong>3</strong></td><td>Inclusive Multicast Ethernet Tag (IMET)</td><td>Reklamuoti VTEP pasiekiamumą VNI; naudojamas kurti ingres- replikacijos sąrašus ir sukelti BUM ekspedijavimo</td><td>RD, Ethernet Tag ID, Originating Router 's IP (VTEP adresas); PMSI tunelio požymis turi VNI ir tunelio tipą</td></tr>
 <tr><td><strong>4</strong></td><td>Ethernet segmento maršrutas</td><td>Punktas Punktyro (DF) rinkimai tarp GO bendro Ethernet Segment; užtikrina tik vieną PE priekį BUM į CE segmentą</td><td>RD, ESI, kilmės maršrutizatorius IP</td></tr>
-<tr><td><strong>5</strong></td><td>IP priešdėlis </td><td>Reklamuoti IP priešdėlius į EVPN viršutinį sluoksnį inter- subnet maršrutizavimui; reikalingas specialus L3VNI (tranzitinis VNI)</td><td>RD, Ethernet Tag ID, IP priešdėlis ilgis, IP priešdėlis, GW IP adresas, L3VNI etiketė</td></tr>
+<tr><td><strong>5</strong></td><td>IP Prefix Route <em>(RFC 9136)</em></td><td>Reklamuoti IP priešdėlius į EVPN viršutinį sluoksnį inter- subnet maršrutizavimui; reikalingas specialus L3VNI (tranzitinis VNI)</td><td>RD, Ethernet Tag ID, IP priešdėlis ilgis, IP priešdėlis, GW IP adresas, L3VNI etiketė</td></tr>
 </table>
-<div class="callout warn"><strong>Bendrosios dokumentų klaidos:</strong></div>
+<div class="callout warn">
+        <strong>Common documentation error:</strong> Many vendor guides cite RFC 7432 for all five route types. RT-5 (IP Prefix) was not in the original RFC 7432 — it was added in RFC 9136 (October 2021). If your device software predates that publication, RT-5 behavior may differ from the final RFC.
+      </div>
 <h3 id="irb">4. Simetrinis vs Asimetrinis IRB</h3>
-<p>Integruotas maršrutizavimas ir jungiamasis tinklas (IRB) apibūdina, kaip VTEP maršrutizuoja eismą iš vieno tinklo į kitą. Du modeliai yra apibrėžti :</p>
-<p><strong>Asimetrinis IRB:</strong><em>paskirties vieta</em></p>
-<p><strong>Simetrinė IRB:</strong><em>L3VNI</em></p>
+<p>Integrated Routing and Bridging (IRB) describes how VTEPs route traffic between overlay subnets. Two models are defined in <a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a>:</p>
+<p><strong>Asymmetric IRB:</strong> The ingress VTEP performs L3 routing (TTL decrement, next-hop rewrite) into the <em>destination</em> L2VNI before encapsulating and sending. The egress VTEP only bridges — it sees the inner frame already addressed to the final MAC. Every VTEP must have every VNI (subnet) programmed locally, even those with no local hosts, which limits scale.</p>
+<p><strong>Symmetric IRB:</strong> The ingress VTEP routes from the source L2VNI into a shared <em>L3VNI</em> (transit VNI, one per VRF). The egress VTEP routes out of the L3VNI into the local destination L2VNI. Both endpoints perform routing. Each VTEP only needs its own local L2VNIs; the single L3VNI is universal. This is the recommended model for large fabrics.</p>
 <table>
 <tr><th></th><th>Asimetrinė IRB</th><th>Simetrinė IRB</th></tr>
 <tr><td>L2VNI, reikalingas VTEP</td><td>VNI audinyje</td><td>III PRIEDAS</td></tr>
 <tr><td>L3VNI (VNI tranzitas)</td><td>Nereikia</td><td>VRF reikalingas - po vieną</td></tr>
-<tr><td>Vyniniai apyniai</td><td>VTEP</td><td>VTEP</td></tr>
+<tr><td>Vyniniai apyniai</td><td>VTEP</td><td>Ingress and egress VTEPs</td></tr>
 <tr><td>Mastelis</td><td>Blogas (visur visur yra VNI)</td><td>Geri (tik vietiniai potinklai)</td></tr>
-<tr><td>RTA5 priešdėliai</td><td>NAME OF TRANSLATORS</td><td>Palaikoma (naudoja L3VNI)</td></tr>
+<tr><td>RTA5 priešdėliai</td><td>Not supported</td><td>Palaikoma (naudoja L3VNI)</td></tr>
 </table>
 <h3 id="arp-suppression">5. ARP slopinimas</h3>
 <p>VNI transliuoja ir užtvindo kiekvieną audinio VTEP be EVPN. RT2 maršrutai su BGP EVPN paskirsto MAC + IP jungtis visiems VTEP, kai tik išmoksite šeimininkus. VTEP, kai priimantysis ARP nuotolinio IP, vietos VTEP atsako tiesiogiai iš savo BGP-apgyvendinto stalo - nėra ARP paketas kerta VXLAN audinio. Šalinamas BUM užtvindymas žinomiems šeimininkams, o tai ypač kenkia audiniams su tūkstančiais VM per VTEP.</p>
@@ -78,8 +82,8 @@ tr:nth-child(even) td { background: #f5f5f5; }
 <h3 id="multihoming">6. Multi- Homing ir ESI</h3>
 <p>Ethernet Segment Identifier (ESI) yra 10 baitų identifikatorius, priskirtas loginiam paketui, jungiančiam CE įrenginį su daugeliu PE VTEP. Egzistuoja du siuntimo režimai:</p>
 <ul>
-<li><strong>@ info: tooltip</strong></li>
-<li><strong>Al- Aktyvus</strong></li>
+<li><strong>Single-Active</strong>: One PE forwards at a time. The DF election (using RT-4 routes) picks the Designated Forwarder for each Ethernet Tag. The non-DF PE blocks BUM forwarding into the segment but can still receive unicast.</li>
+<li><strong>All-Active</strong>: All PEs forward simultaneously, enabling ECMP across the bundle (like a port-channel with remote legs). RT-1 "aliasing" routes allow remote VTEPs to load-balance traffic toward the ESI across all attached PEs. MAC mobility is handled via the MAC Mobility extended community in RT-2.</li>
 </ul>
 <h3 id="vendor-cli">7. Vendoro CLI greitoji nuoroda</h3>
 <table>
@@ -93,12 +97,12 @@ tr:nth-child(even) td { background: #f5f5f5; }
 </table>
 <h3 id="references">Šaltiniai</h3>
 <ul>
-<li><a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8365" target="_blank">RFC 8365</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136</a></li>
-<li><a href="https://datatracker.ietf.org/wg/bess/documents/" target="_blank">IETF BESS darbo grupė</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a> — VXLAN: A Framework for Overlaying Virtualized Layer 2 Networks over Layer 3 Networks (2014)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a> — BGP MPLS-Based Ethernet VPN (BGP EVPN) (2015)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8365" target="_blank">RFC 8365</a> — A Network Virtualization Overlay Solution Using Ethernet VPN (EVPN) (2018)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a> — Integrated Routing and Bridging in Ethernet VPN (EVPN) (2021)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136</a> — IP Prefix Advertisement in Ethernet VPN (EVPN) (2021)</li>
+<li><a href="https://datatracker.ietf.org/wg/bess/documents/" target="_blank">IETF BESS Working Group</a> — BGP Enabled ServiceS (active EVPN drafts)</li>
 </ul>
 </div>
 </div>

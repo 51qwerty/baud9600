@@ -1100,7 +1100,7 @@
 </style>
 <div id="bgp-app">
 <div id="bgp-sidebar">
-<h2></h2>
+<h2>🛠️ BGP Design Tool</h2>
 <!-- Mode Toggle -->
 <div class="mode-toggle-container" style="margin-bottom: 15px; padding: 10px; background: #2d2d2d; border-radius: 6px;">
 <div style="display: flex; align-items: center; gap: 10px;"><span style="color: #9e9e9e; font-size: 12px; flex: 1;">Rozhranie:</span><button class="btn btn-primary" id="mode-toggle-btn" onclick="BGPApp.toggleUserMode()" style="padding: 6px 12px; font-size: 11px; margin: 0;">
@@ -1111,7 +1111,9 @@
 </div>
 <div class="palette-section">
 <h3>Routery</h3>
-<div class="palette-item router" data-type="router" data-vendor="Cisco" draggable="true"> </div>
+<div class="palette-item router" data-type="router" data-vendor="Cisco" draggable="true">
+                🔷 Generic Router
+            </div>
 </div>
 <div class="palette-section">
 <h3>Dopravcovia</h3>
@@ -1128,21 +1130,27 @@
 </div>
 <!-- NEW: Policy Objects Section -->
 <div class="palette-section">
-<h3> <button class="add-btn" onclick="BGPApp.showPolicyMenu()">➕</button></h3>
+<h3>
+                📋 Policy Objects
+                <button class="add-btn" onclick="BGPApp.showPolicyMenu()">➕</button>
+            </h3>
 <div id="policy-objects-list"></div>
 </div>
 <!-- Phase 3.5: Validation Panel -->
-<div class="palette-section"><h3></h3><button class="btn btn-primary btn-small validate-btn" onclick="BGPApp.runValidation()">🔍 Run Checks</button><div class="validation-panel" id="validation-panel" style="display: none;"><div id="validation-results"></div></div></div>
+<div class="palette-section"><h3>⚠️ Validation</h3><button class="btn btn-primary btn-small validate-btn" onclick="BGPApp.runValidation()">🔍 Run Checks</button><div class="validation-panel" id="validation-panel" style="display: none;"><div id="validation-results"></div></div></div>
 <!-- Bulk Operations Panel -->
-<div class="palette-section advanced-only"><h3></h3><div id="bulk-selection-count" style="font-size: 12px; color: #4fc3f7; margin-bottom: 10px; display: none;"><strong id="selected-count">0</strong> vybraní rovesníci
- </div><button class="btn btn-primary btn-small" onclick="BGPApp.selectAlleBGP()" style="margin-bottom: 5px;">Select All eBGP</button><button class="btn btn-primary btn-small" onclick="BGPApp.selectAlliBGP()" style="margin-bottom: 5px;">Vybrať všetky iBGP</button><button class="btn btn-secondary btn-small" onclick="BGPApp.clearBulkSelection()" style="margin-bottom: 10px;">Clear Selection</button><div style="border-top: 1px solid #555; margin: 10px 0; padding-top: 10px;"><button class="btn btn-success btn-small" disabled="" id="bulk-md5-btn" onclick="BGPApp.bulkApplyMD5()" style="margin-bottom: 5px;"></button><button class="btn btn-success btn-small" disabled="" id="bulk-prefix-btn" onclick="BGPApp.bulkSetPrefixLimit()" style="margin-bottom: 5px;"></button><button class="btn btn-danger btn-small" disabled="" id="bulk-delete-btn" onclick="BGPApp.bulkDelete()"></button></div></div>
-<div class="controls"><button class="btn btn-danger" id="delete-btn" onclick="BGPApp.deleteSelected()" style="display: none;"></button><button class="btn btn-success" id="peer-btn" onclick="BGPApp.togglePeeringMode()">🔗 Create Peering</button><button class="btn btn-primary" onclick="BGPApp.runSimulation()"></button><button class="btn btn-secondary" onclick="BGPApp.exportConfig()">📥 Export Config</button><button class="btn btn-secondary" onclick="BGPApp.saveTopology()"></button><button class="btn btn-secondary" onclick="BGPApp.loadTopology()">📂 Load JSON</button><button class="btn btn-success" onclick="BGPApp.showTemplateLibrary()">Príklad zaťaženia</button><button class="btn btn-secondary" onclick="BGPApp.exportTopologyImage()">🖼️ Export PNG</button><button class="btn btn-danger" onclick="BGPApp.clearMap()"></button></div>
+<div class="palette-section advanced-only"><h3>⚡ Bulk Operations</h3>
+<div style="font-size: 11px; color: #9e9e9e; margin-bottom: 10px;">
+                Ctrl+Click edges to select multiple
+            </div><div id="bulk-selection-count" style="font-size: 12px; color: #4fc3f7; margin-bottom: 10px; display: none;"><strong id="selected-count">0</strong> vybraní rovesníci
+ </div><button class="btn btn-primary btn-small" onclick="BGPApp.selectAlleBGP()" style="margin-bottom: 5px;">Select All eBGP</button><button class="btn btn-primary btn-small" onclick="BGPApp.selectAlliBGP()" style="margin-bottom: 5px;">Vybrať všetky iBGP</button><button class="btn btn-secondary btn-small" onclick="BGPApp.clearBulkSelection()" style="margin-bottom: 10px;">Clear Selection</button><div style="border-top: 1px solid #555; margin: 10px 0; padding-top: 10px;"><button class="btn btn-success btn-small" disabled="" id="bulk-md5-btn" onclick="BGPApp.bulkApplyMD5()" style="margin-bottom: 5px;">🔒 Apply MD5</button><button class="btn btn-success btn-small" disabled="" id="bulk-prefix-btn" onclick="BGPApp.bulkSetPrefixLimit()" style="margin-bottom: 5px;">📊 Set Prefix Limit</button><button class="btn btn-danger btn-small" disabled="" id="bulk-delete-btn" onclick="BGPApp.bulkDelete()">🗑️ Delete Selected</button></div></div>
+<div class="controls"><button class="btn btn-danger" id="delete-btn" onclick="BGPApp.deleteSelected()" style="display: none;">🗑️ Delete Selected</button><button class="btn btn-success" id="peer-btn" onclick="BGPApp.togglePeeringMode()">🔗 Create Peering</button><button class="btn btn-primary" onclick="BGPApp.runSimulation()">▶️ Run Simulation</button><button class="btn btn-secondary" onclick="BGPApp.exportConfig()">📥 Export Config</button><button class="btn btn-secondary" onclick="BGPApp.saveTopology()">💾 Save JSON</button><button class="btn btn-secondary" onclick="BGPApp.loadTopology()">📂 Load JSON</button><button class="btn btn-success" onclick="BGPApp.showTemplateLibrary()">Príklad zaťaženia</button><button class="btn btn-secondary" onclick="BGPApp.exportTopologyImage()">🖼️ Export PNG</button><button class="btn btn-danger" onclick="BGPApp.clearMap()">🗑️ Clear Map</button></div>
 <div class="edge-legend">
 <h5>Typy pripojenia</h5>
 <div class="legend-item"><div class="legend-line configured"></div></div>
 <div class="legend-item"><div class="legend-line ibgp"></div></div>
 <div class="legend-item"><div class="legend-line ebgp"></div></div>
-<h5 style="margin-top: 15px;"></h5>
+<h5 style="margin-top: 15px;">📊 Simulation Status</h5>
 <div class="legend-item"><div class="legend-line best-path"></div></div>
 <div class="legend-item"><div class="legend-line backup-path"></div></div>
 <div class="legend-item"><div class="legend-line filtered-path"></div></div>
@@ -1170,8 +1178,8 @@
 <!-- Policy Menu Modal -->
 <div class="modal" id="policy-menu-modal">
 <div class="modal-content" style="max-width: 400px;">
-<h3></h3>
-<div class="modal-section"><button class="btn btn-primary" onclick="BGPApp.openPrefixListModal()"></button><button class="btn btn-primary" onclick="BGPApp.openAsPathListModal()">🛣️ AS-Path List</button><button class="btn btn-primary" onclick="BGPApp.openCommunityListModal()"></button><button class="btn btn-success" onclick="BGPApp.openRouteMapModal()">🗺️ Route-Map</button></div>
+<h3>📋 Create Policy Object</h3>
+<div class="modal-section"><button class="btn btn-primary" onclick="BGPApp.openPrefixListModal()">📝 Prefix List</button><button class="btn btn-primary" onclick="BGPApp.openAsPathListModal()">🛣️ AS-Path List</button><button class="btn btn-primary" onclick="BGPApp.openCommunityListModal()">🏷️ Community List</button><button class="btn btn-success" onclick="BGPApp.openRouteMapModal()">🗺️ Route-Map</button></div>
 <div class="modal-actions"><button class="btn btn-danger" onclick="BGPApp.closePolicyMenu()">Zavrieť</button></div>
 </div>
 </div>
@@ -1191,28 +1199,34 @@
 </div>
 </div>
 <div class="modal-section"><h4>Predpony</h4><div id="pl-entries-container"></div><button class="btn btn-success btn-small" onclick="BGPApp.addPrefixListEntry()" type="button">+ Pridať položku</button></div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit"></button><button class="btn btn-danger" onclick="BGPApp.closePrefixListModal()" type="button">Cancel</button></div>
+<div class="modal-actions"><button class="btn btn-primary" type="submit">💾 Save Prefix List</button><button class="btn btn-danger" onclick="BGPApp.closePrefixListModal()" type="button">Cancel</button></div>
 </form>
 </div>
 </div>
 <!-- AS-Path List Modal -->
 <div class="modal" id="aspath-list-modal">
 <div class="modal-content">
-<h3></h3>
+<h3>🛣️ AS-Path Access List</h3>
 <form id="aspath-list-form">
 <div class="modal-section">
 <h4>Basic Information</h4>
 <div class="form-group"><label>Názov <span class="required">*</span></label><input id="aspath-name" placeholder="ALLOW-UPSTREAM" required="" type="text"/><div class="help-text">Používa sa na vyrovnanie ciest AS pomocou pravidelných výrazov</div></div>
 </div>
-<div class="modal-section"><h4>Položky AS-Path</h4><div id="aspath-entries-container"></div><button class="btn btn-success btn-small" onclick="BGPApp.addAsPathEntry()" type="button">+ Add Entry</button></div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit"></button><button class="btn btn-danger" onclick="BGPApp.closeAsPathListModal()" type="button">Cancel</button></div>
+<div class="modal-section"><h4>Položky AS-Path</h4>
+<div class="info-box">
+                    <strong>Examples:</strong><br>
+                    <code>^65001_</code> - Originated from AS65001<br>
+                    <code>_65002$</code> - Received from AS65002<br>
+                    <code>_65003_</code> - Transited through AS65003
+                </div><div id="aspath-entries-container"></div><button class="btn btn-success btn-small" onclick="BGPApp.addAsPathEntry()" type="button">+ Add Entry</button></div>
+<div class="modal-actions"><button class="btn btn-primary" type="submit">💾 Save AS-Path List</button><button class="btn btn-danger" onclick="BGPApp.closeAsPathListModal()" type="button">Cancel</button></div>
 </form>
 </div>
 </div>
 <!-- Community List Modal -->
 <div class="modal" id="community-list-modal">
 <div class="modal-content">
-<h3></h3>
+<h3>🏷️ Community List</h3>
 <form id="community-list-form">
 <div class="modal-section">
 <h4>Basic Information</h4>
@@ -1225,14 +1239,14 @@
 </div>
 <div class="form-group"><label>Spoločenstvá <span class="optional">(koma-oddelené)</span></label><input id="comm-values" placeholder="3356:70,6461:80,no-export" type="text"/><div class="help-text">Formát: AS:Value alebo dobre-známy (neexport, no-reklama, internet)</div></div>
 </div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit"></button><button class="btn btn-danger" onclick="BGPApp.closeCommunityListModal()" type="button">Cancel</button></div>
+<div class="modal-actions"><button class="btn btn-primary" type="submit">💾 Save Community List</button><button class="btn btn-danger" onclick="BGPApp.closeCommunityListModal()" type="button">Cancel</button></div>
 </form>
 </div>
 </div>
 <!-- Route-Map Modal -->
 <div class="modal" id="routemap-modal">
 <div class="modal-content">
-<h3></h3>
+<h3>🗺️ Route-Map Builder</h3>
 <form id="routemap-form">
 <div class="modal-section">
 <h4>Basic Information</h4>
@@ -1241,21 +1255,21 @@
 <div class="modal-section"><h4>Traťové vyhlásenia</h4><div id="rm-statements-container"></div><button class="btn btn-success btn-small" onclick="BGPApp.addRouteMapStatement()" type="button">+ Pridať vyhlásenie</button></div>
 <!-- Test Policy Section -->
 <div class="modal-section" style="background: #1a1a1a; padding: 15px; border-radius: 6px; border: 2px solid #4fc3f7;">
-<h4></h4>
+<h4>🧪 Test Policy</h4>
 <div class="form-row">
 <div class="form-group" style="flex: 2;"><label>Predfix skúšky</label><input id="rm-test-prefix" placeholder="192.168.1.0/24 or 10.0.0.0/8" type="text"/><div class="help-text">Zadajte predponu pre zobrazenie, ako ju táto mapa trasy spracuje</div></div>
-<div class="form-group" style="align-self: flex-end;"><button class="btn btn-success" onclick="BGPApp.testRouteMap()" type="button"></button></div>
+<div class="form-group" style="align-self: flex-end;"><button class="btn btn-success" onclick="BGPApp.testRouteMap()" type="button">▶️ Test</button></div>
 </div>
 <div id="rm-test-results" style="margin-top: 15px;"></div>
 </div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit"></button><button class="btn btn-danger" onclick="BGPApp.closeRouteMapModal()" type="button">Cancel</button></div>
+<div class="modal-actions"><button class="btn btn-primary" type="submit">💾 Save Route-Map</button><button class="btn btn-danger" onclick="BGPApp.closeRouteMapModal()" type="button">Cancel</button></div>
 </form>
 </div>
 </div>
 <!-- Node Modal -->
 <div class="modal" id="node-modal">
 <div class="modal-content">
-<h3></h3>
+<h3>⚙️ Configure Node</h3>
 <form id="node-form">
 <div class="modal-section">
 <h4>Basic Information</h4>
@@ -1273,22 +1287,22 @@
 </div>
 <!-- Phase 3.1: Network Advertisements Section -->
 <div class="modal-section">
-<h4></h4>
+<h4>📡 Network Advertisements</h4>
 <div class="networks-list" id="node-networks-list"></div>
 <div class="form-row">
 <div class="form-group"><label>Pridať predfix</label><input id="node-network-prefix" placeholder="192.0.2.0/24 or 2001:db8::/32" type="text"/></div>
-<div class="form-group" style="align-self: flex-end;"><button class="btn btn-secondary" onclick="BGPApp.addNetwork()" type="button"></button></div>
+<div class="form-group" style="align-self: flex-end;"><button class="btn btn-secondary" onclick="BGPApp.addNetwork()" type="button">➕ Add</button></div>
 </div>
 <div class="help-text">Siete tento router bude pôvod / reklama susedov BGP</div>
 </div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit"></button><button class="btn btn-danger" onclick="BGPApp.closeModal()" type="button">Cancel</button></div>
+<div class="modal-actions"><button class="btn btn-primary" type="submit">💾 Save</button><button class="btn btn-danger" onclick="BGPApp.closeModal()" type="button">Cancel</button></div>
 </form>
 </div>
 </div>
 <!-- Enhanced Edge Modal with Route-Map dropdowns -->
 <div class="modal" id="edge-modal">
 <div class="modal-content">
-<h3></h3>
+<h3>🔗 Configure BGP Peering</h3>
 <form id="edge-form">
 <div class="modal-section">
 <h4>Základné nastavenie</h4>
@@ -1302,7 +1316,8 @@
 </div>
 <div class="modal-section">
 <h4>Nastavenie IPv4</h4>
-<div class="checkbox-group"><input checked="" id="edge-ipv4-enabled" type="checkbox"/></div>
+<div class="checkbox-group"><input checked="" id="edge-ipv4-enabled" type="checkbox"/>
+<label for="edge-ipv4-enabled">Enable IPv4</label></div>
 <div id="ipv4-config">
 <div class="form-row">
 <div class="form-group"><label>Lokálna IPv4</label><input id="edge-ipv4-local" placeholder="10.0.0.1" type="text"/></div>
@@ -1312,7 +1327,7 @@
 </div>
 <!-- NEW: Route-Map Policy Section -->
 <div class="modal-section">
-<h4></h4>
+<h4>🗺️ Route-Map Policy</h4>
 <div class="form-row">
 <div class="form-group"><label>Trasa- Map in</label><select id="edge-routemap-in">
 <option value="">-- None --</option>
@@ -1323,7 +1338,8 @@
 </div>
 </div>
 <div class="collapsible-section advanced-only">
-<div class="collapsible-header" onclick="BGPApp.toggleCollapsible(this)"><span></span></div>
+<div class="collapsible-header" onclick="BGPApp.toggleCollapsible(this)"><span>🔒 Security & Timers</span>
+<span class="arrow">▶</span></div>
 <div class="collapsible-content">
 <div class="form-group"><label>MD5 Heslo
  <span class="help-icon" data-tooltip="What: Shared secret password for BGP session authentication (RFC 2385). | When: Always use on eBGP sessions for security. Required by many ISPs. | Example: Generate random 16+ character password. Both peers must configure identical password.">?</span></label><input id="edge-md5-password" type="password"/></div>
@@ -1336,28 +1352,33 @@
 </div>
 </div>
 <div class="collapsible-section advanced-only">
-<div class="collapsible-header" onclick="BGPApp.toggleCollapsible(this)"><span></span></div>
+<div class="collapsible-header" onclick="BGPApp.toggleCollapsible(this)"><span>⚡ Advanced Options</span>
+<span class="arrow">▶</span></div>
 <div class="collapsible-content">
-<div class="checkbox-group"><input id="edge-next-hop-self" type="checkbox"/></div>
+<div class="checkbox-group"><input id="edge-next-hop-self" type="checkbox"/>
+<label for="edge-next-hop-self">
+                            Next-Hop-Self
+                            <span class="help-icon" data-tooltip="What: Change next-hop to own IP address when advertising routes to this peer. | When: Required for iBGP peers when route reflectors are not used. Prevents next-hop reachability issues. | Example: Enable on all iBGP sessions in non-route-reflector topologies.">?</span>
+                        </label></div>
 <div class="form-group"><label>Max. predfix (0=neobmedzený)
  <span class="help-icon" data-tooltip="What: Maximum number of prefixes to accept from this peer before tearing down session. | When: Always set on eBGP sessions for protection against route leaks/attacks. | Example: Customers: 10-100, Peers: 50-200, Transit: 500-1000. Set 0 for iBGP.">?</span></label><input id="edge-max-prefix" type="number" value="0"/></div>
 </div>
 </div>
-<div class="modal-actions"><button class="btn btn-primary" type="submit"></button><button class="btn btn-danger" onclick="BGPApp.closeEdgeModal()" type="button">Cancel</button></div>
+<div class="modal-actions"><button class="btn btn-primary" type="submit">💾 Save Peering</button><button class="btn btn-danger" onclick="BGPApp.closeEdgeModal()" type="button">Cancel</button></div>
 </form>
 </div>
 </div>
 <!-- Template Library Modal -->
 <div class="modal" id="template-library-modal">
 <div class="modal-content" style="max-width: 700px;">
-<h3></h3>
+<h3>📚 BGP Topology Templates</h3>
 <div class="modal-section">
 <p style="color: #9e9e9e; font-size: 13px; margin-bottom: 20px;">Načítať vopred postavený GBP topológie, aby sa rýchlo začať. Každá šablóna obsahuje konfigurácie najlepších postupov.
  </p>
 <div class="template-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
 <!-- Template 1: Single ISP Edge -->
 <div class="template-card" onclick="BGPApp.loadTemplate('single-isp')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
-<h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;"></h4>
+<h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">🌐 Single ISP Edge</h4>
 <p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">Základný internetový okraj s jedným pripojením ISP. Ideálne pre malé pobočky alebo učenie BGP základy.
  </p>
 <div style="font-size: 10px; color: #81c784;">1 router • 1 nosič • eBGP sedenie • Základné route-Maps
@@ -1365,7 +1386,7 @@
 </div>
 <!-- Template 2: Dual-Homed ISP -->
 <div class="template-card" onclick="BGPApp.loadTemplate('dual-homed')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
-<h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;"></h4>
+<h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">🔄 Dual-Homed ISP</h4>
 <p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">Redundantný internet s dvoma ISP pripojeniami. Aktívne/zálohovanie pomocou manipulácie s lokálnymi preferenciami.
  </p>
 <div style="font-size: 10px; color: #81c784;">1 router • 2 nosiče • vyvažovanie zaťaženia • zlyhanie
@@ -1373,7 +1394,7 @@
 </div>
 <!-- Template 3: Route Reflector -->
 <div class="template-card" onclick="BGPApp.loadTemplate('route-reflector')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
-<h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;"></h4>
+<h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">🔁 Route Reflector Topology</h4>
 <p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">Scalable iBGP dizajn s route reflektory. Vyhýba sa plnej potrebe siete pre veľké siete.
  </p>
 <div style="font-size: 10px; color: #81c784;">4 Routers • RR Cluster • Klient Peers • eBGP Exit
@@ -1381,7 +1402,7 @@
 </div>
 <!-- Template 4: Multi-Site WAN -->
 <div class="template-card" onclick="BGPApp.loadTemplate('multi-site')" style="background: #2d2d2d; padding: 15px; border-radius: 6px; border: 2px solid #555; cursor: pointer; transition: all 0.2s;">
-<h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;"></h4>
+<h4 style="color: #4fc3f7; margin: 0 0 8px 0; font-size: 14px;">🏢 Multi-Site Enterprise</h4>
 <p style="font-size: 11px; color: #9e9e9e; margin: 0 0 8px 0;">Tri miesta s nadbytočným internetom a chrbticou MPLS. Preukáže komplexnú politiku BGP.
  </p>
 <div style="font-size: 10px; color: #81c784;">6 Routers • 3 Stránky • MPLS • Redundant Internet
@@ -1395,7 +1416,7 @@
 <!-- BGP Decision Process Viewer Modal -->
 <div class="modal" id="decision-process-modal">
 <div class="modal-content" style="max-width: 800px;">
-<h3></h3>
+<h3>🔍 BGP Best Path Decision Process</h3>
 <div class="modal-section">
 <div id="decision-route-info" style="background: #2d2d2d; padding: 12px; border-radius: 4px; margin-bottom: 15px;">
 <div id="decision-prefix" style="font-size: 13px; color: #4fc3f7; font-weight: bold;"></div>

@@ -877,12 +877,12 @@
 <div class="how-to-use-header"><span>📖 Hvordan bruke dette verktøyet</span><span class="toggle-icon">▼</span></div>
 <div class="how-to-use-content">
 <ul>
-<li><strong>Rask start:</strong></li>
-<li><strong>Egendefinert beregning:</strong></li>
-<li><strong>Resultater:</strong></li>
+<li><strong>Quick Start:</strong> Click a preset button (Internet, PPPoE, Azure, etc.) to load common scenarios</li>
+<li><strong>Custom Calculation:</strong> Set your Base MTU and add encapsulation layers one at a time</li>
+<li><strong>Results:</strong> See your effective payload MTU, recommended TCP MSS, and overhead breakdown</li>
 <li><strong>Fragmentering:</strong></li>
-<li><strong>Feilsøking:</strong></li>
-<li><strong>Effekt:</strong></li>
+<li><strong>Troubleshooting:</strong> Use the PMTUD flowchart to diagnose Path MTU Discovery issues</li>
+<li><strong>Performance Impact:</strong> The bandwidth waste calculator shows the real cost of fragmentation</li>
 </ul>
 </div>
 </div>
@@ -911,7 +911,8 @@
 <div class="data-row"><span class="data-label">Base MTU:</span><span class="data-value" id="displayBaseMtu">1500 bytes</span></div>
 <div class="data-row"><span class="data-label">Innkapsling Overhead:</span><span class="data-value" id="displayOverhead">0 bytes</span></div>
 <div class="data-row"><span class="data-label">Effektiv MTU:</span><span class="data-value" id="displayEffective">1500 bytes</span></div>
-<div class="data-row"><span class="data-label">IP + TCP-topptekster:</span></div>
+<div class="data-row"><span class="data-label">IP + TCP-topptekster:</span>
+<span class="data-value">40 bytes (20 IP + 20 TCP)</span></div>
 <div class="data-row"><span class="data-label">Maksimal TCP Payload:</span><span class="data-value" id="displayPayload">1460 bytes</span></div>
 <div class="data-row"><span class="data-label">Effektivitet:</span><span class="data-value" id="displayEfficiency">97.3%</span></div>
 </div>
@@ -919,19 +920,26 @@
 <!-- Fragmentation Visualization -->
 <div class="section hidden" id="fragmentationSection">
 <h3>📊 Fragmentasjon Visualisering</h3>
-<div class="alert alert-warning"><strong>⚠️ Fragmentering Oppdaget:</strong></div>
+<div class="alert alert-warning">
+                <strong>⚠️ Fragmentation Detected:</strong> Your current MTU configuration will cause IP fragmentation, impacting performance.
+            </div>
 <div id="fragmentationDetails"></div>
 <div class="packet-diagram" id="packetDiagram"></div>
 </div>
 <!-- Bandwidth Waste Calculator (P0 Feature) -->
-<div class="section" id="bandwidthWasteSection"><h3>💸 Bandbredde avfallsberegner</h3><div class="input-grid"><div class="input-group"><label for="packetsPerSec">Pakker per sekund:
+<div class="section" id="bandwidthWasteSection"><h3>💸 Bandbredde avfallsberegner</h3>
+<div class="alert alert-info">
+                <strong>ℹ️ Performance Impact:</strong> Calculate the real cost of fragmentation on your network bandwidth.
+            </div><div class="input-grid"><div class="input-group"><label for="packetsPerSec">Pakker per sekund:
  <span class="tooltip-trigger" data-tooltip="Expected packet rate. For example, a 1Gbps link at 1500-byte MTU can handle ~82,000 pps.">?</span></label><input id="packetsPerSec" max="1000000" min="1" type="number" value="10000"/></div><div class="input-group"><label for="avgPacketSize">Gjennomsnittlig pakkestørrelse (byte):
  <span class="tooltip-trigger" data-tooltip="Average size of packets on your network. Web traffic is often 1200-1500 bytes.">?</span></label><input id="avgPacketSize" max="9000" min="64" type="number" value="1400"/></div><div class="input-group"><label for="linkSpeed">Link Speed (Mbps):
  <span class="tooltip-trigger" data-tooltip="Your network link capacity (e.g., 1000 for 1 Gigabit).">?</span></label><input id="linkSpeed" max="100000" min="1" type="number" value="1000"/></div></div><button class="btn btn-primary" onclick="calculateBandwidthWaste()">Calculate Impact</button><div aria-atomic="true" aria-live="polite" class="hidden" id="bandwidthWasteResults" style="margin-top: 20px;"><div aria-label="Bandwidth waste analysis results" class="result-grid" role="region"><div class="result-card warning"><div class="result-label">⚠ avfallet bandbredde <span class="status-text">(Varsel)</span></div><div class="result-value" id="wastedMbps">0</div><div class="result-detail">Mbps mistet til fragmentering overhead</div></div><div class="result-card error"><div class="result-label">✗ Overhodeprosent <span class="status-text">(Kritisk)</span></div><div class="result-value" id="wastedPercent">0%</div><div class="result-detail">total båndbredde bortkastet</div></div><div class="result-card warning"><div class="result-label">⚠ Ekstra fragmenter <span class="status-text">(Varsel)</span></div><div class="result-value" id="extraFragments">0</div><div class="result-detail">ekstra pakker per sekund</div></div></div><div class="data-row"><span class="data-label">Fragments per original pakke:</span><span class="data-value" id="fragmentsPerPacket">1</span></div><div class="data-row"><span class="data-label">Overhead per pakke:</span><span class="data-value" id="overheadPerPacket">0 bytes</span></div><div class="data-row"><span class="data-label">Total overhead per sekund:</span><span class="data-value" id="totalOverheadPerSec">0 bytes</span></div><div class="data-row"><span class="data-label">Anbefalt handling:</span><span class="data-value" id="recommendation">Øk MTU eller aktiver PMTUD</span></div></div></div>
 <!-- PMTUD Interactive Troubleshooter -->
 <div class="section">
 <h3>🔍 Path MTU Discovery (PMTUD) Interaktiv feilsøker</h3>
-<div class="alert alert-info"><strong>i️ Interaktiv Flowchart:</strong></div>
+<div class="alert alert-info">
+                <strong>ℹ️ Interactive Flowchart:</strong> Click through the diagnostic steps below to troubleshoot PMTUD issues.
+            </div>
 <div class="flowchart" id="pmtudFlowchart">
 <div class="flow-node decision" id="step1" onclick="showStep(2)">
 <div class="flow-node-title">🚀 Start: Har pakketap eller langsom ytelse?</div>
@@ -942,12 +950,16 @@
 <div class="flow-arrow hidden" id="arrow1">↓</div>
 <div class="flow-node decision hidden" id="step2">
 <div class="flow-node-title">❓ Kan du ping med små pakker (64 bytes)?</div>
-<div class="flow-node-content">Test:  (Linux) eller  (Windows)
- </div>
+<div class="flow-node-content">
+                        Test: <code>ping -s 64 destination</code> (Linux) or <code>ping -l 64 destination</code> (Windows)
+                    </div>
 <div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(2.1)">✅ Ja</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(2.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow2">↓</div>
-<div class="flow-node problem hidden" id="step2.2"><div class="flow-node-title">🔴 Lag 1/2 Problem - ikke MTU Relatert</div><div class="solution-box"><h4>Feilsøkingstrinn:</h4><ul><li>Sjekk fysiske forbindelser og kabelintegritet</li><li>Bekreft grensesnittstatus: <code>show interface</code></li><li>Sjekk etter feil/kort på grensesnitt</li><li>Kontroller rute- og ARP-tabeller</li><li>Sjekk brannmurregler og ACLs</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
+<div class="flow-node problem hidden" id="step2.2"><div class="flow-node-title">🔴 Lag 1/2 Problem - ikke MTU Relatert</div>
+<div class="flow-node-content">
+                        If small packets fail, this is a connectivity issue, not MTU/fragmentation.
+                    </div><div class="solution-box"><h4>Feilsøkingstrinn:</h4><ul><li>Sjekk fysiske forbindelser og kabelintegritet</li><li>Bekreft grensesnittstatus: <code>show interface</code></li><li>Sjekk etter feil/kort på grensesnitt</li><li>Kontroller rute- og ARP-tabeller</li><li>Sjekk brannmurregler og ACLs</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
 <div class="flow-node decision hidden" id="step2.1">
 <div class="flow-node-title">❓ Kan du ping med store pakker (1472 bytes)?</div>
 <div class="flow-node-content">Test:  (Linux) eller  (Windows)
@@ -955,33 +967,46 @@
 <div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(3.1)">✅ Ja</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(3.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow3">↓</div>
-<div class="flow-node success hidden" id="step3.1"><div class="flow-node-title">✅ Ingen MTU problemer oppdaget</div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Start på nytt</button></div>
+<div class="flow-node success hidden" id="step3.1"><div class="flow-node-title">✅ Ingen MTU problemer oppdaget</div>
+<div class="flow-node-content">
+                        Large packets work fine. Your MTU configuration is correct. Look for other performance issues.
+                    </div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Start på nytt</button></div>
 <div class="flow-node decision hidden" id="step3.2">
 <div class="flow-node-title">❓ Kan du ping med DF (Ikke fragment) bit sett?</div>
-<div class="flow-node-content">Test:  (Linux) eller  (Windows)
- </div>
+<div class="flow-node-content">
+                        Test: <code>ping -M do -s 1472 destination</code> (Linux) or <code>ping -f -l 1472 destination</code> (Windows)
+                    </div>
 <div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(4.1)">✅ Ja</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(4.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow4">↓</div>
-<div class="flow-node problem hidden" id="step4.2"><div class="flow-node-title">🔴 PMTUD svart hull oppdaget!</div><div class="solution-box"><h4>Løsninger:</h4><strong>1. TCP MSS Clamping (anbefales):</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Cisco IOS/IOS-XE
+<div class="flow-node problem hidden" id="step4.2"><div class="flow-node-title">🔴 PMTUD svart hull oppdaget!</div>
+<div class="flow-node-content">
+                        ICMP "Fragmentation Needed" (Type 3, Code 4) messages are being filtered somewhere in the path.
+                    </div><div class="solution-box"><h4>Løsninger:</h4><strong>1. TCP MSS Clamping (anbefales):</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Cisco IOS/IOS-XE
 GigabitEthernet0/0
 ip tcp justering-mss <span id="clampMss" style="color: #ce9178;">1460</span>Juniper JunOS
 sett grensesnitt ge-0/0 enhet 0 familie inet tcp-mss <span style="color: #ce9178;">1460</span># Linux iptables
 iptables -t mangle -A FORWARD -p tcp --tcp-flag SYN,RST SYN \\
--j TCPMSS --set-mss <span style="color: #ce9178;">1460</span></pre><strong>2. Tillat ICMP Type 3 Kode 4:</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Cisco ACL
-tillate impup enhver pakke-for-stor
+-j TCPMSS --set-mss <span style="color: #ce9178;">1460</span></pre><strong>2. Tillat ICMP Type 3 Kode 4:</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">
+! Cisco ACL
+permit icmp any any packet-too-big
 
 # iptables
-iptables -A INPUT -p imp --imp-type fragmenteringsbehov -j ACCEPT</pre><strong>3. Reduser grensesnitt MTU:</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Cisco!
+iptables -A INPUT -p icmp --icmp-type fragmentation-needed -j ACCEPT</pre><strong>3. Reduser grensesnitt MTU:</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Cisco!
 GigabitEthernet0/0
 ip mtu <span id="reducedMtu" style="color: #ce9178;">1400</span></pre></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
-<div class="flow-node success hidden" id="step4.1"><div class="flow-node-title">✅ PMTud jobber riktig</div><div class="solution-box"><h4>Anbefalte handlinger:</h4><ul><li>Bruk TCP MSS klemming for optimal ytelse</li><li>Vurder å redusere MTU på grensesnitt om nødvendig</li><li>Overvåk for pakketap og gjensending</li><li>Dokumenter innstillingene for MTU for fremtidig referanse</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
+<div class="flow-node success hidden" id="step4.1"><div class="flow-node-title">✅ PMTud jobber riktig</div>
+<div class="flow-node-content">
+                        Path MTU Discovery is functioning properly. ICMP messages are not being filtered.
+                    </div><div class="solution-box"><h4>Anbefalte handlinger:</h4><ul><li>Bruk TCP MSS klemming for optimal ytelse</li><li>Vurder å redusere MTU på grensesnitt om nødvendig</li><li>Overvåk for pakketap og gjensending</li><li>Dokumenter innstillingene for MTU for fremtidig referanse</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
 </div>
 </div>
 <!-- Configuration Examples -->
 <div class="section">
 <h3>🔧 Konfigurasjonseksempler</h3>
-<div class="alert alert-info"><strong>i️ TCP MSS Clamping:</strong></div>
+<div class="alert alert-info">
+                <strong>ℹ️ TCP MSS Clamping:</strong> Configure these on your routers to prevent fragmentation.
+            </div>
 <div style="background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 6px; margin-bottom: 15px;">
 <div style="color: #6a9955; margin-bottom: 10px;">Cisco IOS/IOS-XE</div>
 <code style="display: block; font-family: 'Courier New', monospace;">
@@ -1006,21 +1031,25 @@ iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss
 <!-- Jumbo Frame Analysis -->
 <div class="section">
 <h3>🚀 Jumbo rammeanalyse</h3>
-<div class="alert alert-info"><strong>i️ Jumbo Frames:</strong></div>
+<div class="alert alert-info">
+                <strong>ℹ️ Jumbo Frames:</strong> Larger MTU sizes improve throughput for storage and datacenter networks.
+            </div>
 <div style="margin-top: 20px;">
 <div class="data-row"><span class="data-label">Standard rammeeffektivitet:</span><span class="data-value" id="stdEfficiency">97.3% (1460/1500)</span></div>
-<div class="data-row"><span class="data-label">Jumbo Frame (9000 MTU):</span></div>
+<div class="data-row"><span class="data-label">Jumbo Frame (9000 MTU):</span>
+<span class="data-value">99.6% efficiency (8960/9000)</span></div>
 <div class="data-row"><span class="data-label">Rammer per GB (Foreløpig):</span><span class="data-value" id="framesPerGb">~731,000 frames</span></div>
-<div class="data-row"><span class="data-label">Rammer per GB (Jumbo 9000):</span></div>
+<div class="data-row"><span class="data-label">Rammer per GB (Jumbo 9000):</span>
+<span class="data-value">~119,000 frames (84% reduction)</span></div>
 <div class="data-row"><span class="data-label">CPU Sparinger (Jumbo vs Std):</span><span class="data-value" id="cpuSavings">~84% fewer interrupts</span></div>
 </div>
 <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 6px;">
 <h4 style="margin-top: 0;">Anbefalinger:</h4>
 <ul style="margin: 10px 0; padding-left: 20px; line-height: 1.8;">
-<li><strong>Standard 1500 MTU:</strong></li>
-<li><strong>Baby Jumbos (2000):</strong></li>
-<li><strong>Jumbo Frames (9000):</strong></li>
-<li><strong>Super Jumbos (9216):</strong></li>
+<li><strong>Standard 1500 MTU:</strong> Internet, general campus networks, mixed environments</li>
+<li><strong>Baby Jumbos (2000):</strong> Metro Ethernet, some MPLS networks</li>
+<li><strong>Jumbo Frames (9000):</strong> iSCSI, NFS, server-to-server, datacenter fabrics</li>
+<li><strong>Super Jumbos (9216):</strong> Storage networks, 10GbE+ datacenter</li>
 </ul>
 </div>
 </div>

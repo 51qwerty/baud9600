@@ -1,14 +1,12 @@
-
-
 <!--
-.. judul: Bingkai & Paket
-.. slug: frame-dan-paket
-.. tanggal: 26-12-2025 15:00:00 UTC
-.. tag: jaringan, kalkulator, alat
-..kategori:
-..tautan:
-.. deskripsi: Frame & Paket - Artikel referensi jaringan
-.. ketik: teks
+.. title: Bingkai & Paket
+.. slug: frames-and-packetst
+.. date: 2025-12-26 15:00:00 UTC
+.. tags: networking, calculator, tool
+.. category:
+.. link:
+.. description: Frame & Paket - Artikel referensi jaringan
+.. type: text
 -->
 
 # Bingkai Ethernet

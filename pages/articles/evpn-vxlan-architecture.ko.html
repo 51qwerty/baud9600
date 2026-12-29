@@ -37,9 +37,11 @@ tr:nth-child(even) td { background: #f5f5f5; }
 <div class="result-section">
 <div class="section-content article-body">
 <h3 id="why-vxlan">1. 왜 VXLAN?</h3>
-<p>IEEE 802.1Q VLAN은 방송 도메인 당 4,094 ID로 캡핑됩니다. 수천 개의 고객 세그먼트가 공유 된 인프라에 coexist해야합니다. VXLAN (가상 eXtensible LAN, )는 24bit VNI (VXLAN 네트워크 Identifier)를 사용하여 UDP/IP 내부 Ethernet 프레임을 캡슐화하여 최대 16.7 백만개의 논리적인 세그먼트를 지원합니다.</p>
-<p>VXLAN은 VXLAN 터널 엔드 포인트 (VTEPs) 사이의 표준 IP 라우팅 (ECMP, OSPF, BGP)을 허용 물리적 층 3 언레이에서 가상 레이어 2 토폴로지 (VTEPs)를 분리합니다. 외부 UDP 헤더는 대상 포트를 사용합니다.  (IANA- 할당; 초기 배포 사용 8472). 총 캡슐화 오버 헤드는 ~50 바이트 IPv4, ~70 바이트 이상의 IPv6입니다.</p>
-<div class="callout"><strong>캡슐에 넣기 더미 (RFC 7348):</strong></div>
+<p>IEEE 802.1Q VLANs are capped at 4,094 IDs per broadcast domain — a hard constraint in multi-tenant data centers where thousands of customer segments must coexist on shared infrastructure. VXLAN (Virtual eXtensible LAN, <a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a>) solves this by encapsulating Ethernet frames inside UDP/IP, using a 24-bit VNI (VXLAN Network Identifier) to support up to 16.7 million logical segments.</p>
+<p>VXLAN decouples the virtual Layer 2 topology from the physical Layer 3 underlay, allowing standard IP routing (ECMP, OSPF, BGP) between VXLAN Tunnel Endpoints (VTEPs) without stretching VLANs. The outer UDP header uses destination port <strong>4789</strong> (IANA-assigned; early deployments used 8472). Total encapsulation overhead is ~50 bytes over IPv4, ~70 bytes over IPv6.</p>
+<div class="callout">
+        <strong>Encapsulation stack (RFC 7348):</strong> Outer Ethernet (14 B) + Outer IPv4 header (20 B) + Outer UDP header (8 B, dst port 4789) + VXLAN header (8 B, includes 24-bit VNI in bits 32–55) + original inner Ethernet frame.
+      </div>
 <h3 id="vtep-discovery">2. VTEP 발견 방법</h3>
 <p>VTEPs는 터널을 설정하고 BUM (Broadcast, Unknown unicast, Multicast) 트래픽을 배포하기 위해 피어 VTEPs를 발견해야합니다. 3개의 기계장치는 연습에서 배치됩니다:</p>
 <table>
@@ -50,20 +52,22 @@ tr:nth-child(even) td { background: #f5f5f5; }
 </table>
 <p>현대 그린 필드 데이터 센터는 BGP EVPN을 독점적으로 사용합니다. Multicast 및 ingress-replication은 Brownfield 환경에서 여전히 발견되는 유산 접근법입니다.</p>
 <h3 id="bgp-evpn">3. BGP EVPN 노선 유형</h3>
-<p>BGP EVPN 가격) AFI 25 (L2VPN) / SAFI 70 (EVPN)을 사용하여 5 가지 경로 유형을 배포합니다. RT-5는 별도로 정의되었습니다.  (2019년 10월)</p>
+<p>BGP EVPN (<a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a>) uses AFI 25 (L2VPN) / SAFI 70 (EVPN) to distribute five route types. RT-5 was defined separately in <a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136</a> (October 2021).</p>
 <table>
 <tr><th>사이트맵</th><th>이름 *</th><th>제품정보</th><th>키 NLRI 필드</th></tr>
-<tr><td><strong>1명 1명</strong></td><td>이더넷 Auto-Discovery</td><td>연결 실패에 Per-ES와 per-EVI 질량 인출; 모든 민감하는 다 호밍 짐 균형을 위해 별칭</td><td>RD, ESI, 이더넷 태그 ID, MPLS 라벨</td></tr>
-<tr><td><strong>2개</strong></td><td>MAC/IP 광고</td><td>ARP 억제를 활성화하고 홍수 및 learn을 제거하기 위해 MAC 주소 (그리고 선택적으로 경계 IP)를 분산</td><td>RD, ESI, VLAN 태그, MAC 주소, IP 주소 (선택 사항), L2VNI + L3VNI 레이블</td></tr>
-<tr><td><strong>3개</strong></td><td>멀티캐스트 이더넷 태그 (IMET)</td><td>VNI 당 VTEP Reachability를 광고; ingress-replication 목록을 건설하고 BUM 운송을 트리거하는 데 사용</td><td>RD의 이더네트 꼬리표 ID, Originating 대패의 IP (VTEP 주소); PMSI 갱도 재산은 VNI와 갱도 유형을 나릅니다</td></tr>
-<tr><td><strong>4개</strong></td><td>이더넷 세그먼트 루트</td><td>Designated Forwarder (DF) 이더넷 세그먼트를 공유하는 PE 중의 선거; CE 세그먼트에 하나의 PE 운송 BUM을 보장합니다.</td><td>RD, ESI의 Originating 대패 IP</td></tr>
-<tr><td><strong>55,000원</strong></td><td>IP 접두사 루트 </td><td>IP 접두사를 인터 서브넷 라우팅을 위한 EVPN 오버레이로 전환; 전용 L3VNI (트랜트 VNI)</td><td>RD의 이더네트 꼬리표 ID, IP 접두사 길이, IP 접두사, GW IP 주소, L3VNI 상표</td></tr>
+<tr><td><strong>1</strong></td><td>이더넷 Auto-Discovery</td><td>연결 실패에 Per-ES와 per-EVI 질량 인출; 모든 민감하는 다 호밍 짐 균형을 위해 별칭</td><td>RD, ESI, 이더넷 태그 ID, MPLS 라벨</td></tr>
+<tr><td><strong>2</strong></td><td>MAC/IP 광고</td><td>ARP 억제를 활성화하고 홍수 및 learn을 제거하기 위해 MAC 주소 (그리고 선택적으로 경계 IP)를 분산</td><td>RD, ESI, VLAN 태그, MAC 주소, IP 주소 (선택 사항), L2VNI + L3VNI 레이블</td></tr>
+<tr><td><strong>3</strong></td><td>멀티캐스트 이더넷 태그 (IMET)</td><td>VNI 당 VTEP Reachability를 광고; ingress-replication 목록을 건설하고 BUM 운송을 트리거하는 데 사용</td><td>RD의 이더네트 꼬리표 ID, Originating 대패의 IP (VTEP 주소); PMSI 갱도 재산은 VNI와 갱도 유형을 나릅니다</td></tr>
+<tr><td><strong>4</strong></td><td>이더넷 세그먼트 루트</td><td>Designated Forwarder (DF) 이더넷 세그먼트를 공유하는 PE 중의 선거; CE 세그먼트에 하나의 PE 운송 BUM을 보장합니다.</td><td>RD, ESI의 Originating 대패 IP</td></tr>
+<tr><td><strong>5</strong></td><td>IP Prefix Route <em>(RFC 9136)</em></td><td>IP 접두사를 인터 서브넷 라우팅을 위한 EVPN 오버레이로 전환; 전용 L3VNI (트랜트 VNI)</td><td>RD의 이더네트 꼬리표 ID, IP 접두사 길이, IP 접두사, GW IP 주소, L3VNI 상표</td></tr>
 </table>
-<div class="callout warn"><strong>문서 오류:</strong></div>
+<div class="callout warn">
+        <strong>Common documentation error:</strong> Many vendor guides cite RFC 7432 for all five route types. RT-5 (IP Prefix) was not in the original RFC 7432 — it was added in RFC 9136 (October 2021). If your device software predates that publication, RT-5 behavior may differ from the final RFC.
+      </div>
 <h3 id="irb">4. Symmetric 대 비대칭 IRB</h3>
-<p>통합 라우팅 및 브리징 (IRB)은 VTEPs 경로 트래픽이 오버레이 서브넷 사이의 방법을 설명합니다. 두 가지 모델은 정의됩니다. ::</p>
-<p><strong>비대칭 IRB:</strong><em>주요 특징</em></p>
-<p><strong>측정 IRB:</strong><em>사이트맵</em></p>
+<p>Integrated Routing and Bridging (IRB) describes how VTEPs route traffic between overlay subnets. Two models are defined in <a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a>:</p>
+<p><strong>Asymmetric IRB:</strong> The ingress VTEP performs L3 routing (TTL decrement, next-hop rewrite) into the <em>destination</em> L2VNI before encapsulating and sending. The egress VTEP only bridges — it sees the inner frame already addressed to the final MAC. Every VTEP must have every VNI (subnet) programmed locally, even those with no local hosts, which limits scale.</p>
+<p><strong>Symmetric IRB:</strong> The ingress VTEP routes from the source L2VNI into a shared <em>L3VNI</em> (transit VNI, one per VRF). The egress VTEP routes out of the L3VNI into the local destination L2VNI. Both endpoints perform routing. Each VTEP only needs its own local L2VNIs; the single L3VNI is universal. This is the recommended model for large fabrics.</p>
 <table>
 <tr><th></th><th>비대칭 IRB</th><th>IRB 소개</th></tr>
 <tr><td>VTEP 당 L2VNIs 필요</td><td>모든 VNIs 직물</td><td>로컬 첨부된 서브넷</td></tr>
@@ -78,8 +82,8 @@ tr:nth-child(even) td { background: #f5f5f5; }
 <h3 id="multihoming">6. 다 조화와 ESI</h3>
 <p>Ethernet Segment Identifier (ESI)는 여러 PE VTEPs에 CE 장치를 연결하는 논리 번들에 할당 된 10 바이트 식별자입니다. 2개의 전달 형태는 존재합니다:</p>
 <ul>
-<li><strong>단일 활성</strong></li>
-<li><strong>모든 활동</strong></li>
+<li><strong>Single-Active</strong>: One PE forwards at a time. The DF election (using RT-4 routes) picks the Designated Forwarder for each Ethernet Tag. The non-DF PE blocks BUM forwarding into the segment but can still receive unicast.</li>
+<li><strong>All-Active</strong>: All PEs forward simultaneously, enabling ECMP across the bundle (like a port-channel with remote legs). RT-1 "aliasing" routes allow remote VTEPs to load-balance traffic toward the ESI across all attached PEs. MAC mobility is handled via the MAC Mobility extended community in RT-2.</li>
 </ul>
 <h3 id="vendor-cli">7. Vendor CLI 빠른 참고</h3>
 <table>
@@ -93,12 +97,12 @@ tr:nth-child(even) td { background: #f5f5f5; }
 </table>
 <h3 id="references">이름 *</h3>
 <ul>
-<li><a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348년</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432년</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8365" target="_blank">RFC 8365년</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135년</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136년</a></li>
-<li><a href="https://datatracker.ietf.org/wg/bess/documents/" target="_blank">IETF BESS 작업 그룹</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7348" target="_blank">RFC 7348</a> — VXLAN: A Framework for Overlaying Virtualized Layer 2 Networks over Layer 3 Networks (2014)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7432" target="_blank">RFC 7432</a> — BGP MPLS-Based Ethernet VPN (BGP EVPN) (2015)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8365" target="_blank">RFC 8365</a> — A Network Virtualization Overlay Solution Using Ethernet VPN (EVPN) (2018)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9135" target="_blank">RFC 9135</a> — Integrated Routing and Bridging in Ethernet VPN (EVPN) (2021)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9136" target="_blank">RFC 9136</a> — IP Prefix Advertisement in Ethernet VPN (EVPN) (2021)</li>
+<li><a href="https://datatracker.ietf.org/wg/bess/documents/" target="_blank">IETF BESS Working Group</a> — BGP Enabled ServiceS (active EVPN drafts)</li>
 </ul>
 </div>
 </div>

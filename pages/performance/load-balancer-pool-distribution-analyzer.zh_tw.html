@@ -1,13 +1,14 @@
+<!--
+.. title: 負載平衡器池分佈分析器
+.. slug: load-balancer-pool-distribution-analyzer
+.. date: 2026-03-26 12:00:00 UTC
+.. tags: networking, load-balancer, tool, calculator
+.. category: Tools
+.. link:
+.. description: 可視化負載平衡器演算法如何在池成員之間分配流量。模擬正常和故障條件下的循環、來源 IP 雜湊、加權和一致雜湊。
+.. type: text
+-->
 
-
-..標題：負載平衡器池分佈分析器
-.. slug：負載平衡器池分佈分析器
-.. 日期: 2026-03-26 12:00:00 世界標準時間
-..標籤：網路、負載平衡器、工具、計算器
-..類別：工具
-..連結：
-.. 描述：可視化負載平衡器演算法如何在池成員之間分配流量。模擬正常和故障條件下的循環、來源 IP 雜湊、加權和一致雜湊。
-..類型：文字
 <style>
     .calc-container {
         max-width: 900px;
@@ -620,15 +621,15 @@
         }
     }
 </style>
-Chart.js CDN
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <div class="calc-container">
-========== 標題/控制項 ==========
+
 <div class="calc-header">
 <h2>負載平衡器池分配分析器</h2>
 <p>模擬不同的負載平衡演算法如何在池成員之間分配流量。對故障場景進行建模並比較重新分配效率。</p>
 <div class="header-controls">
-演算法和會話計數
+
 <div class="form-grid">
 <div class="form-group">
 <label for="algorithmSelect">負載平衡演算法：</label>
@@ -649,14 +650,14 @@ Chart.js CDN
 </select>
 </div>
 </div>
-會話計數滑桿
+
 <div class="control-group-label">交通量</div>
 <div class="slider-group">
 <label for="sessionSlider">要模擬的會話：<span id="sessionCountLabel">1000</span>
 </label>
 <input id="sessionSlider" max="10000" min="100" oninput="updateSessionLabel(this.value)" step="100" type="range" value="1000"/>
 </div>
-池成員管理
+
 <div class="control-group-label">人才庫成員</div>
 <div class="add-member-row">
 <div class="form-group">
@@ -676,7 +677,7 @@ Chart.js CDN
 <button class="secondary-btn" onclick="addMember()">+ 新增會員</button>
 </div>
 </div>
-故障模擬
+
 <div class="failure-section">
 <div class="control-group-label">故障場景模擬</div>
 <div class="failure-row">
@@ -700,7 +701,7 @@ Chart.js CDN
                 隨機分配。一致的雜湊將客戶端和成員都置於虛擬環上。</div>
 </div>
 </div>
-========== 會員表 ==========
+
 <div class="result-section show" id="memberTableSection">
 <div class="section-header">
 <h3>人才庫成員</h3>
@@ -722,27 +723,27 @@ Chart.js CDN
 </table>
 </div>
 </div>
-========== 分配結果 ==========
+
 <div class="result-section" id="resultsSection">
 <div class="section-header">
 <h3>分配結果</h3>
 </div>
 <div class="section-content">
-平衡分+演算法解釋
+
 <div class="balance-score-container" id="balanceScoreContainer"></div>
 <div class="algo-explanation" id="algoExplanation"></div>
-指標網格
+
 <div class="metrics-grid" id="metricsGrid" style="margin-top: 20px;"></div>
-長條圖
+
 <div class="chart-wrapper">
 <h4>每個成員的會話分佈</h4>
 <canvas height="120" id="distributionChart"></canvas>
 </div>
-會員詳細資料行
+
 <div id="memberDetailRows"></div>
 </div>
 </div>
-========== 失敗重新分配 ==========
+
 <div class="result-section" id="redistributionSection">
 <div class="section-header" style="background: linear-gradient(135deg, #FF6B6B 0%, #C92A2A 100%);">
 <h3>故障重新分佈分析</h3>
@@ -751,7 +752,7 @@ Chart.js CDN
 <div id="redistributionContent"></div>
 </div>
 </div>
-========== 雜湊環視覺化 ==========
+
 <div class="result-section" id="hashRingSection">
 <div class="section-header">
 <h3>一致性哈希環</h3>
@@ -768,7 +769,7 @@ Chart.js CDN
                 環其擁有－最大限度地減少會話中斷。</div>
 </div>
 </div>
-========== 幫助/概念 ==========
+
 <div class="result-section show" style="margin-top: 20px;">
 <div class="section-header">
 <h3>演算法參考</h3>

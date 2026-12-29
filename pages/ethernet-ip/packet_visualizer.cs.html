@@ -624,32 +624,38 @@
     }
 </style>
 <div class="packet-viz-container">
-<div class="calc-header"><h2>Packet Header Visualizer</h2><div class="config-grid"><div class="config-panel"><h4>Nastavení rámu</h4><div class="input-row"><div class="input-group"><label for="mtuInput">MTU (bajty):</label><input id="mtuInput" max="65535" min="576" step="1" type="number" value="1500"/></div><div class="input-group"><label for="mtuPreset">Časté MTU:</label><select id="mtuPreset" onchange="applyMtuPreset()"><option value="">Vlastní</option><option selected="" value="1500">Ethernet (1500)</option><option value="1492">PPPoE (1492)</option><option value="1480">GRE tunel (1480)</option><option value="1450">VXLAN (1450)</option><option value="1400">IPsec (1400)</option><option value="9000">Jumbo Frame (9000)</option><option value="9216">Jumbo Max (9216)</option></select></div></div><div class="preset-section"><h4>Rychlé nastavení</h4><div class="preset-buttons"><button class="preset-btn" onclick="applyPreset('standard')" type="button">Standardní TCP / IP</button><button class="preset-btn" onclick="applyPreset('vxlan')" type="button">Překrytí VXLAN</button><button class="preset-btn" onclick="applyPreset('ipsec')" type="button">IPsec VPN</button><button class="preset-btn" onclick="applyPreset('gre')" type="button">Tunel GRE</button><button class="preset-btn" onclick="applyPreset('double-vxlan')" type="button">Dvojitý VXLAN</button><button class="preset-btn" onclick="applyPreset('vxlan-gre')" type="button">VXLAN v GRE</button><button class="preset-btn" onclick="applyPreset('clear')" type="button">Vyčistit vše</button></div></div></div><div class="config-panel"><h4>Name</h4><div class="stack-builder"><div class="add-header-row"><select id="headerSelect"><optgroup label="Layer 2 - Data Link"><option value="ethernet">Ethernet II (14 bajtů)</option><option value="vlan">802.1Q VLAN Tag (4 bajty)</option><option value="qinq">Q- in- Q Double LAN (8 bajtů)</option><option value="pppoe">PPPoE (8 bajtů)</option></optgroup><optgroup label="Layer 2.5 - MPLS"><option value="mpls">MPLS štítek (4 bajty)</option></optgroup><optgroup label="Layer 3 - Network"><option value="ipv4">IPv4 (20 bajtů)</option><option value="ipv6">IPv6 (40 bajtů)</option></optgroup><optgroup label="Layer 4 - Transport"><option value="tcp">TCP (20 bytů)</option><option value="udp">UDP (8 bytů)</option></optgroup><optgroup label="Tunnel Protocols"><option value="vxlan">VXLAN (8 bajtů)</option><option value="geneve">GENEVE (8 bajtů)</option><option value="gre">GRE (4 bajty)</option><option value="gre-key">GRE s klíčem (8 bajtů)</option><option value="nvgre">NVGRE (8 bajtů)</option><option value="ipsec">IPsec ESP (~ 50 bajtů)</option><option value="l2tp">L2TP (8 bytů)</option><option value="gtp">GTP- U (8 bajtů)</option><option value="wireguard">WireGuard (32 bajtů)</option><option value="erspan">Typ ERSPAN II (8 bajtů)</option></optgroup></select><button class="add-btn" onclick="addHeader()" type="button">+ Přidat</button></div><div class="tunnel-shortcuts"><span style="color: rgba(255,255,255,0.7); font-size: 11px; margin-right: 5px;">Rychlé přidání:</span><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('vxlan')" type="button">+ VXLAN Group</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('geneve')" type="button">+ GENEVE Group</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('gre')" type="button">+ skupina GRE</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('ipsec')" type="button">+ IPsec Group</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('inner-tcp')" type="button">+ Inner TCP / IP</button></div><div class="header-stack" id="headerStack"><div class="stack-empty">Klepněte na tlačítko "Přidat" nebo použijte předvolby pro sestavení zásobníku hlaviček</div></div><div class="stack-summary" id="stackSummary"><span>Záhlaví: <strong id="summaryCount">0</strong></span><span>Celkem režijní náklady: <strong id="summaryOverhead">0</strong> bytes</span></div></div></div></div><button class="calc-button" onclick="visualizePacket()" type="button">Visualize Packet Structure</button></div>
+<div class="calc-header"><h2>Packet Header Visualizer</h2>
+<p>Visualize the impact of network encapsulation on your payload. Build a custom header stack to see how MTU is consumed by protocol overhead. Supports nested tunnels (VXLAN inside VXLAN, GRE inside IPsec, etc.).</p><div class="config-grid"><div class="config-panel"><h4>Nastavení rámu</h4><div class="input-row"><div class="input-group"><label for="mtuInput">MTU (bajty):</label><input id="mtuInput" max="65535" min="576" step="1" type="number" value="1500"/></div><div class="input-group"><label for="mtuPreset">Časté MTU:</label><select id="mtuPreset" onchange="applyMtuPreset()"><option value="">Vlastní</option><option selected="" value="1500">Ethernet (1500)</option><option value="1492">PPPoE (1492)</option><option value="1480">GRE tunel (1480)</option><option value="1450">VXLAN (1450)</option><option value="1400">IPsec (1400)</option><option value="9000">Jumbo Frame (9000)</option><option value="9216">Jumbo Max (9216)</option></select></div></div><div class="preset-section"><h4>Rychlé nastavení</h4><div class="preset-buttons"><button class="preset-btn" onclick="applyPreset('standard')" type="button">Standardní TCP / IP</button><button class="preset-btn" onclick="applyPreset('vxlan')" type="button">Překrytí VXLAN</button><button class="preset-btn" onclick="applyPreset('ipsec')" type="button">IPsec VPN</button><button class="preset-btn" onclick="applyPreset('gre')" type="button">Tunel GRE</button><button class="preset-btn" onclick="applyPreset('double-vxlan')" type="button">Dvojitý VXLAN</button><button class="preset-btn" onclick="applyPreset('vxlan-gre')" type="button">VXLAN v GRE</button><button class="preset-btn" onclick="applyPreset('clear')" type="button">Vyčistit vše</button></div></div></div><div class="config-panel"><h4>Header Stack Builder</h4><div class="stack-builder"><div class="add-header-row"><select id="headerSelect"><optgroup label="Layer 2 - Data Link"><option value="ethernet">Ethernet II (14 bajtů)</option><option value="vlan">802.1Q VLAN Tag (4 bajty)</option><option value="qinq">Q- in- Q Double LAN (8 bajtů)</option><option value="pppoe">PPPoE (8 bajtů)</option></optgroup><optgroup label="Layer 2.5 - MPLS"><option value="mpls">MPLS štítek (4 bajty)</option></optgroup><optgroup label="Layer 3 - Network"><option value="ipv4">IPv4 (20 bajtů)</option><option value="ipv6">IPv6 (40 bajtů)</option></optgroup><optgroup label="Layer 4 - Transport"><option value="tcp">TCP (20 bytů)</option><option value="udp">UDP (8 bytů)</option></optgroup><optgroup label="Tunnel Protocols"><option value="vxlan">VXLAN (8 bajtů)</option><option value="geneve">GENEVE (8 bajtů)</option><option value="gre">GRE (4 bajty)</option><option value="gre-key">GRE s klíčem (8 bajtů)</option><option value="nvgre">NVGRE (8 bajtů)</option><option value="ipsec">IPsec ESP (~ 50 bajtů)</option><option value="l2tp">L2TP (8 bytů)</option><option value="gtp">GTP- U (8 bajtů)</option><option value="wireguard">WireGuard (32 bajtů)</option><option value="erspan">Typ ERSPAN II (8 bajtů)</option></optgroup></select><button class="add-btn" onclick="addHeader()" type="button">+ Přidat</button></div><div class="tunnel-shortcuts"><span style="color: rgba(255,255,255,0.7); font-size: 11px; margin-right: 5px;">Rychlé přidání:</span><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('vxlan')" type="button">+ VXLAN Group</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('geneve')" type="button">+ GENEVE Group</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('gre')" type="button">+ skupina GRE</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('ipsec')" type="button">+ IPsec Group</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('inner-tcp')" type="button">+ Inner TCP / IP</button></div><div class="header-stack" id="headerStack"><div class="stack-empty">Klepněte na tlačítko "Přidat" nebo použijte předvolby pro sestavení zásobníku hlaviček</div></div><div class="stack-summary" id="stackSummary"><span>Záhlaví: <strong id="summaryCount">0</strong></span><span>Celkem režijní náklady: <strong id="summaryOverhead">0</strong> bytes</span></div></div></div></div><button class="calc-button" onclick="visualizePacket()" type="button">Visualize Packet Structure</button></div>
 <div class="results-section" id="resultsSection" style="display: none;">
 <div class="summary-cards" id="summaryCards">
 <div class="summary-card" id="cardMtu">
 <div class="card-label">Celkem MTU</div>
-<div class="card-value"><span id="valueMtu">1500</span></div>
+<div class="card-value"><span id="valueMtu">1500</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">Velikost rámu</div>
 </div>
 <div class="summary-card" id="cardOverhead">
 <div class="card-label">Hlavička</div>
-<div class="card-value"><span id="valueOverhead">54</span></div>
+<div class="card-value"><span id="valueOverhead">54</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext" id="subtextOverhead">Všechny hlavičky dohromady</div>
 </div>
 <div class="summary-card" id="cardPayload">
 <div class="card-label">Dostupné zatížení</div>
-<div class="card-value"><span id="valuePayload">1446</span></div>
+<div class="card-value"><span id="valuePayload">1446</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">Pro údaje o aplikaci</div>
 </div>
 <div class="summary-card" id="cardEfficiency">
 <div class="card-label">Účinnost</div>
-<div class="card-value"><span id="valueEfficiency">96, 4</span></div>
+<div class="card-value"><span id="valueEfficiency">96, 4</span>
+<span class="card-unit">%</span></div>
 <div class="card-subtext">Payload / MTU</div>
 </div>
 <div class="summary-card" id="cardMss">
 <div class="card-label">Vnitřní TCP MSS</div>
-<div class="card-value"><span id="valueMss">1406</span></div>
+<div class="card-value"><span id="valueMss">1406</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">Doporučené MSS</div>
 </div>
 </div>
@@ -693,23 +699,23 @@
 <p>Pochopení toho, jak záhlaví protokolu spotřebovávají vaše MTU, je rozhodující pro optimalizaci výkonu sítě. Každá vrstva zapouzdření přidává režijní náklady, které snižují dostupný prostor pro aktuální aplikační data (užitečné zatížení).</p>
 <p><strong>Proč na tom záleží?</strong></p>
 <ul>
-<li><strong>Fragmentace:</strong></li>
-<li><strong>Hrochový:</strong></li>
-<li><strong>MSS Tuning:</strong></li>
-<li><strong>Nested Tunels:</strong></li>
+<li><strong>Fragmentation:</strong> If your packet exceeds the path MTU, it will be fragmented (IPv4) or dropped (IPv6), causing retransmissions and latency</li>
+<li><strong>Throughput:</strong> More overhead means less payload per packet, reducing effective throughput</li>
+<li><strong>MSS Tuning:</strong> TCP's Maximum Segment Size should account for all encapsulation to avoid fragmentation</li>
+<li><strong>Nested Tunnels:</strong> Technologies like VXLAN, GRE, and IPsec can be stacked, compounding overhead significantly</li>
 </ul>
 <p><strong>Odkaz na velikost hlavičky:</strong></p>
 <ul>
-<li><strong>Ethernet II:</strong></li>
-<li><strong>802.1Q Vlan:</strong></li>
-<li><strong>MPLS:</strong></li>
-<li><strong>IPv4:</strong></li>
-<li><strong>IPv6:</strong></li>
-<li><strong>TCP:</strong></li>
+<li><strong>Ethernet II:</strong> 14 bytes (Dst MAC 6 + Src MAC 6 + EtherType 2)</li>
+<li><strong>802.1Q VLAN:</strong> 4 bytes per tag</li>
+<li><strong>MPLS:</strong> 4 bytes per label</li>
+<li><strong>IPv4:</strong> 20 bytes (minimum, up to 60 with options)</li>
+<li><strong>IPv6:</strong> 40 bytes (fixed base header)</li>
+<li><strong>TCP:</strong> 20 bytes (minimum, up to 60 with options)</li>
 <li><strong>UDP:</strong></li>
-<li><strong>VXLAN / GENEVE:</strong></li>
-<li><strong>GRE:</strong></li>
-<li><strong>IPsec ESP:</strong></li>
+<li><strong>VXLAN/GENEVE:</strong> 8 bytes (tunnel header only)</li>
+<li><strong>GRE:</strong> 4 bytes basic, 8 bytes with key</li>
+<li><strong>IPsec ESP:</strong> ~50 bytes typical (varies by cipher)</li>
 </ul>
 </div>
 </div>

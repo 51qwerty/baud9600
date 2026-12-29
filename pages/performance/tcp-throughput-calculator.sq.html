@@ -233,57 +233,61 @@
             min-width: auto;
         }
     }
-</style><div class="calc-container">
+</style>
+
+<div class="calc-container">
     <div class="calc-header">
-        <h2>TCP 데이터 처리량 계산기</h2>
-        <p>TCP 윈도우 크기와 네트워크 지연 시간을 기반으로 최대 이론적 TCP 데이터 처리량을 계산합니다.</p>
+        <h2>TCP Throughput Calculator</h2>
+        <p>Calculate the maximum theoretical TCP throughput based on TCP window size and network latency.</p>
 
         <div class="input-grid">
             <div class="input-group">
-                <label for="tcpwindow">TCP 윈도우 크기 (바이트):</label>
+                <label for="tcpwindow">TCP Window Size (Bytes):</label>
                 <input type="text" id="tcpwindow" value="65536" placeholder="65536">
             </div>
             <div class="input-group">
-                <label for="latency">네트워크 지연 시간 (초):</label>
+                <label for="latency">Network Latency (Seconds):</label>
                 <input type="text" id="latency" value="0.01" placeholder="0.01">
             </div>
         </div>
 
 
         <div class="help-text">
-            <strong>예시 값:</strong> 기본 윈도우 크기는 65,536바이트(64KB)입니다. 지연 시간 0.01초 = 왕복 시간 10ms입니다.
+            <strong>Example values:</strong> Default window size is 65,536 bytes (64 KB). Latency of 0.01 seconds = 10ms round-trip time.
         </div>
     </div>
 
     <div id="resultsSection" class="result-section">
         <div class="section-header">
-            <h3><span class="icon">📊</span> 계산 결과</h3>
+            <h3><span class="icon">📊</span> Calculation Results</h3>
         </div>
         <div class="section-content">
             <div class="data-row">
-                <div class="data-label">최대 데이터 처리량 (bps):</div>
+                <div class="data-label">Maximum Throughput (bps):</div>
                 <div class="data-value highlight" id="maximumthroughput">-</div>
             </div>
             <div class="data-row">
-                <div class="data-label">최대 데이터 처리량 (Mbps):</div>
+                <div class="data-label">Maximum Throughput (Mbps):</div>
                 <div class="data-value highlight" id="mbpsthroughput">-</div>
             </div>
             <div class="data-row">
-                <div class="data-label">최대 데이터 처리량 (Gbps):</div>
+                <div class="data-label">Maximum Throughput (Gbps):</div>
                 <div class="data-value highlight" id="gbpsthroughput">-</div>
             </div>
         </div>
     </div>
 
     <div class="info-section">
-        <h3>TCP 데이터 처리량 정보</h3>
-        <p>TCP 데이터 처리량은 TCP 윈도우 크기와 네트워크 지연 시간에 의해 제한됩니다. 이론적인 최대 데이터 처리량은 아래 공식을 사용하여 계산할 수 있습니다:</p>
+        <h3>About TCP Throughput</h3>
+        <p>TCP throughput is limited by the TCP window size and network latency. The theoretical maximum throughput can be calculated using the formula below:</p>
         <div class="formula">
-            데이터 처리량 (bps) = (TCP 윈도우 크기 (바이트) × 8) / 지연 시간 (초)
+            Throughput (bps) = (TCP Window Size in Bytes × 8) / Latency in Seconds
         </div>
-        <p><strong>TCP 윈도우 크기:</strong> 전송자가 수신자로부터 확인을 받기 전에 전송할 수 있는 데이터 양입니다. 더 큰 윈도우는 전송 중인 데이터를 늘려 높은 지연 시간 링크의 처리량을 개선합니다.</p>
-        <p><strong>지연 시간:</strong> 송신자와 수신자 간의 왕복 시간(RTT)입니다. 지연 시간이 높을수록 주어진 윈도우 크기에 대한 처리량이 감소합니다.</p>
-        <p><strong>참고:</strong> 이 계산은 이론적인 최대치를 나타냅니다. 실제 데이터 처리량은 패킷 손실, 혼잡, 처리 지연 및 프로토콜 오버헤드 등으로 인해 더 낮을 수 있습니다.</p>
+        <p><strong>TCP Window Size:</strong> The amount of data that can be sent before requiring an acknowledgment from the receiver. Larger windows allow more data in flight, improving throughput on high-latency links.</p>
+        <p><strong>Latency:</strong> The round-trip time (RTT) between sender and receiver. Higher latency reduces throughput for a given window size.</p>
+        <p><strong>Note:</strong> This calculation represents the theoretical maximum. Actual throughput may be lower due to packet loss, congestion, processing delays, and protocol overhead.</p>
     </div>
-</div><script src="/assets/js/auto-calc.js"></script>
+</div>
+
+<script src="/assets/js/auto-calc.js"></script>
 <script src="/assets/js/tools/tcp-throughput.js"></script>

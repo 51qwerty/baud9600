@@ -207,19 +207,19 @@ tr:nth-child(even) {
 <h1>ネットワークのトラブルシューティング方法論:系統的アプローチ</h1>
 <div class="intro-box">
 <h2>方法論のマットレスの理由</h2>
-<p><strong>問題:</strong></p>
-<p><strong>ソリューション:</strong></p>
-<p><strong>ハプハザードのトラブルシューティングのコスト:</strong></p>
+<p><strong>The Problem:</strong> A database application is "slow." The network team blames the server team. The server team blames the network. Meanwhile, users are frustrated, and hours are wasted in circular debugging.</p>
+<p><strong>The Solution:</strong> A systematic, scientific approach to troubleshooting that uses evidence, not assumptions, to identify root causes.</p>
+<p><strong>The Cost of Haphazard Troubleshooting:</strong> Wasted time, incorrect fixes that mask real problems, finger-pointing between teams, and degraded user experience.</p>
 </div>
 <h2>はじめに:ネットワークに適用される科学的方法</h2>
 <p>ネットワークのトラブルシューティングは、基本的に科学的方法の演習です。</p>
 <ol>
-<li><strong>オブザーブ</strong></li>
-<li><strong>仮説を形成する</strong></li>
-<li><strong>仮説をテストする</strong></li>
-<li><strong>結果の分析</strong></li>
-<li><strong>修正の実装</strong></li>
-<li><strong>検証</strong></li>
+<li><strong>Observe</strong> the symptoms and gather data</li>
+<li><strong>Form a hypothesis</strong> about the root cause</li>
+<li><strong>Test the hypothesis</strong> with diagnostic tools</li>
+<li><strong>Analyze results</strong> and confirm or reject the hypothesis</li>
+<li><strong>Implement a fix</strong> based on confirmed root cause</li>
+<li><strong>Verify</strong> the problem is resolved</li>
 </ol>
 <p>この記事では、一般的な下落を防ぐネットワークトラブルシューティングのための構造フレームワークを提供します。</p>
 <ul>
@@ -231,67 +231,106 @@ tr:nth-child(even) {
 <h2>5つの主要な質問</h2>
 <p>技術的な診断に潜入する前に、これらの5つの重要な質問に答えて、調査範囲を絞り込みます。</p>
 <div class="flowchart">
-<div class="flowchart-step decision"><strong>質問1:最近何が変化したのか?</strong><ul><li>変更管理ログの確認</li><li>コンフィギュレーション管理システムで最近のコミットを確認する</li><li>「昨日働いているの?」</li></ul></div>
-<div class="flowchart-arrow">ツイート</div>
-<div class="flowchart-step decision"><strong>質問2:誰が影響を受けますか?</strong><ul><li><strong>1つの装置:</strong> ローカルの問題と同様に(NIC、ケーブル、設定)</li><li><strong>1つのサブネット:</strong> ゲートウェイ、DHCP、スイッチの問題</li><li><strong>みんな:</strong> コアインフラ、ISP、ワイドスプレッドの問題</li><li><strong>特定のアプリ:</strong> アプリケーションサーバ、ファイアウォールルール、またはDNS</li></ul></div>
+<div class="flowchart-step decision"><strong>質問1:最近何が変化したのか?</strong>
+<p>Configuration changes? New hardware? Software updates? Topology modifications?</p><ul><li>変更管理ログの確認</li><li>コンフィギュレーション管理システムで最近のコミットを確認する</li><li>「昨日働いているの?」</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>質問3:定数または断続的ですか?</strong><ul><li><strong>定数:</strong> 故障(ケーブルカット、誤設定、ダウンサービス)</li><li><strong>タイムベース:</strong> 営業時間、スケジュールされたプロセスの間の混雑</li><li><strong>断続的/ランダム:</strong> 複式アパートの不一致、ハードウェア、断続的なリンク失敗</li></ul></div>
+<div class="flowchart-step decision"><strong>質問2:誰が影響を受けますか?</strong>
+<p>One user? One building? Everyone? Specific application only?</p><ul><li><strong>1つの装置:</strong> ローカルの問題と同様に(NIC、ケーブル、設定)</li><li><strong>1つのサブネット:</strong> ゲートウェイ、DHCP、スイッチの問題</li><li><strong>みんな:</strong> コアインフラ、ISP、ワイドスプレッドの問題</li><li><strong>特定のアプリ:</strong> アプリケーションサーバ、ファイアウォールルール、またはDNS</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>質問4:それを再生産できますか?</strong><ul><li><strong>はい:</strong> 診断が容易 (仮説をテストできます)</li><li><strong>いいえ:</strong> 監視/ログを設定し、再発を待ちます</li></ul></div>
+<div class="flowchart-step decision"><strong>質問3:定数または断続的ですか?</strong>
+<p>Happens all the time? Only during certain hours? Random occurrences?</p><ul><li><strong>定数:</strong> 故障(ケーブルカット、誤設定、ダウンサービス)</li><li><strong>タイムベース:</strong> 営業時間、スケジュールされたプロセスの間の混雑</li><li><strong>断続的/ランダム:</strong> 複式アパートの不一致、ハードウェア、断続的なリンク失敗</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>質問5: 他の側面が見えるのは何ですか。</strong><ul><li>クライアントの視点とサーバーの視点</li><li>ソースと目的地のパケットキャプチャ</li><li>対称ルーティング? 送信対. 受信のための異なるパス?</li></ul></div>
+<div class="flowchart-step decision"><strong>質問4:それを再生産できますか?</strong>
+<p>Can you trigger the problem on demand?</p><ul><li><strong>はい:</strong> 診断が容易 (仮説をテストできます)</li><li><strong>いいえ:</strong> 監視/ログを設定し、再発を待ちます</li></ul></div>
+<div class="flowchart-arrow">↓</div>
+<div class="flowchart-step decision"><strong>質問5: 他の側面が見えるのは何ですか。</strong>
+<p>Check both ends of the connection</p><ul><li>クライアントの視点とサーバーの視点</li><li>ソースと目的地のパケットキャプチャ</li><li>対称ルーティング? 送信対. 受信のための異なるパス?</li></ul></div>
 </div>
 <h2>OSIモデルベースの診断アプローチ</h2>
 <p>OSIモデルはトラブルシューティングのための構造化されたフレームワークを提供します。 レイヤー1(物理)上方、またはレイヤー7(アプリケーション)下方から、症状に応じて動作します。</p>
 <h3>ボトムアップアプローチ(層1→層7)</h3>
-<p><strong>使用する場合:</strong></p>
+<p><strong>When to use:</strong> Complete connectivity loss, no link light, or physical layer symptoms</p>
 <div class="flowchart">
-<div class="flowchart-step"><strong>層 1: 物理的</strong></div>
+<div class="flowchart-step"><strong>層 1: 物理的</strong>
+<ul>
+            <li>Check: Cable connected? Link lights on? Fiber clean?</li>
+            <li>Commands: <code>show interfaces</code>, <code>ethtool eth0</code></li>
+            <li>Look for: CRC errors, collisions, late collisions, runts, giants</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>レイヤー2:データリンク</strong></div>
+<div class="flowchart-step"><strong>レイヤー2:データリンク</strong>
+<ul>
+            <li>Check: Correct VLAN? Port enabled? STP blocking?</li>
+            <li>Commands: <code>show mac address-table</code>, <code>show spanning-tree</code></li>
+            <li>Look for: MAC flapping, STP topology changes, VLAN mismatches</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>層3:ネットワーク</strong></div>
+<div class="flowchart-step"><strong>層3:ネットワーク</strong>
+<ul>
+            <li>Check: Can ping default gateway? Routing table correct?</li>
+            <li>Commands: <code>ping</code>, <code>traceroute</code>, <code>show ip route</code></li>
+            <li>Look for: Missing routes, incorrect next-hop, routing loops</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>層4:輸送</strong></div>
+<div class="flowchart-step"><strong>層4:輸送</strong>
+<ul>
+            <li>Check: Can establish TCP connection? Firewall blocking port?</li>
+            <li>Commands: <code>telnet host port</code>, <code>netstat -an</code>, packet capture</li>
+            <li>Look for: TCP retransmissions, zero windows, RST packets</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>レイヤー5-7:セッション/プレゼンテーション/アプリケーション</strong></div>
+<div class="flowchart-step"><strong>レイヤー5-7:セッション/プレゼンテーション/アプリケーション</strong>
+<ul>
+            <li>Check: DNS resolving? Application responding? Authentication working?</li>
+            <li>Commands: <code>nslookup</code>, <code>dig</code>, <code>curl -v</code></li>
+            <li>Look for: DNS failures, application errors, timeout issues</li>
+        </ul></div>
 </div>
 <h3>トップダウンアプローチ(層7→層1)</h3>
-<p><strong>使用する場合:</strong></p>
+<p><strong>When to use:</strong> Application-specific problems where basic connectivity exists</p>
 <div class="info-box"><strong>例:</strong><p>レイヤー7(SharePointサービスが稼働していますか?) DNS は IP を正しいかを解決し、必要な場合にのみダウンします。</p></div>
 <h2>決定ツリー:レイヤー1、2、3ですか?</h2>
 <p>このクイック診断ツリーを使用して、どのレイヤーが失敗しているかを識別します。</p>
 <div class="flowchart">
 <div class="flowchart-step decision"><strong>ローカルホスト(127.0.0.1)をpingできますか?</strong></div>
 <div class="flowchart-arrow">↓ いいえ</div>
-<div class="flowchart-step danger"><strong>問題:オペレーティングシステム/ソフトウェアの問題</strong></div>
+<div class="flowchart-step danger"><strong>問題:オペレーティングシステム/ソフトウェアの問題</strong>
+<p>TCP/IP stack not functioning. Check OS services, reinstall network drivers.</p></div>
 <div class="flowchart-arrow">↓ はい</div>
 <div class="flowchart-step decision"><strong>自分のIPアドレスをpingできますか?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>問題:層1/2 -ローカル ネットワーク インターフェイス</strong></div>
+<div class="flowchart-step danger"><strong>問題:層1/2 -ローカル ネットワーク インターフェイス</strong>
+<p>NIC disabled, wrong driver, cable unplugged. Check: <code>ip link show</code> or Device Manager</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>デフォルトのゲートウェイをpingできますか?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>問題:層1/2 - ローカルネットワーク</strong></div>
+<div class="flowchart-step danger"><strong>問題:層1/2 - ローカルネットワーク</strong>
+<p>Check: Physical cable, switch port status, VLAN assignment, ARP table</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>IPアドレスでリモートホストをpingできますか?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>問題: 層 3 - ルーティング</strong></div>
+<div class="flowchart-step danger"><strong>問題: 層 3 - ルーティング</strong>
+<p>Check: Routing table, firewall rules, ACLs. Use <code>traceroute</code> to find where packets stop</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>DNS(nslookup hostname)を解決できますか?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>問題: DNS の構成</strong></div>
+<div class="flowchart-step danger"><strong>問題: DNS の構成</strong>
+<p>Check: DNS server settings, DNS server availability, firewall blocking port 53</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>アプリケーションポート(telnetホストポート)に到達できますか?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>問題: 防火壁/港の妨害</strong></div>
+<div class="flowchart-step danger"><strong>問題: 防火壁/港の妨害</strong>
+<p>Check: Firewall rules, security groups, service listening on port</p></div>
 <div class="flowchart-arrow">↓ YES</div>
-<div class="flowchart-step success"><strong>ネットワークがOK - アプリケーション層の問題</strong></div>
+<div class="flowchart-step success"><strong>ネットワークがOK - アプリケーション層の問題</strong>
+<p>Problem is with the application itself, authentication, or application configuration</p></div>
 </div>
 <h2>分離の技術</h2>
 <p>根本原因に関する仮説がある場合、これらの分離技術を使用して確認または拒否します。</p>
 <h3>1. 部品を系統的に取り替えて下さい</h3>
-<div class="tip-box"><strong>ヒント:</strong></div>
+<div class="tip-box">
+    <strong>Tip:</strong> Change ONE variable at a time. If you swap both the cable AND the switch port, you won't know which fixed it.
+</div>
 <ul class="checklist">
 <li>有名なよいケーブルが付いているスワップ パッチ ケーブル</li>
 <li>別のスイッチ ポートのテスト</li>
@@ -380,7 +419,9 @@ with no errors.
 <strong>Time to Resolution:</strong> 25 minutes
 </code>
 </div>
-<div class="warning-box"><strong>なぜドキュメントマター:</strong></div>
+<div class="warning-box">
+    <strong>Why Documentation Matters:</strong> Without this record, the next time someone sees CRC errors on that switch, they might waste time replacing cables and testing ports instead of immediately checking fiber cleanliness.
+</div>
 <h2>リアルワールド・ケース・スタディ</h2>
 <h3>事例1:「ネットワークはスロー」(実際には:TCPウィンドウの排気)</h3>
 <div class="case-study">
@@ -394,10 +435,10 @@ with no errors.
 </ul>
 <h3>診断プロセス</h3>
 <ol>
-<li><strong>ピン テスト:</strong></li>
-<li><strong>帯域幅テスト(iperf):</strong></li>
-<li><strong>パケットキャプチャ:</strong></li>
-<li><strong>サーバー点検:</strong></li>
+<li><strong>Ping test:</strong> RTT = 2ms (excellent, rules out Layer 3 latency)</li>
+<li><strong>Bandwidth test (iperf):</strong> 950 Mbps on 1 Gbps link (no congestion)</li>
+<li><strong>Packet capture:</strong> Revealed TCP Zero Window packets from database server</li>
+<li><strong>Server inspection:</strong> Database server receive buffers = 64KB (tiny!)</li>
 </ol>
 <h3>根本原因</h3>
 <p>データベースサーバ OS バッファは、帯域幅 × 遅延製品に対しても小型化しました。 TCPウィンドウは、送信者を強制的に待機します。</p>
@@ -409,7 +450,7 @@ sysctl -w net.core.rmem_max=16777216
 </code>
 </div>
 <h3>レッスン学習</h3>
-<p><strong>想定しない:</strong></p>
+<p><strong>Don't assume:</strong> "Slow" doesn't always mean "network latency." Always gather evidence (ping for latency, packet capture for behavior) before jumping to conclusions.</p>
 </div>
 <h3>ケーススタディ2:断続的なコネクティビティ(実際には:デュプレックス・ミスマッチ)</h3>
 <div class="case-study">
@@ -423,9 +464,9 @@ sysctl -w net.core.rmem_max=16777216
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>インターフェイス点検:</strong></li>
-<li><strong>エラーカウンター:</strong></li>
-<li><strong>レイトの衝突:</strong></li>
+<li><strong>Interface inspection:</strong> Server NIC = 1000/Full, Switch port = 1000/Half (mismatch!)</li>
+<li><strong>Error counters:</strong> Massive collision count on switch port</li>
+<li><strong>Late collisions:</strong> Indicator of duplex mismatch</li>
 </ol>
 <h3>Root Cause</h3>
 <p>自動交渉は失敗しました。 サーバーは双方向通信を交渉し、スイッチは半二重に戻って落ちました。 両側が同時に送信しようとすると、衝突は負荷下でのみ発生します。</p>
@@ -438,7 +479,7 @@ interface GigabitEthernet1/0/10
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>両端をチェック:</strong></p>
+<p><strong>Check both ends:</strong> Interface status shows the negotiated settings. A mismatch means auto-negotiation failed. Always hard-code speed/duplex for servers.</p>
 </div>
 <h3>ケーススタディ3:「特定のウェブサイトにリーチできない」(実際には:MTU/PMTUDブラックホール)</h3>
 <div class="case-study">
@@ -452,12 +493,12 @@ interface GigabitEthernet1/0/10
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>DNSの解像度:</strong></li>
-<li><strong>ピン テスト:</strong></li>
+<li><strong>DNS resolution:</strong> Works fine for all sites</li>
+<li><strong>Ping test:</strong> Can ping the "unreachable" sites</li>
 <li><strong>小さいHTTP (要求カール):</strong></li>
 <li><strong>大きいダウンロード:</strong></li>
 <li><strong>MTUテスト:</strong><code>ping -M do -s 1472</code><code>ping -M do -s 1473</code></li>
-<li><strong>ICMPの監視:</strong></li>
+<li><strong>ICMP monitoring:</strong> No "Fragmentation Needed" (Type 3 Code 4) messages received</li>
 </ol>
 <h3>Root Cause</h3>
 <p>VPN トンネルは MTU を 1400 に減らしましたが、ファイアウォールは ICMP 「フラグメンテーション ニーズ」 メッセージをブロックしました。 パスMTUディスカバリー(PMTUD)は、MTUの黒い穴を作るために動作できませんでした。 小さいパケットは、DFビットセットの大きなパケットがサイレントに落ちていました。</p>
@@ -472,7 +513,7 @@ access-list 101 permit icmp any any packet-too-big
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>サイズの問題:</strong></p>
+<p><strong>Size matters:</strong> If small requests work but large transfers fail, suspect MTU/fragmentation issues. Use ping with DF bit to test path MTU.</p>
 </div>
 <h3>ケーススタディ4:VoIP品質の問題(実際には:QoSの構成)</h3>
 <div class="case-study">
@@ -486,10 +527,10 @@ access-list 101 permit icmp any any packet-too-big
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>帯域幅テスト:</strong></li>
-<li><strong>QoSの点検:</strong></li>
-<li><strong>急な点検:</strong></li>
-<li><strong>パケットキャプチャ:</strong></li>
+<li><strong>Bandwidth test:</strong> Link only 40% utilized during busy hour</li>
+<li><strong>QoS inspection:</strong> Voice traffic marked with DSCP EF (46) correctly</li>
+<li><strong>Queue inspection:</strong> Voice queue had only 5% bandwidth allocation (should be 33%)</li>
+<li><strong>Packet capture:</strong> Voice packets being dropped during congestion</li>
 </ol>
 <h3>Root Cause</h3>
 <p>QoSの方針は存在しましたが、帯域幅の配分は後方にありました:最高効果は60%を得ました、声は5%を得ました。 データトラフィックが増加した営業時間中は、キューオーバーフローにより音声パケットが低下しました。</p>
@@ -508,7 +549,7 @@ policy-map WAN-QOS
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>時間ベースの問題 = 容量:</strong></p>
+<p><strong>Time-based issues = capacity:</strong> If problems only occur during busy hours, it's not a hard failure but a capacity/QoS issue. Check queue statistics, not just total bandwidth.</p>
 </div>
 <h2>Symptom によるコマンド参照</h2>
 <table>
@@ -525,7 +566,7 @@ policy-map WAN-QOS
 <td>リンクライトなし</td>
 <td>層 1</td>
 <td><code>show interfaces<br/>ethtool eth0</code></td>
-<td>状態: 、キャリア無し、ケーブルのunplugged</td>
+<td>Status: down, no carrier, cable unplugged</td>
 </tr>
 <tr>
 <td>パケットロス</td>
@@ -666,7 +707,7 @@ policy-map WAN-QOS
 <h2>コンテンツ</h2>
 <p>ネットワークのトラブルシューティングは、科学と芸術の両方です。 科学は、診断ツールを正しく使用し、プロトコルを理解する、系統的な方法論に従います。 体験からパターンを認識し、エスカレーションをするときに知る、症状に基づいて最初に実行するテストがわかっています。</p>
 <p>この記事で概説した系統的アプローチに従うことで、正しい質問をすることで、OSIモデルを操作し、手順を文書化し、各問題から学習することで、トラブルシューティングでより効率的になり、無駄な時間と誤った修正につながる一般的な落とし穴を回避します。</p>
-<p><strong>覚えている:</strong></p>
+<p><strong>Remember:</strong> The goal isn't just to restore service, but to understand WHY it failed so you can prevent it from happening again.</p>
 <hr style="margin-top: 40px;"/>
 <p style="text-align: center; color: #6c757d;"><em>最終更新日: 2026年2月2日 | 投稿者: Baud9600 テクニカルチーム</em></p>
 </div>

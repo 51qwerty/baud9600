@@ -1,13 +1,14 @@
+<!--
+.. title: DNS Query Tracer & Visualizer
+.. slug: dns-query-tracer-visualizer
+.. date: 2026-03-26 12:00:00 UTC
+.. tags: networking, dns, tool, visualizer
+.. category: Tools
+.. link:
+.. description: RTT, TTL və keş davranışı ilə hər hopu göstərən həlledicidən səlahiyyətli ad serverinə qədər DNS rekursiv həllini canlandırın.
+.. type: text
+-->
 
-
-.. başlıq: DNS Query Tracer &amp; Visualizer
-.. şlak: dns-query-tracer-vizualizator
-.. tarix: 2026-03-26 12:00:00 UTC
-.. teqlər: şəbəkə, dns, alət, vizuallaşdırıcı
-.. kateqoriya: Alətlər
-.. keçid:
-.. təsviri: RTT, TTL və keş davranışı ilə hər hopu göstərən həlledicidən səlahiyyətli ad serverinə qədər DNS rekursiv həllini canlandırın.
-.. növü: mətn
 <style>
     /* =========================================================
        Base layout — matches file-transfer-speed-calculator.html
@@ -1002,21 +1003,21 @@
         }
     }
 </style>
-===============================================================
-     ƏSAS KONTEYNER
-     ===============================================================
+
+     
+     
 <div class="calc-container">
-Başlıq / Giriş Paneli
+
 <div class="calc-header">
 <h2>DNS Sorğu İzləyicisi və Vizualizator</h2>
 <p>Rekursiv DNS həllini həlledicinizdən səlahiyyətliyə qədər canlandırın
             ad serveri. Hər hop, RTT, TTL və keş davranışına baxın.</p>
-Tab paneli
+
 <div aria-label="Tool mode" class="tab-bar" role="tablist">
 <button aria-controls="panelSimulate" aria-selected="true" class="tab-btn active" id="tabSimulate" onclick="switchTab('simulate')" role="tab">Domeni simulyasiya edin</button>
 <button aria-controls="panelImport" aria-selected="false" class="tab-btn" id="tabImport" onclick="switchTab('import')" role="tab">Real Sorğu Import</button>
 </div>
-Tab paneli: Simulyasiya edin (mövcud UI)
+
 <div aria-labelledby="tabSimulate" class="tab-panel active" id="panelSimulate" role="tabpanel">
 <div class="form-grid">
 <div class="form-group full-width">
@@ -1047,7 +1048,7 @@ Tab paneli: Simulyasiya edin (mövcud UI)
 <input aria-label="Custom resolver IP address" id="customResolver" placeholder="e.g. 192.168.1.1" type="text"/>
 </div>
 </div>
-Tez domenləri seçin
+
 <div style="margin-top: 14px;">
 <label style="font-size:13px;color:rgba(255,255,255,0.8);font-weight:600;">Tez nümunələr:</label>
 <div aria-label="Example domains" class="domain-pills" id="builtinPills" role="group">
@@ -1077,7 +1078,7 @@ Tez domenləri seçin
 <strong>Necə işləyir:</strong>Həllediciniz kök ad serverlərindən xahiş edir
             TLD, sonra səlahiyyətli ad serveri üçün TLD serverlərini sorğulayır
             rekordu götürür. Hər bir hop RTT-ni və cavabın keşləndiyini göstərir.</div>
-Xüsusi Zona Qurucusu
+
 <button aria-expanded="false" class="zone-builder-toggle" id="zoneBuilderToggle" onclick="toggleZoneBuilder()">
 <span>+</span>Xüsusi zonalar yaradın / idarə edin<span id="customZoneCount" style="margin-left:auto;font-size:11px;opacity:0.7;"></span>
 </button>
@@ -1113,7 +1114,7 @@ api CNAME www.mycompany.com 300'></textarea>
 </div>
 <div class="zone-error-msg" id="zoneErrorMsg"></div>
 <button class="zone-save-btn" onclick="saveCustomZone()">Zona Saxla</button>
-Saxlanılan zonaların siyahısı
+
 <div class="saved-zones-wrap" id="savedZonesWrap" style="display:none;">
 <div class="zone-meta-row" style="margin-top:14px;margin-bottom:8px;">
 <span class="saved-zones-label" style="margin-bottom:0;">Saxlanmış fərdi zonalar:</span>
@@ -1125,8 +1126,8 @@ Saxlanılan zonaların siyahısı
 </div>
 </div>
 </div>
-</div>/.tab-panel#panelSimulate
-Nişan paneli: Real Sorğunu İdxal edin
+</div>
+
 <div aria-labelledby="tabImport" class="tab-panel" id="panelImport" role="tabpanel">
 <div class="import-step">
 <div class="import-step-label">
@@ -1171,14 +1172,14 @@ Address: 140.82.113.4" rows="10" spellcheck="false"></textarea>
 <button class="btn-secondary" id="importClearBtn" onclick="clearImport()">Təmiz</button>
 </div>
 </div>
-</div>/.tab-panel#panelİmport
-</div>/.calc-başlıq
-Animasiya tərəqqi
+</div>
+</div>
+
 <div aria-live="polite" class="anim-progress" id="animProgress">
 <div aria-label="Resolving" class="spinner" role="status"></div>
 <span id="animProgressText">Kök ad serverləri sorğulanır...</span>
 </div>
-SVG Visualizer
+
 <div class="result-section" id="visSection">
 <div class="section-header">
 <h3>Qətnamə yolu</h3>
@@ -1192,7 +1193,7 @@ JS tərəfindən məskunlaşır
 </div>
 </div>
 </div>
-Addım-addım jurnal
+
 <div class="result-section" id="stepsSection">
 <div class="section-header">
 <h3>Addım-addım həll jurnalı</h3>
@@ -1213,7 +1214,7 @@ Addım-addım jurnal
 </table>
 </div>
 </div>
-Yekun Cavab
+
 <div class="result-section" id="answerSection">
 <div class="section-header">
 <h3>Yekun Cavab</h3>
@@ -1221,7 +1222,7 @@ Yekun Cavab
 <div class="section-content" id="answerContent">
 </div>
 </div>
-TTL Taymeri
+
 <div class="result-section" id="ttlSection">
 <div class="section-header">
 <h3>TTL Keş Taymeri</h3>
@@ -1229,7 +1230,7 @@ TTL Taymeri
 <div class="section-content" id="ttlContent">
 </div>
 </div>
-DNS Mesaj Müfəttişi
+
 <div class="result-section" id="msgSection">
 <div class="section-header">
 <h3>DNS Mesaj Müfəttişi</h3>
@@ -1237,7 +1238,7 @@ DNS Mesaj Müfəttişi
 <div class="section-content" id="msgContent">
 </div>
 </div>
-Konsepsiyalar
+
 <div class="result-section" id="conceptsSection" style="display:block; margin-top:20px;">
 <div class="section-header" style="cursor:default;">
 <h3>DNS Konseptlərinə İstinad</h3>
@@ -1293,10 +1294,10 @@ Konsepsiyalar
 </div>
 </div>
 </div>
-</div>/.calc-konteyner
-===============================================================
-     JAVASCRİPT
-     ===============================================================
+</div>
+
+     
+     
 <script src="/assets/js/auto-calc.js"></script>
 <script>
 'use strict';

@@ -1,13 +1,14 @@
+<!--
+.. title: ضبط المخزن المؤقت للنظام - تحسين أداء TCP والشبكة
+.. slug: system-buffer-tuning
+.. date: 2026-02-02 10:00:00 UTC
+.. tags: networking, performance, tuning, tcp, buffers
+.. category: articles
+.. link:
+.. description: فهم المخازن المؤقتة للنظام وتحسينها لحل مشكلات أداء TCP التي غالبًا ما يتم تشخيصها بشكل خاطئ على أنها مشكلات في الشبكة
+.. type: text
+-->
 
-
-.. العنوان: ضبط المخزن المؤقت للنظام - تحسين أداء TCP والشبكة
-.. سبيكة: ضبط المخزن المؤقت للنظام
-.. التاريخ: 2026-02-02 10:00:00 بالتوقيت العالمي
-.. العلامات: الشبكات، الأداء، الضبط، TCP، المخازن المؤقتة
-.. التصنيف: مقالات
-.. الرابط :
-.. الوصف: فهم المخازن المؤقتة للنظام وتحسينها لحل مشكلات أداء TCP التي غالبًا ما يتم تشخيصها بشكل خاطئ على أنها مشكلات في الشبكة
-.. النوع: نص
 <style>
 .buffer-table {
     width: 100%;
@@ -143,22 +144,22 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>net.core.rmem_default</td>
-<td>124928 (122 كيلو بايت)</td>
+<td>124928 (122KB)</td>
 <td>حجم المخزن المؤقت لمأخذ التوصيل الافتراضي</td>
 </tr>
 <tr>
 <td>net.core.rmem_max</td>
-<td>131071 (128 كيلو بايت)</td>
+<td>131071 (128KB)</td>
 <td>الحد الأقصى لحجم المخزن المؤقت لمأخذ التوصيل</td>
 </tr>
 <tr>
 <td>net.core.wmem_default</td>
-<td>124928 (122 كيلو بايت)</td>
+<td>124928 (122KB)</td>
 <td>حجم المخزن المؤقت لمأخذ الإرسال الافتراضي</td>
 </tr>
 <tr>
 <td>net.core.wmem_max</td>
-<td>131071 (128 كيلو بايت)</td>
+<td>131071 (128KB)</td>
 <td>الحد الأقصى لحجم المخزن المؤقت لمأخذ الإرسال</td>
 </tr>
 <tr>
@@ -183,7 +184,7 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>net.core.optmem_max</td>
-<td>10240 (10 كيلو بايت)</td>
+<td>10240 (10KB)</td>
 <td>الحد الأقصى لحجم المخزن المؤقت الإضافي لكل مقبس</td>
 </tr>
 </table>
@@ -196,22 +197,22 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>net.core.rmem_default</td>
-<td>16777216 (16 ميجابايت)</td>
+<td>16777216 (16MB)</td>
 <td>حجم المخزن المؤقت لمأخذ التوصيل الافتراضي</td>
 </tr>
 <tr>
 <td>net.core.rmem_max</td>
-<td>134217728 (128 ميجابايت)</td>
+<td>134217728 (128MB)</td>
 <td>الحد الأقصى لحجم المخزن المؤقت لمأخذ التوصيل</td>
 </tr>
 <tr>
 <td>net.core.wmem_default</td>
-<td>16777216 (16 ميجابايت)</td>
+<td>16777216 (16MB)</td>
 <td>حجم المخزن المؤقت لمأخذ الإرسال الافتراضي</td>
 </tr>
 <tr>
 <td>net.core.wmem_max</td>
-<td>134217728 (128 ميجابايت)</td>
+<td>134217728 (128MB)</td>
 <td>الحد الأقصى لحجم المخزن المؤقت لمأخذ الإرسال</td>
 </tr>
 <tr>
@@ -236,7 +237,7 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>net.core.optmem_max</td>
-<td>65536 (64 كيلو بايت)</td>
+<td>65536 (64KB)</td>
 <td>الحد الأقصى لحجم المخزن المؤقت الإضافي لكل مقبس</td>
 </tr>
 <tr>
@@ -329,7 +330,7 @@ ethtool -G eth0 rx 4096 tx 4096
 </tr>
 <tr>
 <td>TcpWindowSize</td>
-<td>65535 (64 كيلو بايت)</td>
+<td>65535 (64KB)</td>
 <td>التسجيل: HKLM\System\CurrentControlSet\Services\Tcpip\Parameters</td>
 </tr>
 <tr>
@@ -339,17 +340,17 @@ ethtool -G eth0 rx 4096 tx 4096
 </tr>
 <tr>
 <td>DefaultReceiveWindow</td>
-<td>8192 (8 كيلو بايت)</td>
+<td>8192 (8KB)</td>
 <td>نافذة الاستلام الافتراضية</td>
 </tr>
 <tr>
 <td>DefaultSendWindow</td>
-<td>8192 (8 كيلو بايت)</td>
+<td>8192 (8KB)</td>
 <td>نافذة الإرسال الافتراضية</td>
 </tr>
 <tr>
 <td>GlobalMaxTcpWindowSize</td>
-<td>65535 (64 كيلو بايت)</td>
+<td>65535 (64KB)</td>
 <td>الحد الأقصى لحجم نافذة TCP</td>
 </tr>
 <tr>
@@ -486,27 +487,27 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 </tr>
 <tr>
 <td>kern.ipc.maxsockbuf</td>
-<td>262144 (256 كيلو بايت)</td>
+<td>262144 (256KB)</td>
 <td>الحد الأقصى لحجم المخزن المؤقت للمأخذ</td>
 </tr>
 <tr>
 <td>net.inet.tcp.sendspace</td>
-<td>32768 (32 كيلو بايت)</td>
+<td>32768 (32KB)</td>
 <td>المخزن المؤقت الافتراضي لإرسال TCP</td>
 </tr>
 <tr>
 <td>net.inet.tcp.recvspace</td>
-<td>32768 (32 كيلو بايت)</td>
+<td>32768 (32KB)</td>
 <td>المخزن المؤقت لتلقي TCP الافتراضي</td>
 </tr>
 <tr>
 <td>net.inet.tcp.autorcvbufmax</td>
-<td>131072 (128 كيلو بايت)</td>
+<td>131072 (128KB)</td>
 <td>الحد الأقصى لمخزن الاستقبال المؤقت الذي تم ضبطه تلقائيًا</td>
 </tr>
 <tr>
 <td>net.inet.tcp.autosndbufmax</td>
-<td>131072 (128 كيلو بايت)</td>
+<td>131072 (128KB)</td>
 <td>الحد الأقصى لمخزن الإرسال المؤقت المضبوط تلقائيًا</td>
 </tr>
 <tr>
@@ -524,27 +525,27 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 </tr>
 <tr>
 <td>kern.ipc.maxsockbuf</td>
-<td>8388608 (8 ميجابايت)</td>
+<td>8388608 (8MB)</td>
 <td>الحد الأقصى لحجم المخزن المؤقت للمأخذ</td>
 </tr>
 <tr>
 <td>net.inet.tcp.sendspace</td>
-<td>131072 (128 كيلو بايت)</td>
+<td>131072 (128KB)</td>
 <td>المخزن المؤقت الافتراضي لإرسال TCP</td>
 </tr>
 <tr>
 <td>net.inet.tcp.recvspace</td>
-<td>131072 (128 كيلو بايت)</td>
+<td>131072 (128KB)</td>
 <td>المخزن المؤقت لتلقي TCP الافتراضي</td>
 </tr>
 <tr>
 <td>net.inet.tcp.autorcvbufmax</td>
-<td>16777216 (16 ميجابايت)</td>
+<td>16777216 (16MB)</td>
 <td>الحد الأقصى لمخزن الاستقبال المؤقت الذي تم ضبطه تلقائيًا</td>
 </tr>
 <tr>
 <td>net.inet.tcp.autosndbufmax</td>
-<td>16777216 (16 ميجابايت)</td>
+<td>16777216 (16MB)</td>
 <td>الحد الأقصى لمخزن الإرسال المؤقت المضبوط تلقائيًا</td>
 </tr>
 <tr>
@@ -701,32 +702,32 @@ This is why modern settings recommend 128MB maximum buffers.
 </tr>
 <tr>
 <td>خادم الويب (زمن الوصول المنخفض)</td>
-<td>4-16 ميجابايت</td>
+<td>4-16 MB</td>
 <td>مخازن مؤقتة أقل، اتصالات أكثر، استجابة سريعة</td>
 </tr>
 <tr>
 <td>خادم قاعدة البيانات</td>
-<td>16-32 ميجابايت</td>
+<td>16-32 MB</td>
 <td>مخازن مؤقتة معتدلة، وإنتاجية متسقة</td>
 </tr>
 <tr>
 <td>نقل الملفات / النسخ الاحتياطي</td>
-<td>64-128 ميجابايت</td>
+<td>64-128 MB</td>
 <td>الحد الأقصى للمخازن المؤقتة، وأولوية الإنتاجية العالية</td>
 </tr>
 <tr>
 <td>بث الفيديو</td>
-<td>32-64 ميجابايت</td>
+<td>32-64 MB</td>
 <td>مخازن كبيرة، ومعدل تسليم ثابت</td>
 </tr>
 <tr>
 <td>HPC / مركز البيانات</td>
-<td>128-256 ميجابايت</td>
+<td>128-256 MB</td>
 <td>الحد الأقصى من المخازن المؤقتة، والتحكم المتخصص في الازدحام</td>
 </tr>
 <tr>
 <td>لاسلكي / موبايل</td>
-<td>2-8 ميجا بايت</td>
+<td>2-8 MB</td>
 <td>المخازن المؤقتة المحافظة، ومعالجة الكمون المتغير</td>
 </tr>
 </table>

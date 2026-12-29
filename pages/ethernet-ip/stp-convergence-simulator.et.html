@@ -686,14 +686,16 @@
             flex-wrap: wrap;
         }
     }
-</style><div class="calc-container">
+</style>
+
+<div class="calc-container">
 
     <!-- ═══════════════════════════════════════════════════════════
          HEADER / CONFIGURATION
     ═══════════════════════════════════════════════════════════ -->
     <div class="calc-header">
-        <h2>模拟 STP / RSTP 收敛</h2>
-        <p>构建网络拓扑，运行 STP 或 RSTP，并检查根桥选举、端口状态和收敛时间线。</p>
+        <h2>STP / RSTP Convergence Simulator</h2>
+        <p>Build a network topology, run STP or RSTP, and inspect root bridge election, port states, and convergence timeline.</p>
 
         <!-- Protocol mode selector -->
         <div class="mode-toggle" role="group" aria-label="Protocol mode">
@@ -703,14 +705,14 @@
 
         <!-- Add switch form -->
         <div style="margin-top: 20px;">
-            <div style="color: white; font-weight: 600; font-size: 15px; margin-bottom: 10px;">添加交换机</div>
+            <div style="color: white; font-weight: 600; font-size: 15px; margin-bottom: 10px;">Add Switch</div>
             <div class="form-grid">
                 <div class="form-group">
-                    <label for="swName">交换机名称</label>
-                    <input type="text" id="swName" placeholder="例如：SW1" maxlength="20">
+                    <label for="swName">Switch Name</label>
+                    <input type="text" id="swName" placeholder="e.g. SW1" maxlength="20">
                 </div>
                 <div class="form-group">
-                    <label for="swPriority">桥接优先级</label>
+                    <label for="swPriority">Bridge Priority</label>
                     <select id="swPriority">
                         <option value="4096">4096</option>
                         <option value="8192">8192</option>
@@ -719,7 +721,7 @@
                         <option value="20480">20480</option>
                         <option value="24576">24576</option>
                         <option value="28672">28672</option>
-                        <option value="32768" selected>32768 (默认)</option>
+                        <option value="32768" selected>32768 (default)</option>
                         <option value="36864">36864</option>
                         <option value="40960">40960</option>
                         <option value="45056">45056</option>
@@ -730,31 +732,31 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="swMac">MAC 地址 (最后 4 个十六进制字符)</label>
-                    <input type="text" id="swMac" placeholder="自动" maxlength="4"
+                    <label for="swMac">MAC Address (last 4 hex chars)</label>
+                    <input type="text" id="swMac" placeholder="auto" maxlength="4"
                            pattern="[0-9a-fA-F]{0,4}">
                 </div>
                 <div class="form-group" style="justify-content: flex-end;">
                     <label>&nbsp;</label>
-                    <button class="btn btn-secondary" onclick="addSwitch()">+ 添加交换机</button>
+                    <button class="btn btn-secondary" onclick="addSwitch()">+ Add Switch</button>
                 </div>
             </div>
         </div>
 
         <!-- Add link form -->
         <div style="margin-top: 18px;">
-            <div style="color: white; font-weight: 600; font-size: 15px; margin-bottom: 10px;">添加链路</div>
+            <div style="color: white; font-weight: 600; font-size: 15px; margin-bottom: 10px;">Add Link</div>
             <div class="form-grid">
                 <div class="form-group">
-                    <label for="lkSrc">源交换机</label>
+                    <label for="lkSrc">Source Switch</label>
                     <select id="lkSrc"></select>
                 </div>
                 <div class="form-group">
-                    <label for="lkDst">目标交换机</label>
+                    <label for="lkDst">Destination Switch</label>
                     <select id="lkDst"></select>
                 </div>
                 <div class="form-group">
-                    <label for="lkCost">链路成本</label>
+                    <label for="lkCost">Path Cost</label>
                     <select id="lkCost">
                         <option value="2">2 (10 Gbps)</option>
                         <option value="4">4 (1 Gbps)</option>
@@ -766,7 +768,7 @@
                 </div>
                 <div class="form-group" style="justify-content: flex-end;">
                     <label>&nbsp;</label>
-                    <button class="btn btn-secondary" onclick="addLink()">+ 添加链路</button>
+                    <button class="btn btn-secondary" onclick="addLink()">+ Add Link</button>
                 </div>
             </div>
         </div>
@@ -774,54 +776,54 @@
         <!-- Failure scenario -->
         <div style="margin-top: 18px;">
             <div class="scenario-bar">
-                <label for="scenarioSelect">故障场景:</label>
+                <label for="scenarioSelect">Failure Scenario:</label>
                 <select id="scenarioSelect">
-                    <option value="">-- 无 (正常拓扑) --</option>
-                    <option value="link_down">链路丢失 (移除一条链路)</option>
-                    <option value="priority_change">优先级更改 (降低根桥优先级)</option>
-                    <option value="new_switch">添加新交换机</option>
+                    <option value="">-- None (normal topology) --</option>
+                    <option value="link_down">Link Down (remove a link)</option>
+                    <option value="priority_change">Priority Change (lower root priority)</option>
+                    <option value="new_switch">New Switch Added</option>
                 </select>
                 <select id="scenarioTarget" style="display:none; flex:1; min-width:150px; padding:8px 12px; border:2px solid rgba(255,255,255,0.3); border-radius:6px; background:rgba(255,255,255,0.95); font-size:14px;"></select>
-                <button class="btn btn-secondary" onclick="applyScenario()" id="scenarioApplyBtn" style="display:none;">应用</button>
+                <button class="btn btn-secondary" onclick="applyScenario()" id="scenarioApplyBtn" style="display:none;">Apply</button>
             </div>
         </div>
 
-        <button class="submit-btn" onclick="runSTP()">运行 STP 收敛</button>
+        <button class="submit-btn" onclick="runSTP()">Run STP Convergence</button>
 
         <div class="help-text">
-            <strong>提示:</strong> 添加至少 3 个交换机并连接冗余链路（三角形或环形），以观察阻塞端口。
-            点击下方按钮加载预设拓扑，或构建自己的拓扑。
+            <strong>Tip:</strong> Add at least 3 switches with redundant links (triangle or ring) to see blocked ports.
+            Load a preset with the button below or build your own topology.
         </div>
 
         <!-- Preset topologies -->
         <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
-            <button class="btn btn-secondary btn-sm" onclick="loadPreset('triangle')">加载：三角形</button>
-            <button class="btn btn-secondary btn-sm" onclick="loadPreset('ring4')">加载：4交换机环</button>
-            <button class="btn btn-secondary btn-sm" onclick="loadPreset('star')">加载：星形</button>
-            <button class="btn btn-secondary btn-sm" onclick="loadPreset('mesh')">加载：网状 (6 SW)</button>
-            <button class="btn btn-danger btn-sm"    onclick="clearTopology()">清空所有</button>
+            <button class="btn btn-secondary btn-sm" onclick="loadPreset('triangle')">Load: Triangle</button>
+            <button class="btn btn-secondary btn-sm" onclick="loadPreset('ring4')">Load: 4-Switch Ring</button>
+            <button class="btn btn-secondary btn-sm" onclick="loadPreset('star')">Load: Star</button>
+            <button class="btn btn-secondary btn-sm" onclick="loadPreset('mesh')">Load: Mesh (6 SW)</button>
+            <button class="btn btn-danger btn-sm"    onclick="clearTopology()">Clear All</button>
         </div>
     </div><!-- /.calc-header -->
 
     <!-- ═══════════════════════════════════════════════════════════
-         当前拓扑列表
+         CURRENT TOPOLOGY LISTING
     ═══════════════════════════════════════════════════════════ -->
     <div class="result-section show" id="topologyListSection">
         <div class="section-header blue">
-            <h3>当前拓扑</h3>
+            <h3>Current Topology</h3>
         </div>
         <div class="section-content">
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
                 <div>
-                    <div style="font-weight:600; margin-bottom:8px; color:#1976D2;">交换机</div>
+                    <div style="font-weight:600; margin-bottom:8px; color:#1976D2;">Switches</div>
                     <ul class="switch-list" id="switchList">
-                        <li style="color:#888; font-size:13px; padding:6px 0;">尚未添加交换机。</li>
+                        <li style="color:#888; font-size:13px; padding:6px 0;">No switches added yet.</li>
                     </ul>
                 </div>
                 <div>
-                    <div style="font-weight:600; margin-bottom:8px; color:#E65100;">链路</div>
+                    <div style="font-weight:600; margin-bottom:8px; color:#E65100;">Links</div>
                     <ul class="link-list" id="linkList">
-                        <li style="color:#888; font-size:13px; padding:6px 0;">尚未添加链路。</li>
+                        <li style="color:#888; font-size:13px; padding:6px 0;">No links added yet.</li>
                     </ul>
                 </div>
             </div>
@@ -830,11 +832,11 @@
     </div>
 
     <!-- ═══════════════════════════════════════════════════════════
-         拓扑可视化
+         TOPOLOGY VISUALIZATION
     ═══════════════════════════════════════════════════════════ -->
     <div class="result-section" id="vizSection">
         <div class="section-header blue">
-            <h3>拓扑图</h3>
+            <h3>Topology Diagram</h3>
         </div>
         <div class="section-content" style="padding:15px;">
             <div id="cy-container">
@@ -842,96 +844,96 @@
             </div>
             <!-- Legend -->
             <div class="legend" style="margin-top:12px;">
-                <div class="legend-item"><div class="legend-dot" style="background:#FFC107;"></div> 根桥</div>
-                <div class="legend-item"><div class="legend-dot" style="background:#4CAF50;"></div> 转发端口</div>
-                <div class="legend-item"><div class="legend-dot" style="background:#f44336;"></div> 阻塞/丢弃端口</div>
-                <div class="legend-item"><div class="legend-dot" style="background:#2196F3;"></div> 根端口</div>
-                <div class="legend-item"><div class="legend-dot" style="background:#9C27B0;"></div> 指定端口</div>
-                <div class="legend-item" style="font-size:12px; color:#888;">虚线 = 阻塞链路</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#FFC107;"></div> Root Bridge</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#4CAF50;"></div> Forwarding Port</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#f44336;"></div> Blocking / Discarding Port</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#2196F3;"></div> Root Port</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#9C27B0;"></div> Designated Port</div>
+                <div class="legend-item" style="font-size:12px; color:#888;">Dashed line = blocked link</div>
             </div>
         </div>
     </div>
 
     <!-- ═══════════════════════════════════════════════════════════
-         根桥选举
+         ROOT BRIDGE ELECTION
     ═══════════════════════════════════════════════════════════ -->
     <div class="result-section" id="rootSection">
         <div class="section-header">
-            <h3>根桥选举</h3>
+            <h3>Root Bridge Election</h3>
         </div>
         <div class="section-content" id="rootContent"></div>
     </div>
 
     <!-- ═══════════════════════════════════════════════════════════
-         端口状态
+         PORT STATES
     ═══════════════════════════════════════════════════════════ -->
     <div class="result-section" id="portSection">
         <div class="section-header">
-            <h3>端口状态</h3>
+            <h3>Port States</h3>
         </div>
         <div class="section-content" id="portContent"></div>
     </div>
 
     <!-- ═══════════════════════════════════════════════════════════
-         BPDU 检查器
+         BPDU INSPECTOR
     ═══════════════════════════════════════════════════════════ -->
     <div class="result-section" id="bpduSection">
         <div class="section-header orange">
-            <h3>BPDU 检查器</h3>
+            <h3>BPDU Inspector</h3>
         </div>
         <div class="section-content" id="bpduContent"></div>
     </div>
 
     <!-- ═══════════════════════════════════════════════════════════
-         收敛时间线
+         CONVERGENCE TIMELINE
     ═══════════════════════════════════════════════════════════ -->
     <div class="result-section" id="timelineSection">
         <div class="section-header purple">
-            <h3>收敛时间线</h3>
+            <h3>Convergence Timeline</h3>
         </div>
         <div class="section-content" id="timelineContent"></div>
     </div>
 
     <!-- ═══════════════════════════════════════════════════════════
-         STP 概念
+         STP CONCEPTS
     ═══════════════════════════════════════════════════════════ -->
     <div class="result-section show" id="conceptSection">
         <div class="section-header" style="background:linear-gradient(135deg,#546E7A 0%,#37474F 100%);">
-            <h3>STP / RSTP 概念</h3>
+            <h3>STP / RSTP Concepts</h3>
         </div>
         <div class="section-content">
             <div class="concept-grid">
                 <div class="concept-card">
-                    <h4>根桥选举</h4>
-                    <p>具有最低桥 ID 的交换机获胜。桥 ID = 优先级 (默认 32768) + MAC 地址。优先级相同则 MAC 地址数字更小的获胜。每个 VLAN 只有一个根桥。</p>
+                    <h4>Root Bridge Election</h4>
+                    <p>The switch with the lowest Bridge ID wins. Bridge ID = Priority (default 32768) + MAC address. Ties on priority go to numerically lower MAC. Only one root bridge per VLAN.</p>
                 </div>
                 <div class="concept-card">
-                    <h4>根端口</h4>
-                    <p>每个非根交换机选择一个根端口——到根桥累积成本最低的端口。相同情况下，以邻居桥 ID 决定，再以端口 ID 决定。</p>
+                    <h4>Root Port</h4>
+                    <p>Every non-root switch elects one Root Port — the port with the lowest cumulative path cost to the root bridge. Ties are broken by neighbor Bridge ID, then port ID.</p>
                 </div>
                 <div class="concept-card">
-                    <h4>指定端口</h4>
-                    <p>每个网络段恰好有一个指定端口——提供到达根桥最佳（成本最低）路径的端口。根桥上的所有端口都是指定端口。</p>
+                    <h4>Designated Port</h4>
+                    <p>Each network segment has exactly one Designated Port — the port that offers the best (lowest cost) path to the root. All ports on the root bridge are designated.</p>
                 </div>
                 <div class="concept-card">
-                    <h4>阻塞/丢弃端口</h4>
-                    <p>任何既不是根端口也不是指定端口的端口都会被阻塞（STP）或丢弃（RSTP）。它们在保持无环拓扑的同时，防止了二层环路。</p>
+                    <h4>Blocked / Discarding Ports</h4>
+                    <p>Any port that is neither a Root Port nor a Designated Port is blocked (STP) or discarding (RSTP). These break Layer-2 loops while maintaining a loop-free topology.</p>
                 </div>
                 <div class="concept-card rstp">
-                    <h4>RSTP (802.1w) 边缘端口</h4>
-                    <p>RSTP 边缘端口连接到终端主机，而不是其他交换机。它们会立即转换到转发状态（没有监听/学习延迟），相当于 STP 的 PortFast 特性。</p>
+                    <h4>RSTP (802.1w) Edge Ports</h4>
+                    <p>RSTP edge ports connect to end hosts, not other switches. They transition immediately to Forwarding (no listening/learning delay), equivalent to STP's PortFast feature.</p>
                 </div>
                 <div class="concept-card rstp">
-                    <h4>RSTP 收敛速度</h4>
-                    <p>STP 收敛需要 30-50 秒（监听 15 秒 + 每个端口学习 15 秒）。RSTP 使用提案/确认握手，每跳收敛时间少于 2 秒。</p>
+                    <h4>RSTP Convergence Speed</h4>
+                    <p>STP convergence takes 30–50 seconds (Listening 15s + Learning 15s per port). RSTP uses a Proposal/Agreement handshake, converging in under 2 seconds per hop.</p>
                 </div>
                 <div class="concept-card">
-                    <h4>链路成本 (IEEE 802.1D)</h4>
-                    <p>10 Gbps = 2，1 Gbps = 4，100 Mbps = 19，10 Mbps = 100，1.5 Mbps = 1000。成本越低，路径越优。根桥广告成本为 0；每跳都会加上其端口成本。</p>
+                    <h4>Path Cost (IEEE 802.1D)</h4>
+                    <p>10 Gbps = 2, 1 Gbps = 4, 100 Mbps = 19, 10 Mbps = 100, 1.5 Mbps = 1000. Lower cost = preferred path. Root bridge advertises cost 0; each hop adds its port cost.</p>
                 </div>
                 <div class="concept-card">
-                    <h4>BPDU (桥协议数据单元)</h4>
-                    <p>BPDU 携带：根桥 ID、根路径成本、发送者桥 ID、端口 ID 和定时器。根桥每 Hello 时间（2秒）发送一次 BPDU。其他桥会在指定端口向外转发它们。</p>
+                    <h4>BPDU (Bridge Protocol Data Unit)</h4>
+                    <p>BPDUs carry: Root Bridge ID, Root Path Cost, Sender Bridge ID, Port ID, and timers. Root bridge originates BPDUs every Hello Time (2s). Other bridges relay them outbound on Designated Ports.</p>
                 </div>
             </div>
         </div>
@@ -940,7 +942,9 @@
 </div><!-- /.calc-container -->
 
 <!-- Cytoscape.js CDN -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.29.2/cytoscape.min.js"></script><script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.29.2/cytoscape.min.js"></script>
+
+<script>
 /* ================================================================
    STP / RSTP CONVERGENCE SIMULATOR
    Implements:

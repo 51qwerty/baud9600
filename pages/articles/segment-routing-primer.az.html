@@ -37,23 +37,23 @@ tr:nth-child(even) td { background: #f5f5f5; }
 <div class="result-section">
 <div class="section-content article-body">
 <h3 id="rsvp-problem">1. RSVP-TE ilə problem</h3>
-<p>RSVP-TE (Güclük Rezervasyon Protokolu - Trafik Mühəndisliyi, ) MPLS şəbəkələrində açıq yol nəzarəti təqdim edib, lakin əsas məsələndiriciliyini təsdiq edin:</p>
+<p>RSVP-TE (Resource Reservation Protocol — Traffic Engineering, <a href="https://www.rfc-editor.org/rfc/rfc3209" target="_blank">RFC 3209</a>) enabled explicit path control in MPLS networks but introduced significant operational complexity:</p>
 <ul>
-<li><strong>İngilis dili:</strong></li>
-<li><strong>Baş-end siqnal:</strong></li>
-<li><strong>Scalability:</strong></li>
-<li><strong>Fast-Reroute kompleksi:</strong></li>
+<li><strong>Per-flow state:</strong> Every LSP requires state on every router along the path (RSVP PATH and RESV messages). In a network with thousands of LSPs, transit routers maintain huge soft-state tables that must be refreshed continuously.</li>
+<li><strong>Head-end signaling:</strong> The ingress (head-end) router signals the path through RSVP. Any topology change requires re-signaling, creating convergence overhead.</li>
+<li><strong>Scalability:</strong> The number of LSPs grows with O(N²) for full mesh, and each LSP consumes LFIB entries on every transit router.</li>
+<li><strong>Fast-Reroute complexity:</strong> RSVP-FRR (RFC 4090) protects LSPs with pre-computed detours or facility bypass tunnels — a feature that works but adds another layer of state.</li>
 </ul>
-<p>kateqoriyaƏn yüksək səyahəti dəyişdirir. Mərkəzi router bütün proqram kod kodlaşdırır  Paket başlığının özü. Transit routerlar prosesi yalnız aktiv hissəsi və LSP dövlət lazım deyil.</p>
+<p>Segment Routing (<a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>) eliminates per-flow state at transit nodes entirely. The source router encodes the entire forwarding path as an ordered list of <em>segments</em> in the packet header itself. Transit routers process only the active segment and do not need LSP state.</p>
 <h3 id="sr-architecture">2. SR Architecture (RFC 8402)</h3>
 <p>Axtar  bir router haqqında paketi necə dəstəkləyən bir tətbiqdir - "bu hede" deyə bilər, "bu xüsusi kompüter" və ya "Bu VPN baxmaq". Departament Identifiers (SIDs). SIDs xidmət siyahısı  (or SID-list). Aktiv kateqoriya haqqında işlənir; emal tam olduqda, segment silinir və sonra aktiv olur.</p>
 <p>İki məlumatlar var:</p>
 <ul>
-<li><strong>Qalereya</strong></li>
-<li><strong>Qalereya</strong></li>
+<li><strong>SR-MPLS</strong>: SIDs are MPLS labels. The segment list is a label stack. Backwards-compatible with existing MPLS hardware.</li>
+<li><strong>SRv6</strong>: SIDs are 128-bit IPv6 addresses. The segment list is carried in the Segment Routing Header (SRH, IPv6 extension header). IPv6-native; no MPLS required.</li>
 </ul>
 <h3 id="sr-mpls">3. SR-MPLS: Node-SIDs, Adj-SIDs, və SRGB</h3>
-<p>SR-MPLSAzərbaycan Respublikasının Prezidenti, Azərbaycan Respublikası, Azərbaycan Respublikası)TLV uzantıları kimi:</p>
+<p>SR-MPLS (<a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>) defines two fundamental SID types, advertised by IS-IS (<a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>) or OSPF (<a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>) as TLV extensions:</p>
 <table>
 <tr><th>SID növü</th><th>Scope</th><th>Qeydiyyat</th><th>Meaning</th></tr>
 <tr><td><strong>Node-SID</strong></td><td>Global (SRGB)</td><td>İngilis</td><td>"Bu qısa IGP yolu istifadə etdiyiniz nömrəyə cavab ver." Hər bir router bir Node-SID per loopback/router-ID var. SR domain bütün routerlar bu etiket proqram olmalıdır.</td></tr>
@@ -61,22 +61,24 @@ tr:nth-child(even) td { background: #f5f5f5; }
 <tr><td><strong>Axtarış</strong></td><td>Qoca</td><td>Persistent</td><td>Bir sıra nömrə (e.g., yol reflektorları və ya data mərkəzi PoPs) ilə tanış olun. Packets ən yaxşı üzvə verilir.</td></tr>
 </table>
 <p>Axtarış  (Segment Routing Global Block) beynəlxalq səviyyəli SIDs üçün quraşdırılmış etiket sıradır. ümumi default 16000–23999 (Cisco, Juniper), konfiqurasiya edir. Node-SIDs kimi kodlanır  (e.g., indeks 100) və SRGB bazası indeksi (e.g., 16000 + 100 = etiket 16100). Bütün routerlar müxtəlif SIDs üçün eyni SRGB istifadə etmək lazımdır - satıcılar və ya konfiqurasiyalar arasında səhifəsiz SGRBs.</p>
-<div class="callout warn"><strong>Adj-SIDs yerlidir və reaksiyalar və ya link flaps arasında sabit deyil.</strong></div>
-<p><strong>SR-MPLS etiket yığın nümunə</strong></p>
+<div class="callout warn">
+        <strong>Adj-SIDs are local and not stable across reboots or link flaps.</strong> Never use an Adj-SID in a static SR policy or persist it in operational scripts. Use Node-SIDs for stable paths and Adj-SIDs only within dynamically computed SR-TE paths where the controller tracks current values.
+      </div>
+<p><strong>SR-MPLS label stack example</strong> — sending traffic from R1 to R5 via R3 (explicit waypoint), avoiding the direct R1→R5 path:</p>
 <pre>Ingress R1 pushes: [Node-SID(R3)] [Node-SID(R5)]
   R1→R2: outer label = SID(R3), inner = SID(R5)
   R2→R3: pops SID(R3) (PHP or explicit-null)
   R3 sees top label = SID(R5); forwards on shortest path to R5
   R5 pops SID(R5); delivers to local application</pre>
 <h3 id="srv6">4. SRv6: IPv6 Addresses kimi SIDs</h3>
-<p>SRv6SIDs 128-bit IPv6 ünvanı kimi yapılandırılmışdır:</p>
+<p>SRv6 (<a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>) encodes SIDs as 128-bit IPv6 addresses structured as:</p>
 <pre>| Locator (e.g., /48) | Function (operator-defined, typically 16 bits) | Argument (remaining bits) |</pre>
 <ul>
-<li><strong>Loktor</strong></li>
-<li><strong>Function</strong></li>
-<li><strong>Argu</strong></li>
+<li><strong>Locator</strong>: Routable IPv6 prefix assigned to the node. Transit routers route toward this prefix normally. The locator is advertised in the IGP.</li>
+<li><strong>Function</strong>: Identifies the specific operation to perform at the SID endpoint. Examples: End (forward to next SID), End.X (forward out specific adjacency), End.DT4 (decap and IPv4 table lookup — used for IPv4 VPNs), End.DX2 (decap and L2 cross-connect).</li>
+<li><strong>Argument</strong>: Optional additional context for the function (e.g., a flow ID for entropy).</li>
 </ul>
-<p>Saytın siyahısı keçirilib  (Segment Routing Header, ) - Next Header = 43 (Routing Header), Routing Type = 4. SRH daxildir:</p>
+<p>The segment list is carried in the <strong>SRH</strong> (Segment Routing Header, <a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>) — an IPv6 extension header with Next Header = 43 (Routing Header), Routing Type = 4. The SRH contains:</p>
 <ul>
 <li>Departament Sol (SL): aktiv SID göstərir bölgəsinə indeks</li>
 <li>Tag: axtarış ipucu</li>
@@ -84,15 +86,15 @@ tr:nth-child(even) td { background: #f5f5f5; }
 </ul>
 <p>Hər bir SR-aware node, IPv6 mərkəzi yerli SID ilə qazanırsa, node SID funksiyasını, decrements bölməsi Sol və nümunələr siyahısı [Segment Sol] proqramdan əvvvəl IPv6 DA.</p>
 <h3 id="sr-te">5. SR-TE ilə Traffic Engineering</h3>
-<p>SR-TE — SR Policy Architecture) RSVP-TE LSPs dəyişdirir ,:</p>
+<p>SR-TE (<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a> — SR Policy Architecture) replaces RSVP-TE LSPs with <em>SR Policies</em>, each defined by:</p>
 <ul>
-<li><strong>Qalereya</strong></li>
-<li><strong>Color</strong></li>
-<li><strong>Endpoint</strong></li>
+<li><strong>Headend</strong>: The ingress node that instantiates the policy</li>
+<li><strong>Color</strong>: A 32-bit identifier used to associate traffic (via BGP Color extended community) with the policy</li>
+<li><strong>Endpoint</strong>: The destination node</li>
 <li>Bir və daha çox , hər bir ağırlı bölmə siyahısı siyahısı</li>
 </ul>
-<p>Candidate yolları baş əvvəl (yer CSPF /PCE istifadə etmək və ya PCEP üzərində mövcud SR-PCE/kontroller ilə bölüşülür (BGP SR Siyasəti  §8). Bu, rəsmi yol nəzarətin qarşısını almaq üçün RSVP siqnalını tamamlayır.</p>
-<p><strong>On-Demand Next-Hop (ODN)</strong></p>
+<p>Candidate paths are computed by the headend (using local CSPF/PCE) or distributed by a centralized SR-PCE/controller over PCEP (<a href="https://www.rfc-editor.org/rfc/rfc5440" target="_blank">RFC 5440</a>) or BGP SR Policy (see <a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a> §8). This eliminates the RSVP signaling plane entirely while preserving explicit path control.</p>
+<p><strong>On-Demand Next-Hop (ODN)</strong> is an SR-TE feature where the headend automatically instantiates an SR Policy when a BGP route arrives with a specific Color community, without pre-provisioning — enabling automated traffic steering for VPNs and CDN prefixes.</p>
 <h3 id="comparison">6. SR-MPLS vs SRv6 vs RSVP-TE</h3>
 <table>
 <tr><th></th><th>Qalereya</th><th>Qalereya</th><th>Qalereya</th></tr>
@@ -107,16 +109,16 @@ tr:nth-child(even) td { background: #f5f5f5; }
 </table>
 <h3 id="references">References</h3>
 <ul>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">E-poçt ünvanı</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">E-poçt ünvanı</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8669" target="_blank">E-poçt ünvanı</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9252" target="_blank">RFC 9252</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a></li>
-<li><a href="https://datatracker.ietf.org/wg/spring/documents/" target="_blank">IETF SPRING İşçi Qrupu</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a> — Segment Routing Architecture</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a> — Segment Routing with the MPLS Data Plane</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a> — OSPF Extensions for Segment Routing</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a> — IS-IS Extensions for Segment Routing</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8669" target="_blank">RFC 8669</a> — Segment Routing Prefix SID Extensions for BGP</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a> — IPv6 Segment Routing Header (SRH)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a> — Segment Routing over IPv6 (SRv6) Network Programming</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9252" target="_blank">RFC 9252</a> — BGP Overlay Services Based on Segment Routing over IPv6 (SRv6)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a> — Segment Routing Policy Architecture</li>
+<li><a href="https://datatracker.ietf.org/wg/spring/documents/" target="_blank">IETF SPRING Working Group</a> — Source Packet Routing In NetworkinG (active SR drafts)</li>
 </ul>
 </div>
 </div>

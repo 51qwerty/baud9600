@@ -1,13 +1,14 @@
+<!--
+.. title: Outil d'enquête sur le WiFi mobile
+.. slug: mobile-wifi-survey-tool
+.. date: 2026-01-28 12:00:00 UTC
+.. tags: networking, calculator, tool, wifi, rf, wireless, survey, mobile
+.. category:
+.. link:
+.. description: Outil d'étude de site WiFi adapté aux mobiles : appuyez sur les emplacements et sélectionnez les barres de signal pour créer des cartes thermiques de couverture
+.. type: text
+-->
 
-
-.. titre : Outil d'enquête sur le WiFi mobile
-.. slug : outil d'enquête-wifi-mobile
-.. date : 2026-01-28 12:00:00 UTC
-.. tags : réseau, calculatrice, outil, wifi, rf, sans fil, enquête, mobile
-.. catégorie :
-.. lien :
-.. description : Outil d'étude de site WiFi adapté aux mobiles : appuyez sur les emplacements et sélectionnez les barres de signal pour créer des cartes thermiques de couverture
-.. tapez : texte
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
 <style>
 /* Mobile WiFi Survey Tool Styles */
@@ -705,7 +706,7 @@
 }
 </style>
 <div class="mobile-survey-container" id="surveyContainer">
-En-tête
+
 <div class="survey-header">
 <h1>Enquête sur le Wi-Fi mobile</h1>
 <div class="header-actions">
@@ -717,10 +718,10 @@ En-tête
             </button>
 </div>
 </div>
-Zone de toile
+
 <div class="canvas-wrapper" id="canvasWrapper">
 <canvas id="surveyCanvas"></canvas>
-Télécharger la superposition
+
 <div class="upload-overlay" id="uploadOverlay">
 <div class="upload-icon">&#128506;</div>
 <div class="upload-text">Télécharger le plan d'étage</div>
@@ -728,12 +729,12 @@ Télécharger la superposition
 <button class="upload-btn" id="uploadBtn">Choisir une image</button>
 <input accept="image/*" id="fileInput" style="display: none;" type="file"/>
 </div>
-Barre d'état
+
 <div class="status-bar" id="statusBar">
 <div class="status-pill" id="statusPill">Appuyez pour ajouter des points</div>
 <div class="status-pill" id="zoomPill">100%</div>
 </div>
-Légende
+
 <div class="legend hidden" id="legend">
 <div class="legend-title">Force du signal</div>
 <div class="legend-item">
@@ -754,7 +755,7 @@ Légende
 </div>
 </div>
 </div>
-Contrôles flottants
+
 <div class="floating-controls" id="floatingControls">
 <button class="floating-btn" id="zoomOutBtn" title="Zoom Out">-</button>
 <button class="floating-btn" id="zoomInBtn" title="Zoom In">+</button>
@@ -763,19 +764,19 @@ Contrôles flottants
 <button class="floating-btn" id="resetBtn" title="Reset View">↺</button>
 </div>
 </div>
-Sélecteur de signal modal
+
 <div class="signal-modal-overlay" id="signalModal">
 <div class="signal-modal">
 <div class="signal-modal-header">
 <h3>Sélectionnez la force du signal</h3>
 <button class="modal-close-btn" id="modalCloseBtn">×</button>
 </div>
-Guide Wi-Fi
+
 <div class="wifi-guide">
 <div class="wifi-guide-icon">&#128246;</div>
 <div class="wifi-guide-text">Regardez le<strong>Icône Wi-Fi</strong>sur la barre d'état de votre téléphone, pas sur les barres de signal cellulaire.</div>
 </div>
-Boutons de signalisation
+
 <div class="signal-buttons" id="signalButtons">
 <button class="signal-btn" data-signal="3">
 <span class="signal-btn-icon">&#9679;&#9679;&#9679;</span>
@@ -798,26 +799,26 @@ Boutons de signalisation
 <span class="signal-btn-label">Aucun</span>
 </button>
 </div>
-Étiquette de point
+
 <div class="label-input-group">
 <label for="pointLabel">Étiquette de point (facultatif)</label>
 <input class="label-input" id="pointLabel" placeholder="e.g., Living Room, Hallway..." type="text"/>
 </div>
-Actes
+
 <div class="modal-actions">
 <button class="modal-btn cancel" id="modalCancelBtn">Annuler</button>
 <button class="modal-btn save" disabled="" id="modalSaveBtn">Ajouter un point</button>
 </div>
 </div>
 </div>
-Panneau de paramètres
+
 <div class="settings-panel" id="settingsPanel">
 <div class="settings-content">
 <div class="settings-header">
 <h3>Paramètres</h3>
 <button class="modal-close-btn" id="settingsCloseBtn">×</button>
 </div>
-Section d'étalonnage
+
 <div class="settings-section">
 <div class="settings-section-title">Calibrage de la balance</div>
 <div class="settings-row" id="calibrationStatus" style="display: none;">
@@ -838,7 +839,7 @@ Section d'étalonnage
 <button class="settings-btn secondary" id="startCalibrationBtn">Démarrer l'étalonnage</button>
 <button class="settings-btn secondary" id="clearCalibrationBtn" style="display: none;">Effacer l'étalonnage</button>
 </div>
-Section Carte thermique
+
 <div class="settings-section">
 <div class="settings-section-title">Paramètres de la carte thermique</div>
 <div class="settings-row">
@@ -850,7 +851,7 @@ Section Carte thermique
 <div class="settings-toggle" id="showLegendToggle"></div>
 </div>
 </div>
-Section Données
+
 <div class="settings-section">
 <div class="settings-section-title">Données</div>
 <button class="settings-btn secondary" id="exportBtn">Enquête d'exportation (JSON)</button>
@@ -858,14 +859,14 @@ Section Données
 <input accept=".json" id="importInput" style="display: none;" type="file"/>
 <button class="settings-btn danger" id="clearAllBtn">Effacer tous les points</button>
 </div>
-Section du plan d'étage
+
 <div class="settings-section">
 <div class="settings-section-title">Plan d'étage</div>
 <button class="settings-btn secondary" id="changeFloorPlanBtn">Changer le plan d'étage</button>
 </div>
 </div>
 </div>
-Panneau Points
+
 <div class="points-panel" id="pointsPanel">
 <div class="points-panel-header">
 <h3>Points d'enquête</h3>
@@ -875,6 +876,6 @@ Panneau Points
 <div class="points-empty">Aucun point ajouté pour l'instant.<br/>Appuyez sur la carte pour ajouter des points d'enquête.</div>
 </div>
 </div>
-Toile de fond pour panneaux
+
 <div id="panelBackdrop" onclick="MobileWiFiSurvey.closePointsPanel()" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 85;"></div>
 <script src="/assets/js/mobile-wifi-survey-tool.js"></script>

@@ -368,7 +368,8 @@
     }
 </style>
 <div class="poe-calc-container">
-<div class="calc-header"><h2>Comment</h2><div class="input-section"><div class="input-group"><label for="poeStandard">Tiêu chuẩn PoE:</label><select id="poeStandard"><option value="802.3af">802.3f (PoE) - 15.4W</option><option selected="" value="802.3at">802.3at (PoE+) - 30W</option><option value="802.3bt-type3">- 60W</option><option value="802.3bt-type4">- 90W</option></select></div><div class="input-group"><label for="cableType">Kiểu Cable:</label><select id="cableType"><option selected="" value="cat5e-24awg">Cat5e (24 AWG) - 8.4 độ C/100m</option><option value="cat6-23awg">Cat6 (23 AWG) - 6.7 độ C/100m</option><option value="patch-26awg">Đắp vá (26 AWG) - 14.0J/100m</option></select></div><div class="input-group"><label for="cableLength">Chiều dài:</label><div class="input-with-toggle"><input autocomplete="off" id="cableLength" max="500" min="0" step="0.1" type="number" value="100"/><button class="unit-toggle" id="unitToggle" onclick="toggleUnits()" type="button">m</button></div></div><div class="input-group"><label for="devicePower">Công cụ (W):</label><input autocomplete="off" id="devicePower" min="0" step="0.1" type="number" value="30"/></div></div><div class="checkbox-group">
+<div class="calc-header"><h2>PoE Power Budget Calculator</h2>
+<p>Calculate whether a Powered Device (PD) will receive enough voltage to operate after accounting for cable resistance. PoE systems lose voltage over distance, and because devices are constant-power loads, they draw more current as voltage drops—potentially leading to boot failures or power cycling.</p><div class="input-section"><div class="input-group"><label for="poeStandard">Tiêu chuẩn PoE:</label><select id="poeStandard"><option value="802.3af">802.3f (PoE) - 15.4W</option><option selected="" value="802.3at">802.3at (PoE+) - 30W</option><option value="802.3bt-type3">- 60W</option><option value="802.3bt-type4">- 90W</option></select></div><div class="input-group"><label for="cableType">Kiểu Cable:</label><select id="cableType"><option selected="" value="cat5e-24awg">Cat5e (24 AWG) - 8.4 độ C/100m</option><option value="cat6-23awg">Cat6 (23 AWG) - 6.7 độ C/100m</option><option value="patch-26awg">Đắp vá (26 AWG) - 14.0J/100m</option></select></div><div class="input-group"><label for="cableLength">Chiều dài:</label><div class="input-with-toggle"><input autocomplete="off" id="cableLength" max="500" min="0" step="0.1" type="number" value="100"/><button class="unit-toggle" id="unitToggle" onclick="toggleUnits()" type="button">m</button></div></div><div class="input-group"><label for="devicePower">Công cụ (W):</label><input autocomplete="off" id="devicePower" min="0" step="0.1" type="number" value="30"/></div></div><div class="checkbox-group">
 <input id="customPower" type="checkbox"/>
 <label for="customPower">Use custom device power (otherwise uses standard maximum)</label>
 </div></div>
@@ -394,7 +395,7 @@
 <div class="data-value" id="voltageDrop">-</div>
 </div>
 <div class="data-row">
-<div class="data-label">Vẽ</div>
+<div class="data-label">Current Draw:</div>
 <div class="data-value" id="currentDraw">-</div>
 </div>
 <div class="data-row">
@@ -423,11 +424,11 @@
 </ul>
 <p><strong>Những điểm chính:</strong></p>
 <ul>
-<li><strong>802.3f (PE):</strong></li>
-<li><strong>802.3at (PoE+):</strong></li>
-<li><strong>Kiểu 802.3bt 3:</strong></li>
-<li><strong>Kiểu 802.3bt 4:</strong></li>
-<li><strong>Giá trị độ xoay:</strong></li>
+<li><strong>802.3af (PoE):</strong> 15.4W max, uses 2 pairs, minimum 37V at device</li>
+<li><strong>802.3at (PoE+):</strong> 30W max, uses 2 pairs, minimum 42.5V at device</li>
+<li><strong>802.3bt Type 3:</strong> 60W max, uses 4 pairs (half resistance!), minimum 42.5V</li>
+<li><strong>802.3bt Type 4:</strong> 90W max, uses 4 pairs, minimum 41.1V at device</li>
+<li><strong>Cable gauge matters:</strong> 23 AWG has lower resistance than 24 AWG or 26 AWG</li>
 </ul>
 <p>Máy tính này sử dụng công thức bậc hai bắt nguồn từ định luật Ohm và Định luật Quyền năng để giải quyết các điểm thực sự hoạt động nơi điện áp, hiện tại, và quyền lực được cân bằng trên các dây cương.</p>
 </div>

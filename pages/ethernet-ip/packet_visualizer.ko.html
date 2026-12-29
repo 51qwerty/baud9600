@@ -624,32 +624,38 @@
     }
 </style>
 <div class="packet-viz-container">
-<div class="calc-header"><h2>Packet 헤더 Visualizer</h2><div class="config-grid"><div class="config-panel"><h4>프레임 구성</h4><div class="input-row"><div class="input-group"><label for="mtuInput">MTU (바이트):</label><input id="mtuInput" max="65535" min="576" step="1" type="number" value="1500"/></div><div class="input-group"><label for="mtuPreset">일반적인 MTUs:</label><select id="mtuPreset" onchange="applyMtuPreset()"><option value="">제품 정보</option><option selected="" value="1500">이더넷 (1500)</option><option value="1492">PPPoE (1492)</option><option value="1480">GRE 터널 (1480)</option><option value="1450">VXLAN (1450)</option><option value="1400">IPsec (1400년)</option><option value="9000">엄청나게 큰 구조 (9000)</option><option value="9216">점보 최대 (9216)</option></select></div></div><div class="preset-section"><h4>빠른 presets</h4><div class="preset-buttons"><button class="preset-btn" onclick="applyPreset('standard')" type="button">표준 TCP/IP</button><button class="preset-btn" onclick="applyPreset('vxlan')" type="button">VXLAN 오버레이</button><button class="preset-btn" onclick="applyPreset('ipsec')" type="button">IPsec VPN 지원</button><button class="preset-btn" onclick="applyPreset('gre')" type="button">GRE 터널</button><button class="preset-btn" onclick="applyPreset('double-vxlan')" type="button">더블 VXLAN</button><button class="preset-btn" onclick="applyPreset('vxlan-gre')" type="button">GRE의 VXLAN</button><button class="preset-btn" onclick="applyPreset('clear')" type="button">모든 것</button></div></div></div><div class="config-panel"><h4>Header 스택 빌더</h4><div class="stack-builder"><div class="add-header-row"><select id="headerSelect"><optgroup label="Layer 2 - Data Link"><option value="ethernet">이더넷 II (14 바이트)</option><option value="vlan">802.1Q VLAN 태그 (4 바이트)</option><option value="qinq">Q-in-Q 더블 VLAN (8 바이트)</option><option value="pppoe">PPPoE (8 바이트)</option></optgroup><optgroup label="Layer 2.5 - MPLS"><option value="mpls">MPLS 라벨 (4 바이트)</option></optgroup><optgroup label="Layer 3 - Network"><option value="ipv4">IPv4 (20 바이트)</option><option value="ipv6">IPv6 (40 바이트)</option></optgroup><optgroup label="Layer 4 - Transport"><option value="tcp">TCP (20 바이트)</option><option value="udp">UDP (8 바이트)</option></optgroup><optgroup label="Tunnel Protocols"><option value="vxlan">VXLAN (8 바이트)</option><option value="geneve">GENEVE (8 바이트)</option><option value="gre">GRE (4 바이트)</option><option value="gre-key">키 (8 바이트)</option><option value="nvgre">NVGRE (8 바이트)</option><option value="ipsec">IPsec ESP (~50 바이트)</option><option value="l2tp">L2TP (8 바이트)</option><option value="gtp">GTP-U (8 바이트)</option><option value="wireguard">WireGuard (32 바이트)</option><option value="erspan">ERSPAN 유형 II (8 바이트)</option></optgroup></select><button class="add-btn" onclick="addHeader()" type="button">+ 추가</button></div><div class="tunnel-shortcuts"><span style="color: rgba(255,255,255,0.7); font-size: 11px; margin-right: 5px;">빠른 추가:</span><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('vxlan')" type="button">+ VXLAN 그룹</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('geneve')" type="button">+ GENEVE 그룹</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('gre')" type="button">+ GRE 그룹</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('ipsec')" type="button">+ IPsec 그룹</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('inner-tcp')" type="button">+ 내부 TCP/IP</button></div><div class="header-stack" id="headerStack"><div class="stack-empty">"Add"를 클릭하거나 헤더 스택을 구축하기 위해 미리 설정</div></div><div class="stack-summary" id="stackSummary"><span>머리: <strong id="summaryCount">0 댓글</strong></span><span>총 머리: <strong id="summaryOverhead">0 댓글</strong> 뚱 베어</span></div></div></div></div><button class="calc-button" onclick="visualizePacket()" type="button">Visualize Packet Structure</button></div>
+<div class="calc-header"><h2>Packet 헤더 Visualizer</h2>
+<p>Visualize the impact of network encapsulation on your payload. Build a custom header stack to see how MTU is consumed by protocol overhead. Supports nested tunnels (VXLAN inside VXLAN, GRE inside IPsec, etc.).</p><div class="config-grid"><div class="config-panel"><h4>프레임 구성</h4><div class="input-row"><div class="input-group"><label for="mtuInput">MTU (바이트):</label><input id="mtuInput" max="65535" min="576" step="1" type="number" value="1500"/></div><div class="input-group"><label for="mtuPreset">일반적인 MTUs:</label><select id="mtuPreset" onchange="applyMtuPreset()"><option value="">제품 정보</option><option selected="" value="1500">이더넷 (1500)</option><option value="1492">PPPoE (1492)</option><option value="1480">GRE 터널 (1480)</option><option value="1450">VXLAN (1450)</option><option value="1400">IPsec (1400년)</option><option value="9000">엄청나게 큰 구조 (9000)</option><option value="9216">점보 최대 (9216)</option></select></div></div><div class="preset-section"><h4>빠른 presets</h4><div class="preset-buttons"><button class="preset-btn" onclick="applyPreset('standard')" type="button">표준 TCP/IP</button><button class="preset-btn" onclick="applyPreset('vxlan')" type="button">VXLAN 오버레이</button><button class="preset-btn" onclick="applyPreset('ipsec')" type="button">IPsec VPN 지원</button><button class="preset-btn" onclick="applyPreset('gre')" type="button">GRE 터널</button><button class="preset-btn" onclick="applyPreset('double-vxlan')" type="button">더블 VXLAN</button><button class="preset-btn" onclick="applyPreset('vxlan-gre')" type="button">GRE의 VXLAN</button><button class="preset-btn" onclick="applyPreset('clear')" type="button">모든 것</button></div></div></div><div class="config-panel"><h4>Header 스택 빌더</h4><div class="stack-builder"><div class="add-header-row"><select id="headerSelect"><optgroup label="Layer 2 - Data Link"><option value="ethernet">이더넷 II (14 바이트)</option><option value="vlan">802.1Q VLAN 태그 (4 바이트)</option><option value="qinq">Q-in-Q 더블 VLAN (8 바이트)</option><option value="pppoe">PPPoE (8 바이트)</option></optgroup><optgroup label="Layer 2.5 - MPLS"><option value="mpls">MPLS 라벨 (4 바이트)</option></optgroup><optgroup label="Layer 3 - Network"><option value="ipv4">IPv4 (20 바이트)</option><option value="ipv6">IPv6 (40 바이트)</option></optgroup><optgroup label="Layer 4 - Transport"><option value="tcp">TCP (20 바이트)</option><option value="udp">UDP (8 바이트)</option></optgroup><optgroup label="Tunnel Protocols"><option value="vxlan">VXLAN (8 바이트)</option><option value="geneve">GENEVE (8 바이트)</option><option value="gre">GRE (4 바이트)</option><option value="gre-key">키 (8 바이트)</option><option value="nvgre">NVGRE (8 바이트)</option><option value="ipsec">IPsec ESP (~50 바이트)</option><option value="l2tp">L2TP (8 바이트)</option><option value="gtp">GTP-U (8 바이트)</option><option value="wireguard">WireGuard (32 바이트)</option><option value="erspan">ERSPAN 유형 II (8 바이트)</option></optgroup></select><button class="add-btn" onclick="addHeader()" type="button">+ 추가</button></div><div class="tunnel-shortcuts"><span style="color: rgba(255,255,255,0.7); font-size: 11px; margin-right: 5px;">빠른 추가:</span><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('vxlan')" type="button">+ VXLAN 그룹</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('geneve')" type="button">+ GENEVE 그룹</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('gre')" type="button">+ GRE 그룹</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('ipsec')" type="button">+ IPsec 그룹</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('inner-tcp')" type="button">+ 내부 TCP/IP</button></div><div class="header-stack" id="headerStack"><div class="stack-empty">"Add"를 클릭하거나 헤더 스택을 구축하기 위해 미리 설정</div></div><div class="stack-summary" id="stackSummary"><span>머리: <strong id="summaryCount">0</strong></span><span>총 머리: <strong id="summaryOverhead">0</strong> 뚱 베어</span></div></div></div></div><button class="calc-button" onclick="visualizePacket()" type="button">Visualize Packet Structure</button></div>
 <div class="results-section" id="resultsSection" style="display: none;">
 <div class="summary-cards" id="summaryCards">
 <div class="summary-card" id="cardMtu">
 <div class="card-label">전체 MTU</div>
-<div class="card-value"><span id="valueMtu">1500년</span></div>
+<div class="card-value"><span id="valueMtu">1500년</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">구조 크기</div>
 </div>
 <div class="summary-card" id="cardOverhead">
 <div class="card-label">머리 위 머리</div>
-<div class="card-value"><span id="valueOverhead">54 · 54</span></div>
+<div class="card-value"><span id="valueOverhead">54</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext" id="subtextOverhead">모든 헤더 결합</div>
 </div>
 <div class="summary-card" id="cardPayload">
 <div class="card-label">사용 가능한 Payload</div>
-<div class="card-value"><span id="valuePayload">1446년</span></div>
+<div class="card-value"><span id="valuePayload">1446년</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">신청 자료</div>
 </div>
 <div class="summary-card" id="cardEfficiency">
 <div class="card-label">제품 설명</div>
-<div class="card-value"><span id="valueEfficiency">96.4 원</span></div>
+<div class="card-value"><span id="valueEfficiency">96.4 원</span>
+<span class="card-unit">%</span></div>
 <div class="card-subtext">탑재량 / MTU</div>
 </div>
 <div class="summary-card" id="cardMss">
 <div class="card-label">내부 TCP MSS</div>
-<div class="card-value"><span id="valueMss">1406년</span></div>
+<div class="card-value"><span id="valueMss">1406년</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">권장 MSS</div>
 </div>
 </div>
@@ -671,7 +677,7 @@
 <table class="breakdown-table">
 <thead>
 <tr>
-<th>₢ 킹</th>
+<th>#</th>
 <th>제품정보</th>
 <th>프로젝트</th>
 <th>크기 (mm)</th>
@@ -693,23 +699,23 @@
 <p>프로토콜 헤더가 MTU를 소비하는 방법을 이해하는 것은 네트워크 성능을 최적화하는 데 중요합니다. encapsulation의 각 층은 실제 애플리케이션 데이터 (payload)의 사용 가능한 공간을 줄이기 위해 오버 헤드를 추가합니다.</p>
 <p><strong>왜 이런 일이?</strong></p>
 <ul>
-<li><strong>공급 능력:</strong></li>
-<li><strong>처리량:</strong></li>
-<li><strong>MSS 조정:</strong></li>
-<li><strong>배열된 갱도:</strong></li>
+<li><strong>Fragmentation:</strong> If your packet exceeds the path MTU, it will be fragmented (IPv4) or dropped (IPv6), causing retransmissions and latency</li>
+<li><strong>Throughput:</strong> More overhead means less payload per packet, reducing effective throughput</li>
+<li><strong>MSS Tuning:</strong> TCP's Maximum Segment Size should account for all encapsulation to avoid fragmentation</li>
+<li><strong>Nested Tunnels:</strong> Technologies like VXLAN, GRE, and IPsec can be stacked, compounding overhead significantly</li>
 </ul>
 <p><strong>Header 크기 참고:</strong></p>
 <ul>
-<li><strong>이더네트 II:</strong></li>
-<li><strong>802.1Q VLAN:</strong></li>
-<li><strong>MPLS:</strong></li>
-<li><strong>IPv4:</strong></li>
-<li><strong>IPv6:</strong></li>
-<li><strong>TCP 유형:</strong></li>
+<li><strong>Ethernet II:</strong> 14 bytes (Dst MAC 6 + Src MAC 6 + EtherType 2)</li>
+<li><strong>802.1Q VLAN:</strong> 4 bytes per tag</li>
+<li><strong>MPLS:</strong> 4 bytes per label</li>
+<li><strong>IPv4:</strong> 20 bytes (minimum, up to 60 with options)</li>
+<li><strong>IPv6:</strong> 40 bytes (fixed base header)</li>
+<li><strong>TCP:</strong> 20 bytes (minimum, up to 60 with options)</li>
 <li><strong>UDP:</strong></li>
-<li><strong>VXLAN/일반:</strong></li>
-<li><strong>유형:</strong></li>
-<li><strong>IPsec ESP:</strong></li>
+<li><strong>VXLAN/GENEVE:</strong> 8 bytes (tunnel header only)</li>
+<li><strong>GRE:</strong> 4 bytes basic, 8 bytes with key</li>
+<li><strong>IPsec ESP:</strong> ~50 bytes typical (varies by cipher)</li>
 </ul>
 </div>
 </div>

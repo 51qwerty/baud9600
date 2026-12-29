@@ -1,13 +1,14 @@
-
-
+<!--
 .. title: STP/RSTP Yakınsama Simülatörü
-.. sümüklü böcek: stp-yakınsama simülatörü
-.. tarih: 26.03.2026 10:00:00 UTC
-.. Etiketler: ağ iletişimi, stp, rstp, yayılan ağaç, simülatör, araç
-.. kategori: Araçlar
-.. bağlantı:
-.. açıklama: Etkileşimli STP ve RSTP yakınsama simülatörü - temel köprü seçimini, bağlantı noktası durumlarını ve topoloji değişikliklerini animasyonlu diyagramlarla görselleştirin
-.. yazın: metin
+.. slug: stp-convergence-simulator
+.. date: 2026-03-26 10:00:00 UTC
+.. tags: networking, stp, rstp, spanning-tree, simulator, tool
+.. category: Tools
+.. link:
+.. description: Etkileşimli STP ve RSTP yakınsama simülatörü - temel köprü seçimini, bağlantı noktası durumlarını ve topoloji değişikliklerini animasyonlu diyagramlarla görselleştirin
+.. type: text
+-->
+
 <style>
     * {
         box-sizing: border-box;
@@ -687,18 +688,18 @@
     }
 </style>
 <div class="calc-container">
-═════════════════════════════ ══════════════════════════════
-         BAŞLIK / YAPILANDIRMA
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="calc-header">
 <h2>STP / RSTP Yakınsama Simülatörü</h2>
 <p>Bir ağ topolojisi oluşturun, STP veya RSTP'yi çalıştırın ve temel köprü seçimini, bağlantı noktası durumlarını ve yakınsama zaman çizelgesini inceleyin.</p>
-Protokol modu seçici
+
 <div aria-label="Protocol mode" class="mode-toggle" role="group">
 <button class="mode-btn active" id="btnSTP" onclick="setMode('STP')">STP (802.1D)</button>
 <button class="mode-btn" id="btnRSTP" onclick="setMode('RSTP')">RSTP (802.1w)</button>
 </div>
-Anahtar formu ekle
+
 <div style="margin-top: 20px;">
 <div style="color: white; font-weight: 600; font-size: 15px; margin-bottom: 10px;">Anahtar Ekle</div>
 <div class="form-grid">
@@ -736,7 +737,7 @@ Anahtar formu ekle
 </div>
 </div>
 </div>
-Bağlantı formu ekle
+
 <div style="margin-top: 18px;">
 <div style="color: white; font-weight: 600; font-size: 15px; margin-bottom: 10px;">Bağlantı Ekle</div>
 <div class="form-grid">
@@ -765,7 +766,7 @@ Bağlantı formu ekle
 </div>
 </div>
 </div>
-Arıza senaryosu
+
 <div style="margin-top: 18px;">
 <div class="scenario-bar">
 <label for="scenarioSelect">Arıza Senaryosu:</label>
@@ -783,7 +784,7 @@ Arıza senaryosu
 <div class="help-text">
 <strong>Uç:</strong>Engellenen bağlantı noktalarını görmek için yedek bağlantılara (üçgen veya halka) sahip en az 3 anahtar ekleyin.
             Aşağıdaki düğmeyi kullanarak bir ön ayar yükleyin veya kendi topolojinizi oluşturun.</div>
-Önceden ayarlanmış topolojiler
+
 <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
 <button class="btn btn-secondary btn-sm" onclick="loadPreset('triangle')">Yük: Üçgen</button>
 <button class="btn btn-secondary btn-sm" onclick="loadPreset('ring4')">Yük: 4-Anahtar Halkası</button>
@@ -791,10 +792,10 @@ Arıza senaryosu
 <button class="btn btn-secondary btn-sm" onclick="loadPreset('mesh')">Yük: Mesh (6 SW)</button>
 <button class="btn btn-danger btn-sm" onclick="clearTopology()">Tümünü Temizle</button>
 </div>
-</div>/.calc-başlığı
-═════════════════════════════ ══════════════════════════════
-         GÜNCEL TOPOLOJİ LİSTESİ
-    ═════════════════════════════ ══════════════════════════════
+</div>
+
+         
+    
 <div class="result-section show" id="topologyListSection">
 <div class="section-header blue">
 <h3>Mevcut Topoloji</h3>
@@ -817,9 +818,9 @@ Arıza senaryosu
 <div class="msg msg-error" id="topoError" style="display:none;"></div>
 </div>
 </div>
-═════════════════════════════ ══════════════════════════════
-         TOPOLOJİ GÖRSELLEŞTİRME
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="result-section" id="vizSection">
 <div class="section-header blue">
 <h3>Topoloji Diyagramı</h3>
@@ -828,7 +829,7 @@ Arıza senaryosu
 <div id="cy-container">
 <div id="cy"></div>
 </div>
-Efsane
+
 <div class="legend" style="margin-top:12px;">
 <div class="legend-item"><div class="legend-dot" style="background:#FFC107;"></div>Kök Köprü</div>
 <div class="legend-item"><div class="legend-dot" style="background:#4CAF50;"></div>Yönlendirme Bağlantı Noktası</div>
@@ -839,45 +840,45 @@ Efsane
 </div>
 </div>
 </div>
-═════════════════════════════ ══════════════════════════════
-         KÖPRÜ SEÇİMİ
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="result-section" id="rootSection">
 <div class="section-header">
 <h3>Kök Köprü Seçimi</h3>
 </div>
 <div class="section-content" id="rootContent"></div>
 </div>
-═════════════════════════════ ══════════════════════════════
-         LİMAN DEVLETLERİ
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="result-section" id="portSection">
 <div class="section-header">
 <h3>Liman Devletleri</h3>
 </div>
 <div class="section-content" id="portContent"></div>
 </div>
-═════════════════════════════ ══════════════════════════════
-         BPDU MÜFETTİŞİ
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="result-section" id="bpduSection">
 <div class="section-header orange">
 <h3>BPDU Müfettişi</h3>
 </div>
 <div class="section-content" id="bpduContent"></div>
 </div>
-═════════════════════════════ ══════════════════════════════
-         YAKINSAŞMA ZAMAN ÇİZELGİSİ
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="result-section" id="timelineSection">
 <div class="section-header purple">
 <h3>Yakınsama Zaman Çizelgesi</h3>
 </div>
 <div class="section-content" id="timelineContent"></div>
 </div>
-═════════════════════════════ ══════════════════════════════
-         STP KAVRAMLARI
-    ═════════════════════════════ ══════════════════════════════
+
+         
+    
 <div class="result-section show" id="conceptSection">
 <div class="section-header" style="background:linear-gradient(135deg,#546E7A 0%,#37474F 100%);">
 <h3>STP / RSTP Kavramları</h3>
@@ -919,8 +920,8 @@ Efsane
 </div>
 </div>
 </div>
-</div>/.calc-konteyner
-Cytoscape.js CDN'si
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.29.2/cytoscape.min.js"></script>
 <script>
 /* ================================================================

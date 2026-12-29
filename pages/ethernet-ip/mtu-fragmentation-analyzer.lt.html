@@ -877,12 +877,12 @@
 <div class="how-to-use-header"><span>Kaip naudoti šį įrankį</span><span class="toggle-icon">▼</span></div>
 <div class="how-to-use-content">
 <ul>
-<li><strong>Quick Start:</strong></li>
-<li><strong>NAME OF TRANSLATORS</strong></li>
-<li><strong>Nr.</strong></li>
+<li><strong>Quick Start:</strong> Click a preset button (Internet, PPPoE, Azure, etc.) to load common scenarios</li>
+<li><strong>Custom Calculation:</strong> Set your Base MTU and add encapsulation layers one at a time</li>
+<li><strong>Results:</strong> See your effective payload MTU, recommended TCP MSS, and overhead breakdown</li>
 <li><strong>Trūkumai:</strong></li>
-<li><strong>Trikčių šalinimas:</strong></li>
-<li><strong>Našumas:</strong></li>
+<li><strong>Troubleshooting:</strong> Use the PMTUD flowchart to diagnose Path MTU Discovery issues</li>
+<li><strong>Performance Impact:</strong> The bandwidth waste calculator shows the real cost of fragmentation</li>
 </ul>
 </div>
 </div>
@@ -911,7 +911,8 @@
 <div class="data-row"><span class="data-label">MTU bazė:</span><span class="data-value" id="displayBaseMtu">1500 bytes</span></div>
 <div class="data-row"><span class="data-label">Encapsulation Overhead:</span><span class="data-value" id="displayOverhead">0 bytes</span></div>
 <div class="data-row"><span class="data-label">Efektyvi MTU:</span><span class="data-value" id="displayEffective">1500 bytes</span></div>
-<div class="data-row"><span class="data-label">IP + TCP antraštės:</span></div>
+<div class="data-row"><span class="data-label">IP + TCP antraštės:</span>
+<span class="data-value">40 bytes (20 IP + 20 TCP)</span></div>
 <div class="data-row"><span class="data-label">TCP Krautuvas:</span><span class="data-value" id="displayPayload">1460 bytes</span></div>
 <div class="data-row"><span class="data-label">efektyvumas:</span><span class="data-value" id="displayEfficiency">97.3%</span></div>
 </div>
@@ -919,19 +920,26 @@
 <!-- Fragmentation Visualization -->
 <div class="section hidden" id="fragmentationSection">
 <h3>Frazė Vizualizacija</h3>
-<div class="alert alert-warning"><strong>® Suskaidymas nustatytas:</strong></div>
+<div class="alert alert-warning">
+                <strong>⚠️ Fragmentation Detected:</strong> Your current MTU configuration will cause IP fragmentation, impacting performance.
+            </div>
 <div id="fragmentationDetails"></div>
 <div class="packet-diagram" id="packetDiagram"></div>
 </div>
 <!-- Bandwidth Waste Calculator (P0 Feature) -->
-<div class="section" id="bandwidthWasteSection"><h3>Name</h3><div class="input-grid"><div class="input-group"><label for="packetsPerSec">Pakuotės per sekundę:
+<div class="section" id="bandwidthWasteSection"><h3>💸 Bandwidth Waste Calculator</h3>
+<div class="alert alert-info">
+                <strong>ℹ️ Performance Impact:</strong> Calculate the real cost of fragmentation on your network bandwidth.
+            </div><div class="input-grid"><div class="input-group"><label for="packetsPerSec">Pakuotės per sekundę:
  <span class="tooltip-trigger" data-tooltip="Expected packet rate. For example, a 1Gbps link at 1500-byte MTU can handle ~82,000 pps.">?</span></label><input id="packetsPerSec" max="1000000" min="1" type="number" value="10000"/></div><div class="input-group"><label for="avgPacketSize">Vidutinis paketo dydis (baitai):
  <span class="tooltip-trigger" data-tooltip="Average size of packets on your network. Web traffic is often 1200-1500 bytes.">?</span></label><input id="avgPacketSize" max="9000" min="64" type="number" value="1400"/></div><div class="input-group"><label for="linkSpeed">Jungiamasis greitis (Mbps):
  <span class="tooltip-trigger" data-tooltip="Your network link capacity (e.g., 1000 for 1 Gigabit).">?</span></label><input id="linkSpeed" max="100000" min="1" type="number" value="1000"/></div></div><button class="btn btn-primary" onclick="calculateBandwidthWaste()">Calculate Impact</button><div aria-atomic="true" aria-live="polite" class="hidden" id="bandwidthWasteResults" style="margin-top: 20px;"><div aria-label="Bandwidth waste analysis results" class="result-grid" role="region"><div class="result-card warning"><div class="result-label">weather forecast <span class="status-text">(Įspėjimas)</span></div><div class="result-value" id="wastedMbps">0</div><div class="result-detail">Mbps praradimas dėl susiskaidymo</div></div><div class="result-card error"><div class="result-label">"Overhead" procentinė dalis <span class="status-text">(kritinis)</span></div><div class="result-value" id="wastedPercent">0%</div><div class="result-detail">visas praleistas dažnių juostos plotis</div></div><div class="result-card warning"><div class="result-label">• papildomi defektai <span class="status-text">(Įspėjimas)</span></div><div class="result-value" id="extraFragments">0</div><div class="result-detail">papildomi paketai per sekundę</div></div></div><div class="data-row"><span class="data-label">Lūžiai per originalų paketą:</span><span class="data-value" id="fragmentsPerPacket">1</span></div><div class="data-row"><span class="data-label">Overhead per Packet:</span><span class="data-value" id="overheadPerPacket">0 baitų</span></div><div class="data-row"><span class="data-label">Sumokėta suma per sekundę:</span><span class="data-value" id="totalOverheadPerSec">0 baitų</span></div><div class="data-row"><span class="data-label">Rekomenduojama priemonė:</span><span class="data-value" id="recommendation">Patobulinti MTU arba įjungti PMTUD</span></div></div></div>
 <!-- PMTUD Interactive Troubleshooter -->
 <div class="section">
 <h3>"Interactive Troubleshooter"</h3>
-<div class="alert alert-info"><strong>® Interaktyvi schema:</strong></div>
+<div class="alert alert-info">
+                <strong>ℹ️ Interactive Flowchart:</strong> Click through the diagnostic steps below to troubleshoot PMTUD issues.
+            </div>
 <div class="flowchart" id="pmtudFlowchart">
 <div class="flow-node decision" id="step1" onclick="showStep(2)">
 <div class="flow-node-title">® Pradžia: Norite prarasti paketą arba lėtai veikti?</div>
@@ -942,12 +950,16 @@
 <div class="flow-arrow hidden" id="arrow1">↓</div>
 <div class="flow-node decision hidden" id="step2">
 <div class="flow-node-title">Ar galite žaisti su mažais paketais (64 baitai)?</div>
-<div class="flow-node-content">Bandymas:  (Linux) arba  (Langai)
- </div>
+<div class="flow-node-content">
+                        Test: <code>ping -s 64 destination</code> (Linux) or <code>ping -l 64 destination</code> (Windows)
+                    </div>
 <div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(2.1)">-</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(2.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow2">↓</div>
-<div class="flow-node problem hidden" id="step2.2"><div class="flow-node-title">1 / 2 Layer problema - ne MTU susijęs</div><div class="solution-box"><h4>Trikčių šalinimo priemonės:</h4><ul><li>Patikrinti fizines jungtis ir kabelių vientisumą</li><li>Patikrinti sąsajos būseną: <code>show interface</code></li><li>Patikrinti, ar nėra sąsajų klaidų ir (arba) į jūrą išmetamų žuvų</li><li>Patikrinti maršrutą ir ARP lenteles</li><li>NAME OF TRANSLATORS</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
+<div class="flow-node problem hidden" id="step2.2"><div class="flow-node-title">1 / 2 Layer problema - ne MTU susijęs</div>
+<div class="flow-node-content">
+                        If small packets fail, this is a connectivity issue, not MTU/fragmentation.
+                    </div><div class="solution-box"><h4>Trikčių šalinimo priemonės:</h4><ul><li>Patikrinti fizines jungtis ir kabelių vientisumą</li><li>Patikrinti sąsajos būseną: <code>show interface</code></li><li>Patikrinti, ar nėra sąsajų klaidų ir (arba) į jūrą išmetamų žuvų</li><li>Patikrinti maršrutą ir ARP lenteles</li><li>Check firewall rules and ACLs</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
 <div class="flow-node decision hidden" id="step2.1">
 <div class="flow-node-title">Ar galite žaisti su dideliais paketais (1472 baitai)?</div>
 <div class="flow-node-content">Bandymas:  (Linux) arba  (Langai)
@@ -955,33 +967,46 @@
 <div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(3.1)">-</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(3.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow3">↓</div>
-<div class="flow-node success hidden" id="step3.1"><div class="flow-node-title">- MDU problemų nenustatyta</div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">Restart</button></div>
+<div class="flow-node success hidden" id="step3.1"><div class="flow-node-title">- MDU problemų nenustatyta</div>
+<div class="flow-node-content">
+                        Large packets work fine. Your MTU configuration is correct. Look for other performance issues.
+                    </div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">Restart</button></div>
 <div class="flow-node decision hidden" id="step3.2">
 <div class="flow-node-title">Ar galite ping su DF (Negalima Fragment) bitų nustatyti?</div>
-<div class="flow-node-content">Bandymas:  (Linux) arba  (Langai)
- </div>
+<div class="flow-node-content">
+                        Test: <code>ping -M do -s 1472 destination</code> (Linux) or <code>ping -f -l 1472 destination</code> (Windows)
+                    </div>
 <div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(4.1)">-</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(4.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow4">↓</div>
-<div class="flow-node problem hidden" id="step4.2"><div class="flow-node-title">Atrasta juoda skylė!</div><div class="solution-box"><h4>Tirpalai:</h4><strong>1. TCP MSS gnybtai (rekomenduojama):</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Cisco IOS / IOS- XE
+<div class="flow-node problem hidden" id="step4.2"><div class="flow-node-title">Atrasta juoda skylė!</div>
+<div class="flow-node-content">
+                        ICMP "Fragmentation Needed" (Type 3, Code 4) messages are being filtered somewhere in the path.
+                    </div><div class="solution-box"><h4>Tirpalai:</h4><strong>1. TCP MSS gnybtai (rekomenduojama):</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Cisco IOS / IOS- XE
 Gigabitetrum net0 / 0 sąsaja
 Ip tcp adaptation -mss <span id="clampMss" style="color: #ce9178;">1460</span>Juniper JunOS
 komplektas sąsajos Ge- 0 / 0 / 0 vienetas 0 šeimos det tcp- mss <span style="color: #ce9178;">1460</span># Linux ipstalai
 iptables -T Mangle -A FORWARD -p tcp --tcp - vėliavos SYN, RST SYN\\
--j TCMSS --set- mss <span style="color: #ce9178;">1460</span></pre><strong>2. 3 tipo ICMP 4 kodą:</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Cisco ACL
-leisti icmp bet paketas -to- didelis
+-j TCMSS --set- mss <span style="color: #ce9178;">1460</span></pre><strong>2. 3 tipo ICMP 4 kodą:</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">
+! Cisco ACL
+permit icmp any any packet-too-big
 
 # iptables
-Iptables -A InPUT -p icmp --icm- tipo fragmentation- need -j ACCEPT</pre><strong>3. Sumažinti sąsają MTU:</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Cisco!
+iptables -A INPUT -p icmp --icmp-type fragmentation-needed -j ACCEPT</pre><strong>3. Sumažinti sąsają MTU:</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Cisco!
 Gigabitetrum net0 / 0 sąsaja
 Ip mtu <span id="reducedMtu" style="color: #ce9178;">1400</span></pre></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
-<div class="flow-node success hidden" id="step4.1"><div class="flow-node-title">® PMTUD Darbas teisingai</div><div class="solution-box"><h4>Rekomenduojami veiksmai:</h4><ul><li>TCP MSS gnybtų naudojimas optimaliam veiksmingumui</li><li>apsvarstyti galimybę prireikus sumažinti sąsajų MTU;</li><li>Paketų praradimo ir persiuntimo monitorius</li><li>Dokumentas savo MTU nustatymus ateities nuoroda</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
+<div class="flow-node success hidden" id="step4.1"><div class="flow-node-title">® PMTUD Darbas teisingai</div>
+<div class="flow-node-content">
+                        Path MTU Discovery is functioning properly. ICMP messages are not being filtered.
+                    </div><div class="solution-box"><h4>Rekomenduojami veiksmai:</h4><ul><li>TCP MSS gnybtų naudojimas optimaliam veiksmingumui</li><li>apsvarstyti galimybę prireikus sumažinti sąsajų MTU;</li><li>Paketų praradimo ir persiuntimo monitorius</li><li>Dokumentas savo MTU nustatymus ateities nuoroda</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
 </div>
 </div>
 <!-- Configuration Examples -->
 <div class="section">
 <h3>® Konfigūracijos pavyzdžiai</h3>
-<div class="alert alert-info"><strong>• MSS slopinimas:</strong></div>
+<div class="alert alert-info">
+                <strong>ℹ️ TCP MSS Clamping:</strong> Configure these on your routers to prevent fragmentation.
+            </div>
 <div style="background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 6px; margin-bottom: 15px;">
 <div style="color: #6a9955; margin-bottom: 10px;">Cisco IOS / IOS- XE</div>
 <code style="display: block; font-family: 'Courier New', monospace;">
@@ -1005,22 +1030,26 @@ iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss
 </div>
 <!-- Jumbo Frame Analysis -->
 <div class="section">
-<h3>Name</h3>
-<div class="alert alert-info"><strong>"Jumbo frame":</strong></div>
+<h3>🚀 Jumbo Frame Analysis</h3>
+<div class="alert alert-info">
+                <strong>ℹ️ Jumbo Frames:</strong> Larger MTU sizes improve throughput for storage and datacenter networks.
+            </div>
 <div style="margin-top: 20px;">
 <div class="data-row"><span class="data-label">Standartinis karkaso efektyvumas:</span><span class="data-value" id="stdEfficiency">97.3% (1460/1500)</span></div>
-<div class="data-row"><span class="data-label">Jumbo rėmelis (9000 MTU):</span></div>
+<div class="data-row"><span class="data-label">Jumbo rėmelis (9000 MTU):</span>
+<span class="data-value">99.6% efficiency (8960/9000)</span></div>
 <div class="data-row"><span class="data-label">Ribos vienam GB (dabartinis):</span><span class="data-value" id="framesPerGb">~731,000 frames</span></div>
-<div class="data-row"><span class="data-label">BGB (Jumbo 9000):</span></div>
+<div class="data-row"><span class="data-label">BGB (Jumbo 9000):</span>
+<span class="data-value">~119,000 frames (84% reduction)</span></div>
 <div class="data-row"><span class="data-label">CPU taupymai (Jumbo vs Std):</span><span class="data-value" id="cpuSavings">~84% fewer interrupts</span></div>
 </div>
 <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 6px;">
 <h4 style="margin-top: 0;">Rekomendacijos:</h4>
 <ul style="margin: 10px 0; padding-left: 20px; line-height: 1.8;">
-<li><strong>standartas 1500 MTU:</strong></li>
-<li><strong>Baby Jumbos (2000):</strong></li>
-<li><strong>Jumbo framms (9000):</strong></li>
-<li><strong>super Jumbos (9216):</strong></li>
+<li><strong>Standard 1500 MTU:</strong> Internet, general campus networks, mixed environments</li>
+<li><strong>Baby Jumbos (2000):</strong> Metro Ethernet, some MPLS networks</li>
+<li><strong>Jumbo Frames (9000):</strong> iSCSI, NFS, server-to-server, datacenter fabrics</li>
+<li><strong>Super Jumbos (9216):</strong> Storage networks, 10GbE+ datacenter</li>
 </ul>
 </div>
 </div>

@@ -207,19 +207,19 @@ tr:nth-child(even) {
 <h1>Metode til fejlfinding af netværk: Systematisk metode</h1>
 <div class="intro-box">
 <h2>Hvorfor metodespørgsmål</h2>
-<p><strong>Problemet:</strong></p>
-<p><strong>Løsningen:</strong></p>
-<p><strong>Omkostningerne ved fejlfinding af havarier:</strong></p>
+<p><strong>The Problem:</strong> A database application is "slow." The network team blames the server team. The server team blames the network. Meanwhile, users are frustrated, and hours are wasted in circular debugging.</p>
+<p><strong>The Solution:</strong> A systematic, scientific approach to troubleshooting that uses evidence, not assumptions, to identify root causes.</p>
+<p><strong>The Cost of Haphazard Troubleshooting:</strong> Wasted time, incorrect fixes that mask real problems, finger-pointing between teams, and degraded user experience.</p>
 </div>
 <h2>Indledning: Den videnskabelige metode anvendt på netværk</h2>
 <p>Netværksfejlfinding er grundlæggende en øvelse i den videnskabelige metode:</p>
 <ol>
-<li><strong>Observer</strong></li>
-<li><strong>Form en hypotese</strong></li>
-<li><strong>Test hypotesen</strong></li>
-<li><strong>Analyseresultater</strong></li>
-<li><strong>Implementér et fix</strong></li>
-<li><strong>Verificér</strong></li>
+<li><strong>Observe</strong> the symptoms and gather data</li>
+<li><strong>Form a hypothesis</strong> about the root cause</li>
+<li><strong>Test the hypothesis</strong> with diagnostic tools</li>
+<li><strong>Analyze results</strong> and confirm or reject the hypothesis</li>
+<li><strong>Implement a fix</strong> based on confirmed root cause</li>
+<li><strong>Verify</strong> the problem is resolved</li>
 </ol>
 <p>Denne artikel giver en struktureret ramme for fejlfinding af netværk, der forhindrer almindelige faldgruber som:</p>
 <ul>
@@ -231,67 +231,106 @@ tr:nth-child(even) {
 <h2>De fem nøglespørgsmål</h2>
 <p>Før dykning i tekniske diagnostik, besvare disse fem kritiske spørgsmål for at indsnævre din undersøgelse omfang:</p>
 <div class="flowchart">
-<div class="flowchart-step decision"><strong>Spørgsmål 1: Hvad ændrede sig for nylig?</strong><ul><li>Kontroller ændringshåndteringslogfiler</li><li>Gennemgå nylige forpligtelser i konfigurationsstyringssystemer</li><li>Spørg: "Virkede det i går?"</li></ul></div>
+<div class="flowchart-step decision"><strong>Spørgsmål 1: Hvad ændrede sig for nylig?</strong>
+<p>Configuration changes? New hardware? Software updates? Topology modifications?</p><ul><li>Kontroller ændringshåndteringslogfiler</li><li>Gennemgå nylige forpligtelser i konfigurationsstyringssystemer</li><li>Spørg: "Virkede det i går?"</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Spørgsmål 2: Hvem er påvirket?</strong><ul><li><strong>En enhed:</strong> Sandsynligvis et lokalt problem (NIC, kabel, konfiguration)</li><li><strong>En subnet:</strong> Gateway, DHCP, eller skifte problem</li><li><strong>Alle:</strong> Kerneinfrastruktur, ISP eller omfattende spørgsmål</li><li><strong>Specifik app:</strong> Programserver, firewall-regel eller DNS</li></ul></div>
+<div class="flowchart-step decision"><strong>Spørgsmål 2: Hvem er påvirket?</strong>
+<p>One user? One building? Everyone? Specific application only?</p><ul><li><strong>En enhed:</strong> Sandsynligvis et lokalt problem (NIC, kabel, konfiguration)</li><li><strong>En subnet:</strong> Gateway, DHCP, eller skifte problem</li><li><strong>Alle:</strong> Kerneinfrastruktur, ISP eller omfattende spørgsmål</li><li><strong>Specifik app:</strong> Programserver, firewall-regel eller DNS</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Spørgsmål 3: Er det konstant eller intermitterende?</strong><ul><li><strong>Konstant:</strong> Hårdt svigt (kabelsnit, fejlindstilling, nedkørsel)</li><li><strong>Tidsbaseret:</strong> Overbelastning i forretningstider, planlagte processer</li><li><strong>Intermitterende / tilfældigt:</strong> Duplex mismatch, defekt hardware, intermitterende link</li></ul></div>
+<div class="flowchart-step decision"><strong>Spørgsmål 3: Er det konstant eller intermitterende?</strong>
+<p>Happens all the time? Only during certain hours? Random occurrences?</p><ul><li><strong>Konstant:</strong> Hårdt svigt (kabelsnit, fejlindstilling, nedkørsel)</li><li><strong>Tidsbaseret:</strong> Overbelastning i forretningstider, planlagte processer</li><li><strong>Intermitterende / tilfældigt:</strong> Duplex mismatch, defekt hardware, intermitterende link</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Spørgsmål 4: Kan du reproducere det?</strong><ul><li><strong>Ja:</strong> Meget lettere at diagnosticere (kan teste hypoteser)</li><li><strong>Nej:</strong> Indstil overvågning / logning og vent på gentagelse</li></ul></div>
+<div class="flowchart-step decision"><strong>Spørgsmål 4: Kan du reproducere det?</strong>
+<p>Can you trigger the problem on demand?</p><ul><li><strong>Ja:</strong> Meget lettere at diagnosticere (kan teste hypoteser)</li><li><strong>Nej:</strong> Indstil overvågning / logning og vent på gentagelse</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Spørgsmål 5: Hvad ser den anden side?</strong><ul><li>Klientperspektiv vs. serverperspektiv</li><li>Indfangning af pakker ved kilden vs. bestemmelsessted</li><li>Asymmetrisk rute? Forskellige måder at sende vs. modtage?</li></ul></div>
+<div class="flowchart-step decision"><strong>Spørgsmål 5: Hvad ser den anden side?</strong>
+<p>Check both ends of the connection</p><ul><li>Klientperspektiv vs. serverperspektiv</li><li>Indfangning af pakker ved kilden vs. bestemmelsessted</li><li>Asymmetrisk rute? Forskellige måder at sende vs. modtage?</li></ul></div>
 </div>
 <h2>Den OSI-baserede diagnosemetode</h2>
 <p>OSI-modellen giver en struktureret ramme for fejlfinding. Arbejde fra lag 1 (Fysisk) opad, eller fra lag 7 (Anvendelse) nedad, afhængig af symptomer.</p>
 <h3>Bottom- Up Approach (lag 1 → lag 7)</h3>
-<p><strong>Hvornår skal du bruge:</strong></p>
+<p><strong>When to use:</strong> Complete connectivity loss, no link light, or physical layer symptoms</p>
 <div class="flowchart">
-<div class="flowchart-step"><strong>Lag 1: Fysisk</strong></div>
+<div class="flowchart-step"><strong>Lag 1: Fysisk</strong>
+<ul>
+            <li>Check: Cable connected? Link lights on? Fiber clean?</li>
+            <li>Commands: <code>show interfaces</code>, <code>ethtool eth0</code></li>
+            <li>Look for: CRC errors, collisions, late collisions, runts, giants</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Lag 2: Dataforbindelse</strong></div>
+<div class="flowchart-step"><strong>Lag 2: Dataforbindelse</strong>
+<ul>
+            <li>Check: Correct VLAN? Port enabled? STP blocking?</li>
+            <li>Commands: <code>show mac address-table</code>, <code>show spanning-tree</code></li>
+            <li>Look for: MAC flapping, STP topology changes, VLAN mismatches</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Lag 3: Netværk</strong></div>
+<div class="flowchart-step"><strong>Lag 3: Netværk</strong>
+<ul>
+            <li>Check: Can ping default gateway? Routing table correct?</li>
+            <li>Commands: <code>ping</code>, <code>traceroute</code>, <code>show ip route</code></li>
+            <li>Look for: Missing routes, incorrect next-hop, routing loops</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Lag 4: Transport</strong></div>
+<div class="flowchart-step"><strong>Lag 4: Transport</strong>
+<ul>
+            <li>Check: Can establish TCP connection? Firewall blocking port?</li>
+            <li>Commands: <code>telnet host port</code>, <code>netstat -an</code>, packet capture</li>
+            <li>Look for: TCP retransmissions, zero windows, RST packets</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Lag 5-7: session / præsentation / program</strong></div>
+<div class="flowchart-step"><strong>Lag 5-7: session / præsentation / program</strong>
+<ul>
+            <li>Check: DNS resolving? Application responding? Authentication working?</li>
+            <li>Commands: <code>nslookup</code>, <code>dig</code>, <code>curl -v</code></li>
+            <li>Look for: DNS failures, application errors, timeout issues</li>
+        </ul></div>
 </div>
 <h3>Top- ned- indflyvning (lag 7 → lag 1)</h3>
-<p><strong>Hvornår skal du bruge:</strong></p>
+<p><strong>When to use:</strong> Application-specific problems where basic connectivity exists</p>
 <div class="info-box"><strong>Eksempel:</strong><p>Start på Layer 7 (Er SharePoint service kører? DNS løsning til at korrigere IP?) og arbejde ned, hvis det er nødvendigt.</p></div>
 <h2>Beslutningstræet: er det lag 1, 2 eller 3?</h2>
 <p>Brug dette hurtige diagnostiske træ til at identificere, hvilket lag der svigter:</p>
 <div class="flowchart">
 <div class="flowchart-step decision"><strong>Kan du ping localhost (127.0.0.1)?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problem: Operativsystem / software problem</strong></div>
+<div class="flowchart-step danger"><strong>Problem: Operativsystem / software problem</strong>
+<p>TCP/IP stack not functioning. Check OS services, reinstall network drivers.</p></div>
 <div class="flowchart-arrow">↓ JA</div>
 <div class="flowchart-step decision"><strong>Kan du pinge din egen IP-adresse?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problem: Lag 1 / 2 - Lokal netværksgrænseflade</strong></div>
+<div class="flowchart-step danger"><strong>Problem: Lag 1 / 2 - Lokal netværksgrænseflade</strong>
+<p>NIC disabled, wrong driver, cable unplugged. Check: <code>ip link show</code> or Device Manager</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Kan du pinge standard gateway?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problem: Lag 1 / 2 - Lokalt netværk</strong></div>
+<div class="flowchart-step danger"><strong>Problem: Lag 1 / 2 - Lokalt netværk</strong>
+<p>Check: Physical cable, switch port status, VLAN assignment, ARP table</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Kan du pinge ekstern vært ved IP-adresse?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problem: Lag 3 - Routing</strong></div>
+<div class="flowchart-step danger"><strong>Problem: Lag 3 - Routing</strong>
+<p>Check: Routing table, firewall rules, ACLs. Use <code>traceroute</code> to find where packets stop</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Kan du løse DNS (nslookup værtsnavn)?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problem: DNS konfiguration</strong></div>
+<div class="flowchart-step danger"><strong>Problem: DNS konfiguration</strong>
+<p>Check: DNS server settings, DNS server availability, firewall blocking port 53</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Kan du nå applikationsport (telnet vært port)?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problem: Firewall / Port Blocking</strong></div>
+<div class="flowchart-step danger"><strong>Problem: Firewall / Port Blocking</strong>
+<p>Check: Firewall rules, security groups, service listening on port</p></div>
 <div class="flowchart-arrow">↓ YES</div>
-<div class="flowchart-step success"><strong>Network er OK - Application Layer Emne</strong></div>
+<div class="flowchart-step success"><strong>Network er OK - Application Layer Emne</strong>
+<p>Problem is with the application itself, authentication, or application configuration</p></div>
 </div>
 <h2>Isolationsteknikker</h2>
 <p>Når du har en hypotese om den grundlæggende årsag, bruge disse isolation teknikker til at bekræfte eller afvise det:</p>
 <h3>1. Erstat komponenter systematisk</h3>
-<div class="tip-box"><strong>Tip:</strong></div>
+<div class="tip-box">
+    <strong>Tip:</strong> Change ONE variable at a time. If you swap both the cable AND the switch port, you won't know which fixed it.
+</div>
 <ul class="checklist">
 <li>Swap patch kabel med kendt-godt kabel</li>
 <li>Test på forskellig omskiftningsport</li>
@@ -380,7 +419,9 @@ with no errors.
 <strong>Time to Resolution:</strong> 25 minutes
 </code>
 </div>
-<div class="warning-box"><strong>Hvorfor dokumentation spørgsmål:</strong></div>
+<div class="warning-box">
+    <strong>Why Documentation Matters:</strong> Without this record, the next time someone sees CRC errors on that switch, they might waste time replacing cables and testing ports instead of immediately checking fiber cleanliness.
+</div>
 <h2>Real- World Case Studies</h2>
 <h3>Case Study 1: "Netværket er langsom" (Faktisk: TCP Window Exhaustion)</h3>
 <div class="case-study">
@@ -394,10 +435,10 @@ with no errors.
 </ul>
 <h3>Diagnostisk proces</h3>
 <ol>
-<li><strong>Pingprøvning:</strong></li>
-<li><strong>Båndbreddeprøvning (iperf):</strong></li>
-<li><strong>Indfangning af pakker:</strong></li>
-<li><strong>Serverinspektion:</strong></li>
+<li><strong>Ping test:</strong> RTT = 2ms (excellent, rules out Layer 3 latency)</li>
+<li><strong>Bandwidth test (iperf):</strong> 950 Mbps on 1 Gbps link (no congestion)</li>
+<li><strong>Packet capture:</strong> Revealed TCP Zero Window packets from database server</li>
+<li><strong>Server inspection:</strong> Database server receive buffers = 64KB (tiny!)</li>
 </ol>
 <h3>Rodsag</h3>
 <p>Database server OS buffere var for lille til high-båndbredde × forsinkelse produkt. TCP vindue ville fylde, tvinger afsenderen til at vente.</p>
@@ -409,7 +450,7 @@ sysctl -w net.core.rmem_max=16777216
 </code>
 </div>
 <h3>Lektion lært</h3>
-<p><strong>Tro ikke:</strong></p>
+<p><strong>Don't assume:</strong> "Slow" doesn't always mean "network latency." Always gather evidence (ping for latency, packet capture for behavior) before jumping to conclusions.</p>
 </div>
 <h3>Case Study 2: Intermitterende forbindelse (Faktisk: Duplex mismatch)</h3>
 <div class="case-study">
@@ -423,9 +464,9 @@ sysctl -w net.core.rmem_max=16777216
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>Grænsekontrol:</strong></li>
-<li><strong>Fejltællere:</strong></li>
-<li><strong>Sene sammenstød:</strong></li>
+<li><strong>Interface inspection:</strong> Server NIC = 1000/Full, Switch port = 1000/Half (mismatch!)</li>
+<li><strong>Error counters:</strong> Massive collision count on switch port</li>
+<li><strong>Late collisions:</strong> Indicator of duplex mismatch</li>
 </ol>
 <h3>Root Cause</h3>
 <p>Autoforhandling mislykkedes. Server forhandlet full-duplex, switch faldt tilbage til half-duplex. Kollisioner opstod kun under belastning, da begge sider forsøgte at sende samtidigt.</p>
@@ -438,7 +479,7 @@ interface GigabitEthernet1/0/10
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>Tjek begge ender:</strong></p>
+<p><strong>Check both ends:</strong> Interface status shows the negotiated settings. A mismatch means auto-negotiation failed. Always hard-code speed/duplex for servers.</p>
 </div>
 <h3>Case Study 3: "Kan ikke nå visse hjemmesider" (Faktisk: MTU / PMTUD Black Hole)</h3>
 <div class="case-study">
@@ -452,12 +493,12 @@ interface GigabitEthernet1/0/10
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>DNS-opløsning:</strong></li>
-<li><strong>Pingprøvning:</strong></li>
+<li><strong>DNS resolution:</strong> Works fine for all sites</li>
+<li><strong>Ping test:</strong> Can ping the "unreachable" sites</li>
 <li><strong>Lille HTTP-forespørgsel (curl):</strong></li>
-<li><strong>Stor download:</strong></li>
+<li><strong>Large download:</strong> Stalls after TCP handshake</li>
 <li><strong>MTU-test:</strong><code>ping -M do -s 1472</code><code>ping -M do -s 1473</code></li>
-<li><strong>Overvågning af ICMP:</strong></li>
+<li><strong>ICMP monitoring:</strong> No "Fragmentation Needed" (Type 3 Code 4) messages received</li>
 </ol>
 <h3>Root Cause</h3>
 <p>VPN tunnel reduceret MTU til 1400, men firewall var blokere ICMP "Fragmentation påkrævet" meddelelser. Path MTU Discovery (PMTUD) kunne ikke fungere, skabe et MTU sort hul. Små pakker passer, store pakker med DF bit sæt blev tappet stille.</p>
@@ -472,7 +513,7 @@ access-list 101 permit icmp any any packet-too-big
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>Størrelsesforhold:</strong></p>
+<p><strong>Size matters:</strong> If small requests work but large transfers fail, suspect MTU/fragmentation issues. Use ping with DF bit to test path MTU.</p>
 </div>
 <h3>Case Study 4: VoIP Kvalitetsproblemer (Faktisk: QoS forkert konfiguration)</h3>
 <div class="case-study">
@@ -486,10 +527,10 @@ access-list 101 permit icmp any any packet-too-big
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>Båndbreddeprøvning:</strong></li>
-<li><strong>QoS-inspektion:</strong></li>
-<li><strong>Kø-inspektion:</strong></li>
-<li><strong>Indfangning af pakker:</strong></li>
+<li><strong>Bandwidth test:</strong> Link only 40% utilized during busy hour</li>
+<li><strong>QoS inspection:</strong> Voice traffic marked with DSCP EF (46) correctly</li>
+<li><strong>Queue inspection:</strong> Voice queue had only 5% bandwidth allocation (should be 33%)</li>
+<li><strong>Packet capture:</strong> Voice packets being dropped during congestion</li>
 </ol>
 <h3>Root Cause</h3>
 <p>QoS politik eksisterede, men båndbredde tildeling var bagud: best-indsats fik 60%, stemme fik 5%. I løbet af driftstimerne, hvor datatrafikken steg, faldt talepakker på grund af køens overløb.</p>
@@ -508,7 +549,7 @@ policy-map WAN-QOS
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>Tidsbaserede udstedelser = kapacitet:</strong></p>
+<p><strong>Time-based issues = capacity:</strong> If problems only occur during busy hours, it's not a hard failure but a capacity/QoS issue. Check queue statistics, not just total bandwidth.</p>
 </div>
 <h2>Kommandoreference ved symptom</h2>
 <table>
@@ -666,7 +707,7 @@ policy-map WAN-QOS
 <h2>Konklusion</h2>
 <p>Netværksfejlfinding er både videnskab og kunst. Videnskaben følger en systematisk metode, bruger diagnostiske værktøjer korrekt, og forstår protokoller. Kunsten er at vide, hvilke test der skal køre først baseret på symptomer, genkende mønstre fra erfaring, og vide, hvornår at eskalere.</p>
 <p>Ved at følge den systematiske tilgang, der er skitseret i denne artikel - stille de rigtige spørgsmål, arbejde metodisk gennem OSI-modellen, dokumentere dine skridt og lære af hvert spørgsmål - vil du blive mere effektiv til fejlfinding og undgå de fælles faldgruber, der fører til spildt tid og forkerte rettelser.</p>
-<p><strong>Husk:</strong></p>
+<p><strong>Remember:</strong> The goal isn't just to restore service, but to understand WHY it failed so you can prevent it from happening again.</p>
 <hr style="margin-top: 40px;"/>
 <p style="text-align: center; color: #6c757d;"><em>Sidst opdateret: 2. februar 2026; Forfatter: Baud9600 Technical Team</em></p>
 </div>

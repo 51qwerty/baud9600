@@ -40,66 +40,69 @@
 <li><strong>Požarni zidovi</strong>(državni pregled, NAT, prenehanje VPN)</li>
 <li><strong>Delitev VLAN</strong>za funkcionalno ločitev</li>
 </ul>
-<pre><code class="language-plantuml">@startuml Internet Edge Module
+
+```plantuml
+@startuml Internet Edge Module
 !define ICONURL https://raw.githubusercontent.com/Roemer/plantuml-office/master/office2014
 skinparam backgroundColor #FEFEFE
 skinparam handwritten false
 
 nwdiag {
-    internet [shape = cloud, description = &quot;Internet&quot;];
+    internet [shape = cloud, description = "Internet"];
 
     network ISP_Transit {
-        address = &quot;VLAN 10-12&quot;
-        color = &quot;#FFE4E1&quot;
-        description = &quot;ISP/MPLS Transit&quot;
+        address = "VLAN 10-12"
+        color = "#FFE4E1"
+        description = "ISP/MPLS Transit"
 
         internet;
-        ISP_A [description = &quot;ISP-A\nCircuit&quot;];
-        ISP_B [description = &quot;ISP-B\nCircuit&quot;];
-        MPLS [description = &quot;MPLS\nCircuit&quot;];
+        ISP_A [description = "ISP-A\nCircuit"];
+        ISP_B [description = "ISP-B\nCircuit"];
+        MPLS [description = "MPLS\nCircuit"];
     }
 
     network Edge_Router_Segment {
-        address = &quot;VLAN 10,11,12&quot;
-        color = &quot;#E6E6FA&quot;
-        description = &quot;Edge Router Aggregation&quot;
+        address = "VLAN 10,11,12"
+        color = "#E6E6FA"
+        description = "Edge Router Aggregation"
 
         ISP_A;
         ISP_B;
         MPLS;
-        Edge_Router [description = &quot;Edge Router\n(BGP Peering)&quot;];
+        Edge_Router [description = "Edge Router\n(BGP Peering)"];
     }
 
     network FW_Outside {
-        address = &quot;VLAN 100&quot;
-        color = &quot;#FFFACD&quot;
-        description = &quot;Firewall Outside&quot;
+        address = "VLAN 100"
+        color = "#FFFACD"
+        description = "Firewall Outside"
 
         Edge_Router;
-        FW_Primary [description = &quot;Firewall\nPrimary&quot;];
-        FW_Secondary [description = &quot;Firewall\nSecondary&quot;];
+        FW_Primary [description = "Firewall\nPrimary"];
+        FW_Secondary [description = "Firewall\nSecondary"];
     }
 
     network FW_HA_Sync {
-        address = &quot;VLAN 101&quot;
-        color = &quot;#F0FFF0&quot;
-        description = &quot;HA Sync Link&quot;
+        address = "VLAN 101"
+        color = "#F0FFF0"
+        description = "HA Sync Link"
 
         FW_Primary;
         FW_Secondary;
     }
 
     network FW_Inside {
-        address = &quot;VLAN 102&quot;
-        color = &quot;#E0FFFF&quot;
-        description = &quot;To Internal Edge&quot;
+        address = "VLAN 102"
+        color = "#E0FFFF"
+        description = "To Internal Edge"
 
         FW_Primary;
         FW_Secondary;
     }
 }
 @enduml
-</code></pre>
+```
+
 <p><strong>Ključna načela oblikovanja:</strong></p>
 <ul>
 <li>Redundant vezja različnih ponudnikov</li>
@@ -110,79 +113,82 @@ nwdiag {
 <hr />
 <h3>Modul 2: Notranji rob / DMZ Stopnja</h3>
 <p>Notranji rob za srednje velika in velika mesta zagotavlja agregacijski sloj za storitve, ki zahtevajo nadzorovano izpostavljenost ali služijo kot prehodne točke med varnostnimi območji.</p>
-<pre><code class="language-plantuml">@startuml Internal Edge Module
+
+```plantuml
+@startuml Internal Edge Module
 skinparam backgroundColor #FEFEFE
 
 nwdiag {
     network From_Internet_Edge {
-        address = &quot;VLAN 102&quot;
-        color = &quot;#E0FFFF&quot;
-        description = &quot;From Firewall Inside&quot;
+        address = "VLAN 102"
+        color = "#E0FFFF"
+        description = "From Firewall Inside"
 
-        IntEdge_A [description = &quot;Internal Edge\nSwitch A&quot;];
-        IntEdge_B [description = &quot;Internal Edge\nSwitch B&quot;];
+        IntEdge_A [description = "Internal Edge\nSwitch A"];
+        IntEdge_B [description = "Internal Edge\nSwitch B"];
     }
 
     network MCLAG_Peer {
-        address = &quot;Peer-Link&quot;
-        color = &quot;#DDA0DD&quot;
-        description = &quot;MCLAG/vPC Peer&quot;
+        address = "Peer-Link"
+        color = "#DDA0DD"
+        description = "MCLAG/vPC Peer"
 
         IntEdge_A;
         IntEdge_B;
     }
 
     network WLC_Mgmt {
-        address = &quot;VLAN 200 - 10.x.200.0/24&quot;
-        color = &quot;#FFE4B5&quot;
-        description = &quot;WLC Management&quot;
+        address = "VLAN 200 - 10.x.200.0/24"
+        color = "#FFE4B5"
+        description = "WLC Management"
 
         IntEdge_A;
         IntEdge_B;
-        WLC [description = &quot;Wireless LAN\nController&quot;];
+        WLC [description = "Wireless LAN\nController"];
     }
 
     network Proxy_Farm {
-        address = &quot;VLAN 201 - 10.x.201.0/24&quot;
-        color = &quot;#FFDAB9&quot;
-        description = &quot;Proxy Services&quot;
+        address = "VLAN 201 - 10.x.201.0/24"
+        color = "#FFDAB9"
+        description = "Proxy Services"
 
         IntEdge_A;
         IntEdge_B;
-        Proxy [description = &quot;Web Proxy\nServers&quot;];
+        Proxy [description = "Web Proxy\nServers"];
     }
 
     network VPN_Services {
-        address = &quot;VLAN 202 - 10.x.202.0/24&quot;
-        color = &quot;#E6E6FA&quot;
-        description = &quot;VPN Termination&quot;
+        address = "VLAN 202 - 10.x.202.0/24"
+        color = "#E6E6FA"
+        description = "VPN Termination"
 
         IntEdge_A;
         IntEdge_B;
-        VPN [description = &quot;VPN\nConcentrator&quot;];
+        VPN [description = "VPN\nConcentrator"];
     }
 
     network Infrastructure {
-        address = &quot;VLAN 204 - 10.x.204.0/24&quot;
-        color = &quot;#F0FFF0&quot;
-        description = &quot;Infrastructure Services&quot;
+        address = "VLAN 204 - 10.x.204.0/24"
+        color = "#F0FFF0"
+        description = "Infrastructure Services"
 
         IntEdge_A;
         IntEdge_B;
-        DNS_DHCP [description = &quot;DNS/DHCP\nServers&quot;];
+        DNS_DHCP [description = "DNS/DHCP\nServers"];
     }
 
     network To_Core {
-        address = &quot;VLAN 205&quot;
-        color = &quot;#B0E0E6&quot;
-        description = &quot;Core Transit&quot;
+        address = "VLAN 205"
+        color = "#B0E0E6"
+        description = "Core Transit"
 
         IntEdge_A;
         IntEdge_B;
     }
 }
 @enduml
-</code></pre>
+```
+
 <p><strong>Storitve, ki so običajno na notranjem robu:</strong></p>
 <ul>
 <li>Brezžični krmilniki LAN (WLC)</li>
@@ -201,70 +207,73 @@ nwdiag {
 <li>Visoka razpoložljivost</li>
 <li>Enostavno, hitro posredovanje</li>
 </ul>
-<pre><code class="language-plantuml">@startuml Core Module
+
+```plantuml
+@startuml Core Module
 skinparam backgroundColor #FEFEFE
 
 nwdiag {
     network From_Internal_Edge {
-        address = &quot;L3 Routed&quot;
-        color = &quot;#B0E0E6&quot;
-        description = &quot;From Internal Edge&quot;
+        address = "L3 Routed"
+        color = "#B0E0E6"
+        description = "From Internal Edge"
 
-        Core_A [description = &quot;Core Switch A\n100G Backbone&quot;];
-        Core_B [description = &quot;Core Switch B\n100G Backbone&quot;];
+        Core_A [description = "Core Switch A\n100G Backbone"];
+        Core_B [description = "Core Switch B\n100G Backbone"];
     }
 
     network Core_Interconnect {
-        address = &quot;100G+ ISL&quot;
-        color = &quot;#FFB6C1&quot;
-        description = &quot;High-Speed Interconnect\nOSPF/IS-IS/BGP&quot;
+        address = "100G+ ISL"
+        color = "#FFB6C1"
+        description = "High-Speed Interconnect\nOSPF/IS-IS/BGP"
 
         Core_A;
         Core_B;
     }
 
     network To_Distribution_1 {
-        address = &quot;L3 P2P&quot;
-        color = &quot;#98FB98&quot;
-        description = &quot;Building A&quot;
+        address = "L3 P2P"
+        color = "#98FB98"
+        description = "Building A"
 
         Core_A;
         Core_B;
-        Dist_1 [description = &quot;Distribution 1\n(L3 Adjacent)&quot;];
+        Dist_1 [description = "Distribution 1\n(L3 Adjacent)"];
     }
 
     network To_Distribution_2 {
-        address = &quot;L3 P2P&quot;
-        color = &quot;#DDA0DD&quot;
-        description = &quot;Building B&quot;
+        address = "L3 P2P"
+        color = "#DDA0DD"
+        description = "Building B"
 
         Core_A;
         Core_B;
-        Dist_2 [description = &quot;Distribution 2\n(MCLAG)&quot;];
+        Dist_2 [description = "Distribution 2\n(MCLAG)"];
     }
 
     network To_Distribution_3 {
-        address = &quot;L3 P2P&quot;
-        color = &quot;#FFDAB9&quot;
-        description = &quot;Building C&quot;
+        address = "L3 P2P"
+        color = "#FFDAB9"
+        description = "Building C"
 
         Core_A;
         Core_B;
-        Dist_3 [description = &quot;Distribution 3\n(MCLAG)&quot;];
+        Dist_3 [description = "Distribution 3\n(MCLAG)"];
     }
 
     network To_DC_Border {
-        address = &quot;L3 Routed&quot;
-        color = &quot;#87CEEB&quot;
-        description = &quot;Datacenter&quot;
+        address = "L3 Routed"
+        color = "#87CEEB"
+        description = "Datacenter"
 
         Core_A;
         Core_B;
-        Border_Leaf [description = &quot;Border Leaf\n(DC Fabric)&quot;];
+        Border_Leaf [description = "Border Leaf\n(DC Fabric)"];
     }
 }
 @enduml
-</code></pre>
+```
+
 <p><strong>Temeljna načela oblikovanja:</strong></p>
 <ul>
 <li>Brez neposredno pritrjenih naprav za končne uporabnike</li>
@@ -279,90 +288,93 @@ nwdiag {
 <h2>Distribucijske spremembe stopnje</h2>
 <h3>Spreminjanje 1: priključek L3 (usmerjen dostop)</h3>
 <p>Pri tej zasnovi sta distribucijska in dostopna plast<strong>L3 sosednja</strong>– ima vsako stikalo za dostop svojo IP podneto in poti neposredno do distribucije.</p>
-<pre><code class="language-plantuml">@startuml Distribution Variation 1 - L3 Adjacent
+
+```plantuml
+@startuml Distribution Variation 1 - L3 Adjacent
 skinparam backgroundColor #FEFEFE
 
 nwdiag {
     network From_Core {
-        address = &quot;L3 ECMP&quot;
-        color = &quot;#B0E0E6&quot;
-        description = &quot;From Core Layer&quot;
+        address = "L3 ECMP"
+        color = "#B0E0E6"
+        description = "From Core Layer"
 
-        Dist_A [description = &quot;Distribution A\n(L3 Router)&quot;];
-        Dist_B [description = &quot;Distribution B\n(L3 Router)&quot;];
+        Dist_A [description = "Distribution A\n(L3 Router)"];
+        Dist_B [description = "Distribution B\n(L3 Router)"];
     }
 
     network Dist_iBGP {
-        address = &quot;iBGP Peering&quot;
-        color = &quot;#DDA0DD&quot;
-        description = &quot;ECMP/iBGP&quot;
+        address = "iBGP Peering"
+        color = "#DDA0DD"
+        description = "ECMP/iBGP"
 
         Dist_A;
         Dist_B;
     }
 
     network P2P_Access_1 {
-        address = &quot;10.x.2.0/30&quot;
-        color = &quot;#98FB98&quot;
-        description = &quot;L3 Point-to-Point&quot;
+        address = "10.x.2.0/30"
+        color = "#98FB98"
+        description = "L3 Point-to-Point"
 
         Dist_A;
         Dist_B;
-        Access_1 [description = &quot;Access SW-1\n(L3 Gateway)&quot;];
+        Access_1 [description = "Access SW-1\n(L3 Gateway)"];
     }
 
     network P2P_Access_2 {
-        address = &quot;10.x.2.8/30&quot;
-        color = &quot;#FFE4B5&quot;
-        description = &quot;L3 Point-to-Point&quot;
+        address = "10.x.2.8/30"
+        color = "#FFE4B5"
+        description = "L3 Point-to-Point"
 
         Dist_A;
         Dist_B;
-        Access_2 [description = &quot;Access SW-2\n(L3 Gateway)&quot;];
+        Access_2 [description = "Access SW-2\n(L3 Gateway)"];
     }
 
     network P2P_Access_3 {
-        address = &quot;10.x.2.16/30&quot;
-        color = &quot;#FFDAB9&quot;
-        description = &quot;L3 Point-to-Point&quot;
+        address = "10.x.2.16/30"
+        color = "#FFDAB9"
+        description = "L3 Point-to-Point"
 
         Dist_A;
         Dist_B;
-        Access_3 [description = &quot;Access SW-3\n(L3 Gateway)&quot;];
+        Access_3 [description = "Access SW-3\n(L3 Gateway)"];
     }
 
     network User_VLAN_1 {
-        address = &quot;10.x.32.0/24&quot;
-        color = &quot;#F0FFF0&quot;
-        description = &quot;Users - SW1&quot;
+        address = "10.x.32.0/24"
+        color = "#F0FFF0"
+        description = "Users - SW1"
 
         Access_1;
-        Laptop_1 [description = &quot;Laptops&quot;];
-        Phone_1 [description = &quot;Phones&quot;];
+        Laptop_1 [description = "Laptops"];
+        Phone_1 [description = "Phones"];
     }
 
     network User_VLAN_2 {
-        address = &quot;10.x.33.0/24&quot;
-        color = &quot;#FFF0F5&quot;
-        description = &quot;Users - SW2&quot;
+        address = "10.x.33.0/24"
+        color = "#FFF0F5"
+        description = "Users - SW2"
 
         Access_2;
-        Laptop_2 [description = &quot;Laptops&quot;];
-        Camera_2 [description = &quot;Cameras&quot;];
+        Laptop_2 [description = "Laptops"];
+        Camera_2 [description = "Cameras"];
     }
 
     network User_VLAN_3 {
-        address = &quot;10.x.34.0/24&quot;
-        color = &quot;#F5FFFA&quot;
-        description = &quot;Users - SW3&quot;
+        address = "10.x.34.0/24"
+        color = "#F5FFFA"
+        description = "Users - SW3"
 
         Access_3;
-        Laptop_3 [description = &quot;Workstations&quot;];
-        Camera_3 [description = &quot;Cameras&quot;];
+        Laptop_3 [description = "Workstations"];
+        Camera_3 [description = "Cameras"];
     }
 }
 @enduml
-</code></pre>
+```
+
 <p><strong>Primer dodelitve podneta:</strong></p>
 <p>| Link | Subnet |
 |------|--------|
@@ -390,67 +402,70 @@ nwdiag {
 <blockquote>
 <p><strong>Terminologija prodajalca</strong>: Cisco imenuje to vPC (Virtual Port Channel), Arista uporablja MLAG, Juniper uporablja MC-LAG, HPE/Aruba pa VSX. Funkcionalno vedenje je podobno med prodajalci.</p>
 </blockquote>
-<pre><code class="language-plantuml">@startuml Distribution Variation 2 - MCLAG
+
+```plantuml
+@startuml Distribution Variation 2 - MCLAG
 skinparam backgroundColor #FEFEFE
 
 nwdiag {
     network From_Core {
-        address = &quot;L3 Routed Uplinks&quot;
-        color = &quot;#B0E0E6&quot;
-        description = &quot;From Core Layer&quot;
+        address = "L3 Routed Uplinks"
+        color = "#B0E0E6"
+        description = "From Core Layer"
 
-        Dist_A [description = &quot;Distribution A\n(MCLAG Member)&quot;];
-        Dist_B [description = &quot;Distribution B\n(MCLAG Member)&quot;];
+        Dist_A [description = "Distribution A\n(MCLAG Member)"];
+        Dist_B [description = "Distribution B\n(MCLAG Member)"];
     }
 
     network MCLAG_Peer_Link {
-        address = &quot;Peer-Link&quot;
-        color = &quot;#FFB6C1&quot;
-        description = &quot;MCLAG/vPC Peer-Link&quot;
+        address = "Peer-Link"
+        color = "#FFB6C1"
+        description = "MCLAG/vPC Peer-Link"
 
         Dist_A;
         Dist_B;
     }
 
     network LACP_To_Access {
-        address = &quot;Po1 - LACP Trunk&quot;
-        color = &quot;#DDA0DD&quot;
-        description = &quot;VLANs 100,110,120 Trunked&quot;
+        address = "Po1 - LACP Trunk"
+        color = "#DDA0DD"
+        description = "VLANs 100,110,120 Trunked"
 
         Dist_A;
         Dist_B;
-        Access_1 [description = &quot;Access SW-1\n(L2 Switch)&quot;];
+        Access_1 [description = "Access SW-1\n(L2 Switch)"];
     }
 
     network Data_VLAN {
-        address = &quot;VLAN 100 - 10.x.32.0/24&quot;
-        color = &quot;#98FB98&quot;
-        description = &quot;Data VLAN&quot;
+        address = "VLAN 100 - 10.x.32.0/24"
+        color = "#98FB98"
+        description = "Data VLAN"
 
         Access_1;
-        Laptops [description = &quot;Laptops\nWorkstations&quot;];
+        Laptops [description = "Laptops\nWorkstations"];
     }
 
     network Voice_VLAN {
-        address = &quot;VLAN 110 - 10.x.64.0/24&quot;
-        color = &quot;#FFE4B5&quot;
-        description = &quot;Voice VLAN&quot;
+        address = "VLAN 110 - 10.x.64.0/24"
+        color = "#FFE4B5"
+        description = "Voice VLAN"
 
         Access_1;
-        Phones [description = &quot;IP Phones&quot;];
+        Phones [description = "IP Phones"];
     }
 
     network Security_VLAN {
-        address = &quot;VLAN 120 - 10.x.96.0/24&quot;
-        color = &quot;#FFDAB9&quot;
-        description = &quot;Security VLAN&quot;
+        address = "VLAN 120 - 10.x.96.0/24"
+        color = "#FFDAB9"
+        description = "Security VLAN"
 
         Access_1;
-        Cameras [description = &quot;Cameras\nBadge Readers&quot;];
+        Cameras [description = "Cameras\nBadge Readers"];
     }
 }
 @enduml
-</code></pre>
+```
+
 <p><strong>Postavitev SVI (VRRP VIP na razdelilnem paru):</strong></p>
 <ul>
 <li>VLAN 100: 10.x.32.1/24</li>
@@ -480,91 +495,94 @@ nwdiag {
 <hr />
 <h3>Spreminjanje 3: List meje za podatkovno središče Spine/Leaf</h3>
 <p>V okolju podatkovnega središča distribucijska plast postane<strong>List meje</strong>povezovanje hrbtenjače/listja z ostalo mrežo podjetij.</p>
-<pre><code class="language-plantuml">@startuml Distribution Variation 3 - Border Leaf Datacenter
+
+```plantuml
+@startuml Distribution Variation 3 - Border Leaf Datacenter
 skinparam backgroundColor #FEFEFE
 
 nwdiag {
     network Enterprise_Core {
-        address = &quot;L3 Routed (eBGP/OSPF)&quot;
-        color = &quot;#B0E0E6&quot;
-        description = &quot;From Enterprise Core&quot;
+        address = "L3 Routed (eBGP/OSPF)"
+        color = "#B0E0E6"
+        description = "From Enterprise Core"
 
-        Border_A [description = &quot;Border Leaf A\nVXLAN Gateway&quot;];
-        Border_B [description = &quot;Border Leaf B\nVXLAN Gateway&quot;];
+        Border_A [description = "Border Leaf A\nVXLAN Gateway"];
+        Border_B [description = "Border Leaf B\nVXLAN Gateway"];
     }
 
     network Border_EVPN {
-        address = &quot;VXLAN EVPN&quot;
-        color = &quot;#DDA0DD&quot;
-        description = &quot;EVPN Type-5 Routes&quot;
+        address = "VXLAN EVPN"
+        color = "#DDA0DD"
+        description = "EVPN Type-5 Routes"
 
         Border_A;
         Border_B;
-        Spine_1 [description = &quot;Spine 1&quot;];
-        Spine_2 [description = &quot;Spine 2&quot;];
+        Spine_1 [description = "Spine 1"];
+        Spine_2 [description = "Spine 2"];
     }
 
     network Spine_Fabric {
-        address = &quot;eBGP Underlay&quot;
-        color = &quot;#FFB6C1&quot;
-        description = &quot;Spine Layer&quot;
+        address = "eBGP Underlay"
+        color = "#FFB6C1"
+        description = "Spine Layer"
 
         Spine_1;
         Spine_2;
     }
 
     network Leaf_Tier_1 {
-        address = &quot;VTEP&quot;
-        color = &quot;#98FB98&quot;
-        description = &quot;Compute Rack 1&quot;
+        address = "VTEP"
+        color = "#98FB98"
+        description = "Compute Rack 1"
 
         Spine_1;
         Spine_2;
-        Leaf_1 [description = &quot;Leaf 1&quot;];
-        Leaf_2 [description = &quot;Leaf 2&quot;];
+        Leaf_1 [description = "Leaf 1"];
+        Leaf_2 [description = "Leaf 2"];
     }
 
     network Leaf_Tier_2 {
-        address = &quot;VTEP&quot;
-        color = &quot;#FFE4B5&quot;
-        description = &quot;Storage/Services&quot;
+        address = "VTEP"
+        color = "#FFE4B5"
+        description = "Storage/Services"
 
         Spine_1;
         Spine_2;
-        Leaf_3 [description = &quot;Leaf 3&quot;];
-        Leaf_4 [description = &quot;Leaf 4&quot;];
+        Leaf_3 [description = "Leaf 3"];
+        Leaf_4 [description = "Leaf 4"];
     }
 
     network Server_Rack_1 {
-        address = &quot;VNI 10001&quot;
-        color = &quot;#F0FFF0&quot;
-        description = &quot;Compute Servers&quot;
+        address = "VNI 10001"
+        color = "#F0FFF0"
+        description = "Compute Servers"
 
         Leaf_1;
         Leaf_2;
-        Servers_1 [description = &quot;Rack Servers\nVMs/Containers&quot;];
+        Servers_1 [description = "Rack Servers\nVMs/Containers"];
     }
 
     network Storage_Network {
-        address = &quot;VNI 10002&quot;
-        color = &quot;#FFDAB9&quot;
-        description = &quot;Storage Arrays&quot;
+        address = "VNI 10002"
+        color = "#FFDAB9"
+        description = "Storage Arrays"
 
         Leaf_3;
-        Storage [description = &quot;SAN/NAS\nStorage&quot;];
+        Storage [description = "SAN/NAS\nStorage"];
     }
 
     network Voice_Services {
-        address = &quot;VNI 10003&quot;
-        color = &quot;#E6E6FA&quot;
-        description = &quot;UC Systems&quot;
+        address = "VNI 10003"
+        color = "#E6E6FA"
+        description = "UC Systems"
 
         Leaf_4;
-        PBX [description = &quot;PBX/UC\nSystems&quot;];
+        PBX [description = "PBX/UC\nSystems"];
     }
 }
 @enduml
-</code></pre>
+```
+
 <p><strong>Podrobnosti o tkanini podatkovnega središča:</strong></p>
 <p>| Component | Function |
 |-----------|----------|
@@ -588,64 +606,67 @@ nwdiag {
 <hr />
 <h2>Modul 5: Plast dostopa</h2>
 <p>Plast dostopa je, kjer se končne naprave povezujejo. Ne glede na topologijo distribucije, dostopna stikala zagotavljajo:</p>
-<pre><code class="language-plantuml">@startuml Access Layer Module
+
+```plantuml
+@startuml Access Layer Module
 skinparam backgroundColor #FEFEFE
 
 nwdiag {
     network Distribution_Uplink {
-        address = &quot;L3 or LACP Trunk&quot;
-        color = &quot;#B0E0E6&quot;
-        description = &quot;Uplinks to Distribution&quot;
+        address = "L3 or LACP Trunk"
+        color = "#B0E0E6"
+        description = "Uplinks to Distribution"
 
-        Access_SW [description = &quot;48-Port Access Switch\nPoE+ Capable&quot;];
+        Access_SW [description = "48-Port Access Switch\nPoE+ Capable"];
     }
 
     network Data_VLAN {
-        address = &quot;VLAN 100 - Ports 1-8, 25-32&quot;
-        color = &quot;#98FB98&quot;
-        description = &quot;Data VLAN&quot;
+        address = "VLAN 100 - Ports 1-8, 25-32"
+        color = "#98FB98"
+        description = "Data VLAN"
 
         Access_SW;
-        Laptops [description = &quot;Laptops\nWorkstations&quot;];
+        Laptops [description = "Laptops\nWorkstations"];
     }
 
     network Voice_VLAN {
-        address = &quot;VLAN 110 - Ports 9-16&quot;
-        color = &quot;#FFE4B5&quot;
-        description = &quot;Voice VLAN&quot;
+        address = "VLAN 110 - Ports 9-16"
+        color = "#FFE4B5"
+        description = "Voice VLAN"
 
         Access_SW;
-        Phones [description = &quot;IP Phones&quot;];
+        Phones [description = "IP Phones"];
     }
 
     network Camera_VLAN {
-        address = &quot;VLAN 120 - Ports 17-24&quot;
-        color = &quot;#FFDAB9&quot;
-        description = &quot;Security VLAN&quot;
+        address = "VLAN 120 - Ports 17-24"
+        color = "#FFDAB9"
+        description = "Security VLAN"
 
         Access_SW;
-        Cameras [description = &quot;IP Cameras&quot;];
+        Cameras [description = "IP Cameras"];
     }
 
     network Wireless_VLAN {
-        address = &quot;VLAN 130 - Ports 33-40&quot;
-        color = &quot;#DDA0DD&quot;
-        description = &quot;Wireless AP VLAN&quot;
+        address = "VLAN 130 - Ports 33-40"
+        color = "#DDA0DD"
+        description = "Wireless AP VLAN"
 
         Access_SW;
-        APs [description = &quot;Wireless APs&quot;];
+        APs [description = "Wireless APs"];
     }
 
     network Mgmt_VLAN {
-        address = &quot;VLAN 999 - Ports 41-44&quot;
-        color = &quot;#F0FFF0&quot;
-        description = &quot;Management VLAN&quot;
+        address = "VLAN 999 - Ports 41-44"
+        color = "#F0FFF0"
+        description = "Management VLAN"
 
         Access_SW;
     }
 }
 @enduml
-</code></pre>
+```
+
 <p><strong>Lastnosti zaščite plasti:</strong></p>
 <ul>
 <li>802.1X / MAB overovitev</li>
@@ -658,102 +679,105 @@ nwdiag {
 <hr />
 <h2>Popolna modularna topologija</h2>
 <p>Tako se vsi moduli povezujejo v popolno podjetniško mrežo:</p>
-<pre><code class="language-plantuml">@startuml Complete Modular Network Topology
+
+```plantuml
+@startuml Complete Modular Network Topology
 skinparam backgroundColor #FEFEFE
 title Complete Enterprise Modular Network
 
 nwdiag {
-    internet [shape = cloud, description = &quot;Internet/WAN&quot;];
+    internet [shape = cloud, description = "Internet/WAN"];
 
     network Internet_Edge {
-        address = &quot;Module 1&quot;
-        color = &quot;#FFE4E1&quot;
-        description = &quot;INTERNET EDGE MODULE&quot;
+        address = "Module 1"
+        color = "#FFE4E1"
+        description = "INTERNET EDGE MODULE"
 
         internet;
-        ISP_A [description = &quot;ISP-A&quot;];
-        ISP_B [description = &quot;ISP-B&quot;];
-        MPLS [description = &quot;MPLS&quot;];
-        Edge_RTR [description = &quot;Edge Router&quot;];
-        FW_A [description = &quot;FW-A&quot;];
-        FW_B [description = &quot;FW-B&quot;];
+        ISP_A [description = "ISP-A"];
+        ISP_B [description = "ISP-B"];
+        MPLS [description = "MPLS"];
+        Edge_RTR [description = "Edge Router"];
+        FW_A [description = "FW-A"];
+        FW_B [description = "FW-B"];
     }
 
     network Internal_Edge {
-        address = &quot;Module 2&quot;
-        color = &quot;#E6E6FA&quot;
-        description = &quot;INTERNAL EDGE / DMZ MODULE&quot;
+        address = "Module 2"
+        color = "#E6E6FA"
+        description = "INTERNAL EDGE / DMZ MODULE"
 
         FW_A;
         FW_B;
-        IntEdge_A [description = &quot;IntEdge-A&quot;];
-        IntEdge_B [description = &quot;IntEdge-B&quot;];
-        WLC [description = &quot;WLC&quot;];
-        Proxy [description = &quot;Proxy&quot;];
-        VPN [description = &quot;VPN&quot;];
-        DNS [description = &quot;DNS/DHCP&quot;];
+        IntEdge_A [description = "IntEdge-A"];
+        IntEdge_B [description = "IntEdge-B"];
+        WLC [description = "WLC"];
+        Proxy [description = "Proxy"];
+        VPN [description = "VPN"];
+        DNS [description = "DNS/DHCP"];
     }
 
     network Core {
-        address = &quot;Module 3&quot;
-        color = &quot;#B0E0E6&quot;
-        description = &quot;CORE MODULE&quot;
+        address = "Module 3"
+        color = "#B0E0E6"
+        description = "CORE MODULE"
 
         IntEdge_A;
         IntEdge_B;
-        Core_A [description = &quot;Core-A&quot;];
-        Core_B [description = &quot;Core-B&quot;];
+        Core_A [description = "Core-A"];
+        Core_B [description = "Core-B"];
     }
 
     network Distribution_L3 {
-        address = &quot;Variation 1&quot;
-        color = &quot;#98FB98&quot;
-        description = &quot;DIST - L3 Adjacent\n(Building A)&quot;
+        address = "Variation 1"
+        color = "#98FB98"
+        description = "DIST - L3 Adjacent\n(Building A)"
 
         Core_A;
         Core_B;
-        Dist_1A [description = &quot;Dist-1A&quot;];
-        Dist_1B [description = &quot;Dist-1B&quot;];
-        Access_L3 [description = &quot;Access\n(L3)&quot;];
+        Dist_1A [description = "Dist-1A"];
+        Dist_1B [description = "Dist-1B"];
+        Access_L3 [description = "Access\n(L3)"];
     }
 
     network Distribution_MCLAG {
-        address = &quot;Variation 2&quot;
-        color = &quot;#DDA0DD&quot;
-        description = &quot;DIST - MCLAG\n(Building B)&quot;
+        address = "Variation 2"
+        color = "#DDA0DD"
+        description = "DIST - MCLAG\n(Building B)"
 
         Core_A;
         Core_B;
-        Dist_2A [description = &quot;Dist-2A&quot;];
-        Dist_2B [description = &quot;Dist-2B&quot;];
-        Access_L2 [description = &quot;Access\n(L2)&quot;];
+        Dist_2A [description = "Dist-2A"];
+        Dist_2B [description = "Dist-2B"];
+        Access_L2 [description = "Access\n(L2)"];
     }
 
     network Datacenter {
-        address = &quot;Variation 3&quot;
-        color = &quot;#FFE4B5&quot;
-        description = &quot;DATACENTER\n(Spine/Leaf)&quot;
+        address = "Variation 3"
+        color = "#FFE4B5"
+        description = "DATACENTER\n(Spine/Leaf)"
 
         Core_A;
         Core_B;
-        Border_Leaf [description = &quot;Border\nLeaf&quot;];
-        Spine [description = &quot;Spine&quot;];
-        Leaf [description = &quot;Leaf&quot;];
-        Servers [description = &quot;Servers\nStorage\nPBX&quot;];
+        Border_Leaf [description = "Border\nLeaf"];
+        Spine [description = "Spine"];
+        Leaf [description = "Leaf"];
+        Servers [description = "Servers\nStorage\nPBX"];
     }
 
     network Campus_Users {
-        address = &quot;End Devices&quot;
-        color = &quot;#F0FFF0&quot;
-        description = &quot;Campus Users&quot;
+        address = "End Devices"
+        color = "#F0FFF0"
+        description = "Campus Users"
 
         Access_L3;
         Access_L2;
-        Users [description = &quot;Laptops\nPhones\nCameras&quot;];
+        Users [description = "Laptops\nPhones\nCameras"];
     }
 }
 @enduml
-</code></pre>
+```
+
 <hr />
 <h2>Strategija za reševanje IP z osamitvijo VRF</h2>
 <h3>Izziv oblikovanja multi-Segmenta, multi-VRF</h3>
@@ -768,56 +792,59 @@ nwdiag {
 <p>Dobro zasnovana podmrežna shema naredi vzorce prepoznavne, zmanjšuje kognitivne obremenitve in konfiguracijske napake.</p>
 <h4>Primer: veliko proizvodno območje (10.0.0.0/13)</h4>
 <p><strong>Dodelitev območja:</strong>10.0.0.0/13 (Proizvodnja Alpha) - 524.286 uporabnih gostiteljev</p>
-<pre><code class="language-plantuml">@startuml VRF Subnet Schema
+
+```plantuml
+@startuml VRF Subnet Schema
 skinparam backgroundColor #FEFEFE
 title Large Site VRF Allocation Schema (10.0.0.0/13)
 
 nwdiag {
     network Corporate_VRF {
-        address = &quot;VRF: CORPORATE\n10.0.0.0/17&quot;
-        color = &quot;#98FB98&quot;
-        description = &quot;Production Users&quot;
+        address = "VRF: CORPORATE\n10.0.0.0/17"
+        color = "#98FB98"
+        description = "Production Users"
 
-        Corp_Transit [description = &quot;Transit\n10.0.0.0/23&quot;];
-        Corp_Users [description = &quot;Users\n10.0.32.0/19&quot;];
-        Corp_Voice [description = &quot;Voice\n10.0.64.0/19&quot;];
-        Corp_Wireless [description = &quot;Wireless\n10.0.96.0/19&quot;];
-        Corp_Server [description = &quot;Servers\n10.0.112.0/20&quot;];
+        Corp_Transit [description = "Transit\n10.0.0.0/23"];
+        Corp_Users [description = "Users\n10.0.32.0/19"];
+        Corp_Voice [description = "Voice\n10.0.64.0/19"];
+        Corp_Wireless [description = "Wireless\n10.0.96.0/19"];
+        Corp_Server [description = "Servers\n10.0.112.0/20"];
     }
 
     network Guest_VRF {
-        address = &quot;VRF: GUEST\n10.1.0.0/17&quot;
-        color = &quot;#FFE4B5&quot;
-        description = &quot;Visitor Network&quot;
+        address = "VRF: GUEST\n10.1.0.0/17"
+        color = "#FFE4B5"
+        description = "Visitor Network"
 
-        Guest_Transit [description = &quot;Transit\n10.1.0.0/23&quot;];
-        Guest_Users [description = &quot;Users\n10.1.32.0/19&quot;];
+        Guest_Transit [description = "Transit\n10.1.0.0/23"];
+        Guest_Users [description = "Users\n10.1.32.0/19"];
     }
 
     network Security_VRF {
-        address = &quot;VRF: SECURITY\n10.2.0.0/17&quot;
-        color = &quot;#FFDAB9&quot;
-        description = &quot;Physical Security&quot;
+        address = "VRF: SECURITY\n10.2.0.0/17"
+        color = "#FFDAB9"
+        description = "Physical Security"
 
-        Sec_Transit [description = &quot;Transit\n10.2.0.0/23&quot;];
-        Sec_Camera [description = &quot;Cameras\n10.2.32.0/19&quot;];
-        Sec_Badge [description = &quot;Badge Readers\n10.2.64.0/19&quot;];
-        Sec_NVR [description = &quot;NVR/VMS\n10.2.96.0/20&quot;];
+        Sec_Transit [description = "Transit\n10.2.0.0/23"];
+        Sec_Camera [description = "Cameras\n10.2.32.0/19"];
+        Sec_Badge [description = "Badge Readers\n10.2.64.0/19"];
+        Sec_NVR [description = "NVR/VMS\n10.2.96.0/20"];
     }
 
     network IOT_VRF {
-        address = &quot;VRF: IOT\n10.3.0.0/17&quot;
-        color = &quot;#E6E6FA&quot;
-        description = &quot;Manufacturing OT&quot;
+        address = "VRF: IOT\n10.3.0.0/17"
+        color = "#E6E6FA"
+        description = "Manufacturing OT"
 
-        IOT_Transit [description = &quot;Transit\n10.3.0.0/23&quot;];
-        IOT_PLC [description = &quot;PLCs\n10.3.32.0/19&quot;];
-        IOT_HMI [description = &quot;HMIs\n10.3.64.0/19&quot;];
-        IOT_SCADA [description = &quot;SCADA\n10.3.96.0/20&quot;];
+        IOT_Transit [description = "Transit\n10.3.0.0/23"];
+        IOT_PLC [description = "PLCs\n10.3.32.0/19"];
+        IOT_HMI [description = "HMIs\n10.3.64.0/19"];
+        IOT_SCADA [description = "SCADA\n10.3.96.0/20"];
     }
 }
 @enduml
-</code></pre>
+```
+
 <p><strong>Podrobnosti o tranzitnem segmentu (10.0.0/23 – 510 uporabnih IP):</strong></p>
 <p>| Subnet | Link Description |
 |--------|------------------|
@@ -854,42 +881,45 @@ nwdiag {
 <hr />
 <h2>Predloge velikosti mesta</h2>
 <h3>Predloga za majhno spletno mesto (Branch Office)</h3>
-<pre><code class="language-plantuml">@startuml Small Site Template
+
+```plantuml
+@startuml Small Site Template
 skinparam backgroundColor #FEFEFE
-title Small Site Template (&lt; 50 users)
+title Small Site Template (< 50 users)
 
 nwdiag {
     internet [shape = cloud];
 
     network WAN {
-        color = &quot;#FFE4E1&quot;
-        description = &quot;ISP/MPLS Circuit&quot;
+        color = "#FFE4E1"
+        description = "ISP/MPLS Circuit"
 
         internet;
-        UTM [description = &quot;UTM/SD-WAN\nAppliance\n(Router+FW+VPN+WLC)&quot;];
+        UTM [description = "UTM/SD-WAN\nAppliance\n(Router+FW+VPN+WLC)"];
     }
 
     network LAN {
-        address = &quot;10.100.x.0/24&quot;
-        color = &quot;#98FB98&quot;
-        description = &quot;Single Subnet&quot;
+        address = "10.100.x.0/24"
+        color = "#98FB98"
+        description = "Single Subnet"
 
         UTM;
-        Access [description = &quot;Access Switch\n(or UTM ports)&quot;];
+        Access [description = "Access Switch\n(or UTM ports)"];
     }
 
     network Endpoints {
-        color = &quot;#F0FFF0&quot;
-        description = &quot;End Devices&quot;
+        color = "#F0FFF0"
+        description = "End Devices"
 
         Access;
-        AP [description = &quot;WiFi AP&quot;];
-        Users [description = &quot;Users&quot;];
-        Phones [description = &quot;Phones&quot;];
+        AP [description = "WiFi AP"];
+        Users [description = "Users"];
+        Phones [description = "Phones"];
     }
 }
 @enduml
-</code></pre>
+```
+
 <p><strong>Opombe k oblikovanju majhnega območja:</strong></p>
 <ul>
 <li><strong>Skrito oblikovanje</strong>: Vse funkcije v minimalni strojni opremi</li>
@@ -897,7 +927,9 @@ nwdiag {
 <li><strong>Primer</strong>: 10.100.1.0/24 (Site 001)</li>
 </ul>
 <h3>Predloga srednje strani (regionalni urad)</h3>
-<pre><code class="language-plantuml">@startuml Medium Site Template
+
+```plantuml
+@startuml Medium Site Template
 skinparam backgroundColor #FEFEFE
 title Medium Site Template (50-500 users)
 
@@ -905,62 +937,63 @@ nwdiag {
     internet [shape = cloud];
 
     network WAN_Edge {
-        color = &quot;#FFE4E1&quot;
-        description = &quot;Internet Edge&quot;
+        color = "#FFE4E1"
+        description = "Internet Edge"
 
         internet;
-        ISP_A [description = &quot;ISP-A&quot;];
-        ISP_B [description = &quot;ISP-B/MPLS&quot;];
-        Edge_RTR [description = &quot;Edge Router&quot;];
+        ISP_A [description = "ISP-A"];
+        ISP_B [description = "ISP-B/MPLS"];
+        Edge_RTR [description = "Edge Router"];
     }
 
     network Firewall_Tier {
-        color = &quot;#FFDAB9&quot;
-        description = &quot;Firewall HA Pair&quot;
+        color = "#FFDAB9"
+        description = "Firewall HA Pair"
 
         Edge_RTR;
-        FW_A [description = &quot;FW-A&quot;];
-        FW_B [description = &quot;FW-B&quot;];
+        FW_A [description = "FW-A"];
+        FW_B [description = "FW-B"];
     }
 
     network Distribution {
-        address = &quot;10.50.x.0/21&quot;
-        color = &quot;#DDA0DD&quot;
-        description = &quot;MCLAG Distribution\n(Dist/Core Combined)&quot;
+        address = "10.50.x.0/21"
+        color = "#DDA0DD"
+        description = "MCLAG Distribution\n(Dist/Core Combined)"
 
         FW_A;
         FW_B;
-        Dist_A [description = &quot;Dist-A&quot;];
-        Dist_B [description = &quot;Dist-B&quot;];
+        Dist_A [description = "Dist-A"];
+        Dist_B [description = "Dist-B"];
     }
 
     network Access_Tier {
-        color = &quot;#98FB98&quot;
-        description = &quot;Access Switches (LACP)&quot;
+        color = "#98FB98"
+        description = "Access Switches (LACP)"
 
         Dist_A;
         Dist_B;
-        Acc1 [description = &quot;Acc1&quot;];
-        Acc2 [description = &quot;Acc2&quot;];
-        Acc3 [description = &quot;Acc3&quot;];
-        Acc4 [description = &quot;Acc4&quot;];
-        Acc5 [description = &quot;Acc5&quot;];
+        Acc1 [description = "Acc1"];
+        Acc2 [description = "Acc2"];
+        Acc3 [description = "Acc3"];
+        Acc4 [description = "Acc4"];
+        Acc5 [description = "Acc5"];
     }
 
     network Users {
-        color = &quot;#F0FFF0&quot;
-        description = &quot;End Devices&quot;
+        color = "#F0FFF0"
+        description = "End Devices"
 
         Acc1;
         Acc2;
         Acc3;
         Acc4;
         Acc5;
-        Endpoints [description = &quot;Laptops/Phones\nCameras/APs&quot;];
+        Endpoints [description = "Laptops/Phones\nCameras/APs"];
     }
 }
 @enduml
-</code></pre>
+```
+
 <p><strong>Opombe o oblikovanju srednje strani:</strong></p>
 <ul>
 <li><strong>Delna modularnost</strong>: Razločen rob in dostop stopnje</li>
@@ -968,7 +1001,9 @@ nwdiag {
 <li><strong>Primer</strong>: 10.50.0.0/21 (stolpec 050)</li>
 </ul>
 <h3>Predloga velikega mesta (sedež/kampus)</h3>
-<pre><code class="language-plantuml">@startuml Large Site Template
+
+```plantuml
+@startuml Large Site Template
 skinparam backgroundColor #FEFEFE
 title Large Site Template (500+ users)
 
@@ -976,86 +1011,87 @@ nwdiag {
     internet [shape = cloud];
 
     network Internet_Edge {
-        color = &quot;#FFE4E1&quot;
-        description = &quot;INTERNET EDGE MODULE&quot;
+        color = "#FFE4E1"
+        description = "INTERNET EDGE MODULE"
 
         internet;
-        ISP_A [description = &quot;ISP-A&quot;];
-        ISP_B [description = &quot;ISP-B&quot;];
-        MPLS [description = &quot;MPLS&quot;];
-        Edge_RTR [description = &quot;Edge-RTR&quot;];
-        FW_A [description = &quot;FW-A&quot;];
-        FW_B [description = &quot;FW-B&quot;];
+        ISP_A [description = "ISP-A"];
+        ISP_B [description = "ISP-B"];
+        MPLS [description = "MPLS"];
+        Edge_RTR [description = "Edge-RTR"];
+        FW_A [description = "FW-A"];
+        FW_B [description = "FW-B"];
     }
 
     network Internal_Edge {
-        color = &quot;#E6E6FA&quot;
-        description = &quot;INTERNAL EDGE MODULE&quot;
+        color = "#E6E6FA"
+        description = "INTERNAL EDGE MODULE"
 
         FW_A;
         FW_B;
-        IntEdge_A [description = &quot;IntEdge-A&quot;];
-        IntEdge_B [description = &quot;IntEdge-B&quot;];
-        WLC [description = &quot;WLC&quot;];
-        Proxy [description = &quot;Proxy&quot;];
-        VPN [description = &quot;VPN&quot;];
-        DNS [description = &quot;DNS&quot;];
+        IntEdge_A [description = "IntEdge-A"];
+        IntEdge_B [description = "IntEdge-B"];
+        WLC [description = "WLC"];
+        Proxy [description = "Proxy"];
+        VPN [description = "VPN"];
+        DNS [description = "DNS"];
     }
 
     network Core {
-        color = &quot;#B0E0E6&quot;
-        description = &quot;CORE MODULE&quot;
+        color = "#B0E0E6"
+        description = "CORE MODULE"
 
         IntEdge_A;
         IntEdge_B;
-        Core_A [description = &quot;Core-A&quot;];
-        Core_B [description = &quot;Core-B&quot;];
+        Core_A [description = "Core-A"];
+        Core_B [description = "Core-B"];
     }
 
     network Dist_Var1 {
-        color = &quot;#98FB98&quot;
-        description = &quot;L3 Adjacent&quot;
+        color = "#98FB98"
+        description = "L3 Adjacent"
 
         Core_A;
         Core_B;
-        Dist_1 [description = &quot;Dist-1&quot;];
-        Access_1 [description = &quot;Access&quot;];
+        Dist_1 [description = "Dist-1"];
+        Access_1 [description = "Access"];
     }
 
     network Dist_Var2 {
-        color = &quot;#DDA0DD&quot;
-        description = &quot;MCLAG Trunk&quot;
+        color = "#DDA0DD"
+        description = "MCLAG Trunk"
 
         Core_A;
         Core_B;
-        Dist_2 [description = &quot;Dist-2&quot;];
-        Access_2 [description = &quot;Access&quot;];
+        Dist_2 [description = "Dist-2"];
+        Access_2 [description = "Access"];
     }
 
     network Dist_Var3 {
-        color = &quot;#FFE4B5&quot;
-        description = &quot;MCLAG Trunk&quot;
+        color = "#FFE4B5"
+        description = "MCLAG Trunk"
 
         Core_A;
         Core_B;
-        Dist_3 [description = &quot;Dist-3&quot;];
-        Access_3 [description = &quot;Access&quot;];
+        Dist_3 [description = "Dist-3"];
+        Access_3 [description = "Access"];
     }
 
     network Datacenter {
-        color = &quot;#87CEEB&quot;
-        description = &quot;SPINE/LEAF DC&quot;
+        color = "#87CEEB"
+        description = "SPINE/LEAF DC"
 
         Core_A;
         Core_B;
-        Border [description = &quot;Border-Leaf&quot;];
-        Spine [description = &quot;Spine&quot;];
-        Leaf [description = &quot;Leaf&quot;];
-        Servers [description = &quot;Servers&quot;];
+        Border [description = "Border-Leaf"];
+        Spine [description = "Spine"];
+        Leaf [description = "Leaf"];
+        Servers [description = "Servers"];
     }
 }
 @enduml
-</code></pre>
+```
+
 <p><strong>Opombe glede zasnove velikega območja:</strong></p>
 <ul>
 <li><strong>Polna modularnost</strong>: Vse stopnje fizično ločene</li>
@@ -1073,70 +1109,73 @@ nwdiag {
 </ol>
 <h3>Trgovanje z zapletenostjo</h3>
 <p>Kadar se segmenti raztezajo skozi več stopenj, vsaka meja L3 doda konfiguracijo nad glavo:</p>
-<pre><code class="language-plantuml">@startuml Multi-VRF Path Through Tiers
+
+```plantuml
+@startuml Multi-VRF Path Through Tiers
 skinparam backgroundColor #FEFEFE
 title Multi-VRF Traffic Path: Camera to NVR
 
 nwdiag {
     network Camera_Segment {
-        address = &quot;VLAN 120\n10.2.36.0/24&quot;
-        color = &quot;#FFDAB9&quot;
-        description = &quot;VRF: SECURITY&quot;
+        address = "VLAN 120\n10.2.36.0/24"
+        color = "#FFDAB9"
+        description = "VRF: SECURITY"
 
-        Camera [description = &quot;Camera&quot;];
-        Access_SW [description = &quot;Access-SW\nSub-int: 10.2.0.40/30&quot;];
+        Camera [description = "Camera"];
+        Access_SW [description = "Access-SW\nSub-int: 10.2.0.40/30"];
     }
 
     network Access_to_Dist {
-        address = &quot;10.2.0.40/30&quot;
-        color = &quot;#DDA0DD&quot;
-        description = &quot;VRF: SECURITY&quot;
+        address = "10.2.0.40/30"
+        color = "#DDA0DD"
+        description = "VRF: SECURITY"
 
         Access_SW;
-        Distribution [description = &quot;Distribution\nSub-int: 10.2.0.24/30&quot;];
+        Distribution [description = "Distribution\nSub-int: 10.2.0.24/30"];
     }
 
     network Dist_to_Core {
-        address = &quot;10.2.0.24/30&quot;
-        color = &quot;#B0E0E6&quot;
-        description = &quot;VRF: SECURITY&quot;
+        address = "10.2.0.24/30"
+        color = "#B0E0E6"
+        description = "VRF: SECURITY"
 
         Distribution;
-        Core [description = &quot;Core\nSub-int: 10.2.0.8/30&quot;];
+        Core [description = "Core\nSub-int: 10.2.0.8/30"];
     }
 
     network Core_to_IntEdge {
-        address = &quot;10.2.0.8/30&quot;
-        color = &quot;#E6E6FA&quot;
-        description = &quot;VRF: SECURITY&quot;
+        address = "10.2.0.8/30"
+        color = "#E6E6FA"
+        description = "VRF: SECURITY"
 
         Core;
-        Internal_Edge [description = &quot;Internal-Edge\nSub-int: 10.2.0.0/30&quot;];
+        Internal_Edge [description = "Internal-Edge\nSub-int: 10.2.0.0/30"];
     }
 
     network IntEdge_to_FW {
-        address = &quot;10.2.0.0/30&quot;
-        color = &quot;#FFE4E1&quot;
-        description = &quot;VRF: SECURITY&quot;
+        address = "10.2.0.0/30"
+        color = "#FFE4E1"
+        description = "VRF: SECURITY"
 
         Internal_Edge;
-        Firewall [description = &quot;Firewall\nInter-VRF Policy&quot;];
+        Firewall [description = "Firewall\nInter-VRF Policy"];
     }
 
     network DC_Path {
-        address = &quot;VXLAN/EVPN&quot;
-        color = &quot;#87CEEB&quot;
-        description = &quot;Datacenter Fabric&quot;
+        address = "VXLAN/EVPN"
+        color = "#87CEEB"
+        description = "Datacenter Fabric"
 
         Firewall;
-        Border_Leaf [description = &quot;Border-Leaf&quot;];
-        Spine [description = &quot;Spine&quot;];
-        Leaf [description = &quot;Leaf&quot;];
-        NVR [description = &quot;NVR&quot;];
+        Border_Leaf [description = "Border-Leaf"];
+        Spine [description = "Spine"];
+        Leaf [description = "Leaf"];
+        NVR [description = "NVR"];
     }
 }
 @enduml
-</code></pre>
+```
+
 <p><strong>Nadgradnja nastavitev:</strong></p>
 <ul>
 <li>5 podvmesnikov na VRF na pot</li>

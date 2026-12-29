@@ -78,10 +78,10 @@ pre {
 <p>TCP, alıcının ne kadar veri kabul edebileceğine dair bir “harow büyüklüğü” ilan ettiği bir akış kontrol mekanizması kullanır. Sistem tamponları doldururken, bu pencere sıfıra küçülür, göndereni beklemeye zorlar. Bu bir ağ problemi olarak görünür, ancak aslında ev sahibi bir kaynak sorunudur.</p>
 <h3>Buffers Madde Nerede</h3>
 <ul>
-<li><strong>Use Buffers (SO SNDBUF/SO RCVBUF):</strong></li>
-<li><strong>TCP Pencere Buffers:</strong></li>
-<li><strong>Network Device Buffers:</strong></li>
-<li><strong>Sistem çapında bellek:</strong></li>
+<li><strong>Socket Buffers (SO_SNDBUF/SO_RCVBUF):</strong> Per-socket send and receive buffers</li>
+<li><strong>TCP Window Buffers:</strong> Maximum TCP window size for connections</li>
+<li><strong>Network Device Buffers:</strong> NIC ring buffers for packet queuing</li>
+<li><strong>System-wide Memory:</strong> Overall memory allocated for networking</li>
 </ul>
 <h2>Tanık Komutlar</h2>
 <div class="diagnostic-box">
@@ -179,7 +179,7 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>net.core.netdev max backlog</td>
-<td>1000 1000</td>
+<td>1000</td>
 <td>Giriş kuyruklarında maksimum paketler</td>
 </tr>
 <tr>
@@ -217,7 +217,7 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>net.ipv4.tcp_rmem</td>
-<td>4096 87380 134228</td>
+<td>4096 87380 134217728</td>
 <td>TCP tampon alır: min, varsayılan, max (128MB max)</td>
 </tr>
 <tr>
@@ -247,7 +247,7 @@ netstat -an -p tcp
 </tr>
 <tr>
 <td>net.ipv4.tcp window scaling</td>
-<td>1 1 1</td>
+<td>1</td>
 <td>Enable TCP pencere ölçeklendirme (RFC 1323)</td>
 </tr>
 <tr>
@@ -267,7 +267,7 @@ netstat -an -p tcp
 </tr>
 </table>
 <h3>Linux Yapı Uygulama Uygulama Uygulama</h3>
-<p>Bu ayarları ekleyin  veya yeni bir dosya oluşturmak :</p>
+<p>Add these settings to <code>/etc/sysctl.conf</code> or create a new file <code>/etc/sysctl.d/99-network-tuning.conf</code>:</p>
 <pre>
 # Network Buffer Tuning for High-Performance Applications
 # Optimized for 10GbE+ networks with RTT up to 300ms
@@ -465,7 +465,9 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 # Number of TCP Timed Wait Delay
 # TcpTimedWaitDelay = 30 - REG_DWORD (default 240)
 </pre>
-<div class="warning-box"><strong>Uyarı:</strong></div>
+<div class="warning-box">
+        <strong>Warning:</strong> On modern Windows (10/11/Server 2019+), avoid manual registry modifications unless auto-tuning is causing issues. The auto-tuning algorithms are generally superior to static settings.
+    </div>
 </div>
 <h2>Mac Buffer Tuning</h2>
 <div class="os-section">
@@ -556,7 +558,7 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 </tr>
 <tr>
 <td>net.int.tcp.delayed ack</td>
-<td>3 3</td>
+<td>3</td>
 <td>Gecikmiş ACK davranışı</td>
 </tr>
 </table>
@@ -579,7 +581,7 @@ sudo sysctl -w net.inet.tcp.rfc1323=1
 sudo sysctl -w net.inet.tcp.sack=1
 
 # Make settings persistent (create /etc/sysctl.conf)
-sudo tee /etc/sysctl.conf <<EOF
+sudo tee /etc/sysctl.conf &lt;&lt;EOF
 kern.ipc.maxsockbuf=8388608
 net.inet.tcp.sendspace=131072
 net.inet.tcp.recvspace=131072
@@ -597,29 +599,31 @@ EOF
 <h3>Persist olmayan Ayarlar için bir Lanemon oluşturmak</h3>
 <pre>
 # Create /Library/LaunchDaemons/com.local.sysctl.plist
-sudo tee /Library/LaunchDaemons/com.local.sysctl.plist <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>Label</key>
-    <string>com.local.sysctl</string>
-    <key>ProgramArguments</key>
-    <array>
-        <string>/usr/sbin/sysctl</string>
-        <string>-w</string>
-        <string>kern.ipc.maxsockbuf=8388608</string>
-    </array>
-    <key>RunAtLoad</key>
-    <true/>
-</dict>
-</plist>
+sudo tee /Library/LaunchDaemons/com.local.sysctl.plist &lt;&lt;EOF
+&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"&gt;
+&lt;plist version="1.0"&gt;
+&lt;dict&gt;
+    &lt;key&gt;Label&lt;/key&gt;
+    &lt;string&gt;com.local.sysctl&lt;/string&gt;
+    &lt;key&gt;ProgramArguments&lt;/key&gt;
+    &lt;array&gt;
+        &lt;string&gt;/usr/sbin/sysctl&lt;/string&gt;
+        &lt;string&gt;-w&lt;/string&gt;
+        &lt;string&gt;kern.ipc.maxsockbuf=8388608&lt;/string&gt;
+    &lt;/array&gt;
+    &lt;key&gt;RunAtLoad&lt;/key&gt;
+    &lt;true/&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;
 EOF
 
 sudo chmod 644 /Library/LaunchDaemons/com.local.sysctl.plist
 sudo launchctl load /Library/LaunchDaemons/com.local.sysctl.plist
 </pre>
-<div class="warning-box"><strong>Uyarı:</strong></div>
+<div class="warning-box">
+        <strong>Warning:</strong> macOS Ventura (13) and later have System Integrity Protection (SIP) restrictions. Some kernel parameters may not be modifiable even with sudo. Test settings in your specific environment.
+    </div>
 </div>
 <h2>Performans Testi ve Geçerlilik</h2>
 <h3>Buffer Performansı için Araçlar</h3>
@@ -725,24 +729,24 @@ This is why modern settings recommend 128MB maximum buffers.
 <div class="warning-box">
 <h3>Hatalardan kaçınmak için</h3>
 <ul>
-<li><strong>Over-buffering:</strong></li>
-<li><strong>Hafıza kısıtlamalarını görmezden gelirim:</strong></li>
-<li><strong>Neden olmadan oto-öğrenme:</strong></li>
-<li><strong>Değişikliklerden sonra test etme:</strong></li>
-<li><strong>NIC tamponları unutun:</strong></li>
-<li><strong>Inconsistent ayarları:</strong></li>
-<li><strong>Kongestion kontrolünü görmezden gelin:</strong></li>
+<li><strong>Over-buffering:</strong> Excessively large buffers can cause bufferbloat, increasing latency</li>
+<li><strong>Ignoring memory constraints:</strong> Large buffers multiply by connection count; a server with 10,000 connections and 128MB buffers needs 1.25TB of RAM</li>
+<li><strong>Disabling auto-tuning without reason:</strong> Modern OS auto-tuning is usually better than static settings</li>
+<li><strong>Not testing after changes:</strong> Always validate performance improvements with real workloads</li>
+<li><strong>Forgetting NIC buffers:</strong> Ring buffer exhaustion can occur independently of socket buffers</li>
+<li><strong>Inconsistent settings:</strong> Client and server should have compatible buffer configurations</li>
+<li><strong>Ignoring congestion control:</strong> BBR and CUBIC are significantly better than older algorithms</li>
 </ul>
 </div>
 <h2>Sorun Giderme Çalışması</h2>
 <ol>
-<li><strong>Temel oluşturmak:</strong></li>
-<li><strong>Yakalama paketleri:</strong></li>
-<li><strong>Kontrol sistemi istatistikleri:</strong></li>
-<li><strong>BDP'yi Hesaplamak:</strong></li>
-<li><strong>Artan değişiklikler uygulayın:</strong></li>
-<li><strong>Test ve doğrulama:</strong></li>
-<li><strong>Zaman içinde İzleme:</strong></li>
+<li><strong>Establish baseline:</strong> Measure current performance with iperf3 or similar tools</li>
+<li><strong>Capture packets:</strong> Use tcpdump/Wireshark to identify TCP window behavior</li>
+<li><strong>Check system statistics:</strong> Look for drops, buffer exhaustion, retransmissions</li>
+<li><strong>Calculate BDP:</strong> Determine theoretically optimal buffer sizes</li>
+<li><strong>Apply incremental changes:</strong> Don't change everything at once</li>
+<li><strong>Test and validate:</strong> Measure actual performance improvement</li>
+<li><strong>Monitor over time:</strong> Ensure settings remain optimal under varying loads</li>
 </ol>
 <h2>Referanslar ve Daha Fazla Okuma</h2>
 <ul>

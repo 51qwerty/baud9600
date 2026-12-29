@@ -1,14 +1,12 @@
-
-
 <!--
 .. title: Çerçeveler ve Paketler
-.. bilgi: çerçeveler ve paketler
-.. tarih: 2025-12-26 15:00:00 UTC
-.. Etiketler: ağ oluşturma, hesap makinesi, araç
-.. kategori:
-.. bağlantı:
-.. açıklama: Çerçeveler ve Paketler - Ağ oluşturma referans makalesi
-.. yazın: metin
+.. slug: frames-and-packetst
+.. date: 2025-12-26 15:00:00 UTC
+.. tags: networking, calculator, tool
+.. category:
+.. link:
+.. description: Çerçeveler ve Paketler - Ağ oluşturma referans makalesi
+.. type: text
 -->
 
 # Ethernet Çerçeveleri

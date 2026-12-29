@@ -305,41 +305,43 @@
             padding: 10px;
         }
     }
-</style><div class="commands-container">
+</style>
+
+<div class="commands-container">
     <div class="intro">
-        <h2>参考：Linux 命令行诊断命令</h2>
-        <p>全面参考 300 多个 Linux 命令行工具，涵盖网络诊断、进程检查、磁盘分析、内存分析、系统管理、日志记录、安全审计、文件操作、性能基准测试和容器管理等方面。</p>
-        <p>使用类别筛选器和搜索框可以快速找到合适的工具。每个条目都包含最实用的诊断示例及实际参数。点击复制按钮即可将示例直接复制到剪贴板。</p>
+        <h2>Linux CLI Diagnostic Commands Reference</h2>
+        <p>A comprehensive reference of 300+ Linux command-line tools spanning network diagnostics, process inspection, disk analysis, memory profiling, system administration, logging, security auditing, file operations, performance benchmarking, and container management.</p>
+        <p>Use the category filters and search box to quickly find the right tool. Each entry includes the most useful diagnostic example with real flags. Click the copy button to copy an example directly to your clipboard.</p>
     </div>
 
     <div class="stats">
         <div class="stat-card">
-            <div class="stat-label">总命令数</div>
+            <div class="stat-label">Total Commands</div>
             <div class="stat-value" id="totalCount">-</div>
         </div>
         <div class="stat-card">
-            <div class="stat-label">筛选结果数</div>
+            <div class="stat-label">Filtered Results</div>
             <div class="stat-value" id="filteredCount">-</div>
         </div>
         <div class="stat-card">
-            <div class="stat-label">类别数</div>
+            <div class="stat-label">Categories</div>
             <div class="stat-value" id="categoryCount">-</div>
         </div>
     </div>
 
     <div class="filter-section">
-        <label class="search-label">按类别筛选</label>
+        <label class="search-label">Filter by Category</label>
         <div id="categoryFilters">
-            <button class="filter-btn active" data-category="all">全部</button>
+            <button class="filter-btn active" data-category="all">All</button>
         </div>
     </div>
 
     <div class="search-section">
-        <label class="search-label" for="searchInput">&#128269; 搜索命令</label>
+        <label class="search-label" for="searchInput">&#128269; Search Commands</label>
         <input
             type="text"
             id="searchInput"
-            placeholder="输入命令、描述、示例或类别进行搜索..."
+            placeholder="Type to search by command, description, example, or category..."
             autocomplete="off"
         >
     </div>
@@ -347,25 +349,27 @@
     <div class="table-container">
         <table id="commandsTable">
             <thead>
-                <tr >
-                    <th>命令</th>
-                    <th>类别</th>
-                    <th>描述</th>
-                    <th>示例用法</th>
-                    <th>手册页</th>
+                <tr>
+                    <th>Command</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Example Usage</th>
+                    <th>Man Page</th>
                 </tr>
             </thead>
             <tbody id="tableBody">
-                <tr >
+                <tr>
                     <td colspan="5" class="loading">
                         <div class="loading-spinner"></div>
-                        <p>加载命令中...</p>
-                    </td >
+                        <p>Loading commands...</p>
+                    </td>
                 </tr>
             </tbody>
         </table>
     </div>
-</div><script>
+</div>
+
+<script>
 (function() {
     var allCommands = [];
     var activeCategory = 'all';

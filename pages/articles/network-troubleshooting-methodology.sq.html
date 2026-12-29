@@ -207,23 +207,23 @@ tr:nth-child(even) {
 <h1>Metodat e trajtimit të rrjetit: Metodat sistematike</h1>
 <div class="intro-box">
 <h2>Pse ka rëndësi metoda?</h2>
-<p><strong>Problemi:</strong></p>
-<p><strong>Zgjidhja:</strong></p>
-<p><strong>Kostoja e shoshitjes së Haphazarit:</strong></p>
+<p><strong>The Problem:</strong> A database application is "slow." The network team blames the server team. The server team blames the network. Meanwhile, users are frustrated, and hours are wasted in circular debugging.</p>
+<p><strong>The Solution:</strong> A systematic, scientific approach to troubleshooting that uses evidence, not assumptions, to identify root causes.</p>
+<p><strong>The Cost of Haphazard Troubleshooting:</strong> Wasted time, incorrect fixes that mask real problems, finger-pointing between teams, and degraded user experience.</p>
 </div>
 <h2>Futja: Metoda shkencore e aplikuar për rrjetin</h2>
 <p>Problemi në rrjet është në thelb një ushtrim në metodën shkencore:</p>
 <ol>
-<li><strong>Shiko</strong></li>
-<li><strong>Formoni një hipotezë</strong></li>
-<li><strong>Vër në provë hipotezën</strong></li>
-<li><strong>Analizo rezultatet</strong></li>
-<li><strong>a</strong></li>
-<li><strong>Verifikimi</strong></li>
+<li><strong>Observe</strong> the symptoms and gather data</li>
+<li><strong>Form a hypothesis</strong> about the root cause</li>
+<li><strong>Test the hypothesis</strong> with diagnostic tools</li>
+<li><strong>Analyze results</strong> and confirm or reject the hypothesis</li>
+<li><strong>Implement a fix</strong> based on confirmed root cause</li>
+<li><strong>Verify</strong> the problem is resolved</li>
 </ol>
 <p>Ky artikull siguron një strukturë të strukturuar për gjuajtjen në rrjet që pengon grackat e zakonshme si:</p>
 <ul>
-<li>Konfirmimi</li>
+<li>Confirmation bias (looking only for evidence that supports your initial guess)</li>
 <li>Ndryshimet e rastit pa diagnozë (përqasja " Lutu dhe lutu")</li>
 <li>Përcaktimi i simptomave në vend të shkaqeve rrënjësore</li>
 <li>Gjetja e debug cekular pa dokumentuar atë që është provuar</li>
@@ -231,67 +231,106 @@ tr:nth-child(even) {
 <h2>Pesë pyetjet kryesore</h2>
 <p>Para se të zhytesh në diagnoza teknike, përgjigjju këtyre pesë pyetjeve kritike për të ngushtuar fushën tënde të hetimit:</p>
 <div class="flowchart">
-<div class="flowchart-step decision"><strong>Pyetja 1: Çfarë ndryshoi kohët e fundit?</strong><ul><li>Kontrolli</li><li>Rishikimet e fundit në sistemet e menazhimit të konfigurimit</li><li>Pyet: "Po funksiononte dje?"</li></ul></div>
+<div class="flowchart-step decision"><strong>Pyetja 1: Çfarë ndryshoi kohët e fundit?</strong>
+<p>Configuration changes? New hardware? Software updates? Topology modifications?</p><ul><li>Kontrolli</li><li>Rishikimet e fundit në sistemet e menazhimit të konfigurimit</li><li>Pyet: "Po funksiononte dje?"</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Pyetja 2: Kush ndikohet?</strong><ul><li><strong>Një dispozitiv:</strong> Ka të ngjarë një numër lokal (NIC, kabllor, konfigurim)</li><li><strong>Një nënnet:</strong> Porta, DHCP ose çështja e ndryshimit</li><li><strong>Të gjithë:</strong> Infrastruktura kore, ISP ose çështja e përhapur</li><li><strong>Program specifik:</strong> Aplikativi server, rregulli i firewall-it, ose DNS</li></ul></div>
+<div class="flowchart-step decision"><strong>Pyetja 2: Kush ndikohet?</strong>
+<p>One user? One building? Everyone? Specific application only?</p><ul><li><strong>Një dispozitiv:</strong> Ka të ngjarë një numër lokal (NIC, kabllor, konfigurim)</li><li><strong>Një nënnet:</strong> Porta, DHCP ose çështja e ndryshimit</li><li><strong>Të gjithë:</strong> Infrastruktura kore, ISP ose çështja e përhapur</li><li><strong>Program specifik:</strong> Aplikativi server, rregulli i firewall-it, ose DNS</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Pyetja 3: A është e vazhdueshme apo e vazhdueshme?</strong><ul><li><strong>Kontrolli:</strong> Dështim i vështirë (prerje e mundshme, konfigurim i gabuar, shërbim i ulur)</li><li><strong>Ora:</strong> Pagimi gjatë orëve të biznesit, proceset e planifikuara</li><li><strong>Ndërfaqe (Random):</strong> Lidhje e ndërlikuar, hardware e dështuar, lidhje intermitente</li></ul></div>
+<div class="flowchart-step decision"><strong>Pyetja 3: A është e vazhdueshme apo e vazhdueshme?</strong>
+<p>Happens all the time? Only during certain hours? Random occurrences?</p><ul><li><strong>Kontrolli:</strong> Dështim i vështirë (prerje e mundshme, konfigurim i gabuar, shërbim i ulur)</li><li><strong>Ora:</strong> Pagimi gjatë orëve të biznesit, proceset e planifikuara</li><li><strong>Ndërfaqe (Random):</strong> Lidhje e ndërlikuar, hardware e dështuar, lidhje intermitente</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Pyetja 4: A mund ta riprodhoni?</strong><ul><li><strong>Po:</strong> Shumë më e lehtë për t'u diagnostikuar (mund të testojnë hipotezat)</li><li><strong>Jo:</strong> Cakto monitorimin/llogaritjen dhe prit përsëritjen</li></ul></div>
+<div class="flowchart-step decision"><strong>Pyetja 4: A mund ta riprodhoni?</strong>
+<p>Can you trigger the problem on demand?</p><ul><li><strong>Po:</strong> Shumë më e lehtë për t'u diagnostikuar (mund të testojnë hipotezat)</li><li><strong>Jo:</strong> Cakto monitorimin/llogaritjen dhe prit përsëritjen</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Pyetja 5: Çfarë sheh pala tjetër?</strong><ul><li>Perspektiva e klientit kundër server-it</li><li>Kapja e Packet tek burimi kundër destinacionit</li><li>Ametrike? Rrugë të ndryshme për të dërguar të marrë?</li></ul></div>
+<div class="flowchart-step decision"><strong>Pyetja 5: Çfarë sheh pala tjetër?</strong>
+<p>Check both ends of the connection</p><ul><li>Perspektiva e klientit kundër server-it</li><li>Kapja e Packet tek burimi kundër destinacionit</li><li>Ametrike? Rrugë të ndryshme për të dërguar të marrë?</li></ul></div>
 </div>
 <h2>Metoda diagnoze e OSI-Bazuar</h2>
 <p>Modeli OSI ofron një strukturë të strukturuar për të goditur. Punoni nga niveli 1 (Physike) lart ose nga niveli 7 (Aplikimi) në varësi të simptomave.</p>
-<h3>Në fund</h3>
-<p><strong>Kur duhet përdorur:</strong></p>
+<h3>Bottom-Up Approach (Layer 1 → Layer 7)</h3>
+<p><strong>When to use:</strong> Complete connectivity loss, no link light, or physical layer symptoms</p>
 <div class="flowchart">
-<div class="flowchart-step"><strong>Madhësia:</strong></div>
+<div class="flowchart-step"><strong>Madhësia:</strong>
+<ul>
+            <li>Check: Cable connected? Link lights on? Fiber clean?</li>
+            <li>Commands: <code>show interfaces</code>, <code>ethtool eth0</code></li>
+            <li>Look for: CRC errors, collisions, late collisions, runts, giants</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Të dhëna lidhje</strong></div>
+<div class="flowchart-step"><strong>Të dhëna lidhje</strong>
+<ul>
+            <li>Check: Correct VLAN? Port enabled? STP blocking?</li>
+            <li>Commands: <code>show mac address-table</code>, <code>show spanning-tree</code></li>
+            <li>Look for: MAC flapping, STP topology changes, VLAN mismatches</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Rrjeti</strong></div>
+<div class="flowchart-step"><strong>Rrjeti</strong>
+<ul>
+            <li>Check: Can ping default gateway? Routing table correct?</li>
+            <li>Commands: <code>ping</code>, <code>traceroute</code>, <code>show ip route</code></li>
+            <li>Look for: Missing routes, incorrect next-hop, routing loops</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Rrjeti</strong></div>
+<div class="flowchart-step"><strong>Rrjeti</strong>
+<ul>
+            <li>Check: Can establish TCP connection? Firewall blocking port?</li>
+            <li>Commands: <code>telnet host port</code>, <code>netstat -an</code>, packet capture</li>
+            <li>Look for: TCP retransmissions, zero windows, RST packets</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Zgjedhja</strong></div>
+<div class="flowchart-step"><strong>Zgjedhja</strong>
+<ul>
+            <li>Check: DNS resolving? Application responding? Authentication working?</li>
+            <li>Commands: <code>nslookup</code>, <code>dig</code>, <code>curl -v</code></li>
+            <li>Look for: DNS failures, application errors, timeout issues</li>
+        </ul></div>
 </div>
-<h3>Sipër</h3>
-<p><strong>Kur duhet përdorur:</strong></p>
+<h3>Top-Down Approach (Layer 7 → Layer 1)</h3>
+<p><strong>When to use:</strong> Application-specific problems where basic connectivity exists</p>
 <div class="info-box"><strong>Shembull:</strong><p>Fillimi i nivelit 7 (A është në funksionim shërbimi i aksioneve? DNS - ja do të zgjidhte të korrigjonte IP - në?) dhe do të punonte vetëm po të ishte e nevojshme.</p></div>
 <h2>Pema e vendimit: A është shtresa 1, 2, apo 3?</h2>
 <p>Përdorimi nga niveli është:</p>
 <div class="flowchart">
 <div class="flowchart-step decision"><strong>A mund të shkosh tek mikpritësi lokal (127.0.0.1)?</strong></div>
 <div class="flowchart-arrow">↓ JO</div>
-<div class="flowchart-step danger"><strong>Problem: Operating System / Programer Cult</strong></div>
+<div class="flowchart-step danger"><strong>Problem: Operating System / Programer Cult</strong>
+<p>TCP/IP stack not functioning. Check OS services, reinstall network drivers.</p></div>
 <div class="flowchart-arrow">↓ PO</div>
 <div class="flowchart-step decision"><strong>Mund ta marrësh vetë adresën IP?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problem</strong></div>
+<div class="flowchart-step danger"><strong>Problem</strong>
+<p>NIC disabled, wrong driver, cable unplugged. Check: <code>ip link show</code> or Device Manager</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Mund të vendosni portën e prezgjedhur?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problem: niveli</strong></div>
+<div class="flowchart-step danger"><strong>Problem: niveli</strong>
+<p>Check: Physical cable, switch port status, VLAN assignment, ARP table</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>A mund të dërgoni një host remot nga adresa IP?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problem: niveli 3 - Ruting</strong></div>
+<div class="flowchart-step danger"><strong>Problem: niveli 3 - Ruting</strong>
+<p>Check: Routing table, firewall rules, ACLs. Use <code>traceroute</code> to find where packets stop</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>A mund të zgjidhni DNS (në kërkim të emrit të host)?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problem: Konfigurimi i DNS</strong></div>
+<div class="flowchart-step danger"><strong>Problem: Konfigurimi i DNS</strong>
+<p>Check: DNS server settings, DNS server availability, firewall blocking port 53</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>A mund të arrini portin e aplikativit (portin pritës të telave)?</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Problem: Firewall / Port Blocking</strong></div>
+<div class="flowchart-step danger"><strong>Problem: Firewall / Port Blocking</strong>
+<p>Check: Firewall rules, security groups, service listening on port</p></div>
 <div class="flowchart-arrow">↓ YES</div>
-<div class="flowchart-step success"><strong>Rrjeti është OK Program</strong></div>
+<div class="flowchart-step success"><strong>Rrjeti është OK Program</strong>
+<p>Problem is with the application itself, authentication, or application configuration</p></div>
 </div>
 <h2>Teknika e izolimit</h2>
 <p>Kur ke një hipotezë për shkakun e rrënjës, përdori këto teknika izolimi për ta konfirmuar ose hedhur poshtë:</p>
 <h3>1. Zëvendëso Komponenetet Sistematikisht</h3>
-<div class="tip-box"><strong>Këshillë:</strong></div>
+<div class="tip-box">
+    <strong>Tip:</strong> Change ONE variable at a time. If you swap both the cable AND the switch port, you won't know which fixed it.
+</div>
 <ul class="checklist">
 <li>Swap kabllo me kabëll të njohur</li>
 <li>Testi në</li>
@@ -380,7 +419,9 @@ with no errors.
 <strong>Time to Resolution:</strong> 25 minutes
 </code>
 </div>
-<div class="warning-box"><strong>Pse ka rëndësi dokumentimi?</strong></div>
+<div class="warning-box">
+    <strong>Why Documentation Matters:</strong> Without this record, the next time someone sees CRC errors on that switch, they might waste time replacing cables and testing ports instead of immediately checking fiber cleanliness.
+</div>
 <h2>Studimet mbi çështjen reale</h2>
 <h3>Rasti Studim 1: " Rrjeti është i ngadaltë" (Veçanërisht: Eksfaustion TCP Dritare)</h3>
 <div class="case-study">
@@ -394,10 +435,10 @@ with no errors.
 </ul>
 <h3>Procesi i diagnostikimit</h3>
 <ol>
-<li><strong>Testi:</strong></li>
-<li><strong>Testi Bandwidth (eperf):</strong></li>
-<li><strong>Kapja e Paketëve:</strong></li>
-<li><strong>Informacione mbi serverin:</strong></li>
+<li><strong>Ping test:</strong> RTT = 2ms (excellent, rules out Layer 3 latency)</li>
+<li><strong>Bandwidth test (iperf):</strong> 950 Mbps on 1 Gbps link (no congestion)</li>
+<li><strong>Packet capture:</strong> Revealed TCP Zero Window packets from database server</li>
+<li><strong>Server inspection:</strong> Database server receive buffers = 64KB (tiny!)</li>
 </ol>
 <h3>Shkaku bazë</h3>
 <p>Serveri i databazës OS buffers ishte tepër i vogël për prodhimin e vonuar me bandwidth. Dritarja TCP do të mbushet, duke detyruar dërguesin të presë.</p>
@@ -409,7 +450,7 @@ sysctl -w net.core.rmem_max=16777216
 </code>
 </div>
 <h3>Mësimi</h3>
-<p><strong>Mos supozo:</strong></p>
+<p><strong>Don't assume:</strong> "Slow" doesn't always mean "network latency." Always gather evidence (ping for latency, packet capture for behavior) before jumping to conclusions.</p>
 </div>
 <h3>Rasti Studimi 2: Lidhja ndërlidhëse (Veçanërisht: Dupleks Mismatch)</h3>
 <div class="case-study">
@@ -419,13 +460,13 @@ sysctl -w net.core.rmem_max=16777216
 <ul>
 <li>NIK e dështuar</li>
 <li>Kabllo e gabuar</li>
-<li>Kalo</li>
+<li>Switch hardware issue</li>
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>Inspektimi i interfaqjes:</strong></li>
-<li><strong>Gabim</strong></li>
-<li><strong>Përplasjet e fundit:</strong></li>
+<li><strong>Interface inspection:</strong> Server NIC = 1000/Full, Switch port = 1000/Half (mismatch!)</li>
+<li><strong>Error counters:</strong> Massive collision count on switch port</li>
+<li><strong>Late collisions:</strong> Indicator of duplex mismatch</li>
 </ol>
 <h3>Root Cause</h3>
 <p>Auto-negociimi dështoi. Serveri negocioi për një marrëveshje të plotë, kalimi u kthye në gjysmë-dupleks. Kollizat ndodhën vetëm nën peshë kur të dyja palët u përpoqën të transmetonin njëkohësisht.</p>
@@ -438,7 +479,7 @@ interface GigabitEthernet1/0/10
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>Kontrollo dy skajet:</strong></p>
+<p><strong>Check both ends:</strong> Interface status shows the negotiated settings. A mismatch means auto-negotiation failed. Always hard-code speed/duplex for servers.</p>
 </div>
 <h3>Rasti Studim 3: "Nuk mund të arrij në disa site?" (Veçanërisht: MTU/PMTUD Black Hole)</h3>
 <div class="case-study">
@@ -452,12 +493,12 @@ interface GigabitEthernet1/0/10
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>Rezoluta DNS:</strong></li>
-<li><strong>Testi:</strong></li>
-<li><strong>Kërkesë HTTP e vogël (kurl):</strong></li>
-<li><strong>E madhe:</strong></li>
+<li><strong>DNS resolution:</strong> Works fine for all sites</li>
+<li><strong>Ping test:</strong> Can ping the "unreachable" sites</li>
+<li><strong>Small HTTP request (curl):</strong> Works for small pages</li>
+<li><strong>Large download:</strong> Stalls after TCP handshake</li>
 <li><strong>Test MTU:</strong><code>ping -M do -s 1472</code><code>ping -M do -s 1473</code></li>
-<li><strong>Vëzhgimi i ICMP:</strong></li>
+<li><strong>ICMP monitoring:</strong> No "Fragmentation Needed" (Type 3 Code 4) messages received</li>
 </ol>
 <h3>Root Cause</h3>
 <p>Tuneli VPN reduktoi MTU në 1400, por Firewall po bllokonte mesazhet "Fragmentimi i nevojshëm." Rruga MTU Discovery (PMTUD) nuk mund të funksiononte, duke krijuar një vrimë të zezë MTU. Paketa të vogla të përshtatshme, paketat e mëdha me të vogla DF u hodhën në heshtje.</p>
@@ -472,7 +513,7 @@ access-list 101 permit icmp any any packet-too-big
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>Madhësia</strong></p>
+<p><strong>Size matters:</strong> If small requests work but large transfers fail, suspect MTU/fragmentation issues. Use ping with DF bit to test path MTU.</p>
 </div>
 <h3>Rasti Studimi 4: Çështjet e Cilësisë VoIP (në fakt: Qos Miskonfigurim)</h3>
 <div class="case-study">
@@ -486,10 +527,10 @@ access-list 101 permit icmp any any packet-too-big
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>Testi i Bandwidth:</strong></li>
-<li><strong>Inspektim QoS:</strong></li>
-<li><strong>Kontrolli:</strong></li>
-<li><strong>Kapja e Paketëve:</strong></li>
+<li><strong>Bandwidth test:</strong> Link only 40% utilized during busy hour</li>
+<li><strong>QoS inspection:</strong> Voice traffic marked with DSCP EF (46) correctly</li>
+<li><strong>Queue inspection:</strong> Voice queue had only 5% bandwidth allocation (should be 33%)</li>
+<li><strong>Packet capture:</strong> Voice packets being dropped during congestion</li>
 </ol>
 <h3>Root Cause</h3>
 <p>Politika QOS ekzistonte por ndarja e grupit ishte mbrapsht: më e mira mori 60%, zëri mori 5%. Gjatë orëve të biznesit kur trafiku i të dhënave u rrit, paketat e zërit ranë për shkak të vërshimit të rradhës.</p>
@@ -508,7 +549,7 @@ policy-map WAN-QOS
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>Çështjet e bazuara në kohë = kapaciteti:</strong></p>
+<p><strong>Time-based issues = capacity:</strong> If problems only occur during busy hours, it's not a hard failure but a capacity/QoS issue. Check queue statistics, not just total bandwidth.</p>
 </div>
 <h2>Komanda Referime nga Simptom</h2>
 <table>
@@ -586,10 +627,10 @@ policy-map WAN-QOS
 <li>Ndikimi i biznesit është kritik dhe i ndjeshëm nga koha</li>
 <li>Shumë ekipe kanë nevojë të bashkëpunojnë (aplifikojnë rrjetin + server)</li>
 </ul>
-<div class="tip-box"><strong>Përpara:</strong><ul><li>Përshkrimi i simptomave të plota</li><li>nga</li><li>Komandat diagnoze funksionojnë dhe prodhimi i tyre</li><li>Konfigurimi i backup</li><li>Kapja e paketave (nëse është e përshtatshme)</li><li>Çfarë ke provuar tashmë?</li></ul></div>
+<div class="tip-box"><strong>Përpara:</strong><ul><li>Përshkrimi i simptomave të plota</li><li>Timeline of when issue started</li><li>Komandat diagnoze funksionojnë dhe prodhimi i tyre</li><li>Konfigurimi i backup</li><li>Kapja e paketave (nëse është e përshtatshme)</li><li>Çfarë ke provuar tashmë?</li></ul></div>
 <h2>Të ndërtojmë njohurinë tonë personale</h2>
 <p>Çdo seancë me gjuajtje është një mundësi për të mësuar. Ndërtoni një bazë njohurie personale:</p>
-<h3>1.</h3>
+<h3>1. Create a Troubleshooting Journal</h3>
 <div class="command-box">
 <code># Example structure
 ~/troubleshooting-journal/
@@ -648,7 +689,7 @@ policy-map WAN-QOS
 </ul>
 <h3>⇩ Gjatë përleshjeve</h3>
 <ul class="checklist">
-<li>Puna</li>
+<li>Work methodically through OSI layers (bottom-up or top-down)</li>
 <li>Ndrysho a në</li>
 <li>Dokumentini çdo test dhe rezultatin e tij</li>
 <li>Përdor kapjet e paketave për të parë sjelljen aktuale të trafikut</li>
@@ -666,7 +707,7 @@ policy-map WAN-QOS
 <h2>Përfundo</h2>
 <p>Rrjeti është si në shkencë, ashtu edhe në art. Shkenca po ndjek një metodologji sistematike, po përdor siç duhet mjetet diagnostikuese dhe po kupton protokollet. Arti është duke e ditur se cilat analiza do të dalin së pari bazuar në simptoma, duke njohur modelet nga përvoja dhe duke ditur se kur do të përshkallëzohen.</p>
 <p>Duke ndjekur metodën sistematike të përshkruar në këtë artikull, duke kërkuar pyetjet e duhura, duke punuar në mënyrë metodike me anë të modelit OSI, duke dokumentuar hapat tuaj dhe duke mësuar nga çdo numër, do të bëheni më të efektshëm për të goditur dhe për të shmangur grackat e përbashkëta që çojnë në kohën e humbur dhe në rregullimet e gabuara.</p>
-<p><strong>Mos harroni:</strong></p>
+<p><strong>Remember:</strong> The goal isn't just to restore service, but to understand WHY it failed so you can prevent it from happening again.</p>
 <hr style="margin-top: 40px;"/>
 <p style="text-align: center; color: #6c757d;"><em>U rifreskua e fundit: 2 shkurt 202628 Autori: Ekipi Teknik Baud9600</em></p>
 </div>

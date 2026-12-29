@@ -203,12 +203,12 @@ code {
 <div class="comparison-card">
 <h4>Single- Mode Fiber (SMF)</h4>
 <div class="fiber-spec"><strong>Kernestørrelse:</strong><br/> 125 µm<strong>Bølgelængde:</strong><br/> En lyssti<strong>Afstand:</strong><br/> Højere transceiveromkostninger<strong>Farve:</strong></div>
-<p><strong>Brug tilfældet:</strong></p>
+<p><strong>Use Case:</strong> Long distance, campus backbone, datacenter interconnect, metro/WAN links</p>
 </div>
 <div class="comparison-card">
 <h4>Multimode Fiber (MMF)</h4>
 <div class="fiber-spec"><strong>Kernestørrelse:</strong><br/> 125 µm<strong>Bølgelængde:</strong><br/> Flere lysstier<strong>Afstand:</strong><br/> Lavere transceiveromkostninger<strong>Farve:</strong></div>
-<p><strong>Brug tilfældet:</strong></p>
+<p><strong>Use Case:</strong> Short distance, within building, server-to-switch connections</p>
 </div>
 </div>
 <h3>Multimode fibertyper</h3>
@@ -266,7 +266,9 @@ code {
 </tr>
 </tbody>
 </table>
-<div class="warning-box"><strong>Vigtigt:</strong></div>
+<div class="warning-box">
+    <strong>⚠️ Important:</strong> When mixing OM3 and OM4, use the lower specification (OM3). Using OM4 transceivers with OM3 fiber limits you to OM3 distances.
+</div>
 <h2>Transceiver Form Faktorer</h2>
 <table>
 <thead>
@@ -369,7 +371,7 @@ code {
 <td>MMF (OM1- OM4)</td>
 <td>850nm</td>
 <td>220m (OM1), 550m (OM2-OM4)</td>
-<td>Ryg</td>
+<td>Building backbone</td>
 </tr>
 <tr>
 <td><strong>1000BASE- LX</strong></td>
@@ -446,7 +448,7 @@ code {
 <td>25GBASE- SR</td>
 <td>MMF (OM3 / OM4)</td>
 <td>70m (OM3), 100m (OM4)</td>
-<td>Name</td>
+<td>Server NICs</td>
 </tr>
 <tr>
 <td><strong>25G</strong></td>
@@ -498,39 +500,39 @@ code {
 <div class="comparison-card">
 <h4>Passive DAC</h4>
 <p><strong>Længde:</strong></p>
-<p><strong>Effekt:</strong></p>
+<p><strong>Power:</strong> Very low (~0.1W)</p>
 <p><strong>Omkostninger:</strong></p>
-<p><strong>Brug tilfældet:</strong></p>
-<p><strong>Fordele:</strong></p>
-<p><strong>Cons:</strong></p>
+<p><strong>Use Case:</strong> Within rack or adjacent racks</p>
+<p><strong>Pros:</strong> Cheapest option, no power consumption</p>
+<p><strong>Cons:</strong> Limited to 7m, less flexible than fiber</p>
 </div>
 <div class="comparison-card">
 <h4>Aktiv DAC</h4>
-<p><strong>Længde:</strong></p>
-<p><strong>Effekt:</strong></p>
+<p><strong>Length:</strong> 7-15 meters</p>
+<p><strong>Power:</strong> Moderate (~1-2W)</p>
 <p><strong>Omkostninger:</strong></p>
-<p><strong>Brug tilfældet:</strong></p>
-<p><strong>Fordele:</strong></p>
-<p><strong>Cons:</strong></p>
+<p><strong>Use Case:</strong> Across multiple racks</p>
+<p><strong>Pros:</strong> Longer than passive, still cheaper than optics</p>
+<p><strong>Cons:</strong> More power, less flexible than fiber</p>
 </div>
 <div class="comparison-card">
 <h4>Aktiv optisk kabel (AOC)</h4>
-<p><strong>Længde:</strong></p>
-<p><strong>Effekt:</strong></p>
+<p><strong>Length:</strong> Up to 100+ meters</p>
+<p><strong>Power:</strong> Moderate (~1.5W)</p>
 <p><strong>Omkostninger:</strong></p>
-<p><strong>Brug tilfældet:</strong></p>
-<p><strong>Fordele:</strong></p>
-<p><strong>Cons:</strong></p>
+<p><strong>Use Case:</strong> Long rack rows, different rooms</p>
+<p><strong>Pros:</strong> Lightweight, immune to EMI</p>
+<p><strong>Cons:</strong> Fixed length, can't replace transceivers</p>
 </div>
 </div>
 <div class="info-box">
 <h3>Hvornår skal du bruge DAC vs. Fiber:</h3>
 <ul>
-<li><strong>< 7m:</strong></li>
-<li><strong>7- 15m:</strong></li>
-<li><strong>> 15 m:</strong></li>
-<li><strong>Behov for fleksibilitet:</strong></li>
-<li><strong>Højt EMI-miljø:</strong></li>
+<li><strong>< 7m:</strong> Use Passive DAC (cheapest, lowest power)</li>
+<li><strong>7-15m:</strong> Use Active DAC or AOC</li>
+<li><strong>> 15m:</strong> Use fiber optic transceivers (most flexible)</li>
+<li><strong>Need flexibility:</strong> Use fiber (can change transceivers for different distances)</li>
+<li><strong>High EMI environment:</strong> Use fiber or AOC (immune to electromagnetic interference)</li>
 </ul>
 </div>
 <h2>Beregning af det optiske effektbudget</h2>
@@ -544,15 +546,37 @@ Tilgængelig Margin (dB) = Power Budget - Total Loss
 Hvor Total Loss = Fiber Loss + Connector Loss + Split Loss + Safety Margin
  </div>
 <h3>Eksempel Beregning: 10GBASE- LR over 5 km</h3>
-<div class="formula"><strong>givet:</strong><strong>Beregning:</strong><strong>Tilgængelig Margin = 11 dB - 6,75 dB = 4,25 dB</strong></div>
+<div class="formula">
+<strong>Given:</strong>
+- TX Power: -3 dBm (typical 10GBASE-LR)
+- RX Sensitivity: -14 dBm (typical 10GBASE-LR)
+- Distance: 5 km
+- Fiber attenuation: 0.35 dB/km @ 1310nm (SMF)
+- Connectors: 4 connectors × 0.5 dB each
+- Splices: 0 splices
+- Safety margin: 3 dB
+
+<strong>Calculation:</strong>
+Power Budget = -3 dBm - (-14 dBm) = 11 dB
+
+Fiber Loss = 5 km × 0.35 dB/km = 1.75 dB
+Connector Loss = 4 × 0.5 dB = 2.0 dB
+Splice Loss = 0 dB
+Safety Margin = 3 dB
+Total Loss = 1.75 + 2.0 + 0 + 3 = 6.75 dB
+
+<strong>Available Margin = 11 dB - 6.75 dB = 4.25 dB</strong>
+
+<strong>Result: ✅ Link will work (positive margin)</strong>
+    </div>
 </div>
 <div class="success-box">
 <h3>Tommelfingerregel: Link Margin</h3>
 <ul>
-<li><strong>> 3 dB:</strong></li>
-<li><strong>1-3 dB:</strong></li>
-<li><strong>0-1 dB:</strong></li>
-<li><strong>< 0 dB:</strong></li>
+<li><strong>> 3 dB:</strong> Excellent (recommended for production)</li>
+<li><strong>1-3 dB:</strong> Acceptable (but monitor over time)</li>
+<li><strong>0-1 dB:</strong> Marginal (may fail as fiber ages)</li>
+<li><strong>< 0 dB:</strong> Will not work reliably</li>
 </ul>
 </div>
 <h3>Typiske tabsværdier</h3>
@@ -697,7 +721,9 @@ RX Power: -8,5 dBm ‡ Modtag effekt (skal være > følsomhed)
 <div class="troubleshooting-step">
 <h4>Trin 4: Clean Fiber Connectors</h4>
 <p><strong>Dette er den # 1 årsag til fiber problemer!</strong></p>
-<div class="danger-box"><strong>Spring aldrig rengøring over!</strong></div>
+<div class="danger-box">
+        <strong>Never skip cleaning!</strong> Even a small amount of dust or oil (from fingerprints) can cause dB of loss or complete link failure.
+    </div>
 <p><strong>Korrekt rengøringsprocedure:</strong></p>
 <ol>
 <li>Brug ordentlig fiber rengøring kit (lint- fri servietter, rengøring pen, eller kassette)</li>
@@ -720,21 +746,21 @@ RX Power: -8,5 dBm ‡ Modtag effekt (skal være > følsomhed)
 <h4>Trin 6: Brug optisk effektmåler / lyskilde</h4>
 <p>Til professionel fejlfinding, brug korrekt testudstyr:</p>
 <ul>
-<li><strong>Optisk effektmåler:</strong></li>
-<li><strong>Lyskilde:</strong></li>
-<li><strong>Visuel fejllokalisering (VFL):</strong></li>
-<li><strong>OTDR:</strong></li>
+<li><strong>Optical Power Meter:</strong> Measures exact dBm received</li>
+<li><strong>Light Source:</strong> Injects known power level for testing</li>
+<li><strong>Visual Fault Locator (VFL):</strong> Red laser to find breaks (< 5km)</li>
+<li><strong>OTDR:</strong> Optical Time-Domain Reflectometer for precise fault location and characterization</li>
 </ul>
 </div>
 <h3>Fælles symptom: intermitterende link dråber</h3>
 <div class="troubleshooting-step">
 <h4>Mulige årsager:</h4>
 <ul>
-<li><strong>Marginal optisk effekt:</strong></li>
-<li><strong>Temperaturudsving:</strong></li>
-<li><strong>Dirty connects:</strong></li>
-<li><strong>Beskadigede fibre:</strong></li>
-<li><strong>Transceiver kompatibilitet:</strong></li>
+<li><strong>Marginal optical power:</strong> RX power near sensitivity threshold, occasional drops below</li>
+<li><strong>Temperature fluctuations:</strong> Transceiver performance changes with temperature</li>
+<li><strong>Dirty connectors:</strong> Intermittent contact</li>
+<li><strong>Damaged fiber:</strong> Micro-bends or stress on cable</li>
+<li><strong>Transceiver compatibility:</strong> Marginal compatibility causing flapping</li>
 </ul>
 <h4>Diagnostiske trin:</h4>
 <ol>
@@ -768,7 +794,7 @@ RX Power: -8,5 dBm ‡ Modtag effekt (skal være > følsomhed)
 </tr>
 <tr>
 <td><strong>Garantistøtte</strong></td>
-<td>Comment</td>
+<td>✅ Full vendor support</td>
 <td>Maj ugyldigheds garanti (vendor- afhængige)</td>
 </tr>
 <tr>
@@ -783,7 +809,7 @@ RX Power: -8,5 dBm ‡ Modtag effekt (skal være > følsomhed)
 </tr>
 <tr>
 <td><strong>DOM / DDM</strong></td>
-<td>Comment</td>
+<td>✅ Always supported</td>
 <td>• Normalt understøttet</td>
 </tr>
 </tbody>
@@ -811,38 +837,38 @@ RX Power: -8,5 dBm ‡ Modtag effekt (skal være > følsomhed)
 </div>
 <h3>Kompatibel transceiver bedste praksis</h3>
 <ol>
-<li><strong>Køb fra anerkendte leverandører</strong></li>
-<li><strong>Test grundigt</strong></li>
-<li><strong>Behold OEM reservedele</strong></li>
-<li><strong>Tjek kompatibilitetsdatabaser</strong></li>
-<li><strong>Sikre DOM / DDM-støtte</strong></li>
-<li><strong>Dokument hvad du bruger</strong></li>
+<li><strong>Buy from reputable vendors</strong> with good return policies</li>
+<li><strong>Test thoroughly</strong> in lab before production deployment</li>
+<li><strong>Keep OEM spares</strong> for troubleshooting (to isolate if issue is transceiver)</li>
+<li><strong>Check compatibility databases</strong> maintained by compatible vendors</li>
+<li><strong>Ensure DOM/DDM support</strong> for monitoring</li>
+<li><strong>Document what you're using</strong> (brand, model, where installed)</li>
 </ol>
 <h2>Almindelige fejl og hvordan man undgår dem</h2>
 <div class="danger-box">
 <h3>Note 1: Brug 850nm Optik med SMF</h3>
-<p><strong>Hvorfor det mislykkes:</strong></p>
-<p><strong>Opløsning:</strong></p>
+<p><strong>Why it fails:</strong> 850nm wavelength designed for MMF (50/62.5µm core). SMF has 9µm core - most light escapes, massive loss.</p>
+<p><strong>Solution:</strong> Use 1310nm or 1550nm for SMF, 850nm only for MMF</p>
 </div>
 <div class="danger-box">
 <h3>Overskridelse af DAC Kabel Længde Bedømmelser</h3>
-<p><strong>Hvorfor det mislykkes:</strong></p>
-<p><strong>Opløsning:</strong></p>
+<p><strong>Why it fails:</strong> Passive DAC relies on strong signal from switch. Beyond 7m, signal degrades too much.</p>
+<p><strong>Solution:</strong> Use active DAC for 7-15m, or switch to fiber</p>
 </div>
 <div class="danger-box">
 <h3>Fejl # 3: Ikke regnskabsmæssig for tab på Patch Panel</h3>
-<p><strong>Hvorfor det mislykkes:</strong></p>
-<p><strong>Opløsning:</strong></p>
+<p><strong>Why it fails:</strong> Each patch panel adds 2 connectors (0.5-0.75 dB total). Multiple panels can consume your margin.</p>
+<p><strong>Solution:</strong> Include all connectors in power budget calculation</p>
 </div>
 <div class="danger-box">
 <h3>Fejl # 4: Glemt om Bend Radius</h3>
-<p><strong>Hvorfor det mislykkes:</strong></p>
-<p><strong>Opløsning:</strong></p>
+<p><strong>Why it fails:</strong> Tight bends cause micro-bending loss, can add dB of attenuation or break fiber.</p>
+<p><strong>Solution:</strong> Follow minimum bend radius (typically 10× cable diameter)</p>
 </div>
 <div class="danger-box">
 <h3>Optagelse af fejl # 5: Blanding af OM3 og OM4 uden overvejelse</h3>
-<p><strong>Hvorfor det kan mislykkes:</strong></p>
-<p><strong>Opløsning:</strong></p>
+<p><strong>Why it can fail:</strong> If you design for OM4 distance (400m @ 10G) but cable plant has any OM3 sections, you're limited to OM3 distance (300m).</p>
+<p><strong>Solution:</strong> Always use the lowest spec in the path</p>
 </div>
 <h2>Omkostningsoptimering Strategier</h2>
 <h3>Hvornår hver teknologi skal bruges</h3>
@@ -865,7 +891,7 @@ RX Power: -8,5 dBm ‡ Modtag effekt (skal være > følsomhed)
 <tr>
 <td>7- 15m</td>
 <td>Aktiv DAC</td>
-<td>100-200 dollars</td>
+<td>$100-200</td>
 <td>på tværs af flere stativer</td>
 </tr>
 <tr>
@@ -902,17 +928,17 @@ RX Power: -8,5 dBm ‡ Modtag effekt (skal være > følsomhed)
 </table>
 <h3>Breakout Cables til omkostningsbesparelser</h3>
 <div class="info-box">
-<p><strong>Eksempel:</strong></p>
-<p><strong>Besparelser:</strong></p>
-<p><strong>Brug tilfældet:</strong></p>
+<p><strong>Example:</strong> Instead of buying four 10G SFP+ transceivers and four fiber cables, buy one 40G QSFP+ transceiver and a 40G-to-4×10G breakout cable.</p>
+<p><strong>Savings:</strong> 40-50% cost reduction in some scenarios</p>
+<p><strong>Use Case:</strong> Connecting 4 servers with 10G NICs to a 40G switch port</p>
 </div>
 <h2>Fremtidens overvejelser</h2>
 <h3>Fibervalg for nye anlæg</h3>
 <ul>
-<li><strong>OM4 eller OM5 for pengemarkedsforeninger:</strong></li>
-<li><strong>SMF for alt > 300m:</strong></li>
-<li><strong>Kør ekstra mørk fiber:</strong></li>
-<li><strong>Brug MPO / MTP stammer:</strong></li>
+<li><strong>OM4 or OM5 for MMF:</strong> Don't install OM3 today (marginal cost difference, better future support)</li>
+<li><strong>SMF for anything > 300m:</strong> Even if starting with 1G, SMF supports future 100G+ upgrades</li>
+<li><strong>Run extra dark fiber:</strong> Costs very little during installation, impossible to add later</li>
+<li><strong>Use MPO/MTP trunks:</strong> 12 or 24 fiber arrays for easy 40G/100G migration</li>
 </ul>
 <h2>Oversigt over checkliste</h2>
 <div class="success-box">
@@ -924,7 +950,7 @@ RX Power: -8,5 dBm ‡ Modtag effekt (skal være > følsomhed)
 <li>Beregn kraftbudgettet - sikre en positiv margen</li>
 <li>Overvej omkostninger: DAC < MMF < SMF (SR) < SMF (LR) < SMF (ER)</li>
 </ul>
-<h3>Name</h3>
+<h3>✓ Installation</h3>
 <ul>
 <li>Rens alle stik før tilslutning</li>
 <li>Følg mindste kurveradius</li>

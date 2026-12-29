@@ -304,13 +304,23 @@
 <h2>Guia de Terminação e Pinout de Cabo de Cobre</h2>
 <p>Diagramas interativos de fiação para cabos seriais e Ethernet. Selecione um tipo de conector e cabo padrão para ver o pinout completo com fiação codificada por cores.</p>
 <div class="selector-section">
-<div class="selector-group"><label for="connectorType">Tipo de ligação:</label></div>
-<div class="selector-group"><label for="cableType">Tipo de cabo:</label></div>
+<div class="selector-group"><label for="connectorType">Tipo de ligação:</label>
+<select id="connectorType" onchange="updateCableOptions()">
+                    <option value="rj45">RJ45 (8P8C) - Ethernet/Console</option>
+                    <option value="db9">DB9 - RS-232 Serial</option>
+                    <option value="db25">DB25 - RS-232 Serial</option>
+                    <option value="rj11">RJ11 (6P4C) - Telephone/Modem</option>
+                    <option value="console">Cisco Console (RJ45 to DB9)</option>
+                </select></div>
+<div class="selector-group"><label for="cableType">Tipo de cabo:</label>
+<select id="cableType" onchange="renderDiagram()">
+                </select></div>
 </div>
 </div>
 <div class="visualization-section">
 <div class="diagram-panel">
-<div class="panel-header"><span id="diagramTitle">Diagrama de Fiação</span></div>
+<div class="panel-header"><span id="diagramTitle">Diagrama de Fiação</span>
+<span class="cable-type-badge" id="cableTypeBadge">-</span></div>
 <div class="diagram-content">
 <svg height="320" id="cableDiagram" width="900"></svg>
 </div>
@@ -394,15 +404,15 @@
 </div>
 </div>
 <h4>Padrões de Cor de Fios</h4>
-<p><strong>T568B (mais frequentes):</strong></p>
-<p><strong>T568A:</strong></p>
-<p><strong>Nota:</strong></p>
+<p><strong>T568B (most common):</strong> White/Orange, Orange, White/Green, Blue, White/Blue, Green, White/Brown, Brown</p>
+<p><strong>T568A:</strong> White/Green, Green, White/Orange, Blue, White/Blue, Orange, White/Brown, Brown</p>
+<p><strong>Note:</strong> The key difference between T568A and T568B is that pairs 2 and 3 (orange and green) are swapped.</p>
 <h4>Aplicações comuns</h4>
 <ul>
-<li><strong>Dispositivos de rede:</strong></li>
-<li><strong>Consola Cisco:</strong></li>
-<li><strong>Série legada:</strong></li>
-<li><strong>Teste:</strong></li>
+<li><strong>Network devices:</strong> T568B straight-through for most connections</li>
+<li><strong>Cisco console:</strong> Rollover cable (light blue) with RJ45-to-DB9 adapter</li>
+<li><strong>Legacy serial:</strong> DB9 null modem for direct PC-to-device connections</li>
+<li><strong>Testing:</strong> Loopback adapters for verifying port functionality</li>
 </ul>
 </div>
 </div>

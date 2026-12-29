@@ -46,71 +46,73 @@ tr:hover td { background: #f8fff8; }
 .metric-label { font-weight: bold; color: #555; font-size: 13px; margin-bottom: 6px; text-transform: uppercase; }
 .metric-value { color: #4CAF50; font-family: 'Courier New', monospace; font-size: 18px; font-weight: bold; }
 .result-highlight { color: #4CAF50; font-weight: bold; font-size: 1.2em; }
-</style><div class="calc-container">
+</style>
+
+<div class="calc-container">
 
     <!-- PAT Capacity Calculator -->
     <div class="calc-header">
-        <h2>Визуализатор таблиц NAT/PAT</h2>
-        <p>Симуляция отображений перегрузки PAT, расчет емкости таблицы NAT и визуализация порогов исчерпания портов.</p>
+        <h2>NAT/PAT Table Visualizer</h2>
+        <p>Simulate PAT overload mappings, calculate NAT table capacity, and visualize port exhaustion thresholds.</p>
         <div class="input-grid">
             <div class="input-group">
-                <label for="insideHosts">Количество внутренних хостов</label>
+                <label for="insideHosts">Number of Inside Hosts</label>
                 <input type="number" id="insideHosts" value="200" min="1" max="100000">
             </div>
             <div class="input-group">
-                <label for="outsideIps">Внешние IP (размер пула PAT)</label>
+                <label for="outsideIps">Outside IPs (PAT pool size)</label>
                 <input type="number" id="outsideIps" value="1" min="1" max="255">
             </div>
             <div class="input-group">
-                <label for="sessPerHost">Среднее кол-во сессий на хост</label>
+                <label for="sessPerHost">Avg Simultaneous Sessions per Host</label>
                 <input type="number" id="sessPerHost" value="20" min="1" max="1000">
             </div>
             <div class="input-group">
-                <label for="natProto">Протокол</label>
+                <label for="natProto">Protocol</label>
                 <select id="natProto">
                     <option value="tcp" selected>TCP</option>
                     <option value="udp">UDP</option>
-                    <option value="both">TCP + UDP (комбинированно)</option>
+                    <option value="both">TCP + UDP (combined)</option>
                 </select>
             </div>
         </div>
     </div>
 
     <div class="result-section" id="patResult" style="display:none">
-        <div class="section-header">Результаты емкости PAT</div>
+        <div class="section-header">PAT Capacity Results</div>
         <div class="section-content" id="patResultContent"></div>
     </div>
 
     <!-- PAT Entry Simulator -->
     <div class="calc-header" style="margin-top: 30px;">
-        <h2>Симулятор записей PAT</h2>
-        <p>Симуляция добавления записей NAT для просмотра роста таблицы трансляции.</p>
+        <h2>PAT Entry Simulator</h2>
+        <p>Simulate adding NAT entries to see the translation table grow.</p>
         <div class="input-grid">
             <div class="input-group">
-                <label for="simInsideIp">Внутренний локальный IP</label>
+                <label for="simInsideIp">Inside Local IP</label>
                 <input type="text" id="simInsideIp" value="192.168.1.10">
             </div>
             <div class="input-group">
-                <label for="simInsidePort">Внутренний локальный порт</label>
+                <label for="simInsidePort">Inside Local Port</label>
                 <input type="number" id="simInsidePort" value="54321" min="1" max="65535">
             </div>
             <div class="input-group">
-                <label for="simOutsideIp">Внешний глобальный IP</label>
+                <label for="simOutsideIp">Outside Global IP</label>
                 <input type="text" id="simOutsideIp" value="203.0.113.1">
             </div>
             <div class="input-group">
-                <label for="simDstIpPort">IP:Порт назначения</label>
+                <label for="simDstIpPort">Destination IP:Port</label>
                 <input type="text" id="simDstIpPort" value="1.2.3.4:80">
             </div>
         </div>
         <div class="button-container">
-            <button class="calc-button" onclick="addNatEntry()">Добавить запись</button>
-            <button class="calc-button" style="background:#888" onclick="clearNatTable()">Очистить таблицу</button>
+            <button class="calc-button" onclick="addNatEntry()">Add Entry</button>
+            <button class="calc-button" style="background:#888" onclick="clearNatTable()">Clear Table</button>
         </div>
     </div>
 
     <div class="result-section" id="natTableSection" style="display:none">
-        <div class="section-header">Таблица трансляции NAT</div>
+        <div class="section-header">NAT Translation Table</div>
         <div class="section-content">
             <div id="natTable"></div>
         </div>
@@ -118,18 +120,20 @@ tr:hover td { background: #f8fff8; }
 
     <!-- Port Exhaustion Reference -->
     <div class="result-section" style="margin-top: 30px;">
-        <div class="section-header">Справка по исчерпанию портов</div>
+        <div class="section-header">Port Exhaustion Reference</div>
         <div class="section-content">
             <table>
-                <tr><th>Платформа</th><th>Диапазон портов PAT</th><th>Порты на IP</th><th>Макс. трансляций</th></tr>
-                <tr><td>Cisco IOS/IOS-XE</td><td>1024–65535</td><td>64,512</td><td>64,512 × внешние IP</td></tr>
-                <tr><td>Cisco ASA</td><td>1024–65535 (по умолчанию)</td><td>64,512</td><td>Ограничено памятью таблицы xlate</td></tr>
-                <tr><td>Linux iptables/nftables</td><td>1024–65535 (по умолчанию)</td><td>64,512</td><td>Ограничено размером таблицы conntrack</td></tr>
-                <tr><td>Windows Server NAT</td><td>1025–5000 (устаревшее) / 1024–65535</td><td>63,511</td><td>Регулируется реестром</td></tr>
-                <tr><td>RFC 4787 (ПОВЕДЕНИЕ)</td><td>Рекомендует сохранять исходный порт</td><td>—</td><td>Картирование на конечную точку</td></tr>
+                <tr><th>Platform</th><th>PAT Port Range</th><th>Ports per IP</th><th>Max Translations</th></tr>
+                <tr><td>Cisco IOS/IOS-XE</td><td>1024–65535</td><td>64,512</td><td>64,512 × outside IPs</td></tr>
+                <tr><td>Cisco ASA</td><td>1024–65535 (default)</td><td>64,512</td><td>Limited by xlate table memory</td></tr>
+                <tr><td>Linux iptables/nftables</td><td>1024–65535 (default)</td><td>64,512</td><td>Limited by conntrack table size</td></tr>
+                <tr><td>Windows Server NAT</td><td>1025–5000 (legacy) / 1024–65535</td><td>63,511</td><td>Registry-tunable</td></tr>
+                <tr><td>RFC 4787 (BEHAVE)</td><td>Recommends preserving source port</td><td>—</td><td>Per-endpoint mapping</td></tr>
             </table>
         </div>
     </div>
 
-</div><script src="/assets/js/auto-calc.js"></script>
+</div>
+
+<script src="/assets/js/auto-calc.js"></script>
 <script src="/assets/js/tools/nat-pat.js"></script>

@@ -183,7 +183,7 @@ code {
 }
 </style>
 <div class="article-container">
-<h1></h1>
+<h1>🔌 Fiber Optics and SFP/Transceiver Selection Guide</h1>
 <div class="intro-box">
 <h2>Zakaj je pomembno to vodstvo</h2>
 <p>Pravkar ste prejeli pošiljko "združljivih" SFP+ oddajnikov za nova stikala za podatkovno središče. Vstaviš jih in nič. Ni luči za povezavo. Napaka v združljivosti. Ali še huje: intermitentne kapljice, ki stanejo ure odganjanja težav.</p>
@@ -203,12 +203,12 @@ code {
 <div class="comparison-card">
 <h4>Enosmerna vlakna (SMF)</h4>
 <div class="fiber-spec"><strong>Velikost jedra:</strong><br/> 125 μm<strong>Valovna dolžina:</strong><br/> Ena lahka pot<strong>Oddaljenost:</strong><br/> Višji stroški sprejemnika<strong>Barva:</strong></div>
-<p><strong>Uporabi primer:</strong></p>
+<p><strong>Use Case:</strong> Long distance, campus backbone, datacenter interconnect, metro/WAN links</p>
 </div>
 <div class="comparison-card">
 <h4>Multimode Fiber (MMF)</h4>
 <div class="fiber-spec"><strong>Velikost jedra:</strong><br/> 125 μm<strong>Valovna dolžina:</strong><br/> Več svetlobnih poti<strong>Oddaljenost:</strong><br/> Nižji stroški sprejemnika<strong>Barva:</strong></div>
-<p><strong>Uporabi primer:</strong></p>
+<p><strong>Use Case:</strong> Short distance, within building, server-to-switch connections</p>
 </div>
 </div>
 <h3>Večmodalne vrste vlaknin</h3>
@@ -266,7 +266,9 @@ code {
 </tr>
 </tbody>
 </table>
-<div class="warning-box"><strong></strong></div>
+<div class="warning-box">
+    <strong>⚠️ Important:</strong> When mixing OM3 and OM4, use the lower specification (OM3). Using OM4 transceivers with OM3 fiber limits you to OM3 distances.
+</div>
 <h2>Faktorji oblike prenašalca</h2>
 <table>
 <thead>
@@ -498,39 +500,39 @@ code {
 <div class="comparison-card">
 <h4>Pasivni DAC</h4>
 <p><strong>Dolžina:</strong></p>
-<p><strong>Moč:</strong></p>
+<p><strong>Power:</strong> Very low (~0.1W)</p>
 <p><strong>Stroški:</strong></p>
-<p><strong>Uporabi primer:</strong></p>
-<p><strong>Prednosti:</strong></p>
-<p><strong>Kazni:</strong></p>
+<p><strong>Use Case:</strong> Within rack or adjacent racks</p>
+<p><strong>Pros:</strong> Cheapest option, no power consumption</p>
+<p><strong>Cons:</strong> Limited to 7m, less flexible than fiber</p>
 </div>
 <div class="comparison-card">
 <h4>Aktivni DAC</h4>
-<p><strong>Dolžina:</strong></p>
-<p><strong>Moč:</strong></p>
+<p><strong>Length:</strong> 7-15 meters</p>
+<p><strong>Power:</strong> Moderate (~1-2W)</p>
 <p><strong>Stroški:</strong></p>
-<p><strong>Uporabi primer:</strong></p>
-<p><strong>Prednosti:</strong></p>
-<p><strong>Kazni:</strong></p>
+<p><strong>Use Case:</strong> Across multiple racks</p>
+<p><strong>Pros:</strong> Longer than passive, still cheaper than optics</p>
+<p><strong>Cons:</strong> More power, less flexible than fiber</p>
 </div>
 <div class="comparison-card">
 <h4>Aktivni optični kabel (AOC)</h4>
-<p><strong>Dolžina:</strong></p>
-<p><strong>Moč:</strong></p>
+<p><strong>Length:</strong> Up to 100+ meters</p>
+<p><strong>Power:</strong> Moderate (~1.5W)</p>
 <p><strong>Stroški:</strong></p>
-<p><strong>Uporabi primer:</strong></p>
-<p><strong>Prednosti:</strong></p>
-<p><strong>Kazni:</strong></p>
+<p><strong>Use Case:</strong> Long rack rows, different rooms</p>
+<p><strong>Pros:</strong> Lightweight, immune to EMI</p>
+<p><strong>Cons:</strong> Fixed length, can't replace transceivers</p>
 </div>
 </div>
 <div class="info-box">
 <h3>Kdaj uporabljati DAC vs. fiber:</h3>
 <ul>
-<li><strong>< 7m:</strong></li>
-<li><strong>7–15 m:</strong></li>
-<li><strong>> 15 m:</strong></li>
-<li><strong>Potrebna prožnost:</strong></li>
-<li><strong>Visoko okolje EMI:</strong></li>
+<li><strong>< 7m:</strong> Use Passive DAC (cheapest, lowest power)</li>
+<li><strong>7-15m:</strong> Use Active DAC or AOC</li>
+<li><strong>> 15m:</strong> Use fiber optic transceivers (most flexible)</li>
+<li><strong>Need flexibility:</strong> Use fiber (can change transceivers for different distances)</li>
+<li><strong>High EMI environment:</strong> Use fiber or AOC (immune to electromagnetic interference)</li>
 </ul>
 </div>
 <h2>Izračun proračuna za optično energijo</h2>
@@ -544,15 +546,37 @@ Razpoložljiva marža (dB) = proračun za energijo – skupna izguba
 Kjer je skupna izguba = izguba vlaknin + izguba povezovalca + izguba spoja + varnostna rezerva
  </div>
 <h3>Primer Izračun: 10GBASE-LR nad 5km</h3>
-<div class="formula"><strong>Datum:</strong><strong>Izračun:</strong><strong>Razpoložljiva meja = 11 dB - 6,75 dB = 4,25 dB</strong></div>
+<div class="formula">
+<strong>Given:</strong>
+- TX Power: -3 dBm (typical 10GBASE-LR)
+- RX Sensitivity: -14 dBm (typical 10GBASE-LR)
+- Distance: 5 km
+- Fiber attenuation: 0.35 dB/km @ 1310nm (SMF)
+- Connectors: 4 connectors × 0.5 dB each
+- Splices: 0 splices
+- Safety margin: 3 dB
+
+<strong>Calculation:</strong>
+Power Budget = -3 dBm - (-14 dBm) = 11 dB
+
+Fiber Loss = 5 km × 0.35 dB/km = 1.75 dB
+Connector Loss = 4 × 0.5 dB = 2.0 dB
+Splice Loss = 0 dB
+Safety Margin = 3 dB
+Total Loss = 1.75 + 2.0 + 0 + 3 = 6.75 dB
+
+<strong>Available Margin = 11 dB - 6.75 dB = 4.25 dB</strong>
+
+<strong>Result: ✅ Link will work (positive margin)</strong>
+    </div>
 </div>
 <div class="success-box">
 <h3>Pravilo palca: meja povezave</h3>
 <ul>
-<li><strong>> 3 dB:</strong></li>
-<li><strong>1–3 dB:</strong></li>
-<li><strong>0-1 dB:</strong></li>
-<li><strong>< 0 dB:</strong></li>
+<li><strong>> 3 dB:</strong> Excellent (recommended for production)</li>
+<li><strong>1-3 dB:</strong> Acceptable (but monitor over time)</li>
+<li><strong>0-1 dB:</strong> Marginal (may fail as fiber ages)</li>
+<li><strong>< 0 dB:</strong> Will not work reliably</li>
 </ul>
 </div>
 <h3>Tipične vrednosti izgube</h3>
@@ -697,7 +721,9 @@ RX Moč: -8,5 dBm ← Sprejemna moč (mora biti > občutljivost)
 <div class="troubleshooting-step">
 <h4>Korak 4: Čisti fiber spojniki</h4>
 <p><strong>To je #1 vzrok težav z vlakni!</strong></p>
-<div class="danger-box"><strong>Nikoli ne izpusti čiščenja!</strong></div>
+<div class="danger-box">
+        <strong>Never skip cleaning!</strong> Even a small amount of dust or oil (from fingerprints) can cause dB of loss or complete link failure.
+    </div>
 <p><strong>Pravilno čiščenje:</strong></p>
 <ol>
 <li>Uporabljajte ustrezen komplet za čiščenje vlaken (brisi, svinčnik za čiščenje ali kaseta)</li>
@@ -720,21 +746,21 @@ RX Moč: -8,5 dBm ← Sprejemna moč (mora biti > občutljivost)
 <h4>Korak 6: Uporaba optičnega merilnika moči / svetlobni vir</h4>
 <p>Za profesionalno odpravljanje težav uporabite ustrezno preskusno opremo:</p>
 <ul>
-<li><strong>Optični merilnik moči:</strong></li>
-<li><strong>Vir svetlobe:</strong></li>
-<li><strong>Locator vizualne okvare (VFL):</strong></li>
-<li><strong>OTDR:</strong></li>
+<li><strong>Optical Power Meter:</strong> Measures exact dBm received</li>
+<li><strong>Light Source:</strong> Injects known power level for testing</li>
+<li><strong>Visual Fault Locator (VFL):</strong> Red laser to find breaks (< 5km)</li>
+<li><strong>OTDR:</strong> Optical Time-Domain Reflectometer for precise fault location and characterization</li>
 </ul>
 </div>
 <h3>Pogosti simptomi: prekinitve povezave</h3>
 <div class="troubleshooting-step">
 <h4>Možni vzroki:</h4>
 <ul>
-<li><strong>Robna optična moč:</strong></li>
-<li><strong>Temperaturna nihanja</strong></li>
-<li><strong>Umazani konektorji:</strong></li>
-<li><strong>Poškodovana vlakna:</strong></li>
-<li><strong>Združljivost sprejemnika:</strong></li>
+<li><strong>Marginal optical power:</strong> RX power near sensitivity threshold, occasional drops below</li>
+<li><strong>Temperature fluctuations:</strong> Transceiver performance changes with temperature</li>
+<li><strong>Dirty connectors:</strong> Intermittent contact</li>
+<li><strong>Damaged fiber:</strong> Micro-bends or stress on cable</li>
+<li><strong>Transceiver compatibility:</strong> Marginal compatibility causing flapping</li>
 </ul>
 <h4>Diagnostični koraki:</h4>
 <ol>
@@ -758,33 +784,33 @@ RX Moč: -8,5 dBm ← Sprejemna moč (mora biti > občutljivost)
 <tbody>
 <tr>
 <td><strong>Cena</strong></td>
-<td></td>
-<td></td>
+<td>💰💰💰💰 ($500-2000+)</td>
+<td>💰 ($50-300)</td>
 </tr>
 <tr>
 <td><strong>Združljivost</strong></td>
-<td></td>
-<td></td>
+<td>✅ Guaranteed</td>
+<td>⚠️ Usually works, some risk</td>
 </tr>
 <tr>
 <td><strong>Podpora garanciji</strong></td>
-<td></td>
-<td></td>
+<td>✅ Full vendor support</td>
+<td>❌ May void warranty (vendor-dependent)</td>
 </tr>
 <tr>
 <td><strong>Posodobitve Firmware</strong></td>
-<td></td>
-<td></td>
+<td>✅ Supported</td>
+<td>⚠️ May break compatibility</td>
 </tr>
 <tr>
 <td><strong>Nadzor kakovosti</strong></td>
-<td></td>
-<td></td>
+<td>✅ Rigorous testing</td>
+<td>⚠️ Varies by vendor</td>
 </tr>
 <tr>
 <td><strong>DOM/DDM</strong></td>
-<td></td>
-<td></td>
+<td>✅ Always supported</td>
+<td>✅ Usually supported</td>
 </tr>
 </tbody>
 </table>
@@ -811,38 +837,38 @@ RX Moč: -8,5 dBm ← Sprejemna moč (mora biti > občutljivost)
 </div>
 <h3>Najboljša praksa kompatibilnega oddajnika</h3>
 <ol>
-<li><strong>Nakup od uglednih prodajalcev</strong></li>
-<li><strong>Temeljito preskusite</strong></li>
-<li><strong>Obdrži rezervne naprave OEM</strong></li>
-<li><strong>Preveri zbirke podatkov o združljivosti</strong></li>
+<li><strong>Buy from reputable vendors</strong> with good return policies</li>
+<li><strong>Test thoroughly</strong> in lab before production deployment</li>
+<li><strong>Keep OEM spares</strong> for troubleshooting (to isolate if issue is transceiver)</li>
+<li><strong>Check compatibility databases</strong> maintained by compatible vendors</li>
 <li><strong>Zagotavljanje podpore DEM/DDM</strong></li>
-<li><strong>Dokumentirajte, kaj uporabljate.</strong></li>
+<li><strong>Document what you're using</strong> (brand, model, where installed)</li>
 </ol>
 <h2>Pogoste napake in kako se jim izogniti</h2>
 <div class="danger-box">
 <h3>Optika s SMF</h3>
-<p><strong>Zakaj ne uspe:</strong></p>
-<p><strong>Raztopina:</strong></p>
+<p><strong>Why it fails:</strong> 850nm wavelength designed for MMF (50/62.5µm core). SMF has 9µm core - most light escapes, massive loss.</p>
+<p><strong>Solution:</strong> Use 1310nm or 1550nm for SMF, 850nm only for MMF</p>
 </div>
 <div class="danger-box">
-<h3></h3>
-<p><strong>Zakaj ne uspe:</strong></p>
-<p><strong>Raztopina:</strong></p>
+<h3>❌ Mistake #2: Exceeding DAC Cable Length Ratings</h3>
+<p><strong>Why it fails:</strong> Passive DAC relies on strong signal from switch. Beyond 7m, signal degrades too much.</p>
+<p><strong>Solution:</strong> Use active DAC for 7-15m, or switch to fiber</p>
 </div>
 <div class="danger-box">
-<h3></h3>
-<p><strong>Zakaj ne uspe:</strong></p>
-<p><strong>Raztopina:</strong></p>
+<h3>❌ Mistake #3: Not Accounting for Patch Panel Loss</h3>
+<p><strong>Why it fails:</strong> Each patch panel adds 2 connectors (0.5-0.75 dB total). Multiple panels can consume your margin.</p>
+<p><strong>Solution:</strong> Include all connectors in power budget calculation</p>
 </div>
 <div class="danger-box">
-<h3></h3>
-<p><strong>Zakaj ne uspe:</strong></p>
-<p><strong>Raztopina:</strong></p>
+<h3>❌ Mistake #4: Forgetting About Bend Radius</h3>
+<p><strong>Why it fails:</strong> Tight bends cause micro-bending loss, can add dB of attenuation or break fiber.</p>
+<p><strong>Solution:</strong> Follow minimum bend radius (typically 10× cable diameter)</p>
 </div>
 <div class="danger-box">
-<h3></h3>
-<p><strong>Zakaj lahko spodleti:</strong></p>
-<p><strong>Raztopina:</strong></p>
+<h3>❌ Mistake #5: Mixing OM3 and OM4 Without Consideration</h3>
+<p><strong>Why it can fail:</strong> If you design for OM4 distance (400m @ 10G) but cable plant has any OM3 sections, you're limited to OM3 distance (300m).</p>
+<p><strong>Solution:</strong> Always use the lowest spec in the path</p>
 </div>
 <h2>Strategije optimizacije stroškov</h2>
 <h3>Kdaj uporabiti vsako tehnologijo</h3>
@@ -859,7 +885,7 @@ RX Moč: -8,5 dBm ← Sprejemna moč (mora biti > občutljivost)
 <tr>
 <td>0-7m</td>
 <td>Pasivni DAC</td>
-<td>20–50 dolarjev</td>
+<td>$20-50</td>
 <td>Vrh stojala do hrbtenice (enaka vrsta)</td>
 </tr>
 <tr>
@@ -871,7 +897,7 @@ RX Moč: -8,5 dBm ← Sprejemna moč (mora biti > občutljivost)
 <tr>
 <td>15–100m</td>
 <td>Možnost SDT (SR) + AOC</td>
-<td>150-400 dolarjev</td>
+<td>$150-400</td>
 <td>Znotraj zgradbe, vrstice podatkovnega središča</td>
 </tr>
 <tr>
@@ -902,21 +928,21 @@ RX Moč: -8,5 dBm ← Sprejemna moč (mora biti > občutljivost)
 </table>
 <h3>Prelomni kabli za prihranek stroškov</h3>
 <div class="info-box">
-<p><strong>Primer:</strong></p>
-<p><strong>Prihranki:</strong></p>
-<p><strong>Uporabi primer:</strong></p>
+<p><strong>Example:</strong> Instead of buying four 10G SFP+ transceivers and four fiber cables, buy one 40G QSFP+ transceiver and a 40G-to-4×10G breakout cable.</p>
+<p><strong>Savings:</strong> 40-50% cost reduction in some scenarios</p>
+<p><strong>Use Case:</strong> Connecting 4 servers with 10G NICs to a 40G switch port</p>
 </div>
 <h2>Premisleki glede prihodnosti</h2>
 <h3>Izbira fiber za nove naprave</h3>
 <ul>
-<li><strong>OM4 ali OM5 za sklad denarnega trga:</strong></li>
-<li><strong>SMF za vse > 300m:</strong></li>
-<li><strong>Zaženite dodatna temna vlakna:</strong></li>
-<li><strong>Uporabi debla MPO/MTP:</strong></li>
+<li><strong>OM4 or OM5 for MMF:</strong> Don't install OM3 today (marginal cost difference, better future support)</li>
+<li><strong>SMF for anything > 300m:</strong> Even if starting with 1G, SMF supports future 100G+ upgrades</li>
+<li><strong>Run extra dark fiber:</strong> Costs very little during installation, impossible to add later</li>
+<li><strong>Use MPO/MTP trunks:</strong> 12 or 24 fiber arrays for easy 40G/100G migration</li>
 </ul>
 <h2>Pregledni seznam povzetka</h2>
 <div class="success-box">
-<h3></h3>
+<h3>✓ Selecting Transceivers</h3>
 <ul>
 <li>Ujemanje valovne dolžine z vrsto vlaken (850nm=MMF, 1310/1550nm=SMF)</li>
 <li>Preverjanje specifikacije razdalje ustreza vašim potrebam</li>
@@ -924,14 +950,14 @@ RX Moč: -8,5 dBm ← Sprejemna moč (mora biti > občutljivost)
 <li>Izračun proračuna moči - zagotoviti pozitivno maržo</li>
 <li>Preuči stroške: DAC < SMF < SMF (SR) < SMF (LR) < SMF (ER)</li>
 </ul>
-<h3></h3>
+<h3>✓ Installation</h3>
 <ul>
 <li>Pred povezovanjem očistite vse priključke</li>
 <li>Sledi najmanjšemu polmeru zavoja</li>
 <li>Označite oba konca vsakega vlakna</li>
 <li>Modeli in lokacije sprejemnika dokumentov</li>
 </ul>
-<h3></h3>
+<h3>✓ Troubleshooting</h3>
 <ul>
 <li>Najprej preverite fizično povezavo (vedno!)</li>
 <li>Preverjanje oddajnika, zaznanega s stikalom</li>

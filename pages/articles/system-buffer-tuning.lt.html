@@ -78,10 +78,10 @@ pre {
 <p>TCP naudoja srauto valdymo mechanizmą, kai imtuvas reklamuoja "lango dydį", nurodydamas, kiek duomenų jis gali priimti. @ info: whatsthis Kalbama apie tinklo problemą, bet iš tikrųjų tai yra priimančiosios šalies išteklių klausimas.</p>
 <h3>Taukšų matrica</h3>
 <ul>
-<li><strong>Kišeniniai buferiai (SO _ SNDBUF / SO _ RCVBUF):</strong></li>
-<li><strong>TCP langų buferiai:</strong></li>
-<li><strong>Tinklo įrenginių buferiai:</strong></li>
-<li><strong>@ info: whatsthis</strong></li>
+<li><strong>Socket Buffers (SO_SNDBUF/SO_RCVBUF):</strong> Per-socket send and receive buffers</li>
+<li><strong>TCP Window Buffers:</strong> Maximum TCP window size for connections</li>
+<li><strong>Network Device Buffers:</strong> NIC ring buffers for packet queuing</li>
+<li><strong>System-wide Memory:</strong> Overall memory allocated for networking</li>
 </ul>
 <h2>Diagnostikos grupės</h2>
 <div class="diagnostic-box">
@@ -105,7 +105,7 @@ tcpdump -i any 'tcp[tcpflags] & tcp-push != 0' -vv
 # Check network statistics for buffer issues
 netstat -s | grep -i "buffer\|queue\|drop"
 </pre>
-<h3>Name</h3>
+<h3>Windows Diagnostics</h3>
 <pre>
 # Check TCP parameters
 netsh interface tcp show global
@@ -145,17 +145,17 @@ netstat -an -p tcp
 <tr>
 <td>net.core.rmem _ default</td>
 <td>124928 (122KB)</td>
-<td>NAME OF TRANSLATORS</td>
+<td>Default receive socket buffer size</td>
 </tr>
 <tr>
 <td>net.core.rmem _ max</td>
-<td>(128KB)</td>
+<td>131071 (128KB)</td>
 <td>Maksimalus priėmimo lizdo buferio dydis</td>
 </tr>
 <tr>
 <td>net.core.wmem _ default</td>
 <td>124928 (122KB)</td>
-<td>NAME OF TRANSLATORS</td>
+<td>Default send socket buffer size</td>
 </tr>
 <tr>
 <td>net.core.wmem _ max</td>
@@ -192,7 +192,7 @@ netstat -an -p tcp
 <table class="buffer-table">
 <tr>
 <th>Parameter</th>
-<th>NAME OF TRANSLATORS</th>
+<th>Current Recommended Value</th>
 <th>Description</th>
 </tr>
 <tr>
@@ -267,7 +267,7 @@ netstat -an -p tcp
 </tr>
 </table>
 <h3>Linux konfigūracijos programa</h3>
-<p>Pridėti šiuos nustatymus į  arba sukurti naują failą :</p>
+<p>Add these settings to <code>/etc/sysctl.conf</code> or create a new file <code>/etc/sysctl.d/99-network-tuning.conf</code>:</p>
 <pre>
 # Network Buffer Tuning for High-Performance Applications
 # Optimized for 10GbE+ networks with RTT up to 300ms
@@ -309,9 +309,9 @@ ethtool -G eth0 rx 4096 tx 4096
 
 # Make persistent by adding to /etc/network/interfaces or systemd service
 </pre>
-<div class="warning-box"><strong>Kritinis įspėjimas - atminties vartojimas:</strong><ul><li><strong>Jungties atmintinė:</strong> Kiekvienas ryšys gali naudoti iki rmem _ max + wmem _ max (256MB su 128MB buferiai)</li><li><strong>Suminis poveikis sistemai:</strong> 1000 jungčių × 256MB = 256GB galimas naudojimas</li><li><strong>Saugus įvertinimas:</strong> Maks. lygiagrečios jungtys × 256MB neturėtų būti didesnės kaip 50% sistemos RAM</li><li><strong>pavyzdys:</strong> Name</li><li><strong>Rekomendacija serveriams su < 16GB RAM:</strong> Sumažinti buferių iki 16-32MB max ir proporcingai koreguoti tcp _ mem</li></ul></div>
+<div class="warning-box"><strong>Kritinis įspėjimas - atminties vartojimas:</strong><ul><li><strong>Jungties atmintinė:</strong> Kiekvienas ryšys gali naudoti iki rmem _ max + wmem _ max (256MB su 128MB buferiai)</li><li><strong>Suminis poveikis sistemai:</strong> 1000 jungčių × 256MB = 256GB galimas naudojimas</li><li><strong>Saugus įvertinimas:</strong> Maks. lygiagrečios jungtys × 256MB neturėtų būti didesnės kaip 50% sistemos RAM</li><li><strong>Example:</strong> A 64GB server should limit max connections to ~125 concurrent high-throughput connections with 128MB buffers</li><li><strong>Rekomendacija serveriams su < 16GB RAM:</strong> Sumažinti buferių iki 16-32MB max ir proporcingai koreguoti tcp _ mem</li></ul></div>
 </div>
-<h2>Name</h2>
+<h2>Windows Buffer Tuning</h2>
 <div class="os-section">
 <h3>Legacy Windows nustatymai (Circa 2009 - Windows Vista / 7 / Server 2008)</h3>
 <table class="buffer-table">
@@ -328,17 +328,17 @@ ethtool -G eth0 rx 4096 tx 4096
 <tr>
 <td>Tcp1323Opts</td>
 <td>0 (išjungtas)</td>
-<td>NAME OF TRANSLATORS</td>
+<td>Window scaling disabled by default</td>
 </tr>
 <tr>
-<td>Comment</td>
+<td>DefaultReceiveWindow</td>
 <td>8192 (8KB)</td>
-<td>NAME OF TRANSLATORS</td>
+<td>Default receive window</td>
 </tr>
 <tr>
-<td>Comment</td>
+<td>DefaultSendWindow</td>
 <td>8192 (8KB)</td>
-<td>NAME OF TRANSLATORS</td>
+<td>Default send window</td>
 </tr>
 <tr>
 <td>GlobalMaxTcpWindowSize</td>
@@ -356,7 +356,7 @@ ethtool -G eth0 rx 4096 tx 4096
 <table class="buffer-table">
 <tr>
 <th>Savybė</th>
-<th>NAME OF TRANSLATORS</th>
+<th>Current Recommended Setting</th>
 <th>Description</th>
 </tr>
 <tr>
@@ -367,10 +367,10 @@ ethtool -G eth0 rx 4096 tx 4096
 <tr>
 <td>Gavimo pusės skalė (RSS)</td>
 <td>įjungtas</td>
-<td>Name</td>
+<td>Distribute network processing across CPUs</td>
 </tr>
 <tr>
-<td>Comment</td>
+<td>Chimney Offload</td>
 <td>automatinis (arba išjungtas šiuolaikinėse NIC)</td>
 <td>TCP perkėlimas į NIC aparatūrą</td>
 </tr>
@@ -390,7 +390,7 @@ ethtool -G eth0 rx 4096 tx 4096
 <td>TCP perkrovos kontrolės algoritmas</td>
 </tr>
 </table>
-<h3>Name</h3>
+<h3>Windows Configuration Commands</h3>
 <pre>
 # Check current auto-tuning level
 netsh interface tcp show global
@@ -465,9 +465,11 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 # Number of TCP Timed Wait Delay
 # TcpTimedWaitDelay = 30 - REG_DWORD (default 240)
 </pre>
-<div class="warning-box"><strong>Įspėjimas:</strong></div>
+<div class="warning-box">
+        <strong>Warning:</strong> On modern Windows (10/11/Server 2019+), avoid manual registry modifications unless auto-tuning is causing issues. The auto-tuning algorithms are generally superior to static settings.
+    </div>
 </div>
-<h2>Comment</h2>
+<h2>macOS Buffer Tuning</h2>
 <div class="os-section">
 <h3>Legacy MacOS nustatymai (Circa 2009 - Mac OS X 10.5 / 10.6)</h3>
 <table class="buffer-table">
@@ -484,12 +486,12 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 <tr>
 <td>net.inet.tcp.sendspace</td>
 <td>32768 (32KB)</td>
-<td>NAME OF TRANSLATORS</td>
+<td>Default TCP send buffer</td>
 </tr>
 <tr>
 <td>net.inet.tcp.recvspace</td>
 <td>32768 (32KB)</td>
-<td>NAME OF TRANSLATORS</td>
+<td>Default TCP receive buffer</td>
 </tr>
 <tr>
 <td>net.inet.tcp.autoricVbufmax</td>
@@ -552,7 +554,7 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 <tr>
 <td>net.inet.tcp.mssdflt</td>
 <td>1440</td>
-<td>NAME OF TRANSLATORS</td>
+<td>Default TCP Maximum Segment Size</td>
 </tr>
 <tr>
 <td>net.inet.tcp.laved _ ack</td>
@@ -560,7 +562,7 @@ Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Large Send Offload
 <td>Vėluoja ACK elgesį</td>
 </tr>
 </table>
-<h3>Name</h3>
+<h3>macOS Configuration Application</h3>
 <pre>
 # Check current settings
 sysctl kern.ipc.maxsockbuf
@@ -579,7 +581,7 @@ sudo sysctl -w net.inet.tcp.rfc1323=1
 sudo sysctl -w net.inet.tcp.sack=1
 
 # Make settings persistent (create /etc/sysctl.conf)
-sudo tee /etc/sysctl.conf <<EOF
+sudo tee /etc/sysctl.conf &lt;&lt;EOF
 kern.ipc.maxsockbuf=8388608
 net.inet.tcp.sendspace=131072
 net.inet.tcp.recvspace=131072
@@ -594,32 +596,34 @@ EOF
 # Note: On recent macOS versions, /etc/sysctl.conf may not be read automatically
 # Use a LaunchDaemon to apply settings at boot
 </pre>
-<h3>Name</h3>
+<h3>Creating a LaunchDaemon for Persistent Settings</h3>
 <pre>
 # Create /Library/LaunchDaemons/com.local.sysctl.plist
-sudo tee /Library/LaunchDaemons/com.local.sysctl.plist <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>Label</key>
-    <string>com.local.sysctl</string>
-    <key>ProgramArguments</key>
-    <array>
-        <string>/usr/sbin/sysctl</string>
-        <string>-w</string>
-        <string>kern.ipc.maxsockbuf=8388608</string>
-    </array>
-    <key>RunAtLoad</key>
-    <true/>
-</dict>
-</plist>
+sudo tee /Library/LaunchDaemons/com.local.sysctl.plist &lt;&lt;EOF
+&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"&gt;
+&lt;plist version="1.0"&gt;
+&lt;dict&gt;
+    &lt;key&gt;Label&lt;/key&gt;
+    &lt;string&gt;com.local.sysctl&lt;/string&gt;
+    &lt;key&gt;ProgramArguments&lt;/key&gt;
+    &lt;array&gt;
+        &lt;string&gt;/usr/sbin/sysctl&lt;/string&gt;
+        &lt;string&gt;-w&lt;/string&gt;
+        &lt;string&gt;kern.ipc.maxsockbuf=8388608&lt;/string&gt;
+    &lt;/array&gt;
+    &lt;key&gt;RunAtLoad&lt;/key&gt;
+    &lt;true/&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;
 EOF
 
 sudo chmod 644 /Library/LaunchDaemons/com.local.sysctl.plist
 sudo launchctl load /Library/LaunchDaemons/com.local.sysctl.plist
 </pre>
-<div class="warning-box"><strong>Įspėjimas:</strong></div>
+<div class="warning-box">
+        <strong>Warning:</strong> macOS Ventura (13) and later have System Integrity Protection (SIP) restrictions. Some kernel parameters may not be modifiable even with sudo. Test settings in your specific environment.
+    </div>
 </div>
 <h2>Eksploatacinių savybių tikrinimas ir patvirtinimas</h2>
 <h3>Buferio našumo bandymo įrankiai</h3>
@@ -725,24 +729,24 @@ This is why modern settings recommend 128MB maximum buffers.
 <div class="warning-box">
 <h3>Klaidos išvengti</h3>
 <ul>
-<li><strong>Kampinis buferis:</strong></li>
-<li><strong>Ignoruoti atminties apribojimus:</strong></li>
-<li><strong>Automatinio reguliavimo išjungimas be priežasties:</strong></li>
-<li><strong>@ info: whatsthis</strong></li>
-<li><strong>Kaltinamieji NIC buferiai:</strong></li>
-<li><strong>nenuoseklūs nustatymai:</strong></li>
-<li><strong>Nekontroliuojama perkrovos kontrolė:</strong></li>
+<li><strong>Over-buffering:</strong> Excessively large buffers can cause bufferbloat, increasing latency</li>
+<li><strong>Ignoring memory constraints:</strong> Large buffers multiply by connection count; a server with 10,000 connections and 128MB buffers needs 1.25TB of RAM</li>
+<li><strong>Disabling auto-tuning without reason:</strong> Modern OS auto-tuning is usually better than static settings</li>
+<li><strong>Not testing after changes:</strong> Always validate performance improvements with real workloads</li>
+<li><strong>Forgetting NIC buffers:</strong> Ring buffer exhaustion can occur independently of socket buffers</li>
+<li><strong>Inconsistent settings:</strong> Client and server should have compatible buffer configurations</li>
+<li><strong>Ignoring congestion control:</strong> BBR and CUBIC are significantly better than older algorithms</li>
 </ul>
 </div>
-<h2>Comment</h2>
+<h2>Troubleshooting Workflow</h2>
 <ol>
-<li><strong>@ info: whatsthis</strong></li>
-<li><strong>Fiksuoti paketus:</strong></li>
-<li><strong>Patikrinti sistemos statistiką:</strong></li>
-<li><strong>BDP apskaičiavimas:</strong></li>
-<li><strong>Pritaikyti papildomus pakeitimus:</strong></li>
-<li><strong>Testuoti ir patvirtinti:</strong></li>
-<li><strong>Laikui bėgant stebėti:</strong></li>
+<li><strong>Establish baseline:</strong> Measure current performance with iperf3 or similar tools</li>
+<li><strong>Capture packets:</strong> Use tcpdump/Wireshark to identify TCP window behavior</li>
+<li><strong>Check system statistics:</strong> Look for drops, buffer exhaustion, retransmissions</li>
+<li><strong>Calculate BDP:</strong> Determine theoretically optimal buffer sizes</li>
+<li><strong>Apply incremental changes:</strong> Don't change everything at once</li>
+<li><strong>Test and validate:</strong> Measure actual performance improvement</li>
+<li><strong>Monitor over time:</strong> Ensure settings remain optimal under varying loads</li>
 </ol>
 <h2>Šaltiniai ir tolesnis skaitymas</h2>
 <ul>

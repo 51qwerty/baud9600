@@ -1136,7 +1136,10 @@
 <!-- Phase 3.5: Validation Panel -->
 <div class="palette-section"><h3>Walidacja</h3><button class="btn btn-primary btn-small validate-btn" onclick="BGPApp.runValidation()">🔍 Run Checks</button><div class="validation-panel" id="validation-panel" style="display: none;"><div id="validation-results"></div></div></div>
 <!-- Bulk Operations Panel -->
-<div class="palette-section advanced-only"><h3>Operacje membranowe</h3><div id="bulk-selection-count" style="font-size: 12px; color: #4fc3f7; margin-bottom: 10px; display: none;"><strong id="selected-count">0</strong> wybrani rówieśnicy
+<div class="palette-section advanced-only"><h3>Operacje membranowe</h3>
+<div style="font-size: 11px; color: #9e9e9e; margin-bottom: 10px;">
+                Ctrl+Click edges to select multiple
+            </div><div id="bulk-selection-count" style="font-size: 12px; color: #4fc3f7; margin-bottom: 10px; display: none;"><strong id="selected-count">0</strong> wybrani rówieśnicy
  </div><button class="btn btn-primary btn-small" onclick="BGPApp.selectAlleBGP()" style="margin-bottom: 5px;">Select All eBGP</button><button class="btn btn-primary btn-small" onclick="BGPApp.selectAlliBGP()" style="margin-bottom: 5px;">Wybierz wszystkie iBGP</button><button class="btn btn-secondary btn-small" onclick="BGPApp.clearBulkSelection()" style="margin-bottom: 10px;">Clear Selection</button><div style="border-top: 1px solid #555; margin: 10px 0; padding-top: 10px;"><button class="btn btn-success btn-small" disabled="" id="bulk-md5-btn" onclick="BGPApp.bulkApplyMD5()" style="margin-bottom: 5px;">Zastosuj MD5</button><button class="btn btn-success btn-small" disabled="" id="bulk-prefix-btn" onclick="BGPApp.bulkSetPrefixLimit()" style="margin-bottom: 5px;">Ustaw limit prefiksu</button><button class="btn btn-danger btn-small" disabled="" id="bulk-delete-btn" onclick="BGPApp.bulkDelete()">Usuń zaznaczone</button></div></div>
 <div class="controls"><button class="btn btn-danger" id="delete-btn" onclick="BGPApp.deleteSelected()" style="display: none;">Usuń zaznaczone</button><button class="btn btn-success" id="peer-btn" onclick="BGPApp.togglePeeringMode()">🔗 Create Peering</button><button class="btn btn-primary" onclick="BGPApp.runSimulation()">Uruchamianie symulacji</button><button class="btn btn-secondary" onclick="BGPApp.exportConfig()">📥 Export Config</button><button class="btn btn-secondary" onclick="BGPApp.saveTopology()">Zapisz JSON</button><button class="btn btn-secondary" onclick="BGPApp.loadTopology()">📂 Load JSON</button><button class="btn btn-success" onclick="BGPApp.showTemplateLibrary()">Przykład wczytywania</button><button class="btn btn-secondary" onclick="BGPApp.exportTopologyImage()">🖼️ Export PNG</button><button class="btn btn-danger" onclick="BGPApp.clearMap()">Wyczyść mapę</button></div>
 <div class="edge-legend">
@@ -1206,7 +1209,13 @@
 <h4>Basic Information</h4>
 <div class="form-group"><label>Nazwa <span class="required">*</span></label><input id="aspath-name" placeholder="ALLOW-UPSTREAM" required="" type="text"/><div class="help-text">Używane do dopasowywania ścieżek AS przy użyciu wyrażeń regularnych</div></div>
 </div>
-<div class="modal-section"><h4>Wpisy AS- Path</h4><div id="aspath-entries-container"></div><button class="btn btn-success btn-small" onclick="BGPApp.addAsPathEntry()" type="button">+ Add Entry</button></div>
+<div class="modal-section"><h4>Wpisy AS- Path</h4>
+<div class="info-box">
+                    <strong>Examples:</strong><br>
+                    <code>^65001_</code> - Originated from AS65001<br>
+                    <code>_65002$</code> - Received from AS65002<br>
+                    <code>_65003_</code> - Transited through AS65003
+                </div><div id="aspath-entries-container"></div><button class="btn btn-success btn-small" onclick="BGPApp.addAsPathEntry()" type="button">+ Add Entry</button></div>
 <div class="modal-actions"><button class="btn btn-primary" type="submit">Parametr Zapisz listę ścieżek AS-</button><button class="btn btn-danger" onclick="BGPApp.closeAsPathListModal()" type="button">Cancel</button></div>
 </form>
 </div>
@@ -1304,7 +1313,8 @@
 </div>
 <div class="modal-section">
 <h4>Konfiguracja IPv4</h4>
-<div class="checkbox-group"><input checked="" id="edge-ipv4-enabled" type="checkbox"/></div>
+<div class="checkbox-group"><input checked="" id="edge-ipv4-enabled" type="checkbox"/>
+<label for="edge-ipv4-enabled">Enable IPv4</label></div>
 <div id="ipv4-config">
 <div class="form-row">
 <div class="form-group"><label>Lokalne IPv4</label><input id="edge-ipv4-local" placeholder="10.0.0.1" type="text"/></div>
@@ -1325,7 +1335,8 @@
 </div>
 </div>
 <div class="collapsible-section advanced-only">
-<div class="collapsible-header" onclick="BGPApp.toggleCollapsible(this)"><span>WZORY BEZPIECZEŃSTWA</span></div>
+<div class="collapsible-header" onclick="BGPApp.toggleCollapsible(this)"><span>WZORY BEZPIECZEŃSTWA</span>
+<span class="arrow">▶</span></div>
 <div class="collapsible-content">
 <div class="form-group"><label>Hasło MD5
  <span class="help-icon" data-tooltip="What: Shared secret password for BGP session authentication (RFC 2385). | When: Always use on eBGP sessions for security. Required by many ISPs. | Example: Generate random 16+ character password. Both peers must configure identical password.">?</span></label><input id="edge-md5-password" type="password"/></div>
@@ -1338,9 +1349,14 @@
 </div>
 </div>
 <div class="collapsible-section advanced-only">
-<div class="collapsible-header" onclick="BGPApp.toggleCollapsible(this)"><span>Opcje zaawansowane</span></div>
+<div class="collapsible-header" onclick="BGPApp.toggleCollapsible(this)"><span>Opcje zaawansowane</span>
+<span class="arrow">▶</span></div>
 <div class="collapsible-content">
-<div class="checkbox-group"><input id="edge-next-hop-self" type="checkbox"/></div>
+<div class="checkbox-group"><input id="edge-next-hop-self" type="checkbox"/>
+<label for="edge-next-hop-self">
+                            Next-Hop-Self
+                            <span class="help-icon" data-tooltip="What: Change next-hop to own IP address when advertising routes to this peer. | When: Required for iBGP peers when route reflectors are not used. Prevents next-hop reachability issues. | Example: Enable on all iBGP sessions in non-route-reflector topologies.">?</span>
+                        </label></div>
 <div class="form-group"><label>Max Prefix (0 = nieograniczony)
  <span class="help-icon" data-tooltip="What: Maximum number of prefixes to accept from this peer before tearing down session. | When: Always set on eBGP sessions for protection against route leaks/attacks. | Example: Customers: 10-100, Peers: 50-200, Transit: 500-1000. Set 0 for iBGP.">?</span></label><input id="edge-max-prefix" type="number" value="0"/></div>
 </div>

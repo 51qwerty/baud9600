@@ -528,27 +528,29 @@
             gap: 10px;
         }
     }
-</style><div class="traceroute-container">
+</style>
+
+<div class="traceroute-container">
     <div class="tool-header">
-        <h2>Visualiseur de Traceroute</h2>
-        <p>Collez votre sortie traceroute pour visualiser le chemin réseau avec des informations géographiques, des détails sur le fournisseur d'accès (ISP) et une analyse de la latence.</p>
-        <p><strong>Pris en charge :</strong> traceroute (macOS/Linux/Windows), tracert (Windows), tracepath</p>
+        <h2>Traceroute Visualizer</h2>
+        <p>Paste your traceroute output to visualize the network path with geographic information, ISP details, and latency analysis.</p>
+        <p><strong>Supported:</strong> traceroute (macOS/Linux/Windows), tracert (Windows), tracepath</p>
     </div>
 
     <div class="input-section">
-        <label for="tracerouteInput">Collez la sortie Traceroute :</label>
-        <textarea id="tracerouteInput" placeholder="Collez votre sortie traceroute ici...
+        <label for="tracerouteInput">Paste Traceroute Output:</label>
+        <textarea id="tracerouteInput" placeholder="Paste your traceroute output here...
 
-Exemple:
-traceroute vers www.google.com (142.251.34.132), 64 sauts max
+Example:
+traceroute to www.google.com (142.251.34.132), 64 hops max
  1  router.local (192.168.1.1)  1.234 ms  1.123 ms  1.456 ms
  2  isp-gateway (10.0.0.1)  5.678 ms  6.789 ms  7.890 ms
  3  72.14.215.85  12.345 ms  13.456 ms  14.567 ms
 ..."></textarea>
 
         <div class="button-group">
-            <button id="visualizeBtn" class="btn btn-primary">Visualiser le Traceroute</button>
-            <button id="clearBtn" class="btn btn-secondary">Effacer</button>
+            <button id="visualizeBtn" class="btn btn-primary">Visualize Traceroute</button>
+            <button id="clearBtn" class="btn btn-secondary">Clear</button>
         </div>
 
         <div id="statusMessage" class="status-message"></div>
@@ -557,28 +559,28 @@ traceroute vers www.google.com (142.251.34.132), 64 sauts max
     <div id="statsSection" class="stats-section" style="display: none;">
         <div class="stat-card">
             <div class="stat-value" id="totalHops">0</div>
-            <div class="stat-label">Sauts Totaux</div>
+            <div class="stat-label">Total Hops</div>
         </div>
         <div class="stat-card">
             <div class="stat-value" id="avgLatency">0ms</div>
-            <div class="stat-label">Latence Moyenne</div>
+            <div class="stat-label">Avg Latency</div>
         </div>
         <div class="stat-card">
             <div class="stat-value" id="maxLatency">0ms</div>
-            <div class="stat-label">Latence Max</div>
+            <div class="stat-label">Max Latency</div>
         </div>
         <div class="stat-card">
             <div class="stat-value" id="publicHops">0</div>
-            <div class="stat-label">Sauts Publics</div>
+            <div class="stat-label">Public Hops</div>
         </div>
     </div>
 
     <div id="visualizationSection" class="visualization-section">
         <div class="viz-header">
-            <h3>Visualisation du Chemin Réseau</h3>
+            <h3>Network Path Visualization</h3>
             <div class="view-toggle">
-                <button id="mapViewBtn" class="active">Vue Carte</button>
-                <button id="graphViewBtn">Vue Graphique</button>
+                <button id="mapViewBtn" class="active">Map View</button>
+                <button id="graphViewBtn">Graph View</button>
             </div>
         </div>
 
@@ -592,17 +594,17 @@ traceroute vers www.google.com (142.251.34.132), 64 sauts max
     </div>
 
     <div id="hopTableSection" class="hop-table-section">
-        <h3>Détails des Sauts</h3>
+        <h3>Hop Details</h3>
         <div style="overflow-x: auto;">
             <table class="hop-table">
                 <thead>
                     <tr>
-                        <th>Saut</th>
-                        <th>Adresse IP</th>
-                        <th>Nom d'hôte</th>
-                        <th>Localisation</th>
-                        <th>FAI/Organisation</th>
-                        <th>Latence</th>
+                        <th>Hop</th>
+                        <th>IP Address</th>
+                        <th>Hostname</th>
+                        <th>Location</th>
+                        <th>ISP/Organization</th>
+                        <th>Latency</th>
                     </tr>
                 </thead>
                 <tbody id="hopTableBody">
@@ -617,7 +619,8 @@ traceroute vers www.google.com (142.251.34.132), 64 sauts max
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet.geodesic@2.6.1/dist/leaflet.geodesic.umd.min.js"></script>
-<script src="https://d3js.org/d3.v7.min.js"></script><script src="/assets/js/auto-calc.js"></script>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="/assets/js/auto-calc.js"></script>
 <script src="/assets/js/tools/traceroute-geo.js"></script>
 <script>
 // Traceroute Visualizer with Map and Graph Views

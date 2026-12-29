@@ -830,7 +830,7 @@
 <button aria-label="Load MPLS VPN preset: 1448 MTU for MPLS networks" class="preset-btn" onclick="loadPreset('mpls')">🔀 MPLS VPN (1448)</button>
 </div></div>
 <div class="input-group" style="max-width: 400px;"><label for="baseMtu">Base MTU (baytlar):
- <span class="tooltip-trigger" data-tooltip="Maximum Transmission Unit - largest frame size before encapsulation. Standard Ethernet is 1500 bytes.">??</span></label><input id="baseMtu" max="9216" min="576" oninput="updateStackMTU()" type="number" value="1500"/></div>
+ <span class="tooltip-trigger" data-tooltip="Maximum Transmission Unit - largest frame size before encapsulation. Standard Ethernet is 1500 bytes.">?</span></label><input id="baseMtu" max="9216" min="576" oninput="updateStackMTU()" type="number" value="1500"/></div>
 <!-- Preset Badge (shown when preset is active) -->
 <div class="preset-badge" id="presetBadge" style="display: none;"><div><strong>Esasen:</strong> <span id="presetName">Azure Azure Azure</span></div><button class="btn btn-small btn-secondary" onclick="resetToPreset()">Reset to Preset</button></div>
 <!-- Encapsulation Stack Builder -->
@@ -877,12 +877,12 @@
 <div class="how-to-use-header"><span>to Bu Tool Nasıl Kullanılır</span><span class="toggle-icon">▼</span></div>
 <div class="how-to-use-content">
 <ul>
-<li><strong>Hızlı Başlangıç:</strong></li>
-<li><strong>Özel Hesaplama:</strong></li>
-<li><strong>Sonuçlar:</strong></li>
+<li><strong>Quick Start:</strong> Click a preset button (Internet, PPPoE, Azure, etc.) to load common scenarios</li>
+<li><strong>Custom Calculation:</strong> Set your Base MTU and add encapsulation layers one at a time</li>
+<li><strong>Results:</strong> See your effective payload MTU, recommended TCP MSS, and overhead breakdown</li>
 <li><strong>Fragmentasyon:</strong></li>
-<li><strong>Tartışma:</strong></li>
-<li><strong>Performans Etkisi:</strong></li>
+<li><strong>Troubleshooting:</strong> Use the PMTUD flowchart to diagnose Path MTU Discovery issues</li>
+<li><strong>Performance Impact:</strong> The bandwidth waste calculator shows the real cost of fragmentation</li>
 </ul>
 </div>
 </div>
@@ -911,7 +911,8 @@
 <div class="data-row"><span class="data-label">Base MTU:</span><span class="data-value" id="displayBaseMtu">1500 bytes</span></div>
 <div class="data-row"><span class="data-label">Encapsulation Overhead:</span><span class="data-value" id="displayOverhead">0 bytes</span></div>
 <div class="data-row"><span class="data-label">Etkili MTU:</span><span class="data-value" id="displayEffective">1500 bytes</span></div>
-<div class="data-row"><span class="data-label">IP + TCP Headers:</span></div>
+<div class="data-row"><span class="data-label">IP + TCP Headers:</span>
+<span class="data-value">40 bytes (20 IP + 20 TCP)</span></div>
 <div class="data-row"><span class="data-label">En fazla TCP Payload:</span><span class="data-value" id="displayPayload">1460 bytes</span></div>
 <div class="data-row"><span class="data-label">Verimlilik:</span><span class="data-value" id="displayEfficiency">97.3%</span></div>
 </div>
@@ -919,19 +920,26 @@
 <!-- Fragmentation Visualization -->
 <div class="section hidden" id="fragmentationSection">
 <h3>Fragmentation Visualization</h3>
-<div class="alert alert-warning"><strong>Fragmentationed:</strong></div>
+<div class="alert alert-warning">
+                <strong>⚠️ Fragmentation Detected:</strong> Your current MTU configuration will cause IP fragmentation, impacting performance.
+            </div>
 <div id="fragmentationDetails"></div>
 <div class="packet-diagram" id="packetDiagram"></div>
 </div>
 <!-- Bandwidth Waste Calculator (P0 Feature) -->
-<div class="section" id="bandwidthWasteSection"><h3>Band Wide Waste Hesap</h3><div class="input-grid"><div class="input-group"><label for="packetsPerSec">İkinci olarak Paketler:
- <span class="tooltip-trigger" data-tooltip="Expected packet rate. For example, a 1Gbps link at 1500-byte MTU can handle ~82,000 pps.">??</span></label><input id="packetsPerSec" max="1000000" min="1" type="number" value="10000"/></div><div class="input-group"><label for="avgPacketSize">Ortalama Packet Boyut (baytlar):
- <span class="tooltip-trigger" data-tooltip="Average size of packets on your network. Web traffic is often 1200-1500 bytes.">??</span></label><input id="avgPacketSize" max="9000" min="64" type="number" value="1400"/></div><div class="input-group"><label for="linkSpeed">Link Hız (Mbps):
- <span class="tooltip-trigger" data-tooltip="Your network link capacity (e.g., 1000 for 1 Gigabit).">??</span></label><input id="linkSpeed" max="100000" min="1" type="number" value="1000"/></div></div><button class="btn btn-primary" onclick="calculateBandwidthWaste()">Calculate Impact</button><div aria-atomic="true" aria-live="polite" class="hidden" id="bandwidthWasteResults" style="margin-top: 20px;"><div aria-label="Bandwidth waste analysis results" class="result-grid" role="region"><div class="result-card warning"><div class="result-label">Wasted Band Wide <span class="status-text">(Savaş)</span></div><div class="result-value" id="wastedMbps">0 0 0 0</div><div class="result-detail">Mbps parçalanması için kayboldu</div></div><div class="result-card error"><div class="result-label">Overhead Percentage <span class="status-text">(Critical)</span></div><div class="result-value" id="wastedPercent">% 0% 0</div><div class="result-detail">Toplam bant genişliği boşa</div></div><div class="result-card warning"><div class="result-label">Ekstra Fragment <span class="status-text">(Savaş)</span></div><div class="result-value" id="extraFragments">0 0 0 0</div><div class="result-detail">Ek paketler saniyede</div></div></div><div class="data-row"><span class="data-label">Orijinal Packet için parçalar:</span><span class="data-value" id="fragmentsPerPacket">1 1 1</span></div><div class="data-row"><span class="data-label">Packet başına aşırı:</span><span class="data-value" id="overheadPerPacket">0 bytes</span></div><div class="data-row"><span class="data-label">İkinci olarak Total Overhead:</span><span class="data-value" id="totalOverheadPerSec">0 bytes</span></div><div class="data-row"><span class="data-label">Önerilen Eylem:</span><span class="data-value" id="recommendation">MTU'yu artırmak veya PMTUD etkinleştirin</span></div></div></div>
+<div class="section" id="bandwidthWasteSection"><h3>Band Wide Waste Hesap</h3>
+<div class="alert alert-info">
+                <strong>ℹ️ Performance Impact:</strong> Calculate the real cost of fragmentation on your network bandwidth.
+            </div><div class="input-grid"><div class="input-group"><label for="packetsPerSec">İkinci olarak Paketler:
+ <span class="tooltip-trigger" data-tooltip="Expected packet rate. For example, a 1Gbps link at 1500-byte MTU can handle ~82,000 pps.">?</span></label><input id="packetsPerSec" max="1000000" min="1" type="number" value="10000"/></div><div class="input-group"><label for="avgPacketSize">Ortalama Packet Boyut (baytlar):
+ <span class="tooltip-trigger" data-tooltip="Average size of packets on your network. Web traffic is often 1200-1500 bytes.">?</span></label><input id="avgPacketSize" max="9000" min="64" type="number" value="1400"/></div><div class="input-group"><label for="linkSpeed">Link Hız (Mbps):
+ <span class="tooltip-trigger" data-tooltip="Your network link capacity (e.g., 1000 for 1 Gigabit).">?</span></label><input id="linkSpeed" max="100000" min="1" type="number" value="1000"/></div></div><button class="btn btn-primary" onclick="calculateBandwidthWaste()">Calculate Impact</button><div aria-atomic="true" aria-live="polite" class="hidden" id="bandwidthWasteResults" style="margin-top: 20px;"><div aria-label="Bandwidth waste analysis results" class="result-grid" role="region"><div class="result-card warning"><div class="result-label">Wasted Band Wide <span class="status-text">(Savaş)</span></div><div class="result-value" id="wastedMbps">0 0 0 0</div><div class="result-detail">Mbps parçalanması için kayboldu</div></div><div class="result-card error"><div class="result-label">Overhead Percentage <span class="status-text">(Critical)</span></div><div class="result-value" id="wastedPercent">% 0% 0</div><div class="result-detail">Toplam bant genişliği boşa</div></div><div class="result-card warning"><div class="result-label">Ekstra Fragment <span class="status-text">(Savaş)</span></div><div class="result-value" id="extraFragments">0 0 0 0</div><div class="result-detail">Ek paketler saniyede</div></div></div><div class="data-row"><span class="data-label">Orijinal Packet için parçalar:</span><span class="data-value" id="fragmentsPerPacket">1</span></div><div class="data-row"><span class="data-label">Packet başına aşırı:</span><span class="data-value" id="overheadPerPacket">0 bytes</span></div><div class="data-row"><span class="data-label">İkinci olarak Total Overhead:</span><span class="data-value" id="totalOverheadPerSec">0 bytes</span></div><div class="data-row"><span class="data-label">Önerilen Eylem:</span><span class="data-value" id="recommendation">MTU'yu artırmak veya PMTUD etkinleştirin</span></div></div></div>
 <!-- PMTUD Interactive Troubleshooter -->
 <div class="section">
 <h3>Path MTU Discovery (PMTUD) Etkileşimli Problemshooter</h3>
-<div class="alert alert-info"><strong>i i Interactive Flowchart:</strong></div>
+<div class="alert alert-info">
+                <strong>ℹ️ Interactive Flowchart:</strong> Click through the diagnostic steps below to troubleshoot PMTUD issues.
+            </div>
 <div class="flowchart" id="pmtudFlowchart">
 <div class="flow-node decision" id="step1" onclick="showStep(2)">
 <div class="flow-node-title">? Başlangıç: Paket kaybı veya yavaş performansa sahip olmak?</div>
@@ -942,12 +950,16 @@
 <div class="flow-arrow hidden" id="arrow1"></div>
 <div class="flow-node decision hidden" id="step2">
 <div class="flow-node-title">? Küçük paketlerle (64 kişi) ping yapabilir misiniz?</div>
-<div class="flow-node-content">Test:  (Linux) veya  (Windows)
- </div>
+<div class="flow-node-content">
+                        Test: <code>ping -s 64 destination</code> (Linux) or <code>ping -l 64 destination</code> (Windows)
+                    </div>
 <div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(2.1)">Evet</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(2.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow2"></div>
-<div class="flow-node problem hidden" id="step2.2"><div class="flow-node-title">Katman 1/2 Problem - MTU İlgili Değil</div><div class="solution-box"><h4>Sorun Adımları:</h4><ul><li>Fiziksel bağlantıları ve kablo bütünlüğünü kontrol edin</li><li>arayüzü durumunu doğrulayın: <code>show interface</code></li><li>arayüzlerde hata / kartpostaları kontrol edin</li><li>Routing ve ARP masaları</li><li>Güvenlik duvarı kuralları ve ACLs</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
+<div class="flow-node problem hidden" id="step2.2"><div class="flow-node-title">Katman 1/2 Problem - MTU İlgili Değil</div>
+<div class="flow-node-content">
+                        If small packets fail, this is a connectivity issue, not MTU/fragmentation.
+                    </div><div class="solution-box"><h4>Sorun Adımları:</h4><ul><li>Fiziksel bağlantıları ve kablo bütünlüğünü kontrol edin</li><li>arayüzü durumunu doğrulayın: <code>show interface</code></li><li>arayüzlerde hata / kartpostaları kontrol edin</li><li>Routing ve ARP masaları</li><li>Güvenlik duvarı kuralları ve ACLs</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
 <div class="flow-node decision hidden" id="step2.1">
 <div class="flow-node-title">? Büyük paketlerle (1472 bytes) geçebilir misiniz?</div>
 <div class="flow-node-content">Test:  (Linux) veya  (Windows)
@@ -955,33 +967,46 @@
 <div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(3.1)">Evet</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(3.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow3"></div>
-<div class="flow-node success hidden" id="step3.1"><div class="flow-node-title">No MTU Issuesed detect</div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">Restart</button></div>
+<div class="flow-node success hidden" id="step3.1"><div class="flow-node-title">No MTU Issuesed detect</div>
+<div class="flow-node-content">
+                        Large packets work fine. Your MTU configuration is correct. Look for other performance issues.
+                    </div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">Restart</button></div>
 <div class="flow-node decision hidden" id="step3.2">
 <div class="flow-node-title">DF DF (Don't Fragment) biraz setle ping yapabilir misiniz?</div>
-<div class="flow-node-content">Test:  (Linux) veya  (Windows)
- </div>
+<div class="flow-node-content">
+                        Test: <code>ping -M do -s 1472 destination</code> (Linux) or <code>ping -f -l 1472 destination</code> (Windows)
+                    </div>
 <div class="flow-options"><button class="flow-btn" onclick="event.stopPropagation(); showStep(4.1)">Evet</button><button class="flow-btn" onclick="event.stopPropagation(); showStep(4.2)">❌ No</button></div>
 </div>
 <div class="flow-arrow hidden" id="arrow4"></div>
-<div class="flow-node problem hidden" id="step4.2"><div class="flow-node-title">PMD Black Holeed tespit!</div><div class="solution-box"><h4>Çözümleri:</h4><strong>1. TCP MSSocking ( Öneri):</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Cisco IOS/IOS-XE
+<div class="flow-node problem hidden" id="step4.2"><div class="flow-node-title">PMD Black Holeed tespit!</div>
+<div class="flow-node-content">
+                        ICMP "Fragmentation Needed" (Type 3, Code 4) messages are being filtered somewhere in the path.
+                    </div><div class="solution-box"><h4>Çözümleri:</h4><strong>1. TCP MSSocking ( Öneri):</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Cisco IOS/IOS-XE
 arabirim GigabitEthernet0/0
 ip tcp ayarı <span id="clampMss" style="color: #ce9178;">1460</span>Juniper JunOS
 arabirimler ge-0/0/0 birim 0 aile içi tcp-mss <span style="color: #ce9178;">1460</span># Linux iptables
 iptables -t mangle -A FORWARD -p tcp -tcp-flags SYN,RST SYN 4.99
--j TCPMSS -set-mss <span style="color: #ce9178;">1460</span></pre><strong>2. ICMP Type 3 Kodu 4:</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Cisco ACL
-İzin herhangi bir paket-too-big
+-j TCPMSS -set-mss <span style="color: #ce9178;">1460</span></pre><strong>2. ICMP Type 3 Kodu 4:</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">
+! Cisco ACL
+permit icmp any any packet-too-big
 
 # iptables
-iptables -A INPUT -p icmp -icmp-tip parçalanma-need -j AC</pre><strong>3. Interface MTU'yı azaltır:</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Cisco!
+iptables -A INPUT -p icmp --icmp-type fragmentation-needed -j ACCEPT</pre><strong>3. Interface MTU'yı azaltır:</strong><pre style="background: #2d2d2d; color: #f8f8f2; padding: 10px; border-radius: 4px; overflow-x: auto; margin: 10px 0;">Cisco!
 arabirim GigabitEthernet0/0
 ip mtu <span id="reducedMtu" style="color: #ce9178;">1400</span></pre></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
-<div class="flow-node success hidden" id="step4.1"><div class="flow-node-title">PMTUD Düzgün Çalışma</div><div class="solution-box"><h4>Önerilen Eylemler:</h4><ul><li>TCP MSS'yi optimal performans için güçlendirin</li><li>Gerekirse MTU'yu arayüzlerde azaltmayı düşünün.</li><li>Paket kaybı ve retransmissions için monitör</li><li>Gelecekteki referans için MTU ayarlarını belgeleyin</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
+<div class="flow-node success hidden" id="step4.1"><div class="flow-node-title">PMTUD Düzgün Çalışma</div>
+<div class="flow-node-content">
+                        Path MTU Discovery is functioning properly. ICMP messages are not being filtered.
+                    </div><div class="solution-box"><h4>Önerilen Eylemler:</h4><ul><li>TCP MSS'yi optimal performans için güçlendirin</li><li>Gerekirse MTU'yu arayüzlerde azaltmayı düşünün.</li><li>Paket kaybı ve retransmissions için monitör</li><li>Gelecekteki referans için MTU ayarlarını belgeleyin</li></ul></div><button class="btn btn-secondary" onclick="resetFlowchart()" style="margin-top: 15px;">↺ Restart</button></div>
 </div>
 </div>
 <!-- Configuration Examples -->
 <div class="section">
 <h3>Yapılandırma Örnekleri</h3>
-<div class="alert alert-info"><strong>I i TCP MSS Clamping:</strong></div>
+<div class="alert alert-info">
+                <strong>ℹ️ TCP MSS Clamping:</strong> Configure these on your routers to prevent fragmentation.
+            </div>
 <div style="background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 6px; margin-bottom: 15px;">
 <div style="color: #6a9955; margin-bottom: 10px;">Cisco IOS/IOS-XE</div>
 <code style="display: block; font-family: 'Courier New', monospace;">
@@ -1006,21 +1031,25 @@ iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss
 <!-- Jumbo Frame Analysis -->
 <div class="section">
 <h3>Jumbo Frame Analizi</h3>
-<div class="alert alert-info"><strong>i i Jumbo Frames:</strong></div>
+<div class="alert alert-info">
+                <strong>ℹ️ Jumbo Frames:</strong> Larger MTU sizes improve throughput for storage and datacenter networks.
+            </div>
 <div style="margin-top: 20px;">
 <div class="data-row"><span class="data-label">Standart Çerçeve Verimliliği:</span><span class="data-value" id="stdEfficiency">97.3% (1460/1500)</span></div>
-<div class="data-row"><span class="data-label">Jumbo Frame (9000 MTU):</span></div>
+<div class="data-row"><span class="data-label">Jumbo Frame (9000 MTU):</span>
+<span class="data-value">99.6% efficiency (8960/9000)</span></div>
 <div class="data-row"><span class="data-label">GB'de Çerçeveler (Current):</span><span class="data-value" id="framesPerGb">~731,000 frames</span></div>
-<div class="data-row"><span class="data-label">GB'de Çerçeveler (Jumbo 9000):</span></div>
+<div class="data-row"><span class="data-label">GB'de Çerçeveler (Jumbo 9000):</span>
+<span class="data-value">~119,000 frames (84% reduction)</span></div>
 <div class="data-row"><span class="data-label">CPU Tasarrufları (Jumbo vs Std):</span><span class="data-value" id="cpuSavings">~84% fewer interrupts</span></div>
 </div>
 <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 6px;">
 <h4 style="margin-top: 0;">Tavsiyeler:</h4>
 <ul style="margin: 10px 0; padding-left: 20px; line-height: 1.8;">
-<li><strong>Standart 1500 MTU:</strong></li>
-<li><strong>Baby Jumbos (2000):</strong></li>
-<li><strong>Jumbo Frames (9000):</strong></li>
-<li><strong>Super Jumbos (9216):</strong></li>
+<li><strong>Standard 1500 MTU:</strong> Internet, general campus networks, mixed environments</li>
+<li><strong>Baby Jumbos (2000):</strong> Metro Ethernet, some MPLS networks</li>
+<li><strong>Jumbo Frames (9000):</strong> iSCSI, NFS, server-to-server, datacenter fabrics</li>
+<li><strong>Super Jumbos (9216):</strong> Storage networks, 10GbE+ datacenter</li>
 </ul>
 </div>
 </div>

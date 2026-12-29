@@ -624,33 +624,39 @@
     }
 </style>
 <div class="packet-viz-container">
-<div class="calc-header"><h2>पैकेट हैडर विज़ुअलाइज़र</h2><div class="config-grid"><div class="config-panel"><h4>फ्रेम विन्यास</h4><div class="input-row"><div class="input-group"><label for="mtuInput">MTU (bytes):</label><input id="mtuInput" max="65535" min="576" step="1" type="number" value="1500"/></div><div class="input-group"><label for="mtuPreset">आम MTUs:</label><select id="mtuPreset" onchange="applyMtuPreset()"><option value="">कस्टम</option><option selected="" value="1500">ईथरनेट (1500)</option><option value="1492">पोप (1492)</option><option value="1480">GRE सुरंग (1480)</option><option value="1450">वीएक्सएलएएन (1450)</option><option value="1400">IPsec (1400)</option><option value="9000">जंबो फ्रेम (9000)</option><option value="9216">जंबो मैक्स (9216)</option></select></div></div><div class="preset-section"><h4>क्विक प्रीसेट</h4><div class="preset-buttons"><button class="preset-btn" onclick="applyPreset('standard')" type="button">मानक टीसीपी / आईपी</button><button class="preset-btn" onclick="applyPreset('vxlan')" type="button">VXLAN ओवरले</button><button class="preset-btn" onclick="applyPreset('ipsec')" type="button">वीपीएन</button><button class="preset-btn" onclick="applyPreset('gre')" type="button">GRE सुरंग</button><button class="preset-btn" onclick="applyPreset('double-vxlan')" type="button">डबल VXLAN</button><button class="preset-btn" onclick="applyPreset('vxlan-gre')" type="button">GRE में VXLAN</button><button class="preset-btn" onclick="applyPreset('clear')" type="button">सभी को साफ़ करें</button></div></div></div><div class="config-panel"><h4>हेडर स्टैक बिल्डर</h4><div class="stack-builder"><div class="add-header-row"><select id="headerSelect"><optgroup label="Layer 2 - Data Link"><option value="ethernet">ईथरनेट II (14 बाइट्स)</option><option value="vlan">802.1Q VLAN टैग (4 बाइट्स)</option><option value="qinq">Q-in-Q डबल VLAN (8 बाइट्स)</option><option value="pppoe">पीपीपीओई (8 बाइट्स)</option></optgroup><optgroup label="Layer 2.5 - MPLS"><option value="mpls">MPLS लेबल (4 बाइट्स)</option></optgroup><optgroup label="Layer 3 - Network"><option value="ipv4">IPv4 (20 बाइट्स)</option><option value="ipv6">IPv6 (40 बाइट्स)</option></optgroup><optgroup label="Layer 4 - Transport"><option value="tcp">टीसीपी (20 बाइट्स)</option><option value="udp">यूडीपी (8 बाइट्स)</option></optgroup><optgroup label="Tunnel Protocols"><option value="vxlan">VXLAN (8 बाइट्स)</option><option value="geneve">GENEVE (8 बाइट्स)</option><option value="gre">GRE (4 बाइट्स)</option><option value="gre-key">कुंजी (8 बाइट्स) के साथ GRE</option><option value="nvgre">NVGRE (8 बाइट्स)</option><option value="ipsec">IPsec ESP (~50 बाइट्स)</option><option value="l2tp">L2TP (8 बाइट्स)</option><option value="gtp">GTP-U (8 बाइट्स)</option><option value="wireguard">वायरगार्ड (32 बाइट्स)</option><option value="erspan">ESPAN टाइप II (8 बाइट्स)</option></optgroup></select><button class="add-btn" onclick="addHeader()" type="button">+ जोड़ें</button></div><div class="tunnel-shortcuts"><span style="color: rgba(255,255,255,0.7); font-size: 11px; margin-right: 5px;">त्वरित जोड़ें:</span><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('vxlan')" type="button">VXLAN Group</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('geneve')" type="button">+ GENEVE Group</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('gre')" type="button">GRE Group</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('ipsec')" type="button">IPsec Group</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('inner-tcp')" type="button">आंतरिक टीसीपी / आईपी</button></div><div class="header-stack" id="headerStack"><div class="stack-empty">अपने हेडर स्टैक बनाने के लिए "Add" पर क्लिक करें या प्रीसेट का उपयोग करें</div></div><div class="stack-summary" id="stackSummary"><span>हेडर: <strong id="summaryCount">0</strong></span><span>कुल उपरि: <strong id="summaryOverhead">0</strong> बाइट्स</span></div></div></div></div><button class="calc-button" onclick="visualizePacket()" type="button">Visualize Packet Structure</button></div>
+<div class="calc-header"><h2>पैकेट हैडर विज़ुअलाइज़र</h2>
+<p>Visualize the impact of network encapsulation on your payload. Build a custom header stack to see how MTU is consumed by protocol overhead. Supports nested tunnels (VXLAN inside VXLAN, GRE inside IPsec, etc.).</p><div class="config-grid"><div class="config-panel"><h4>फ्रेम विन्यास</h4><div class="input-row"><div class="input-group"><label for="mtuInput">MTU (bytes):</label><input id="mtuInput" max="65535" min="576" step="1" type="number" value="1500"/></div><div class="input-group"><label for="mtuPreset">आम MTUs:</label><select id="mtuPreset" onchange="applyMtuPreset()"><option value="">कस्टम</option><option selected="" value="1500">ईथरनेट (1500)</option><option value="1492">पोप (1492)</option><option value="1480">GRE सुरंग (1480)</option><option value="1450">वीएक्सएलएएन (1450)</option><option value="1400">IPsec (1400)</option><option value="9000">जंबो फ्रेम (9000)</option><option value="9216">जंबो मैक्स (9216)</option></select></div></div><div class="preset-section"><h4>क्विक प्रीसेट</h4><div class="preset-buttons"><button class="preset-btn" onclick="applyPreset('standard')" type="button">मानक टीसीपी / आईपी</button><button class="preset-btn" onclick="applyPreset('vxlan')" type="button">VXLAN ओवरले</button><button class="preset-btn" onclick="applyPreset('ipsec')" type="button">वीपीएन</button><button class="preset-btn" onclick="applyPreset('gre')" type="button">GRE सुरंग</button><button class="preset-btn" onclick="applyPreset('double-vxlan')" type="button">डबल VXLAN</button><button class="preset-btn" onclick="applyPreset('vxlan-gre')" type="button">GRE में VXLAN</button><button class="preset-btn" onclick="applyPreset('clear')" type="button">सभी को साफ़ करें</button></div></div></div><div class="config-panel"><h4>हेडर स्टैक बिल्डर</h4><div class="stack-builder"><div class="add-header-row"><select id="headerSelect"><optgroup label="Layer 2 - Data Link"><option value="ethernet">ईथरनेट II (14 बाइट्स)</option><option value="vlan">802.1Q VLAN टैग (4 बाइट्स)</option><option value="qinq">Q-in-Q डबल VLAN (8 बाइट्स)</option><option value="pppoe">पीपीपीओई (8 बाइट्स)</option></optgroup><optgroup label="Layer 2.5 - MPLS"><option value="mpls">MPLS लेबल (4 बाइट्स)</option></optgroup><optgroup label="Layer 3 - Network"><option value="ipv4">IPv4 (20 बाइट्स)</option><option value="ipv6">IPv6 (40 बाइट्स)</option></optgroup><optgroup label="Layer 4 - Transport"><option value="tcp">टीसीपी (20 बाइट्स)</option><option value="udp">यूडीपी (8 बाइट्स)</option></optgroup><optgroup label="Tunnel Protocols"><option value="vxlan">VXLAN (8 बाइट्स)</option><option value="geneve">GENEVE (8 बाइट्स)</option><option value="gre">GRE (4 बाइट्स)</option><option value="gre-key">कुंजी (8 बाइट्स) के साथ GRE</option><option value="nvgre">NVGRE (8 बाइट्स)</option><option value="ipsec">IPsec ESP (~50 बाइट्स)</option><option value="l2tp">L2TP (8 बाइट्स)</option><option value="gtp">GTP-U (8 बाइट्स)</option><option value="wireguard">वायरगार्ड (32 बाइट्स)</option><option value="erspan">ESPAN टाइप II (8 बाइट्स)</option></optgroup></select><button class="add-btn" onclick="addHeader()" type="button">+ जोड़ें</button></div><div class="tunnel-shortcuts"><span style="color: rgba(255,255,255,0.7); font-size: 11px; margin-right: 5px;">त्वरित जोड़ें:</span><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('vxlan')" type="button">VXLAN Group</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('geneve')" type="button">+ GENEVE Group</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('gre')" type="button">GRE Group</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('ipsec')" type="button">IPsec Group</button><button class="tunnel-shortcut-btn" onclick="addTunnelGroup('inner-tcp')" type="button">आंतरिक टीसीपी / आईपी</button></div><div class="header-stack" id="headerStack"><div class="stack-empty">अपने हेडर स्टैक बनाने के लिए "Add" पर क्लिक करें या प्रीसेट का उपयोग करें</div></div><div class="stack-summary" id="stackSummary"><span>हेडर: <strong id="summaryCount">0</strong></span><span>कुल उपरि: <strong id="summaryOverhead">0</strong> बाइट्स</span></div></div></div></div><button class="calc-button" onclick="visualizePacket()" type="button">Visualize Packet Structure</button></div>
 <div class="results-section" id="resultsSection" style="display: none;">
 <div class="summary-cards" id="summaryCards">
 <div class="summary-card" id="cardMtu">
 <div class="card-label">कुल MTU</div>
-<div class="card-value"><span id="valueMtu">1500</span></div>
+<div class="card-value"><span id="valueMtu">1500</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">फ्रेम का आकार</div>
 </div>
 <div class="summary-card" id="cardOverhead">
 <div class="card-label">हैडर ओवरहेड</div>
-<div class="card-value"><span id="valueOverhead">54</span></div>
+<div class="card-value"><span id="valueOverhead">54</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext" id="subtextOverhead">सभी शीर्ष संयुक्त</div>
 </div>
 <div class="summary-card" id="cardPayload">
 <div class="card-label">उपलब्ध पेलोड</div>
-<div class="card-value"><span id="valuePayload">1446</span></div>
+<div class="card-value"><span id="valuePayload">1446</span>
+<span class="card-unit">B</span></div>
 <div class="card-subtext">आवेदन डेटा के लिए</div>
 </div>
 <div class="summary-card" id="cardEfficiency">
 <div class="card-label">दक्षता</div>
-<div class="card-value"><span id="valueEfficiency">96.4</span></div>
+<div class="card-value"><span id="valueEfficiency">96.4</span>
+<span class="card-unit">%</span></div>
 <div class="card-subtext">पेलोड / MTU</div>
 </div>
 <div class="summary-card" id="cardMss">
 <div class="card-label">इनर टीसीपी एमएसएस</div>
-<div class="card-value"><span id="valueMss">1406</span></div>
-<div class="card-subtext">MSS</div>
+<div class="card-value"><span id="valueMss">1406</span>
+<span class="card-unit">B</span></div>
+<div class="card-subtext">Recommended MSS</div>
 </div>
 </div>
 <div class="warnings-panel" id="warningsPanel" style="display: none;">
@@ -693,23 +699,23 @@
 <p>यह समझना कि कैसे प्रोटोकॉल हेडर नेटवर्क प्रदर्शन को अनुकूलित करने के लिए आपके MTU का उपभोग करते हैं। encapsulation की प्रत्येक परत ओवरहेड जोड़ती है जो वास्तविक अनुप्रयोग डेटा (payload) के लिए उपलब्ध स्थान को कम करती है।</p>
 <p><strong>ऐसा क्यों होता है?</strong></p>
 <ul>
-<li><strong>Fragmentation:</strong></li>
-<li><strong>प्रमाणन:</strong></li>
-<li><strong>MSS ट्यूनिंग:</strong></li>
-<li><strong>नेस्टेड सुरंग:</strong></li>
+<li><strong>Fragmentation:</strong> If your packet exceeds the path MTU, it will be fragmented (IPv4) or dropped (IPv6), causing retransmissions and latency</li>
+<li><strong>Throughput:</strong> More overhead means less payload per packet, reducing effective throughput</li>
+<li><strong>MSS Tuning:</strong> TCP's Maximum Segment Size should account for all encapsulation to avoid fragmentation</li>
+<li><strong>Nested Tunnels:</strong> Technologies like VXLAN, GRE, and IPsec can be stacked, compounding overhead significantly</li>
 </ul>
 <p><strong>हेडर साइज संदर्भ:</strong></p>
 <ul>
-<li><strong>ईथरनेट II:</strong></li>
-<li><strong>802.1Q VLAN:</strong></li>
-<li><strong>एमपीएलएस:</strong></li>
-<li><strong>IPv4:</strong></li>
-<li><strong>IPv6:</strong></li>
-<li><strong>टीसीपी:</strong></li>
+<li><strong>Ethernet II:</strong> 14 bytes (Dst MAC 6 + Src MAC 6 + EtherType 2)</li>
+<li><strong>802.1Q VLAN:</strong> 4 bytes per tag</li>
+<li><strong>MPLS:</strong> 4 bytes per label</li>
+<li><strong>IPv4:</strong> 20 bytes (minimum, up to 60 with options)</li>
+<li><strong>IPv6:</strong> 40 bytes (fixed base header)</li>
+<li><strong>TCP:</strong> 20 bytes (minimum, up to 60 with options)</li>
 <li><strong>यूडीपी:</strong></li>
-<li><strong>VXLAN/GENEVE:</strong></li>
-<li><strong>GRE:</strong></li>
-<li><strong>IPsec ESP:</strong></li>
+<li><strong>VXLAN/GENEVE:</strong> 8 bytes (tunnel header only)</li>
+<li><strong>GRE:</strong> 4 bytes basic, 8 bytes with key</li>
+<li><strong>IPsec ESP:</strong> ~50 bytes typical (varies by cipher)</li>
 </ul>
 </div>
 </div>

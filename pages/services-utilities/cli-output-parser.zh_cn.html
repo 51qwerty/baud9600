@@ -1,13 +1,14 @@
+<!--
+.. title: CLI 输出解析器和运行状况分析器
+.. slug: cli-output-parser
+.. date: 2026-02-02 14:00:00 UTC
+.. tags: networking, troubleshooting, parser, analyzer, tool
+.. category: Tools
+.. link:
+.. description: 解析和分析网络设备 CLI 输出，以进行跨多个供应商的健康评估
+.. type: text
+-->
 
-
-..标题：CLI 输出解析器和运行状况分析器
-.. slug：cli-输出解析器
-.. 日期: 2026-02-02 14:00:00 世界标准时间
-..标签：网络、故障排除、解析器、分析器、工具
-..类别：工具
-..链接：
-.. 描述：解析和分析网络设备 CLI 输出，以进行跨多个供应商的健康评估
-..类型：文本
 <style>
     * {
         box-sizing: border-box;
@@ -978,18 +979,18 @@
 <h2>CLI 输出解析器和运行状况分析器</h2>
 <p>多供应商网络设备健康评估和可视化。解析来自 Cisco、Aruba、Juniper、Broadcom SONiC、Dell、Fortigate 和 Palo Alto 设备的 CLI 输出。</p>
 </div>
-会话控制
+
 <div class="session-controls" id="sessionControls" style="display: none;">
 <span class="session-status" id="sessionStatus">未保存</span>
 <button class="btn btn-small btn-secondary" onclick="clearSession()">清除保存的数据</button>
 </div>
-恢复横幅
+
 <div class="alert alert-info" id="restoreBanner" style="display: none;">
 <strong>找到了上一届会议！</strong>
 <button class="btn btn-small btn-primary" onclick="restoreSession()" style="margin: 0 10px;">恢复</button>
 <button class="btn btn-small btn-secondary" onclick="dismissRestore()">重新开始</button>
 </div>
-如何使用面板
+
 <div class="how-to-use">
 <div class="how-to-use-header">
 <span>如何使用这个工具</span>
@@ -1006,7 +1007,7 @@
 </ul>
 </div>
 </div>
-三步入职向导
+
 <div class="onboarding-wizard" id="onboardingWizard">
 <div class="wizard-steps">
 <div class="wizard-step active" data-step="1">
@@ -1023,7 +1024,7 @@
 </div>
 </div>
 <div class="wizard-content">
-第 1 步：选择供应商
+
 <div class="wizard-section active" id="wizardStep1">
 <h3 style="text-align: center; margin-bottom: 10px;">第 1 步：选择您的网络供应商</h3>
 <p style="text-align: center; color: #666; margin-bottom: 30px;">选择您的网络设备的供应商，或者让我们自动检测</p>
@@ -1038,7 +1039,7 @@
 <button class="vendor-btn wizard-vendor-btn" data-vendor="paloalto" onclick="selectWizardVendor('paloalto')">帕洛阿尔托</button>
 </div>
 </div>
-第二步：选择输入法
+
 <div class="wizard-section" id="wizardStep2">
 <h3 style="text-align: center; margin-bottom: 10px;">第二步：选择输入法</h3>
 <p style="text-align: center; color: #666; margin-bottom: 30px;">粘贴您自己的 CLI 输出或使用示例数据进行探索</p>
@@ -1054,7 +1055,7 @@
 <div class="method-desc">探索不同供应商的示例输出</div>
 </button>
 </div>
-样本库（选择样本时显示）
+
 <div id="sampleGallery" style="display: none; margin-top: 30px;">
 <h4 style="text-align: center; margin-bottom: 20px;">选择样本</h4>
 <div class="sample-gallery">
@@ -1080,12 +1081,12 @@
 </button>
 </div>
 </div>
-粘贴区域（选择粘贴时显示）
+
 <div id="pasteArea" style="display: none; margin-top: 30px;">
 <textarea id="wizardTextarea" placeholder="Paste CLI output here..." style="width: 100%; height: 200px; padding: 15px; border: 2px solid #ced4da; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px;"></textarea>
 </div>
 </div>
-第三步：分析
+
 <div class="wizard-section" id="wizardStep3">
 <h3 style="text-align: center; margin-bottom: 10px;">第 3 步：分析输出</h3>
 <p style="text-align: center; color: #666; margin-bottom: 30px;">检查您的选择并开始分析</p>
@@ -1102,10 +1103,10 @@
 <button class="btn btn-primary" id="wizardNextBtn" onclick="wizardNextStep()">下一页 →</button>
 </div>
 </div>
-输入部分
+
 <div class="input-section" id="mainInputSection" style="display: none;">
 <h3 class="section-title">选择供应商并粘贴 CLI 输出</h3>
-样本数据选择器（P0 功能）
+
 <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
 <label for="sampleSelect" style="display: block; margin-bottom: 10px; font-weight: 600;">加载样本数据：<span class="tooltip-trigger" data-tooltip="See example CLI outputs for each vendor to understand the format.">?</span>
 </label>
@@ -1118,7 +1119,7 @@
 <option value="sonic-show-int-status">SONiC：显示接口状态</option>
 </select>
 </div>
-供应商检测徽章（P0 功能）
+
 <div class="alert alert-success" id="detectedVendor" style="display: none; margin-bottom: 20px;">✓ 检测到：<strong id="detectedVendorName">思科IOS</strong>- 命令：<strong id="detectedCommand">显示接口</strong>
 </div>
 <div class="vendor-selector">
@@ -1160,15 +1161,15 @@ Or paste multiple command outputs together. The parser will automatically detect
 <button class="btn btn-secondary" id="loadSampleBtn">加载样本数据</button>
 </div>
 </div>
-结果部分
+
 <div aria-atomic="false" aria-live="polite" class="results-section" id="resultsSection" style="display: none;">
-突出的健康评分（始终可见）
+
 <div class="health-score-prominent">
 <h3>整体网络健康评分</h3>
 <div aria-label="Health score value" class="health-score" id="healthScore">--</div>
 <div class="health-interpretation" id="healthInterpretation">解析 CLI 输出后，分析将出现在此处</div>
 </div>
-可折叠摘要部分
+
 <div class="collapsible-section">
 <div aria-controls="summarySection" aria-expanded="false" class="accordion-header" onclick="toggleSection('summarySection')" role="button">
 <h3>接口概要</h3>
@@ -1178,7 +1179,7 @@ Or paste multiple command outputs together. The parser will automatically detect
 <div aria-label="Interface summary statistics" class="summary-cards" id="summaryCards" role="region"></div>
 </div>
 </div>
-可折叠底盘可视化
+
 <div class="collapsible-section">
 <div aria-controls="chassisSection" aria-expanded="false" class="accordion-header" onclick="toggleSection('chassisSection')" role="button">
 <h3>底盘可视化</h3>
@@ -1213,7 +1214,7 @@ Or paste multiple command outputs together. The parser will automatically detect
 </div>
 </div>
 </div>
-可折叠接口桌
+
 <div class="collapsible-section">
 <div aria-controls="interfaceSection" aria-expanded="false" class="accordion-header" onclick="toggleSection('interfaceSection')" role="button">
 <h3>接口详情表</h3>
@@ -1254,12 +1255,12 @@ Or paste multiple command outputs together. The parser will automatically detect
 </div>
 </div>
 </div>
-收发器信息
+
 <div class="transceiver-info" id="transceiverInfo" style="display: none;">
 <h2 style="margin-bottom: 15px;">收发器信息</h2>
 <div class="transceiver-grid" id="transceiverGrid"></div>
 </div>
-出口部分
+
 <div class="export-section">
 <h3>导出结果</h3>
 <div class="button-group">

@@ -453,8 +453,10 @@
 </div>
 <!-- IP Address Display -->
 <div class="ip-display-section">
-<div class="ip-card ipv4"><div class="ip-label">IPv4 Adres</div><button class="copy-btn" disabled="" id="copyIpv4Btn" onclick="copyToClipboard('ipv4')">Kopya kopya</button></div>
-<div class="ip-card ipv6"><div class="ip-label">IPv6 Adres</div><button class="copy-btn" disabled="" id="copyIpv6Btn" onclick="copyToClipboard('ipv6')">Kopya kopya</button></div>
+<div class="ip-card ipv4"><div class="ip-label">IPv4 Adres</div>
+<div class="ip-value loading" id="ipv4Value">Detecting...</div><button class="copy-btn" disabled="" id="copyIpv4Btn" onclick="copyToClipboard('ipv4')">Kopya kopya</button></div>
+<div class="ip-card ipv6"><div class="ip-label">IPv6 Adres</div>
+<div class="ip-value loading" id="ipv6Value">Detecting...</div><button class="copy-btn" disabled="" id="copyIpv6Btn" onclick="copyToClipboard('ipv6')">Kopya kopya</button></div>
 </div>
 <!-- Referrer Section -->
 <div class="referrer-section" id="referrerSection">
@@ -463,41 +465,65 @@
 </div>
 <!-- Location Map -->
 <div class="section-card">
-<div class="section-header"><span class="icon"></span></div>
+<div class="section-header">
+            <span class="icon">&#127758;</span>
+            Geographic Location
+        </div>
 <div class="section-content">
 <div id="locationMap"></div>
 <p style="font-size: 12px;"><a href="https://db-ip.com">IP Geolocation by DB-IP</a></p>
 <div class="info-grid" id="locationInfo">
-<div class="info-item"><span class="label">Şehir Şehri</span></div>
-<div class="info-item"><span class="label">Bölge Bölgesi</span></div>
-<div class="info-item"><span class="label">Ülke Ülke Ülke Ülke Ülke</span></div>
-<div class="info-item"><span class="label">koordinatörleri</span></div>
-<div class="info-item"><span class="label">Timezone</span></div>
-<div class="info-item"><span class="label">Postal Code</span></div>
+<div class="info-item"><span class="label">Şehir Şehri</span>
+<span class="value" id="geoCity"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">Bölge Bölgesi</span>
+<span class="value" id="geoRegion"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">Ülke Ülke Ülke Ülke Ülke</span>
+<span class="value" id="geoCountry"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">koordinatörleri</span>
+<span class="value mono" id="geoCoords"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">Timezone</span>
+<span class="value" id="geoTimezone"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">Postal Code</span>
+<span class="value" id="geoZip"><div class="skeleton"></div></span></div>
 </div>
-<div class="accuracy-note"><strong>Not:</strong></div>
+<div class="accuracy-note">
+                <strong>Note:</strong> Geolocation is approximate and based on IP database records. Accuracy varies by ISP and may show your ISP's regional hub rather than your exact location, especially for mobile or CGNAT connections.
+            </div>
 </div>
 </div>
 <!-- ISP & Network Data -->
 <div class="section-card">
-<div class="section-header"><span class="icon"></span></div>
+<div class="section-header">
+            <span class="icon">&#128225;</span>
+            ISP & Network Information
+        </div>
 <div class="section-content">
 <div class="info-grid" id="ispInfo">
-<div class="info-item"><span class="label">ISS / Carrier</span></div>
-<div class="info-item"><span class="label">Organizasyon Organizasyon Organizasyon</span></div>
-<div class="info-item"><span class="label">AS Numarası</span></div>
-<div class="info-item"><span class="label">Bağlantı Türü</span></div>
+<div class="info-item"><span class="label">ISS / Carrier</span>
+<span class="value" id="ispName"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">Organizasyon Organizasyon Organizasyon</span>
+<span class="value" id="ispOrg"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">AS Numarası</span>
+<span class="value mono" id="ispAsn"><div class="skeleton"></div></span></div>
+<div class="info-item"><span class="label">Bağlantı Türü</span>
+<span class="value" id="connectionType"><div class="skeleton"></div></span></div>
 </div>
 </div>
 </div>
 <!-- Safety & Privacy Insights -->
 <div class="section-card">
-<div class="section-header"><span class="icon"></span></div>
+<div class="section-header">
+            <span class="icon">&#128274;</span>
+            Safety & Privacy Insights
+        </div>
 <div class="section-content">
 <div class="privacy-grid" id="privacyGrid">
-<div class="privacy-item"><span class="label">VPN / Proxy VPN</span></div>
-<div class="privacy-item"><span class="label">Hosting / Data Center</span></div>
-<div class="privacy-item"><span class="label">Mobile Connection</span></div>
+<div class="privacy-item"><span class="label">VPN / Proxy VPN</span>
+<span id="vpnStatus"><div class="skeleton" style="width: 80px;"></div></span></div>
+<div class="privacy-item"><span class="label">Hosting / Data Center</span>
+<span id="hostingStatus"><div class="skeleton" style="width: 80px;"></div></span></div>
+<div class="privacy-item"><span class="label">Mobile Connection</span>
+<span id="mobileStatus"><div class="skeleton" style="width: 80px;"></div></span></div>
 </div>
 <div id="reputationAlert">
 <!-- Reputation alert will be inserted here -->
@@ -506,7 +532,10 @@
 </div>
 <!-- Browser & Device Context -->
 <div class="section-card">
-<div class="section-header"><span class="icon"></span></div>
+<div class="section-header">
+            <span class="icon">&#128187;</span>
+            Browser & Device Information
+        </div>
 <div class="section-content">
 <table class="device-table">
 <tr>
@@ -553,7 +582,7 @@
 </div>
 </div>
 </div>
-<button class="refresh-btn" id="refreshBtn" onclick="refreshAll()" title="Refresh all data"></button>
+<button class="refresh-btn" id="refreshBtn" onclick="refreshAll()" title="Refresh all data">&#8635;</button>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/assets/js/tools/ip-data.js"></script>
 <script>

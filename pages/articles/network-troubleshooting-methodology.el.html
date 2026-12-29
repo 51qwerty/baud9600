@@ -207,19 +207,19 @@ tr:nth-child(even) {
 <h1>Μεθοδολογία αντιμετώπισης προβλημάτων δικτύου: Η συστηματική προσέγγιση</h1>
 <div class="intro-box">
 <h2>Γιατί η Μεθοδολογία Έχει Σημασία</h2>
-<p><strong>Το Πρόβλημα:</strong></p>
-<p><strong>Η Λύση:</strong></p>
-<p><strong>Το κόστος της αντιμετώπισης προβλημάτων του Χάφαζαρντ:</strong></p>
+<p><strong>The Problem:</strong> A database application is "slow." The network team blames the server team. The server team blames the network. Meanwhile, users are frustrated, and hours are wasted in circular debugging.</p>
+<p><strong>The Solution:</strong> A systematic, scientific approach to troubleshooting that uses evidence, not assumptions, to identify root causes.</p>
+<p><strong>The Cost of Haphazard Troubleshooting:</strong> Wasted time, incorrect fixes that mask real problems, finger-pointing between teams, and degraded user experience.</p>
 </div>
 <h2>Εισαγωγή: Η επιστημονική μέθοδος που εφαρμόζεται στη δικτύωση</h2>
 <p>Η αντιμετώπιση προβλημάτων δικτύου αποτελεί βασική άσκηση της επιστημονικής μεθόδου:</p>
 <ol>
-<li><strong>Παρατήρηση</strong></li>
-<li><strong>Σχηματίστε μια υπόθεση</strong></li>
-<li><strong>Δοκιμή της υπόθεσης</strong></li>
-<li><strong>Ανάλυση αποτελεσμάτων</strong></li>
-<li><strong>Εφαρμογή μιας ρύθμισης</strong></li>
-<li><strong>Επαλήθευση</strong></li>
+<li><strong>Observe</strong> the symptoms and gather data</li>
+<li><strong>Form a hypothesis</strong> about the root cause</li>
+<li><strong>Test the hypothesis</strong> with diagnostic tools</li>
+<li><strong>Analyze results</strong> and confirm or reject the hypothesis</li>
+<li><strong>Implement a fix</strong> based on confirmed root cause</li>
+<li><strong>Verify</strong> the problem is resolved</li>
 </ol>
 <p>Αυτό το άρθρο παρέχει ένα δομημένο πλαίσιο για την αντιμετώπιση προβλημάτων δικτύου που αποτρέπει κοινές παγίδες όπως:</p>
 <ul>
@@ -231,67 +231,106 @@ tr:nth-child(even) {
 <h2>Οι Πέντε Βασικές Ερωτήσεις</h2>
 <p>Πριν βουτήξετε σε τεχνικά διαγνωστικά, απαντήστε σε αυτές τις πέντε κρίσιμες ερωτήσεις για να περιορίσετε το πεδίο έρευνας σας:</p>
 <div class="flowchart">
-<div class="flowchart-step decision"><strong>Ερώτηση 1: Τι Άλλαξε Πρόσφατα;</strong><ul><li>Έλεγχος αρχείων διαχείρισης αλλαγών</li><li>Επανεξέταση πρόσφατων δεσμεύσεων σε συστήματα διαχείρισης ρυθμίσεων</li><li>Ρώτα: "Είχε δουλέψει χθες;</li></ul></div>
+<div class="flowchart-step decision"><strong>Ερώτηση 1: Τι Άλλαξε Πρόσφατα;</strong>
+<p>Configuration changes? New hardware? Software updates? Topology modifications?</p><ul><li>Έλεγχος αρχείων διαχείρισης αλλαγών</li><li>Επανεξέταση πρόσφατων δεσμεύσεων σε συστήματα διαχείρισης ρυθμίσεων</li><li>Ρώτα: "Είχε δουλέψει χθες;</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Ερώτηση 2: Ποιος Επηρεάζεται;</strong><ul><li><strong>Μία συσκευή:</strong> Πιθανώς ένα τοπικό ζήτημα (NIC, καλώδιο, διαμόρφωση)</li><li><strong>Ένα υποδίκτυο:</strong> Gateway, DHCP, ή θέμα διακόπτη</li><li><strong>Όλοι:</strong> Βασική υποδομή, ISP, ή ευρέως διαδεδομένο θέμα</li><li><strong>Ειδική εφαρμογή:</strong> Διακομιστής εφαρμογών, κανόνας τείχους προστασίας, ή DNS</li></ul></div>
+<div class="flowchart-step decision"><strong>Ερώτηση 2: Ποιος Επηρεάζεται;</strong>
+<p>One user? One building? Everyone? Specific application only?</p><ul><li><strong>Μία συσκευή:</strong> Πιθανώς ένα τοπικό ζήτημα (NIC, καλώδιο, διαμόρφωση)</li><li><strong>Ένα υποδίκτυο:</strong> Gateway, DHCP, ή θέμα διακόπτη</li><li><strong>Όλοι:</strong> Βασική υποδομή, ISP, ή ευρέως διαδεδομένο θέμα</li><li><strong>Ειδική εφαρμογή:</strong> Διακομιστής εφαρμογών, κανόνας τείχους προστασίας, ή DNS</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Ερώτηση 3: Είναι Σταθερή ή Διαλείπουσα;</strong><ul><li><strong>Σταθερά:</strong> Σκληρή αποτυχία (καλωδιακή περικοπή, παραμορφώσεις, κατώτερη υπηρεσία)</li><li><strong>Χρονική βάση:</strong> Συμφόρηση κατά τις εργάσιμες ώρες, προγραμματισμένες διαδικασίες</li><li><strong>Διαλείπουσα/Τέλος:</strong> Διπλή αναντιστοιχία, αστοχία υλικού, διαλείπουσα σύνδεση</li></ul></div>
+<div class="flowchart-step decision"><strong>Ερώτηση 3: Είναι Σταθερή ή Διαλείπουσα;</strong>
+<p>Happens all the time? Only during certain hours? Random occurrences?</p><ul><li><strong>Σταθερά:</strong> Σκληρή αποτυχία (καλωδιακή περικοπή, παραμορφώσεις, κατώτερη υπηρεσία)</li><li><strong>Χρονική βάση:</strong> Συμφόρηση κατά τις εργάσιμες ώρες, προγραμματισμένες διαδικασίες</li><li><strong>Διαλείπουσα/Τέλος:</strong> Διπλή αναντιστοιχία, αστοχία υλικού, διαλείπουσα σύνδεση</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Ερώτηση 4: Μπορείτε να την Αναπαραγάγετε;</strong><ul><li><strong>Ναι.</strong> Πολύ πιο εύκολο στη διάγνωση (μπορεί να δοκιμαστεί υποθέσεις)</li><li><strong>Όχι:</strong> Set παρακολούθησης / logging και αναμονή για επανεμφάνιση</li></ul></div>
+<div class="flowchart-step decision"><strong>Ερώτηση 4: Μπορείτε να την Αναπαραγάγετε;</strong>
+<p>Can you trigger the problem on demand?</p><ul><li><strong>Ναι.</strong> Πολύ πιο εύκολο στη διάγνωση (μπορεί να δοκιμαστεί υποθέσεις)</li><li><strong>Όχι:</strong> Set παρακολούθησης / logging και αναμονή για επανεμφάνιση</li></ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step decision"><strong>Ερώτηση 5: Τι Βλέπει η Άλλη Πλευρά;</strong><ul><li>Προοπτική πελάτη έναντι προοπτικής διακομιστή</li><li>Σύλληψη πακέτου στην πηγή έναντι προορισμού</li><li>Ασύμμετρη δρομολόγηση; Διαφορετικοί δρόμοι για αποστολή εναντίον παραλαβής;</li></ul></div>
+<div class="flowchart-step decision"><strong>Ερώτηση 5: Τι Βλέπει η Άλλη Πλευρά;</strong>
+<p>Check both ends of the connection</p><ul><li>Προοπτική πελάτη έναντι προοπτικής διακομιστή</li><li>Σύλληψη πακέτου στην πηγή έναντι προορισμού</li><li>Ασύμμετρη δρομολόγηση; Διαφορετικοί δρόμοι για αποστολή εναντίον παραλαβής;</li></ul></div>
 </div>
 <h2>Η διαγνωστική προσέγγιση με βάση το μοντέλο OSI</h2>
 <p>Το μοντέλο OSI παρέχει ένα δομημένο πλαίσιο για την αντιμετώπιση προβλημάτων. Εργαστείτε από Layer 1 (Physical) προς τα πάνω, ή από Layer 7 (Εφαρμογή) προς τα κάτω, ανάλογα με τα συμπτώματα.</p>
 <h3>Προσέγγιση κάτω προς τα πάνω (Layer 1 → Layer 7)</h3>
-<p><strong>Πότε να χρησιμοποιήσετε:</strong></p>
+<p><strong>When to use:</strong> Complete connectivity loss, no link light, or physical layer symptoms</p>
 <div class="flowchart">
-<div class="flowchart-step"><strong>Στρώμα 1: Σωματικό</strong></div>
+<div class="flowchart-step"><strong>Στρώμα 1: Σωματικό</strong>
+<ul>
+            <li>Check: Cable connected? Link lights on? Fiber clean?</li>
+            <li>Commands: <code>show interfaces</code>, <code>ethtool eth0</code></li>
+            <li>Look for: CRC errors, collisions, late collisions, runts, giants</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Στρώμα 2: Δεσμός δεδομένων</strong></div>
+<div class="flowchart-step"><strong>Στρώμα 2: Δεσμός δεδομένων</strong>
+<ul>
+            <li>Check: Correct VLAN? Port enabled? STP blocking?</li>
+            <li>Commands: <code>show mac address-table</code>, <code>show spanning-tree</code></li>
+            <li>Look for: MAC flapping, STP topology changes, VLAN mismatches</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Στρώμα 3: Δίκτυο</strong></div>
+<div class="flowchart-step"><strong>Στρώμα 3: Δίκτυο</strong>
+<ul>
+            <li>Check: Can ping default gateway? Routing table correct?</li>
+            <li>Commands: <code>ping</code>, <code>traceroute</code>, <code>show ip route</code></li>
+            <li>Look for: Missing routes, incorrect next-hop, routing loops</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Στρώμα 4: Μεταφορές</strong></div>
+<div class="flowchart-step"><strong>Στρώμα 4: Μεταφορές</strong>
+<ul>
+            <li>Check: Can establish TCP connection? Firewall blocking port?</li>
+            <li>Commands: <code>telnet host port</code>, <code>netstat -an</code>, packet capture</li>
+            <li>Look for: TCP retransmissions, zero windows, RST packets</li>
+        </ul></div>
 <div class="flowchart-arrow">↓</div>
-<div class="flowchart-step"><strong>Στρώμα 5-7: Σύνοδος/Παρουσίαση/Εφαρμογή</strong></div>
+<div class="flowchart-step"><strong>Στρώμα 5-7: Σύνοδος/Παρουσίαση/Εφαρμογή</strong>
+<ul>
+            <li>Check: DNS resolving? Application responding? Authentication working?</li>
+            <li>Commands: <code>nslookup</code>, <code>dig</code>, <code>curl -v</code></li>
+            <li>Look for: DNS failures, application errors, timeout issues</li>
+        </ul></div>
 </div>
 <h3>Πάνω προς τα κάτω προσέγγιση (Layer 7 → στρώμα 1)</h3>
-<p><strong>Πότε να χρησιμοποιήσετε:</strong></p>
+<p><strong>When to use:</strong> Application-specific problems where basic connectivity exists</p>
 <div class="info-box"><strong>Παράδειγμα:</strong><p>Ξεκινήστε από το Layer 7 (λειτουργεί η υπηρεσία SharePoint? DNS επίλυση για τη διόρθωση IP?) και να λειτουργήσει μόνο αν χρειάζεται.</p></div>
 <h2>Το δέντρο αποφάσεων: Είναι στρώμα 1, 2, ή 3;</h2>
 <p>Χρησιμοποιήστε αυτό το γρήγορο διαγνωστικό δέντρο για να προσδιορίσετε ποιο στρώμα αποτυγχάνει:</p>
 <div class="flowchart">
 <div class="flowchart-step decision"><strong>Μπορείς να εντοπίσεις τον τοπικό οικοδεσπότη (127.0.0.1);</strong></div>
 <div class="flowchart-arrow">↓ ΟΧΙ</div>
-<div class="flowchart-step danger"><strong>Πρόβλημα: Λειτουργικό Σύστημα / Θέμα Λογισμικού</strong></div>
+<div class="flowchart-step danger"><strong>Πρόβλημα: Λειτουργικό Σύστημα / Θέμα Λογισμικού</strong>
+<p>TCP/IP stack not functioning. Check OS services, reinstall network drivers.</p></div>
 <div class="flowchart-arrow">↓ Ναι</div>
 <div class="flowchart-step decision"><strong>Μπορείς να βρεις τη δική σου διεύθυνση IP;</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Πρόβλημα: Στρώμα 1/2 - Τοπική διεπαφή δικτύου</strong></div>
+<div class="flowchart-step danger"><strong>Πρόβλημα: Στρώμα 1/2 - Τοπική διεπαφή δικτύου</strong>
+<p>NIC disabled, wrong driver, cable unplugged. Check: <code>ip link show</code> or Device Manager</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Μπορείς να εντοπίσεις την προεπιλεγμένη πύλη;</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Πρόβλημα: Στρώμα 1/2 - Τοπικό δίκτυο</strong></div>
+<div class="flowchart-step danger"><strong>Πρόβλημα: Στρώμα 1/2 - Τοπικό δίκτυο</strong>
+<p>Check: Physical cable, switch port status, VLAN assignment, ARP table</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Μπορείτε να ping απομακρυσμένο υπολογιστή από τη διεύθυνση IP;</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Πρόβλημα: Στρώμα 3 - Routing</strong></div>
+<div class="flowchart-step danger"><strong>Πρόβλημα: Στρώμα 3 - Routing</strong>
+<p>Check: Routing table, firewall rules, ACLs. Use <code>traceroute</code> to find where packets stop</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Μπορείτε να λύσετε το DNS (nslookup hostname);</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Πρόβλημα: Configuration DNS</strong></div>
+<div class="flowchart-step danger"><strong>Πρόβλημα: Configuration DNS</strong>
+<p>Check: DNS server settings, DNS server availability, firewall blocking port 53</p></div>
 <div class="flowchart-arrow">↓ YES</div>
 <div class="flowchart-step decision"><strong>Μπορείτε να φτάσετε στη θύρα εφαρμογής (port host του telnet);</strong></div>
 <div class="flowchart-arrow">↓ NO</div>
-<div class="flowchart-step danger"><strong>Πρόβλημα: Firewall / Port Blocking</strong></div>
+<div class="flowchart-step danger"><strong>Πρόβλημα: Firewall / Port Blocking</strong>
+<p>Check: Firewall rules, security groups, service listening on port</p></div>
 <div class="flowchart-arrow">↓ YES</div>
-<div class="flowchart-step success"><strong>Το δίκτυο είναι εντάξει - Θέμα στρώματος εφαρμογών</strong></div>
+<div class="flowchart-step success"><strong>Το δίκτυο είναι εντάξει - Θέμα στρώματος εφαρμογών</strong>
+<p>Problem is with the application itself, authentication, or application configuration</p></div>
 </div>
 <h2>Τεχνικές απομόνωσης</h2>
 <p>Όταν έχετε μια υπόθεση για τη βασική αιτία, χρησιμοποιήστε αυτές τις τεχνικές απομόνωσης για να την επιβεβαιώσετε ή να την απορρίψετε:</p>
 <h3>1. Αντικατάσταση συστατικών Συστηματικά</h3>
-<div class="tip-box"><strong>Συμβουλή:</strong></div>
+<div class="tip-box">
+    <strong>Tip:</strong> Change ONE variable at a time. If you swap both the cable AND the switch port, you won't know which fixed it.
+</div>
 <ul class="checklist">
 <li>Καλώδιο swap patch με γνωστό-καλό καλώδιο</li>
 <li>Δοκιμή σε διαφορετική θύρα διακόπτη</li>
@@ -380,7 +419,9 @@ with no errors.
 <strong>Time to Resolution:</strong> 25 minutes
 </code>
 </div>
-<div class="warning-box"><strong>Γιατί η Τεκμηρίωση Έχει Σημασία:</strong></div>
+<div class="warning-box">
+    <strong>Why Documentation Matters:</strong> Without this record, the next time someone sees CRC errors on that switch, they might waste time replacing cables and testing ports instead of immediately checking fiber cleanliness.
+</div>
 <h2>Μελέτες πραγματικών και παγκόσμιων περιπτώσεων</h2>
 <h3>Μελέτη περίπτωση 1: "Το δίκτυο είναι αργή" (πραγματικά: TCP παράθυρο εξάτμισης)</h3>
 <div class="case-study">
@@ -394,10 +435,10 @@ with no errors.
 </ul>
 <h3>Διαγνωστική διεργασία</h3>
 <ol>
-<li><strong>Δοκιμή Ping:</strong></li>
-<li><strong>Δοκιμή εύρους ζώνης (iperf):</strong></li>
-<li><strong>Σύλληψη πακέτου:</strong></li>
-<li><strong>Επιθεώρηση εξυπηρετητή:</strong></li>
+<li><strong>Ping test:</strong> RTT = 2ms (excellent, rules out Layer 3 latency)</li>
+<li><strong>Bandwidth test (iperf):</strong> 950 Mbps on 1 Gbps link (no congestion)</li>
+<li><strong>Packet capture:</strong> Revealed TCP Zero Window packets from database server</li>
+<li><strong>Server inspection:</strong> Database server receive buffers = 64KB (tiny!)</li>
 </ol>
 <h3>Αιτία ρίζας</h3>
 <p>Οι ρυθμιστές OS του εξυπηρετητή βάσεων δεδομένων ήταν πολύ μικροί για το προϊόν καθυστέρησης υψηλής ζώνης ×. Το παράθυρο του TCP θα γέμιζε, αναγκάζοντας τον αποστολέα να περιμένει.</p>
@@ -409,7 +450,7 @@ sysctl -w net.core.rmem_max=16777216
 </code>
 </div>
 <h3>Μαθαίνει</h3>
-<p><strong>Μην υποθέτεις:</strong></p>
+<p><strong>Don't assume:</strong> "Slow" doesn't always mean "network latency." Always gather evidence (ping for latency, packet capture for behavior) before jumping to conclusions.</p>
 </div>
 <h3>Μελέτη περίπτωσης 2: Διαλείπουσα συνδεσιμότητα (πραγματικά: Duplex Mismatch)</h3>
 <div class="case-study">
@@ -423,9 +464,9 @@ sysctl -w net.core.rmem_max=16777216
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>Επιθεώρηση διεπαφής:</strong></li>
-<li><strong>Μετρητές σφαλμάτων:</strong></li>
-<li><strong>Καθυστερημένες συγκρούσεις:</strong></li>
+<li><strong>Interface inspection:</strong> Server NIC = 1000/Full, Switch port = 1000/Half (mismatch!)</li>
+<li><strong>Error counters:</strong> Massive collision count on switch port</li>
+<li><strong>Late collisions:</strong> Indicator of duplex mismatch</li>
 </ol>
 <h3>Root Cause</h3>
 <p>Η αυτόματη διαπραγμάτευση απέτυχε. Ο σέρβερ διαπραγματεύτηκε το πλήρες duplex, ο διακόπτης επανήλθε στο μισό duplex. Οι συγκρούσεις συνέβησαν υπό φορτίο μόνο όταν και οι δύο πλευρές προσπάθησαν να μεταδώσουν ταυτόχρονα.</p>
@@ -438,7 +479,7 @@ interface GigabitEthernet1/0/10
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>Ελέγξτε και τα δύο άκρα:</strong></p>
+<p><strong>Check both ends:</strong> Interface status shows the negotiated settings. A mismatch means auto-negotiation failed. Always hard-code speed/duplex for servers.</p>
 </div>
 <h3>Μελέτη περίπτωση 3: "Δεν μπορεί να φτάσει ορισμένες ιστοσελίδες" (πραγματικά: MTU/PMTUD μαύρη τρύπα)</h3>
 <div class="case-study">
@@ -452,12 +493,12 @@ interface GigabitEthernet1/0/10
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>Ανάλυση DNS:</strong></li>
-<li><strong>Δοκιμή Ping:</strong></li>
-<li><strong>Μικρό αίτημα HTTP (curl):</strong></li>
-<li><strong>Μεγάλη λήψη:</strong></li>
+<li><strong>DNS resolution:</strong> Works fine for all sites</li>
+<li><strong>Ping test:</strong> Can ping the "unreachable" sites</li>
+<li><strong>Small HTTP request (curl):</strong> Works for small pages</li>
+<li><strong>Large download:</strong> Stalls after TCP handshake</li>
 <li><strong>Δοκιμή MTU:</strong><code>ping -M do -s 1472</code><code>ping -M do -s 1473</code></li>
-<li><strong>Παρακολούθηση ICMP:</strong></li>
+<li><strong>ICMP monitoring:</strong> No "Fragmentation Needed" (Type 3 Code 4) messages received</li>
 </ol>
 <h3>Root Cause</h3>
 <p>Η σήραγγα VPN μείωσε την MTU σε 1400, αλλά το τείχος προστασίας εμπόδιζε την ICMP "Fragmentation Required" μηνύματα. Το Path MTU Discovery (PMTUD) δεν μπορούσε να λειτουργήσει, δημιουργώντας μια μαύρη τρύπα MTU. Μικρά πακέτα ταιριάζουν, μεγάλα πακέτα με DF σετ bit έπεσαν σιωπηλά.</p>
@@ -472,7 +513,7 @@ access-list 101 permit icmp any any packet-too-big
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>Μέγεθος:</strong></p>
+<p><strong>Size matters:</strong> If small requests work but large transfers fail, suspect MTU/fragmentation issues. Use ping with DF bit to test path MTU.</p>
 </div>
 <h3>Μελέτη Περιπτώσεων 4: Θέματα Ποιότητας VoIP (πραγματικά: QoS παραμορφώσεις)</h3>
 <div class="case-study">
@@ -486,10 +527,10 @@ access-list 101 permit icmp any any packet-too-big
 </ul>
 <h3>Diagnostic Process</h3>
 <ol>
-<li><strong>Δοκιμή εύρους ζώνης:</strong></li>
-<li><strong>Επιθεώρηση QoS:</strong></li>
-<li><strong>Έλεγχος αναμονής:</strong></li>
-<li><strong>Σύλληψη πακέτου:</strong></li>
+<li><strong>Bandwidth test:</strong> Link only 40% utilized during busy hour</li>
+<li><strong>QoS inspection:</strong> Voice traffic marked with DSCP EF (46) correctly</li>
+<li><strong>Queue inspection:</strong> Voice queue had only 5% bandwidth allocation (should be 33%)</li>
+<li><strong>Packet capture:</strong> Voice packets being dropped during congestion</li>
 </ol>
 <h3>Root Cause</h3>
 <p>Η πολιτική QoS υπήρχε, αλλά η κατανομή του εύρους ζώνης ήταν προς τα πίσω: η καλύτερη προσπάθεια πήρε 60%, η φωνή πήρε 5%. Κατά τη διάρκεια των ωρών εργασίας όταν αυξήθηκε η κυκλοφορία δεδομένων, τα πακέτα φωνής έπεσαν λόγω υπερχείλισης ουράς.</p>
@@ -508,7 +549,7 @@ policy-map WAN-QOS
 </code>
 </div>
 <h3>Lesson Learned</h3>
-<p><strong>Θέματα βάσει του χρόνου = ικανότητα:</strong></p>
+<p><strong>Time-based issues = capacity:</strong> If problems only occur during busy hours, it's not a hard failure but a capacity/QoS issue. Check queue statistics, not just total bandwidth.</p>
 </div>
 <h2>Αναφορά εντολής από Symptom</h2>
 <table>
@@ -666,7 +707,7 @@ policy-map WAN-QOS
 <h2>Συμπέρασμα</h2>
 <p>Η αντιμετώπιση προβλημάτων δικτύου είναι επιστήμη και τέχνη. Η επιστήμη ακολουθεί μια συστηματική μεθοδολογία, χρησιμοποιώντας σωστά διαγνωστικά εργαλεία, και τα πρωτόκολλα κατανόησης. Η τέχνη είναι να γνωρίζει ποιες δοκιμές να τρέξει πρώτα με βάση τα συμπτώματα, αναγνωρίζοντας μοτίβα από την εμπειρία, και γνωρίζοντας πότε να κλιμακωθεί.</p>
 <p>Ακολουθώντας τη συστηματική προσέγγιση που περιγράφεται σε αυτό το άρθρο—ζητώντας τις σωστές ερωτήσεις, δουλεύοντας μεθοδικά μέσω του μοντέλου OSI, τεκμηριώνοντας τα βήματά σας, και μαθαίνοντας από κάθε θέμα— θα γίνετε πιο αποτελεσματικοί στην αντιμετώπιση προβλημάτων και θα αποφύγετε τις κοινές παγίδες που οδηγούν σε χαμένο χρόνο και λανθασμένες διορθώσεις.</p>
-<p><strong>Θυμήσου:</strong></p>
+<p><strong>Remember:</strong> The goal isn't just to restore service, but to understand WHY it failed so you can prevent it from happening again.</p>
 <hr style="margin-top: 40px;"/>
 <p style="text-align: center; color: #6c757d;"><em>Τελευταία ενημέρωση: Φεβρουάριος 2, 2026 </em></p>
 </div>

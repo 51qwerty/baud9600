@@ -37,23 +37,23 @@ tr:nth-child(even) td { background: #f5f5f5; }
 <div class="result-section">
 <div class="section-content article-body">
 <h3 id="rsvp-problem">1. ปัญหากับ RSSVP-TE</h3>
-<p>RSSVP-TE (Resource Reservation prography) วิศวกรรมการการจราจร พ.ศ. EX) เปิดการใช้งานการควบคุมพาธโดยตรงในเครือข่าย MPLS แต่ได้แนะนําความซับซ้อนของการทํางานที่สําคัญ:</p>
+<p>RSVP-TE (Resource Reservation Protocol — Traffic Engineering, <a href="https://www.rfc-editor.org/rfc/rfc3209" target="_blank">RFC 3209</a>) enabled explicit path control in MPLS networks but introduced significant operational complexity:</p>
 <ul>
-<li><strong>สถานะการไหล:</strong></li>
-<li><strong>สัญญาณหัวพิมพ์:</strong></li>
-<li><strong>ความเปรียบต่าง:</strong></li>
-<li><strong>ความซับซ้อนอย่างรวดเร็ว:</strong></li>
+<li><strong>Per-flow state:</strong> Every LSP requires state on every router along the path (RSVP PATH and RESV messages). In a network with thousands of LSPs, transit routers maintain huge soft-state tables that must be refreshed continuously.</li>
+<li><strong>Head-end signaling:</strong> The ingress (head-end) router signals the path through RSVP. Any topology change requires re-signaling, creating convergence overhead.</li>
+<li><strong>Scalability:</strong> The number of LSPs grows with O(N²) for full mesh, and each LSP consumes LFIB entries on every transit router.</li>
+<li><strong>Fast-Reroute complexity:</strong> RSVP-FRR (RFC 4090) protects LSPs with pre-computed detours or facility bypass tunnels — a feature that works but adds another layer of state.</li>
 </ul>
-<p>การ เก็บ เกี่ยว ผล (พ.ศ.กําจัดสถานะการไหลของ ระบบขนส่งทั้งหมด ตัวประมวลผลต้นทาง  ในหัวซองเอง การแปลงเส้นทางประมวลผลเฉพาะส่วนการทํางาน และไม่จําเป็นต้องใช้ LPS State</p>
+<p>Segment Routing (<a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a>) eliminates per-flow state at transit nodes entirely. The source router encodes the entire forwarding path as an ordered list of <em>segments</em> in the packet header itself. Transit routers process only the active segment and do not need LSP state.</p>
 <h3 id="sr-architecture">2. สถาปัตยกรรม SR (RFC 8402)</h3>
 <p>A  เป็นคําสั่งที่บอกผู้นําทางว่า จะส่งต่อแพคเกจอย่างไร ซึ่งอาจหมายถึง "ไปที่โหนกนี้" "เพิ่มความเหมาะสมเฉพาะนี้" หรือ "ดูเพิ่มที่ VPN" ซี ซีน เป็น ที่ รู้ จัก กัน โดย ตัว เลข ตัว เลข. รายชื่อ SIDs ที่สั่งคือ  หรือ SID-list ส่วน ที่ ใช้ อยู่ จะ ถูก ดําเนิน การ ใน แต่ ละ ครั้ง; เมื่อ การ ประมวลผล ครบ ถ้วน แล้ว ส่วน ที่ ใช้ อยู่ จะ ถูก ขจัด ออก ไป และ ส่วน ถัด ไป ก็ จะ เริ่ม ทํา งาน.</p>
 <p>การกระตุ้นข้อมูล 2 อย่าง</p>
 <ul>
-<li><strong>แบบ SR- MPLS</strong></li>
-<li><strong>ขนาด SRv6</strong></li>
+<li><strong>SR-MPLS</strong>: SIDs are MPLS labels. The segment list is a label stack. Backwards-compatible with existing MPLS hardware.</li>
+<li><strong>SRv6</strong>: SIDs are 128-bit IPv6 addresses. The segment list is carried in the Segment Routing Header (SRH, IPv6 extension header). IPv6-native; no MPLS required.</li>
 </ul>
 <h3 id="sr-mpls">3. SR-MPLS: Node-SIDs, Adj-SIDs และ SRGB</h3>
-<p>แบบ SR- MPLS (SR)) กําหนดประเภท SID พื้นฐาน 2 ชนิด โดยโฆษณาโดย IS-IS (พ.ศ.หรือ OPF (พ.ศ.) เป็นส่วนขยาย TLV:</p>
+<p>SR-MPLS (<a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a>) defines two fundamental SID types, advertised by IS-IS (<a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a>) or OSPF (<a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a>) as TLV extensions:</p>
 <table>
 <tr><th>ชนิด SID</th><th>ขอบเขต</th><th>ความจุ</th><th>หมายความว่า</th></tr>
 <tr><td><strong>โหนด- SID</strong></td><td>Global (SRGB)</td><td>ความต่อเนื่อง</td><td>"มายังโหนดนี้โดยใช้เส้นทาง IPP ที่สั้นที่สุด" แต่ละเส้นทางมีหนึ่ง Node-SID ต่อวงวนกลับ/รูเตอร์-ID ตัวนําทางทั้งหมดในโดเมน SR ต้องโปรแกรมป้ายนี้</td></tr>
@@ -61,22 +61,24 @@ tr:nth-child(even) td { background: #f5f5f5; }
 <tr><td><strong>หมายเลขผู้ใช้ใด ๆ</strong></td><td>สากล</td><td>Persistent</td><td>แบ่งปันโดยชุดของโหนด (เช่น กลุ่มใด ๆ ของเส้นทางสะท้อนหรือศูนย์ข้อมูล PPs) แพ็คเก็ตถูกส่งไปยังสมาชิกที่ใกล้ที่สุด</td></tr>
 </table>
 <p>เดอะ  (Segment Ruting Global block) เป็นช่วงของชื่อที่สงวนไว้สําหรับ SID ที่มีความสําคัญทั่วโลก ค่าเริ่มต้นทั่วไปคือ 16000–2399 (Cissco, Juniper) แม้ว่าจะปรับแต่งได้ โหนด- SID ถูกเข้ารหัสเป็น  (เช่น ดัชนี 100) และแก้ไขโดยใช้ฉลาก โดยเพิ่มดัชนีไปยังฐานของ SRGB (เช่น, 16000 + 100 = 1100). ผู้ติดตามทุกคนต้องใช้ SRGB แบบเดียวกันเพื่อให้ SID ทั่วทั้งโลกสอดคล้องกัน — SGBs ที่จับคู่ไม่ได้ระหว่างผู้จําหน่ายหรือการปรับแต่ง ทําให้เกิดการป้ายสีผิดพลาด</p>
-<div class="callout warn"><strong>Adj-SIDs เป็นท้องถิ่นและไม่เสถียรข้ามรีบูทหรือแถบลิงก์</strong></div>
-<p><strong>สแต็กตัวอย่าง SR- MPLS</strong></p>
+<div class="callout warn">
+        <strong>Adj-SIDs are local and not stable across reboots or link flaps.</strong> Never use an Adj-SID in a static SR policy or persist it in operational scripts. Use Node-SIDs for stable paths and Adj-SIDs only within dynamically computed SR-TE paths where the controller tracks current values.
+      </div>
+<p><strong>SR-MPLS label stack example</strong> — sending traffic from R1 to R5 via R3 (explicit waypoint), avoiding the direct R1→R5 path:</p>
 <pre>Ingress R1 pushes: [Node-SID(R3)] [Node-SID(R5)]
   R1→R2: outer label = SID(R3), inner = SID(R5)
   R2→R3: pops SID(R3) (PHP or explicit-null)
   R3 sees top label = SID(R5); forwards on shortest path to R5
   R5 pops SID(R5); delivers to local application</pre>
 <h3 id="srv6">4. SRv6: SIDs เป็น IPv6 ที่อยู่</h3>
-<p>SRv6 (พ.ศ.การเข้ารหัส SIDs เป็น IPv6 ที่อยู่แบบ:</p>
+<p>SRv6 (<a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a>) encodes SIDs as 128-bit IPv6 addresses structured as:</p>
 <pre>| Locator (e.g., /48) | Function (operator-defined, typically 16 bits) | Argument (remaining bits) |</pre>
 <ul>
-<li><strong>ตัวบันทึกการทํางาน</strong></li>
-<li><strong>ฟังก์ชัน</strong></li>
-<li><strong>การ หา เหตุ ผล</strong></li>
+<li><strong>Locator</strong>: Routable IPv6 prefix assigned to the node. Transit routers route toward this prefix normally. The locator is advertised in the IGP.</li>
+<li><strong>Function</strong>: Identifies the specific operation to perform at the SID endpoint. Examples: End (forward to next SID), End.X (forward out specific adjacency), End.DT4 (decap and IPv4 table lookup — used for IPv4 VPNs), End.DX2 (decap and L2 cross-connect).</li>
+<li><strong>Argument</strong>: Optional additional context for the function (e.g., a flow ID for entropy).</li>
 </ul>
-<p>ส่วนรายการถูกดําเนินการใน  (เสียงกระซิบ) ) — หัว ส่วนขยาย IPv6 ที่มีหัวจดหมายตัวถัดไป = 43 (หัวจดหมายที่ออกจําหน่าย) แบบ Rusing= 4. SRH บรรจุ:</p>
+<p>The segment list is carried in the <strong>SRH</strong> (Segment Routing Header, <a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a>) — an IPv6 extension header with Next Header = 43 (Routing Header), Routing Type = 4. The SRH contains:</p>
 <ul>
 <li>Seckment ซ้าย (SL): ดัชนีไปยังรายการหมวดหมู่ที่ชี้ไปยัง SID ที่ทํางานอยู่</li>
 <li>ป้ายกํากับ:</li>
@@ -84,20 +86,20 @@ tr:nth-child(even) td { background: #f5f5f5; }
 </ul>
 <p>ที่แต่ละโหนด SR รู้ตัว หากปลายทาง IPv6 ตรงกับ SID ท้องถิ่น โหนดดําเนินการในฟังก์ชัน SID, decrection Leaguement League, และ cults List (ซ้าย) ใน IPv6 DA ก่อนส่งต่อ</p>
 <h3 id="sr-te">5. วิศวกรรมการจราจรกับ SR-TE</h3>
-<p>SR-TE (ค.ศ. สถาปัตยกรรมของ SR) แทน RSSVP-TE ด้วย แต่ละนิยามโดย:</p>
+<p>SR-TE (<a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a> — SR Policy Architecture) replaces RSVP-TE LSPs with <em>SR Policies</em>, each defined by:</p>
 <ul>
-<li><strong>ส่วนหัว</strong></li>
-<li><strong>สี</strong></li>
-<li><strong>จุดสิ้นสุด</strong></li>
+<li><strong>Headend</strong>: The ingress node that instantiates the policy</li>
+<li><strong>Color</strong>: A 32-bit identifier used to associate traffic (via BGP Color extended community) with the policy</li>
+<li><strong>Endpoint</strong>: The destination node</li>
 <li>หนึ่งหรือมากกว่า แต่ละรายการที่มีน้ําหนัก</li>
 </ul>
-<p>พาธของผู้เข้าแข่งขันจะถูกคํานวณโดยส่วนหัว (ใช้ CPPE ภายในระบบ) หรือแจกจ่ายโดย SR-PE/ Controler over PCPP (SPP)) หรือ ข้อกําหนด BGP SR (ดู  §8). นี้กําจัดสัญญาณของ RSSVP ทั้งหมดขณะรักษาการควบคุมเส้นทางโดยตรง</p>
-<p><strong>ODN- Demand ถัดไป- Hop (ODN)</strong></p>
+<p>Candidate paths are computed by the headend (using local CSPF/PCE) or distributed by a centralized SR-PCE/controller over PCEP (<a href="https://www.rfc-editor.org/rfc/rfc5440" target="_blank">RFC 5440</a>) or BGP SR Policy (see <a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a> §8). This eliminates the RSVP signaling plane entirely while preserving explicit path control.</p>
+<p><strong>On-Demand Next-Hop (ODN)</strong> is an SR-TE feature where the headend automatically instantiates an SR Policy when a BGP route arrives with a specific Color community, without pre-provisioning — enabling automated traffic steering for VPNs and CDN prefixes.</p>
 <h3 id="comparison">6. SR-MPLS vs SRv6 vs RSVP-TE</h3>
 <table>
 <tr><th></th><th>แบบ SR- MPLS</th><th>ขนาด SRv6</th><th>แบบ RSSVP</th></tr>
 <tr><td>ระนาบข้อมูล</td><td>สแต็กป้าย MPLS</td><td>ส่วนขยาย IPv6 + หัวกระดาษส่วนขยาย SRH</td><td>MPLS label stack</td></tr>
-<tr><td>สถานะการไหลของข้อมูลระหว่างการส่ง</td><td>ไม่มี</td><td>None</td><td>ครับ</td></tr>
+<tr><td>สถานะการไหลของข้อมูลระหว่างการส่ง</td><td>ไม่มี</td><td>None</td><td>Yes (RSVP soft state)</td></tr>
 <tr><td>โพรโทคอลการส่งสัญญาณ</td><td>ส่วนขยาย IP (IS- IS/ OSPF)</td><td>ส่วนขยาย IGP</td><td>RSSVP-TE (PAH/RESV)</td></tr>
 <tr><td>ความเข้ากันได้ของ HW</td><td>MPLS ใด ๆ HW</td><td>ต้องการ ASIC แบบ SRv6 ที่ควบคุมได้</td><td>Any MPLS HW</td></tr>
 <tr><td>ส่วนหัวต่อแพ็กเกจ</td><td>4 B ต่อป้าย</td><td>8 + 16n B (SRH กับ N SIDs)</td><td>0 (ป้ายข้อความ GPL มีอยู่แล้วในกอง)</td></tr>
@@ -107,16 +109,16 @@ tr:nth-child(even) td { background: #f5f5f5; }
 </table>
 <h3 id="references">อ้างอิง</h3>
 <ul>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8669" target="_blank">RFC 8669</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9252" target="_blank">RFC 9252</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a></li>
-<li><a href="https://datatracker.ietf.org/wg/spring/documents/" target="_blank">IETF ประมวลผลกลุ่มงาน</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8402" target="_blank">RFC 8402</a> — Segment Routing Architecture</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8660" target="_blank">RFC 8660</a> — Segment Routing with the MPLS Data Plane</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8665" target="_blank">RFC 8665</a> — OSPF Extensions for Segment Routing</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8667" target="_blank">RFC 8667</a> — IS-IS Extensions for Segment Routing</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8669" target="_blank">RFC 8669</a> — Segment Routing Prefix SID Extensions for BGP</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8754" target="_blank">RFC 8754</a> — IPv6 Segment Routing Header (SRH)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8986" target="_blank">RFC 8986</a> — Segment Routing over IPv6 (SRv6) Network Programming</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9252" target="_blank">RFC 9252</a> — BGP Overlay Services Based on Segment Routing over IPv6 (SRv6)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9256" target="_blank">RFC 9256</a> — Segment Routing Policy Architecture</li>
+<li><a href="https://datatracker.ietf.org/wg/spring/documents/" target="_blank">IETF SPRING Working Group</a> — Source Packet Routing In NetworkinG (active SR drafts)</li>
 </ul>
 </div>
 </div>

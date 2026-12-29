@@ -207,17 +207,19 @@
             grid-template-columns: 1fr;
         }
     }
-</style><div class="calc-container">
+</style>
+
+<div class="calc-container">
     <div class="calc-header">
-        <h2>Ethernet TCP Throughput Maksimum Hesaplayıcısı</h2>
-        <p>Çerçeve aşırı yüklemesi, TCP pencere boyutu ve ağ gecikmesi dikkate alınarak Ethernet ağlarındaki en yüksek ulaşılabilir TCP verimini hesaplayın.</p>
+        <h2>Maximum Ethernet TCP Throughput Calculator</h2>
+        <p>Calculate the maximum achievable TCP throughput on Ethernet networks, accounting for frame overhead, TCP window size, and network latency.</p>
 
         <div class="input-section">
             <div class="input-group">
-                <label for="linkspeed">Bağlantı Hızı:</label>
+                <label for="linkspeed">Link Speed:</label>
                 <select id="linkspeed">
                     <option value="10">Ethernet (10 Mbps)</option>
-                    <option value="100">Hızlı Ethernet (100 Mbps)</option>
+                    <option value="100">Fast Ethernet (100 Mbps)</option>
                     <option value="1000" selected>Gigabit Ethernet (1000 Mbps)</option>
                     <option value="10000">10 Gigabit Ethernet (10 Gbps)</option>
                     <option value="40000">40 Gigabit Ethernet (40 Gbps)</option>
@@ -227,28 +229,28 @@
 
             <div class="input-row">
                 <div class="input-group">
-                    <label for="tcpwindow">TCP Pencere Boyutu (Bayt):</label>
-                    <input type="text" id="tcpwindow" value="65536" placeholder="örn. 65536">
+                    <label for="tcpwindow">TCP Window Size (Bytes):</label>
+                    <input type="text" id="tcpwindow" value="65536" placeholder="e.g., 65536">
                 </div>
                 <div class="input-group">
-                    <label for="latency">Gecikme (Milisaniye):</label>
-                    <input type="text" id="latency" value="1" placeholder="örn. 1">
+                    <label for="latency">Latency (Milliseconds):</label>
+                    <input type="text" id="latency" value="1" placeholder="e.g., 1">
                 </div>
                 <div class="input-group">
-                    <label for="frame">Ethernet Çerçeve Boyutu (Bayt):</label>
-                    <input type="text" id="frame" value="1500" placeholder="örn. 1500">
+                    <label for="frame">Ethernet Frame Size (Bytes):</label>
+                    <input type="text" id="frame" value="1500" placeholder="e.g., 1500">
                 </div>
             </div>
 
         </div>
 
         <div class="info-box">
-            <strong>Bu Hesaplayıcı Hakkında:</strong>
+            <strong>About This Calculator:</strong>
             <ul>
-                <li><strong>TCP Pencere Boyutu:</strong> Bayt cinsinden alma penceresi boyutu (tipik: 64KB-16MB)</li>
-                <li><strong>Gecikme:</strong> Gidiş-dönüş süresi (RTT) milisaniye cinsinden</li>
-                <li><strong>Çerçeve Boyutu:</strong> Maksimum iletim birimi (MTU), tipik olarak 1500 bayt</li>
-                <li><strong>Aşırı Yük:</strong> Ethernet ön sözü (8B), çerçeve arası boşluk (12B), başlıklar (18B), IP (20B) ve TCP (32B) dahil</li>
+                <li><strong>TCP Window Size:</strong> The receive window size in bytes (typical: 64KB-16MB)</li>
+                <li><strong>Latency:</strong> Round-trip time (RTT) in milliseconds</li>
+                <li><strong>Frame Size:</strong> Maximum transmission unit (MTU), typically 1500 bytes</li>
+                <li><strong>Overhead:</strong> Includes Ethernet preamble (8B), inter-frame gap (12B), Ethernet header and checksum (18B), IPv4 (20B), and TCP with timestamps (32B)</li>
             </ul>
         </div>
     </div>
@@ -256,46 +258,48 @@
     <div id="resultSection" class="result-section">
         <div class="section-header">
             <span class="icon">📊</span>
-            <span>Hesaplanan Sonuçlar</span>
+            <span>Calculated Results</span>
         </div>
         <div class="section-content">
             <div class="data-row">
-                <div class="data-label">Maksimum TCP Verimi:</div>
+                <div class="data-label">Maximum TCP Throughput:</div>
                 <div class="data-value highlight" id="throughputKbps"></div>
             </div>
             <div class="data-row">
-                <div class="data-label">Verim (Mbps):</div>
+                <div class="data-label">Throughput (Mbps):</div>
                 <div class="data-value" id="throughputMbps"></div>
             </div>
             <div class="data-row">
-                <div class="data-label">Verim (Gbps):</div>
+                <div class="data-label">Throughput (Gbps):</div>
                 <div class="data-value" id="throughputGbps"></div>
             </div>
             <div class="data-row">
-                <div class="data-label">Bağlantı Hızı:</div>
+                <div class="data-label">Link Speed:</div>
                 <div class="data-value" id="linkSpeedDisplay"></div>
             </div>
             <div class="data-row">
-                <div class="data-label">TCP Pencere Boyutu:</div>
+                <div class="data-label">TCP Window Size:</div>
                 <div class="data-value" id="tcpWindowDisplay"></div>
             </div>
             <div class="data-row">
-                <div class="data-label">Ağ Gecikmesi (RTT):</div>
+                <div class="data-label">Network Latency (RTT):</div>
                 <div class="data-value" id="latencyDisplay"></div>
             </div>
             <div class="data-row">
-                <div class="data-label">Ethernet Çerçeve Boyutu:</div>
+                <div class="data-label">Ethernet Frame Size:</div>
                 <div class="data-value" id="frameDisplay"></div>
             </div>
             <div class="data-row">
-                <div class="data-label">Çerçeve Başına Kullanılabilir Veri:</div>
+                <div class="data-label">Usable Data per Frame:</div>
                 <div class="data-value" id="usableDataDisplay"></div>
             </div>
             <div class="data-row">
-                <div class="data-label">Verimlilik:</div>
+                <div class="data-label">Efficiency:</div>
                 <div class="data-value" id="efficiencyDisplay"></div>
             </div>
         </div>
     </div>
-</div><script src="/assets/js/auto-calc.js"></script>
+</div>
+
+<script src="/assets/js/auto-calc.js"></script>
 <script src="/assets/js/tools/max-ethernet-throughput.js"></script>

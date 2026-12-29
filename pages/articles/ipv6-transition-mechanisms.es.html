@@ -45,59 +45,63 @@ tr:nth-child(even) td { background: #f5f5f5; }
 <h3 id="why">1. Por qué existen mecanismos de transición</h3>
 <p>El agotamiento de la dirección IPv4 alcanzó el nivel de IANA en febrero de 2011; el agotamiento de la conexión gratuita RIR siguió (APNIC 2011, RIPE NCC 2012, ARIN 2015, LACNIC 2014, AFRINIC 2021). Los ISP ahora confían en NAT (CGN) de grado portador para compartir una sola dirección IPv4 en muchos clientes, a costa de la complejidad operacional, la sobrecarga de la localización portuaria y la pérdida de la capacidad de acceso final a extremo.</p>
 <p>La solución a largo plazo es nativa  o redes IPv6 solo. Los mecanismos de transición son puentes que permiten que las redes IPv6 lleguen al contenido IPv4, o permiten que los servicios IPv6 se despleguen sobre la infraestructura IPv4, mientras la migración avanza.</p>
-<div class="callout"><strong>La mejor opción cuando esté disponible:</strong><a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">RFC 6555</a></div>
+<div class="callout">
+        <strong>Best option when available:</strong> Native dual-stack — the host has both a globally routable IPv4 and a globally routable IPv6 address, and the application uses whichever is available (<a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">RFC 6555</a> Happy Eyeballs). No encapsulation, no NAT, no special hardware. If your ISP offers this, prefer it over all transition mechanisms.
+      </div>
 <h3 id="tunnels">2. Mecanismos de túnel IPv6-over-IPv4</h3>
-<h4>6a — IPv6 Despliegue rápido ()</h4>
+<h4>6rd — IPv6 Rapid Deployment (<a href="https://www.rfc-editor.org/rfc/rfc5969" target="_blank">RFC 5969</a>)</h4>
 <p><span class="tag tag-stateless">Apátridas</span><span class="tag tag-good">Despliegue</span></p>
 <p>El ISP asigna un prefijo IPv6 /32 o más corto y incorpora la dirección IPv4 de cada cliente en los bits inferiores para obtener un prefijo /56 o /60 del cliente. El CPE (6rd CE) encapsula los paquetes IPv6 en IPv4 (proto 41) dirigidos al 6o BR del ISP (Relay de la orden). El tráfico de regreso es decapsulado en el BR.</p>
 <ul>
-<li><strong>Caso de uso:</strong></li>
-<li><strong>Limitación clave:</strong></li>
+<li><strong>Use case:</strong> ISP with IPv4 access network deploying IPv6 connectivity quickly. Free (France) deployed this at scale in 2007 before the RFC was published.</li>
+<li><strong>Key limitation:</strong> Still uses IPv4 in the access layer; introduces ~20 byte overhead per packet.</li>
 </ul>
-<h4>Tunel manual de 6in4)</h4>
+<h4>6in4 Manual Tunnel (<a href="https://www.rfc-editor.org/rfc/rfc4213" target="_blank">RFC 4213</a>)</h4>
 <p><span class="tag tag-stateless">Apátridas</span></p>
 <p>Un túnel IPv6-in-IPv4 configurado manualmente (número de protocolo 41) entre dos puntos finales fijos. Todavía se utiliza para la conectividad de laboratorio empresarial y el servicio TunnelBroker del Hurricane Electric.</p>
 <h3 id="nat64-dns64">3. NAT64 + DNS64</h3>
 <p><span class="tag tag-stateful">Estado</span><span class="tag tag-good">Ampliamente desplegado</span></p>
-<p><strong>NAT64</strong><a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">RFC 6146</a></p>
-<p><strong>DNS64</strong><a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">RFC 6147</a></p>
-<div class="callout warn"><strong>DNS64 no trabaja con validación DNSSEC en el cliente.</strong></div>
+<p><strong>NAT64</strong> (<a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">RFC 6146</a>) is a gateway that translates between IPv6 and IPv4. IPv6-only clients send packets to a synthesized IPv6 address (in the NAT64 prefix, typically 64:ff9b::/96) that embeds the destination IPv4 address. The NAT64 gateway translates headers and maintains a stateful session table.</p>
+<p><strong>DNS64</strong> (<a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">RFC 6147</a>) works alongside NAT64: when an IPv6-only client queries DNS for a name that has only an A record (IPv4), DNS64 synthesizes an AAAA record by embedding the IPv4 address in the NAT64 prefix. The client connects to the synthesized address, which is then translated by NAT64.</p>
+<div class="callout warn">
+        <strong>DNS64 does not work with DNSSEC validation at the client.</strong> Synthesized AAAA records cannot have valid DNSSEC signatures. Applications doing their own DNS resolution (e.g., Android with private DNS, most VPN clients) bypass DNS64 and will fail to reach IPv4-only servers from an IPv6-only network without 464XLAT.
+      </div>
 <h3 id="464xlat">4. 464XLAT</h3>
 <p><span class="tag tag-stateful">Estado (PLAT)</span><span class="tag tag-stateless">Apátridas (CLAT)</span><span class="tag tag-good">Estándar para móvil/celular</span></p>
-<p>464XLAT) resuelve el problema DNS64/DNSSEC y también maneja aplicaciones que incrustan literales IPv4. Tiene dos componentes:</p>
+<p>464XLAT (<a href="https://www.rfc-editor.org/rfc/rfc6877" target="_blank">RFC 6877</a>) solves the DNS64/DNSSEC problem and also handles apps that embed IPv4 literals. It has two components:</p>
 <ul>
-<li><strong>CLAT</strong></li>
-<li><strong>PLAT</strong></li>
+<li><strong>CLAT</strong> (Customer-side Translator): Runs on the device (phone, router). Synthesizes a private IPv4 address space, intercepts IPv4 traffic from the OS, and translates it to IPv6 using the NAT64 prefix as the destination. The translation is stateless (RFC 6145/RFC 7915 IVI mapping).</li>
+<li><strong>PLAT</strong> (Provider-side Translator): The ISP's NAT64 gateway. Receives the translated IPv6 packets from the CLAT and translates back to IPv4 to reach the real IPv4 Internet.</li>
 </ul>
 <p>El resultado neto: las aplicaciones que se ejecutan en el dispositivo ver una interfaz IPv4 real. Las conexiones IPv4-literal funcionan. DNSSEC funciona. Este es el modelo estándar para las redes móviles IPv6 solo LTE/5G (T-Mobile US, muchos operadores de la UE).</p>
-<p>El CLAT descubre el prefijo NAT64 a través de DNS (: consulta ipv4only.arpa) o a través de opciones RA ( PREF64 opción).</p>
+<p>The CLAT discovers the NAT64 prefix via DNS (<a href="https://www.rfc-editor.org/rfc/rfc7050" target="_blank">RFC 7050</a>: querying ipv4only.arpa) or via RA options (<a href="https://www.rfc-editor.org/rfc/rfc8781" target="_blank">RFC 8781</a> PREF64 option).</p>
 <h3 id="ds-lite">5. DS-Lite — Lite de doble tacto</h3>
 <p><span class="tag tag-stateful">Estado (AFTR)</span><span class="tag tag-good">Común en banda ancha</span></p>
-<p>DS-Lite) está diseñado para los ISPs con una red de acceso IPv6 que todavía necesita servir IPv4 a los clientes. El CPE obtiene una dirección IPv6 nativa pero no IPv4 pública. El tráfico IPv4 de la red local del cliente está encapsulado en IPv6 (elemento B4 en el CPE) y enviado al router de transición familiar de dirección del ISP (AFTR).</p>
+<p>DS-Lite (<a href="https://www.rfc-editor.org/rfc/rfc6333" target="_blank">RFC 6333</a>) is designed for ISPs with an IPv6 access network who still need to serve IPv4 to customers. The CPE gets a native IPv6 address but no public IPv4. IPv4 traffic from the customer's LAN is encapsulated in IPv6 (B4 element in the CPE) and sent to the ISP's Address Family Transition Router (AFTR).</p>
 <p>El AFTR decapsula y realiza CGN (NAT de grado carrier) de una piscina IPv4 compartida. Las sesiones IPv4 son rastreadas en el AFTR. Debido a que no hay IPv4 en el bucle de acceso, los ISP guardan direcciones IPv4; porque la red de acceso es el tráfico IPv6, IPv6 nativo toma el camino rápido sin traducción.</p>
 <ul>
-<li><strong>Caso de uso:</strong></li>
-<li><strong>Limitación clave:</strong></li>
+<li><strong>Use case:</strong> European cable/DSL operators (KPN, Swisscom, others).</li>
+<li><strong>Key limitation:</strong> IPv4 performance depends on AFTR capacity; per-subscriber port allocation limits max concurrent connections.</li>
 </ul>
 <h3 id="map">6. MAP-E y MAP- T</h3>
 <p><span class="tag tag-stateless">Apátridas</span><span class="tag tag-good">Aumento del despliegue</span></p>
 <p>Mapping of Address and Port (MAP) es un marco de traducción/encapsulación apátrida que elimina la tabla de sesión CGN por derivar matemáticamente la dirección IPv4 de cada cliente y la gama de puertos de su prefijo IPv6. Ningún estado por sesión en el Relé Fronterizo — puede ser un router simple o incluso una función de tarjeta de línea.</p>
 <ul>
-<li><strong>MAP-E</strong><a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">RFC 7597</a></li>
-<li><strong>MAP- T</strong><a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">RFC 7599</a></li>
+<li><strong>MAP-E</strong> (<a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">RFC 7597</a>): Encapsulates IPv4 in IPv6. The CPE (MAP-E CE) encapsulates IPv4 packets in IPv6; the BR decapsulates. Stateless.</li>
+<li><strong>MAP-T</strong> (<a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">RFC 7599</a>): Translates IPv4 to IPv6 (and back) using address+port-mapping rules. No encapsulation overhead — headers are translated in place.</li>
 </ul>
 <p>MAP es cada vez más popular en las implementaciones DOCSIS 3.1 y PON donde las BRs de estado cero son atractivas para escalar. Requiere una cuidadosa planificación portuaria: cada CE obtiene un rango de puerto restringido (por ejemplo, 1024–2047 de 65536 puertos totales) derivado de su prefijo IPv6 /56.</p>
 <h3 id="deprecated">7. Mecanismos deprecatados - No utilizar</h3>
 <div class="callout danger"><strong>6to4 y Teredo son oficialmente deprecatados. No despliegue ni active.</strong></div>
 <ul>
-<li><strong>6to4</strong><a href="https://www.rfc-editor.org/rfc/rfc3056" target="_blank">RFC 3056</a><a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">RFC 7526</a></li>
-<li><strong>Teredo</strong><a href="https://www.rfc-editor.org/rfc/rfc4380" target="_blank">RFC 4380</a></li>
+<li><strong>6to4</strong> (<a href="https://www.rfc-editor.org/rfc/rfc3056" target="_blank">RFC 3056</a>, deprecated by <a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">RFC 7526</a>): Used the anycast relay prefix 192.88.99.0/24. Unreliable due to inconsistent anycast relay operation, broken behind NAT, and abandoned by major OS vendors.</li>
+<li><strong>Teredo</strong> (<a href="https://www.rfc-editor.org/rfc/rfc4380" target="_blank">RFC 4380</a>): UDP-based IPv6 tunneling for NAT traversal. Disabled by default in Windows since Vista SP1 and Server 2008; no longer recommended. Security concerns (tunneled traffic bypasses IPv6 firewalls that don't inspect Teredo).</li>
 </ul>
 <h3 id="comparison">8. Cuadro de comparación</h3>
 <table>
 <tr><th>Mecanismo</th><th>Access Network</th><th>IPv4 para el cliente?</th><th>¿Abogado?</th><th>Overhead</th><th>Mejor</th></tr>
 <tr><td>Doble-tapa</td><td>IPv4 + IPv6</td><td>Sí (nativo)</td><td>No</td><td>Ninguno</td><td>Preferencias en todas partes</td></tr>
-<tr><td>6a</td><td>IPv4</td><td>No (IPv6 vía túnel)</td><td>No</td><td>20B/pkt</td><td>ISP implementando IPv6 sobre IPv4 acceso</td></tr>
+<tr><td>6rd</td><td>IPv4</td><td>No (IPv6 vía túnel)</td><td>No</td><td>20B/pkt</td><td>ISP implementando IPv6 sobre IPv4 acceso</td></tr>
 <tr><td>DS-Lite</td><td>IPv6</td><td>Sí (AFTR CGN)</td><td>Sí (AFTR)</td><td>40B/pkt</td><td>Banda ancha; ISP quiere acceso IPv6 + servicio IPv4</td></tr>
 <tr><td>NAT64 + DNS64</td><td>IPv6 solamente</td><td>Via traducción</td><td>Sí (NAT64)</td><td>None</td><td>IPv6 solo red que alcanza IPv4 Internet</td></tr>
 <tr><td>464XLAT</td><td>IPv6 only</td><td>Sí (CLAT en el dispositivo)</td><td>Sí (PLAT/NAT64)</td><td>None</td><td>Solo IPv6 móvil/celular; aplicaciones que necesitan toma IPv4</td></tr>
@@ -108,19 +112,19 @@ tr:nth-child(even) td { background: #f5f5f5; }
 </table>
 <h3 id="references">Referencias</h3>
 <ul>
-<li><a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">RFC 6555</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc4213" target="_blank">RFC 4213</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc5969" target="_blank">RFC 5969</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">RFC 6146</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">RFC 6147</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc6333" target="_blank">RFC 6333</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc6877" target="_blank">RFC 6877</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc7050" target="_blank">RFC 7050</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">RFC 7526</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">RFC 7597</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">RFC 7599</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8781" target="_blank">RFC 8781</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc8585" target="_blank">RFC 8585</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6555" target="_blank">RFC 6555</a> — Happy Eyeballs: Success with Dual-Stack Hosts</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc4213" target="_blank">RFC 4213</a> — Basic Transition Mechanisms for IPv6 Hosts and Routers (6in4)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5969" target="_blank">RFC 5969</a> — IPv6 Rapid Deployment on IPv4 Infrastructures (6rd)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6146" target="_blank">RFC 6146</a> — Stateful NAT64: Network Address and Protocol Translation from IPv6 Clients to IPv4 Servers</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6147" target="_blank">RFC 6147</a> — DNS64: DNS Extensions for Network Address Translation from IPv6 Clients to IPv4 Servers</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6333" target="_blank">RFC 6333</a> — Dual-Stack Lite Broadband Deployments Following IPv4 Exhaustion</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6877" target="_blank">RFC 6877</a> — 464XLAT: Combination of Stateful and Stateless Translation</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7050" target="_blank">RFC 7050</a> — Discovery of the IPv6 Prefix Used for IPv6 Address Synthesis (NAT64 prefix discovery via ipv4only.arpa)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7526" target="_blank">RFC 7526</a> — Deprecating the Anycast Prefix for 6to4 Relay Routers</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7597" target="_blank">RFC 7597</a> — Mapping of Address and Port with Encapsulation (MAP-E)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7599" target="_blank">RFC 7599</a> — Mapping of Address and Port Using Translation (MAP-T)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8781" target="_blank">RFC 8781</a> — Discovering PREF64 in Router Advertisements</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8585" target="_blank">RFC 8585</a> — Requirements for IPv6 Customer Edge Routers to Support IPv4-as-a-Service</li>
 </ul>
 </div>
 </div>
