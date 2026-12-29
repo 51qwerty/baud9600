@@ -4,7 +4,7 @@
 .. date: 2026-01-11 12:00:00 UTC
 .. tags: networking, bgp, routing, asn
 .. category: Ethernet and IP Tools
-.. description: Query live BGP routing data via RIPE RIS for any ASN or prefix. View route announcements, path attributes, and peer visibility across the global internet routing table.
+.. description: Look up any ASN or prefix in the global BGP routing table. View route announcements, path attributes, and peer visibility across the global internet routing table.
 .. type: text
 -->
 
@@ -651,30 +651,30 @@
 </div>
 </div>
 </div>
-<div class="info-box"><strong>Información de la base de datos:</strong><div style="margin-top: 10px;"><strong>Fuente de datos:</strong> RIPE RIS (Routing Information Service) •
+<div class="info-box"><strong>Información de la base de datos:</strong><div style="margin-top: 10px;"><strong>Fuente de datos:</strong> <a href="https://www.routeviews.org">University of Oregon Route Views</a> •
  <strong>Cobertura:</strong> Global BGP datos de enrutamiento de múltiples recolectores de rutas •
- <strong>Frecuencia de actualización:</strong> en tiempo real de RIS Live API •
+ <strong>Frecuencia de actualización:</strong> <span id="routesUpdated">-</span> •
  <strong>Privacidad:</strong> Todas las búsquedas realizadas cliente-side
  </div></div>
 <div class="tooltip" id="tooltip"></div>
 </div>
 <script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="/assets/js/tools/ip-data.js"></script>
+<script src="/assets/js/tools/bgp-routes.js"></script>
 <script>
 /**
  * BGP Route Viewer - Comprehensive BGP routing analysis tool
  *
  * Features:
- * - IPv4/IPv6/CIDR/ASN search with hierarchical data loading
+ * - IPv4/IPv6/CIDR/ASN search
  * - Multi-peer route comparison
  * - Interactive AS path topology visualization with D3.js
  * - BGP community analysis
  * - Route data export (JSON/CSV)
  * - Longest prefix matching
  *
- * Data Structure:
- *   IPv4: /data/bgp-routes/ipv4/{first_octet}/{second_octet}.json
- *   IPv6: /data/bgp-routes/ipv6/{first_hextet}/prefixes.json
- *   ASN:  /data/bgp-routes/asn/{asn_block}/{asn}.json
+ * Lookups go through /assets/js/tools/bgp-routes.js. scripts/build_bgp_routes.py
+ * writes the files it reads, during the site build.
  *
  * @version 1.0.0
  * @date 2026-01-11
@@ -682,124 +682,19 @@
 
 'use strict';
 
-// ============================================================================
-// Configuration
-// ============================================================================
-
-const CONFIG = {
-    dataBasePath: '/data/bgp-routes',
-    ipv4Path: '/data/bgp-routes/ipv4',
-    ipv6Path: '/data/bgp-routes/ipv6',
-    asnPath: '/data/bgp-routes/asn',
-    asnBucketSize: 10000,
-    cacheEnabled: true,
-    cacheTTL: 3600000, // 1 hour
-    maxCachedFiles: 50
-};
-
-// In-memory cache
-const dataCache = new Map();
-
 // Global state
 let currentRoutes = [];
 let currentQuery = null;
 let asPathGraph = null;
 
-// ============================================================================
-// Data Loading Functions
-// ============================================================================
-
-/**
- * Get hierarchical path for IPv4 by first two octets
- */
-function getIPv4RoutePath(ip) {
-    const parts = ip.split('.');
-    return `${CONFIG.ipv4Path}/${parts[0]}/${parts[1]}.json`;
-}
-
-/**
- * Get hierarchical path for IPv6 by first hextet
- */
-function getIPv6RoutePath(ip) {
-    const normalized = normalizeIPv6(ip);
-    if (!normalized) {
-        throw new Error('Invalid IPv6 address');
-    }
-    const firstHextet = normalized.substring(0, 4).toLowerCase();
-    return `${CONFIG.ipv6Path}/${firstHextet}/prefixes.json`;
-}
-
-/**
- * Get hierarchical path for ASN
- */
-function getASNRoutePath(asn) {
-    const bucketStart = Math.floor(asn / CONFIG.asnBucketSize) * CONFIG.asnBucketSize;
-    const bucketEnd = bucketStart + CONFIG.asnBucketSize - 1;
-    return `${CONFIG.asnPath}/${bucketStart}-${bucketEnd}/${asn}.json`;
-}
-
-/**
- * Fetch data with caching
- */
-async function fetchRouteData(path) {
-    // Check cache
-    if (CONFIG.cacheEnabled && dataCache.has(path)) {
-        const cached = dataCache.get(path);
-        if (Date.now() - cached.timestamp < CONFIG.cacheTTL) {
-            console.log(`Cache hit: ${path}`);
-            return cached.data;
-        }
-        dataCache.delete(path);
-    }
-
-    try {
-        console.log(`Fetching: ${path}`);
-        const response = await fetch(path);
-
-        if (!response.ok) {
-            if (response.status === 404) {
-                console.warn(`File not found: ${path}`);
-                return null;
-            }
-            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        }
-
-        const data = await response.json();
-
-        // Cache the result
-        if (CONFIG.cacheEnabled) {
-            // Implement simple LRU cache
-            if (dataCache.size >= CONFIG.maxCachedFiles) {
-                const firstKey = dataCache.keys().next().value;
-                dataCache.delete(firstKey);
-            }
-            dataCache.set(path, {
-                data,
-                timestamp: Date.now()
-            });
-        }
-
-        return data;
-    } catch (error) {
-        console.error(`Error fetching ${path}:`, error);
-        throw error;
-    }
-}
+// Large networks announce thousands of prefixes, so the page draws only the first ones.
+// Exports always hold every route.
+const MAX_TABLE_ROWS = 300;
+const MAX_GRAPH_PATHS = 40;
 
 // ============================================================================
 // IP Utilities
 // ============================================================================
-
-/**
- * Convert IPv4 to integer
- */
-function ipv4ToInt(ip) {
-    const parts = ip.split('.');
-    return (parseInt(parts[0]) << 24 |
-            parseInt(parts[1]) << 16 |
-            parseInt(parts[2]) << 8 |
-            parseInt(parts[3])) >>> 0;
-}
 
 /**
  * Normalize IPv6 address to full form
@@ -876,18 +771,6 @@ function normalizeIPv6(ip) {
 
         return normalized.join(':');
     }
-}
-
-/**
- * Convert IPv6 to BigInt
- */
-function ipv6ToBigInt(ip) {
-    const normalized = normalizeIPv6(ip);
-    if (!normalized) {
-        throw new Error('Invalid IPv6 address');
-    }
-    const hexString = normalized.replace(/:/g, '');
-    return BigInt('0x' + hexString);
 }
 
 // ============================================================================
@@ -967,6 +850,7 @@ function validateInput(input) {
 
 /**
  * Perform route lookup
+ * @returns {Promise<Object>} - {updated: string|null, routes: Array}
  */
 async function lookupRoutes(input) {
     const validation = validateInput(input);
@@ -975,71 +859,14 @@ async function lookupRoutes(input) {
         throw new Error(validation.error);
     }
 
-    const { type, value } = validation;
-    let routes = [];
-
+    const { type, value, cidr } = validation;
     try {
-        if (type === 'asn') {
-            // ASN lookup
-            const path = getASNRoutePath(value);
-            const data = await fetchRouteData(path);
-
-            if (data && data.routes) {
-                routes = data.routes;
-            }
-
-        } else if (type === 'ipv4') {
-            // IPv4 lookup
-            const path = getIPv4RoutePath(value);
-            const data = await fetchRouteData(path);
-
-            if (data && data.prefixes) {
-                // Find matching prefixes (longest prefix match)
-                const ipInt = ipv4ToInt(value);
-                const matchingPrefixes = data.prefixes.filter(prefix => {
-                    if (prefix.routes) {
-                        const [network, maskLen] = prefix.prefix.split('/');
-                        const networkInt = ipv4ToInt(network);
-                        const mask = (0xFFFFFFFF << (32 - parseInt(maskLen))) >>> 0;
-                        return (ipInt & mask) === (networkInt & mask);
-                    }
-                    return false;
-                });
-
-                // Collect all routes from matching prefixes
-                matchingPrefixes.forEach(prefix => {
-                    routes.push(...prefix.routes);
-                });
-            }
-
-        } else if (type === 'ipv6') {
-            // IPv6 lookup
-            const path = getIPv6RoutePath(value);
-            const data = await fetchRouteData(path);
-
-            if (data && data.prefixes) {
-                // Find matching prefixes
-                const ipBigInt = ipv6ToBigInt(value);
-                const matchingPrefixes = data.prefixes.filter(prefix => {
-                    if (prefix.routes) {
-                        // Simplified IPv6 matching (would need proper CIDR matching in production)
-                        return true; // For demo, return all
-                    }
-                    return false;
-                });
-
-                matchingPrefixes.forEach(prefix => {
-                    routes.push(...prefix.routes);
-                });
-            }
-        }
-
+        // For a CIDR block, look for that block or the closest one that contains it
+        return await BgpRoutes.lookup(type, value, cidr ? Number(cidr.split('/')[1]) : undefined);
     } catch (error) {
         console.error('Route lookup error:', error);
         throw new Error(`Route lookup failed: ${error.message}`);
     }
-
-    return routes;
 }
 
 // ============================================================================
@@ -1077,7 +904,7 @@ async function searchRoutes() {
     try {
         showStatus('Looking up BGP routes...', 'info');
 
-        const routes = await lookupRoutes(input);
+        const { updated, routes } = await lookupRoutes(input);
 
         if (routes.length === 0) {
             showStatus('No BGP routes found for this query. This may be a private address, unallocated space, or data not yet available.', 'error');
@@ -1088,6 +915,9 @@ async function searchRoutes() {
         currentQuery = input;
 
         showStatus(`Found ${routes.length} BGP route(s)`, 'success');
+        if (updated) {
+            document.getElementById('routesUpdated').textContent = updated;
+        }
 
         // Display results
         displayResults(routes);
@@ -1107,6 +937,9 @@ async function searchRoutes() {
  * Display search results
  */
 function displayResults(routes) {
+    // Show the results first: the graph needs the width of its box
+    document.getElementById('resultsContainer').classList.add('show');
+
     // Update statistics
     updateStats(routes);
 
@@ -1115,9 +948,6 @@ function displayResults(routes) {
 
     // Display AS path visualization
     displayASPathVisualization(routes);
-
-    // Show results container
-    document.getElementById('resultsContainer').classList.add('show');
 
     // Scroll to results
     document.getElementById('resultsContainer').scrollIntoView({
@@ -1184,8 +1014,12 @@ function displayRouteTable(routes) {
         routeGroups.get(key).peers.push(route.peer || 'Unknown');
     });
 
+    if (routeGroups.size > MAX_TABLE_ROWS) {
+        showStatus(`Found ${routes.length} BGP route(s). The table shows the first ${MAX_TABLE_ROWS} of ${routeGroups.size} rows; the exports have them all.`, 'success');
+    }
+
     // Render rows
-    routeGroups.forEach(routeGroup => {
+    [...routeGroups.values()].slice(0, MAX_TABLE_ROWS).forEach(routeGroup => {
         const row = document.createElement('tr');
 
         // Prefix
@@ -1252,10 +1086,16 @@ function displayASPathVisualization(routes) {
     const asNodes = new Map();
     const links = [];
 
-    routes.forEach(route => {
-        if (!route.as_path || route.as_path.length === 0) return;
+    const graphPaths = new Map();
+    for (const route of routes) {
+        if (!route.as_path || route.as_path.length === 0) continue;
+        if (graphPaths.size >= MAX_GRAPH_PATHS) break;
+        // A network can repeat its own number to make a path longer. Draw it once.
+        const path = route.as_path.filter((asn, i) => i === 0 || asn !== route.as_path[i - 1]);
+        graphPaths.set(path.join(' '), path);
+    }
 
-        const path = route.as_path;
+    graphPaths.forEach(path => {
 
         // Add nodes
         path.forEach((asn, index) => {
@@ -1439,7 +1279,7 @@ function drag(simulation) {
  * Highlight specific AS path
  */
 function highlightPath(pathStr) {
-    const path = pathStr.split(',').map(Number);
+    const path = pathStr.split(',').map(Number).filter((asn, i, all) => i === 0 || asn !== all[i - 1]);
 
     if (!asPathGraph) return;
 
@@ -1544,7 +1384,11 @@ function escapeHtml(text) {
 
 document.addEventListener('DOMContentLoaded', function() {
     console.log('BGP Route Viewer v1.0.0 - Loaded');
-    console.log(`Cache enabled: ${CONFIG.cacheEnabled}`);
+
+    IpData.updated().then(date => {
+        const el = document.getElementById('routesUpdated');
+        if (date && el.textContent === '-') el.textContent = date;
+    }).catch(() => {});
 
     // Event listeners
     document.getElementById('searchBtn').addEventListener('click', searchRoutes);
