@@ -23,7 +23,10 @@
   {{ permalink }}     relative URL of current page (used for active-state)
   {{ lang }}          current language code
   {{ search_form }}   rendered HTML from Nikola search plugin
-  {{ translations }}  dict of available language codes → names
+  {{ translations }}  dict of language codes → output path (NOT a display name)
+  {{ language_links }} this page in every language (code, hreflang, url); from conf.py
+  {{ lang_prefix }}   "" for English, "/es" etc. otherwise; put before site links
+  {{ html_lang }}     current language as a standard web language tag
   {{ now }}           current datetime (for footer copyright year)
 ================================================================================
 #}
@@ -42,7 +45,7 @@
 } %}
 {% set rtl_langs = ['ar', 'he', 'fa', 'ur'] %}
 <!DOCTYPE html>
-<html lang="{{ lang }}"{% if lang in rtl_langs %} dir="rtl"{% endif %}>
+<html lang="{{ html_lang }}"{% if lang in rtl_langs %} dir="rtl"{% endif %}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -56,10 +59,13 @@
     <link rel="canonical" href="{{ abs_link(permalink) }}">
 
     {# Alternate language links for SEO #}
-    {% if translations|length > 1 %}
-        {% for langcode in translations %}
-        <link rel="alternate" hreflang="{{ langcode }}" href="{{ abs_link(permalink) }}">
-        {% endfor %}
+    {% if language_links|length > 1 %}
+    {% for link in language_links %}
+    <link rel="alternate" hreflang="{{ link.hreflang }}" href="{{ abs_link(link.url) }}">
+    {% if link.default %}
+    <link rel="alternate" hreflang="x-default" href="{{ abs_link(link.url) }}">
+    {% endif %}
+    {% endfor %}
     {% endif %}
 
     {# ── Existing site CSS (keep your current Bootstrap + site styles) ──── #}
@@ -93,17 +99,17 @@
         <span class="collapser-icon">&#8249;</span>
     </button>
 
-    <a class="site-title" href="/">{{ site_title }}</a>
+    <a class="site-title" href="{{ lang_prefix }}/">{{ site_title }}</a>
 
     <div class="topbar-actions">
         {# Language selector — only shown when site has multiple languages #}
-        {% if translations|length > 1 %}
-        <div class="lang-selector dropdown">
+        {% if language_links|length > 1 %}
+        <div class="lang-selector dropdown" tabindex="0">
             <span class="lang-current">{{ lang_names.get(lang, lang.upper()) }} ▾</span>
             <ul class="lang-dropdown">
-                {% for langcode in translations.keys()|sort %}
-                {% if langcode != lang %}
-                <li><a href="{{ _link('root', None, langcode) }}">{{ lang_names.get(langcode, langcode.upper()) }}</a></li>
+                {% for link in language_links|sort(attribute='code') %}
+                {% if link.code != lang %}
+                <li><a href="{{ link.url }}" hreflang="{{ link.hreflang }}" lang="{{ link.hreflang }}">{{ lang_names.get(link.code, link.code.upper()) }}</a></li>
                 {% endif %}
                 {% endfor %}
             </ul>
@@ -163,11 +169,12 @@
         ─────────────────────────────────────────────────────────────────── #}
         <ul class="sidebar-nav-list" role="list">
             {% for cat in sidebar_nav %}
-            {% set cat_active = permalink.startswith(cat.url) %}
+            {% set cat_url = lang_prefix ~ cat.url %}
+            {% set cat_active = permalink.startswith(cat_url) %}
             <li class="nav-cat{% if cat_active %} active{% endif %}">
 
                 {# Category header row — clicking navigates to hub page AND toggles sub-list #}
-                <a href="{{ cat.url }}"
+                <a href="{{ cat_url }}"
                    class="nav-cat-label"
                    data-toggle="nav-sub-{{ loop.index }}"
                    aria-expanded="{{ 'true' if cat_active else 'false' }}"
@@ -186,8 +193,8 @@
                         <span class="nav-subgroup-label">{{ sub.name }}</span>
                         <ul class="nav-tool-list" role="list">
                             {% for tool in sub.tools %}
-                            {% set tool_url = cat.url ~ tool.slug ~ '/' %}
-                            {% set tool_active = permalink.endswith(tool_url) %}
+                            {% set tool_url = cat_url ~ tool.slug ~ '/' %}
+                            {% set tool_active = permalink == tool_url %}
                             <li class="nav-tool{% if tool_active %} active{% endif %}">
                                 <a href="{{ tool_url }}"{% if tool_active %} aria-current="page"{% endif %}>
                                     {{ tool.label }}
