@@ -21,7 +21,7 @@ BLOG_AUTHOR = "Baud9600"  # (translatable)
 BLOG_TITLE = "Baud 9600"  # (translatable)
 # This is the main URL for your site. It will be used
 # in a prominent link. Don't forget the protocol (http/https)!
-SITE_URL = "https://baud9600.com/"
+SITE_URL = "https://www.baud9600.com/"
 # This is the URL where Nikola's output will be deployed.
 # If not set, defaults to SITE_URL
 # BASE_URL = "http://www.baud9600.com/"
@@ -1575,8 +1575,6 @@ EXTRA_HEAD_DATA = """
 <!-- Google AdSense -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5672027502338700"
      crossorigin="anonymous"></script>
-<!-- Custom Language Dropdown CSS -->
-<link rel="stylesheet" href="/assets/css/custom.css">
 """
 
 # Google Analytics or whatever else you use. Added to the bottom of <body>
@@ -1590,7 +1588,20 @@ BODY_END = """
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
-  gtag('config', 'G-1T54MBN7EP');
+  // The tools keep their inputs in the page address (?ip=10.0.0.1), so report
+  // addresses without them. Campaign tags (utm_*, gclid) stay.
+  function cleanAddress(address) {
+    var url = new URL(address);
+    Array.from(url.searchParams.keys()).forEach(function (key) {
+      if (!/^(utm_.*|gclid)$/.test(key)) url.searchParams.delete(key);
+    });
+    url.hash = '';
+    return url.href;
+  }
+  gtag('config', 'G-1T54MBN7EP', {
+    page_location: cleanAddress(location.href),
+    page_referrer: document.referrer ? cleanAddress(document.referrer) : ''
+  });
 </script>
 """
 
@@ -2132,18 +2143,6 @@ INDEX_DISPLAY_POST_COUNT = 10
 # Don't create archives, tags, categories
 GENERATE_TAGS = False
 GENERATE_CATEGORIES = False
-
-# Google Analytics
-BODY_END = """
-<script>
-  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
-  ga('create', 'UA-77795379-1', 'auto');
-  ga('send', 'pageview');
-</script>
-"""
 
 # Sitemap configuration
 SITEMAP_INCLUDE_FILELESS_DIRS = True
