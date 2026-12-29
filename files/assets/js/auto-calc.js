@@ -96,7 +96,9 @@ function remember(els) {
     const url = new URL(location.href);
     els.forEach(function (el) { url.searchParams.set(el.id, valueOf(el)); });
     if (url.href.length <= MAX_URL_LENGTH) {
-        try { history.replaceState(history.state, '', url); } catch (e) { /* file:// or rate limit */ }
+        // Called on the prototype because Analytics wraps history.replaceState and would
+        // count a page view, with the inputs in its address, each time a field changes.
+        try { History.prototype.replaceState.call(history, history.state, '', url); } catch (e) { /* file:// or rate limit */ }
     }
 }
 

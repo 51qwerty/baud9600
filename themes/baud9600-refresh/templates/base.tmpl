@@ -70,6 +70,9 @@
 
     {# ── Per-page CSS hook — calculator stylesheets load here ─────────── #}
     {% block extra_head %}{% endblock %}
+
+    {# ── EXTRA_HEAD_DATA in conf.py — Google AdSense ──────────────────── #}
+    {{ extra_head_data }}
 </head>
 <body class="{% if sidebar_collapsed %}sidebar-collapsed{% endif %}">
 
@@ -281,13 +284,9 @@
 
 {# ═══════════════════════════════════════════════════════════════════════════
    SCRIPTS
-   Load order: AdSense async → sidebar.js → per-page JS
+   Load order: sidebar.js → per-page JS → BODY_END from conf.py (Analytics)
+   AdSense loads in <head>, from EXTRA_HEAD_DATA in conf.py.
 ════════════════════════════════════════════════════════════════════════════ #}
-
-{# Google AdSense — async so it never blocks page render #}
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"
-        data-ad-client="{{ adsense_client | default('ca-pub-XXXXXXXXXXXXXXXX') }}"
-        crossorigin="anonymous"></script>
 
 {# Sidebar toggle, collapse, active-state, localStorage persistence #}
 <script src="/assets/js/sidebar.js"></script>
@@ -308,6 +307,8 @@
 {# Per-page JS hook — each tool/calculator loads its own scripts here #}
 {% block extra_js %}{% endblock %}
 
+{# BODY_END in conf.py — Google Analytics #}
+{{ body_end }}
 </body>
 </html>
 
