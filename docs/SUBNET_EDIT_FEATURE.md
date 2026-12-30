@@ -314,7 +314,7 @@ let originalVLAN = null;            // For VLAN uniqueness validation
 ## File Changes
 
 ### Modified Files
-1. `/home/josh/git/baud9600/nikola-baud9600/pages/calculators/subnet_planning_tool.html`
+1. `~/git/baud9600/nikola-baud9600/pages/calculators/subnet_planning_tool.html`
    - Added: Edit modal HTML structure (lines 648-699)
    - Added: Edit modal CSS styles (lines 353-530)
    - Added: Edit modal state variables (lines 726-729)
@@ -323,10 +323,10 @@ let originalVLAN = null;            // For VLAN uniqueness validation
    - Added: Event listeners for modal (lines 1828-1866)
 
 ### New Files
-1. `/home/josh/git/baud9600/nikola-baud9600/test_subnet_edit_feature.html`
+1. `~/git/baud9600/nikola-baud9600/test_subnet_edit_feature.html`
    - Comprehensive test page with instructions
 
-2. `/home/josh/git/baud9600/nikola-baud9600/SUBNET_EDIT_FEATURE.md`
+2. `~/git/baud9600/nikola-baud9600/SUBNET_EDIT_FEATURE.md`
    - This documentation file
 
 ## Code Statistics

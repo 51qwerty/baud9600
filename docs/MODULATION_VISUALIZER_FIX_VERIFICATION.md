@@ -282,7 +282,7 @@ Rendering symbol 0: value=0, type=PSK, isQAM=false
 
 ## FILES MODIFIED
 
-1. `/home/josh/git/baud9600/nikola-baud9600/pages/tools/modulation_visualizer.html`
+1. `~/git/baud9600/nikola-baud9600/pages/tools/modulation_visualizer.html`
    - `initializeD3()` function (lines 928-1029)
    - `createGridLines()` function (lines 1078-1103)
    - `createConstellationAxes()` function (lines 1109-1227)

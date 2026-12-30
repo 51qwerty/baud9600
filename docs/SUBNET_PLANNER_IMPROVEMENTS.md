@@ -214,14 +214,14 @@ All improvements maintain existing performance optimizations:
 ## Files Modified
 
 ### Primary File
-- `/home/josh/git/baud9600/nikola-baud9600/pages/calculators/subnet_planning_tool.html`
+- `~/git/baud9600/nikola-baud9600/pages/calculators/subnet_planning_tool.html`
   - Total lines: 1,377
   - Lines added: ~60
   - Key functions modified: 5
   - New functions added: 2
 
 ### Documentation
-- `/home/josh/git/baud9600/nikola-baud9600/SUBNET_PLANNER_IMPROVEMENTS.md` (this file)
+- `~/git/baud9600/nikola-baud9600/SUBNET_PLANNER_IMPROVEMENTS.md` (this file)
 
 ---
 

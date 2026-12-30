@@ -13,7 +13,7 @@ def run_pagefind():
     """Runs pagefind --site output to build the search index."""
     print("Running 'pagefind --site output'...")
     return subprocess.run(
-        ["/home/josh/git/baud9600/nikola-env/bin/pagefind", "--site", "output"],
+        [os.path.expanduser("~/git/baud9600/nikola-env/bin/pagefind"), "--site", "output"],
         capture_output=True, text=True,
     )
 

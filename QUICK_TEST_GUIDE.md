@@ -9,7 +9,7 @@ The RF Tool layout was breaking because Nikola's Bootstrap container has a max-w
 ## Quick Visual Test (No Build Required)
 
 ```bash
-cd /home/josh/git/baud9600/nikola-baud9600
+cd ~/git/baud9600/nikola-baud9600
 firefox test_rf_layout.html
 ```
 
@@ -23,7 +23,7 @@ firefox test_rf_layout.html
 ## Full Nikola Build Test
 
 ```bash
-cd /home/josh/git/baud9600/nikola-baud9600
+cd ~/git/baud9600/nikola-baud9600
 
 # Build the site
 nikola build
@@ -75,7 +75,7 @@ nikola serve
 
 ## Files Modified
 
-Main file: `/home/josh/git/baud9600/nikola-baud9600/pages/calculators/Predictive_RF_Modeling_Tool.html`
+Main file: `~/git/baud9600/nikola-baud9600/pages/calculators/Predictive_RF_Modeling_Tool.html`
 
 Key CSS changes:
 - `.rf-outer-table` - Full-width breakout technique
@@ -86,7 +86,7 @@ Key CSS changes:
 
 ## Detailed Report
 
-See: `/home/josh/git/baud9600/nikola-baud9600/RF_LAYOUT_FIX_REPORT.md`
+See: `~/git/baud9600/nikola-baud9600/RF_LAYOUT_FIX_REPORT.md`
 
 ## Need Help?
 

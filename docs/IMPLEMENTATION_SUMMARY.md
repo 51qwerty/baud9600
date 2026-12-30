@@ -306,13 +306,13 @@ The tool is now ready for production use.
 ## Files Reference
 
 ### Modified Files
-- `/home/josh/git/baud9600/nikola-baud9600/pages/calculators/subnet_planning_tool.html`
+- `~/git/baud9600/nikola-baud9600/pages/calculators/subnet_planning_tool.html`
 
 ### New Documentation Files
-- `/home/josh/git/baud9600/nikola-baud9600/SUBNET_EDIT_FEATURE.md`
-- `/home/josh/git/baud9600/nikola-baud9600/SUBNET_EDIT_QUICK_GUIDE.md`
-- `/home/josh/git/baud9600/nikola-baud9600/test_subnet_edit_feature.html`
-- `/home/josh/git/baud9600/nikola-baud9600/IMPLEMENTATION_SUMMARY.md`
+- `~/git/baud9600/nikola-baud9600/SUBNET_EDIT_FEATURE.md`
+- `~/git/baud9600/nikola-baud9600/SUBNET_EDIT_QUICK_GUIDE.md`
+- `~/git/baud9600/nikola-baud9600/test_subnet_edit_feature.html`
+- `~/git/baud9600/nikola-baud9600/IMPLEMENTATION_SUMMARY.md`
 
 ## Sign-off
 

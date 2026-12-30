@@ -4,7 +4,7 @@
 
 The BGP/IP WHOIS Lookup Tool has been comprehensively optimized to efficiently handle **175MB of JSON databases** using modern web performance techniques. This document summarizes all optimizations implemented.
 
-**File Location:** `/home/josh/git/baud9600/nikola-baud9600/pages/tools/bgp_whois_lookup.html`
+**File Location:** `~/git/baud9600/nikola-baud9600/pages/tools/bgp_whois_lookup.html`
 
 ---
 

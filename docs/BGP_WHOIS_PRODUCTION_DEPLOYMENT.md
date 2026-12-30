@@ -37,7 +37,7 @@
 
 ```bash
 # 1. Generate databases (30-45 minutes)
-cd /home/josh/git/baud9600
+cd ~/git/baud9600
 ./download_bgp_whois_data.sh
 python3 convert_bgp_whois_to_json.py
 python3 optimize_bgp_whois_db.py
@@ -64,7 +64,7 @@ nikola serve
 ### Step 1: Download Raw Data
 
 ```bash
-cd /home/josh/git/baud9600
+cd ~/git/baud9600
 ./download_bgp_whois_data.sh
 ```
 
@@ -223,7 +223,7 @@ nikola-baud9600/
 ### Nikola Build
 
 ```bash
-cd /home/josh/git/baud9600/nikola-baud9600
+cd ~/git/baud9600/nikola-baud9600
 
 # Clean build (recommended)
 nikola clean
@@ -385,7 +385,7 @@ curl -s -H "Accept-Encoding: gzip" \
 #### Test 1: Local Development Server
 
 ```bash
-cd /home/josh/git/baud9600/nikola-baud9600
+cd ~/git/baud9600/nikola-baud9600
 nikola serve
 
 # Visit: http://localhost:8000/pages/tools/bgp-whois-lookup/
@@ -599,7 +599,7 @@ lighthouse https://yoursite.com/pages/tools/bgp-whois-lookup/ \
 
 ```bash
 # 1. Download latest data
-cd /home/josh/git/baud9600
+cd ~/git/baud9600
 ./download_bgp_whois_data.sh
 
 # 2. Convert and optimize

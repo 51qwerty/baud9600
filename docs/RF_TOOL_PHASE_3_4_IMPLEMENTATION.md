@@ -4,7 +4,7 @@
 December 29, 2025
 
 ## File Modified
-`/home/josh/git/baud9600/nikola-baud9600/pages/calculators/Predictive_RF_Modeling_Tool.html`
+`~/git/baud9600/nikola-baud9600/pages/calculators/Predictive_RF_Modeling_Tool.html`
 
 ## Overview
 Successfully implemented **Phase 3 (Access Point Placement)** and **Phase 4 (Wall Drawing & Materials)** for the Predictive RF Modeling Tool. The tool now supports full AP placement via drag-and-drop, comprehensive AP property editing, and interactive wall drawing with material selection.
@@ -280,7 +280,7 @@ state: {
 
 ### File Locations (Verified)
 ```
-/home/josh/git/baud9600/nikola-baud9600/
+~/git/baud9600/nikola-baud9600/
 ├── pages/calculators/
 │   └── Predictive_RF_Modeling_Tool.html (MODIFIED)
 └── files/assets/js/

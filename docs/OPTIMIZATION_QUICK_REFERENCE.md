@@ -1,7 +1,7 @@
 # BGP WHOIS Lookup Tool - Optimization Quick Reference
 
 ## File Modified
-`/home/josh/git/baud9600/nikola-baud9600/pages/tools/bgp_whois_lookup.html`
+`~/git/baud9600/nikola-baud9600/pages/tools/bgp_whois_lookup.html`
 
 ## Changes Made
 
@@ -133,9 +133,9 @@ DATABASE_VERSION: '2025-12-31'  // Change this date
 
 ## Files Created
 
-1. `/home/josh/git/baud9600/nikola-baud9600/pages/tools/bgp_whois_lookup.html` - Optimized
-2. `/home/josh/git/baud9600/nikola-baud9600/BGP_WHOIS_OPTIMIZATION_SUMMARY.md` - Full documentation
-3. `/home/josh/git/baud9600/nikola-baud9600/OPTIMIZATION_QUICK_REFERENCE.md` - This file
+1. `~/git/baud9600/nikola-baud9600/pages/tools/bgp_whois_lookup.html` - Optimized
+2. `~/git/baud9600/nikola-baud9600/BGP_WHOIS_OPTIMIZATION_SUMMARY.md` - Full documentation
+3. `~/git/baud9600/nikola-baud9600/OPTIMIZATION_QUICK_REFERENCE.md` - This file
 
 ## Summary
 
