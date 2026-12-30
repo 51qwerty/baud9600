@@ -2,7 +2,7 @@
 
 **Date**: 2025-12-29
 **Status**: FIXED - Ready for Testing
-**File Modified**: `/home/josh/git/baud9600/nikola-baud9600/pages/calculators/Predictive_RF_Modeling_Tool.html`
+**File Modified**: `~/git/baud9600/nikola-baud9600/pages/calculators/Predictive_RF_Modeling_Tool.html`
 
 ## Problem
 
@@ -64,12 +64,12 @@ Additional defensive CSS added to ensure:
 
 ### Quick Test (No Build Required)
 ```bash
-firefox /home/josh/git/baud9600/nikola-baud9600/test_rf_layout.html
+firefox ~/git/baud9600/nikola-baud9600/test_rf_layout.html
 ```
 
 ### Full Test (With Nikola Build)
 ```bash
-cd /home/josh/git/baud9600/nikola-baud9600
+cd ~/git/baud9600/nikola-baud9600
 nikola build
 nikola serve
 # Open: http://localhost:8000/pages/calculators/predictive-rf-modeling-tool/
@@ -100,7 +100,7 @@ nikola serve
 ## Files Modified
 
 ### Main Implementation
-- `/home/josh/git/baud9600/nikola-baud9600/pages/calculators/Predictive_RF_Modeling_Tool.html`
+- `~/git/baud9600/nikola-baud9600/pages/calculators/Predictive_RF_Modeling_Tool.html`
   - Lines 17-41: `.rf-outer-table` breakout CSS
   - Lines 43-52: `.rf-sidebar-cell` fixed width
   - Lines 54-60: `.rf-canvas-cell` auto width
@@ -109,13 +109,13 @@ nikola serve
   - Lines 117-125: `#rfCanvas` constraint removal
 
 ### Test Files
-- `/home/josh/git/baud9600/nikola-baud9600/test_rf_layout.html` - Standalone test
+- `~/git/baud9600/nikola-baud9600/test_rf_layout.html` - Standalone test
 
 ### Documentation
-- `/home/josh/git/baud9600/nikola-baud9600/RF_LAYOUT_FIX_REPORT.md`
-- `/home/josh/git/baud9600/nikola-baud9600/QUICK_TEST_GUIDE.md`
-- `/home/josh/git/baud9600/nikola-baud9600/LAYOUT_COMPARISON.md`
-- `/home/josh/git/baud9600/nikola-baud9600/RF_TOOL_LAYOUT_FIX_SUMMARY.md` (this file)
+- `~/git/baud9600/nikola-baud9600/RF_LAYOUT_FIX_REPORT.md`
+- `~/git/baud9600/nikola-baud9600/QUICK_TEST_GUIDE.md`
+- `~/git/baud9600/nikola-baud9600/LAYOUT_COMPARISON.md`
+- `~/git/baud9600/nikola-baud9600/RF_TOOL_LAYOUT_FIX_SUMMARY.md` (this file)
 
 ## Key Takeaways
 

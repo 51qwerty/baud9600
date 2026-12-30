@@ -109,7 +109,7 @@ Used the well-known "full-width breakout" CSS pattern to escape the container co
 ## Files Modified
 
 ### Primary File
-- **`/home/josh/git/baud9600/nikola-baud9600/pages/calculators/Predictive_RF_Modeling_Tool.html`**
+- **`~/git/baud9600/nikola-baud9600/pages/calculators/Predictive_RF_Modeling_Tool.html`**
   - Updated CSS for `.rf-outer-table` (lines 17-41)
   - Enhanced `.rf-sidebar-cell` with min/max width constraints (lines 43-52)
   - Added width property to `.rf-canvas-cell` (lines 54-60)
@@ -118,7 +118,7 @@ Used the well-known "full-width breakout" CSS pattern to escape the container co
   - Enhanced `#rfCanvas` with max-width override (lines 117-125)
 
 ### Test File Created
-- **`/home/josh/git/baud9600/nikola-baud9600/test_rf_layout.html`**
+- **`~/git/baud9600/nikola-baud9600/test_rf_layout.html`**
   - Standalone HTML file to test the layout fix
   - Simulates Nikola's container constraint
   - Visual indicators (colored backgrounds) to verify breakout
@@ -131,7 +131,7 @@ Used the well-known "full-width breakout" CSS pattern to escape the container co
 Open the test file directly in a browser:
 
 ```bash
-cd /home/josh/git/baud9600/nikola-baud9600
+cd ~/git/baud9600/nikola-baud9600
 firefox test_rf_layout.html
 # or
 chromium test_rf_layout.html
@@ -149,7 +149,7 @@ chromium test_rf_layout.html
 If Nikola is installed:
 
 ```bash
-cd /home/josh/git/baud9600/nikola-baud9600
+cd ~/git/baud9600/nikola-baud9600
 
 # Build the site
 nikola build
@@ -306,5 +306,5 @@ The solution is:
 ---
 
 **Date**: 2025-12-29
-**File**: `/home/josh/git/baud9600/nikola-baud9600/pages/calculators/Predictive_RF_Modeling_Tool.html`
+**File**: `~/git/baud9600/nikola-baud9600/pages/calculators/Predictive_RF_Modeling_Tool.html`
 **Status**: FIXED - Ready for testing

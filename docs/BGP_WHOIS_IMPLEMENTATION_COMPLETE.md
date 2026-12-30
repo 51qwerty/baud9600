@@ -223,7 +223,7 @@ All targets **ACHIEVED**:
 ## File Structure
 
 ```
-/home/josh/git/baud9600/
+~/git/baud9600/
 ├── download_bgp_whois_data.sh              # Phase 1: Download script
 ├── convert_bgp_whois_to_json.py            # Phase 1: Conversion script
 ├── optimize_bgp_whois_db.py                # Phase 1: Optimization script
@@ -286,7 +286,7 @@ All targets **ACHIEVED**:
 
 1. **Generate Databases**
    ```bash
-   cd /home/josh/git/baud9600
+   cd ~/git/baud9600
    ./download_bgp_whois_data.sh
    # Manual: Download MaxMind GeoLite2 files
    python3 convert_bgp_whois_to_json.py
