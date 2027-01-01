@@ -9,6 +9,7 @@
 const WiFiSurveyTool = {
     canvas: null,
     ctx: null,
+    walk: null, // the walking survey, from tools/wifi-walk-survey.js
     rulerTop: null,
     rulerLeft: null,
     rulerRight: null,
@@ -770,6 +771,10 @@ const WiFiSurveyTool = {
         this.setupEventListeners();
         this.setupModalEventListeners();
         this.render();
+        if (typeof WifiWalkSurvey !== 'undefined') {
+            this.walk = WifiWalkSurvey;
+            this.walk.attach(this);
+        }
 
         console.log('WiFi Survey Tool initialized successfully');
     },
@@ -1251,7 +1256,7 @@ const WiFiSurveyTool = {
             x: this.state.pendingPoint.x,
             y: this.state.pendingPoint.y,
             signalDbm: this.state.modal.parsedData.required.signalDbm,
-            label: label || ('Point ' + (this.state.surveyPoints.length + 1)),
+            label: label || ('Point ' + (this.state.surveyPoints.filter(p => !p.walkId).length + 1)),
             os: this.state.modal.parsedData.os,
             timestamp: new Date().toISOString(),
             data: this.state.modal.parsedData
@@ -1278,28 +1283,31 @@ const WiFiSurveyTool = {
         const pointCount = document.getElementById('pointCount');
         const clearAllBtn = document.getElementById('clearAllPointsBtn');
         const exportBtn = document.getElementById('exportDataBtn');
+        const walkRows = this.walk ? this.walk.listRows() : [];
+        const manualPoints = this.state.surveyPoints.filter(p => !p.walkId);
+        const hasData = this.state.surveyPoints.length > 0 || walkRows.length > 0;
 
         if (pointCount) {
             pointCount.textContent = this.state.surveyPoints.length;
         }
 
         if (clearAllBtn) {
-            clearAllBtn.disabled = this.state.surveyPoints.length === 0;
+            clearAllBtn.disabled = !hasData;
         }
 
         if (exportBtn) {
-            exportBtn.disabled = this.state.surveyPoints.length === 0;
+            exportBtn.disabled = !hasData;
         }
 
         if (!listContainer) return;
 
-        if (this.state.surveyPoints.length === 0) {
+        if (!hasData) {
             listContainer.innerHTML = '<div style="color: #6c757d; font-size: 12px; padding: 10px; text-align: center;">Click on the map to add survey points</div>';
             return;
         }
 
         let html = '';
-        for (const point of this.state.surveyPoints) {
+        for (const point of manualPoints) {
             const quality = this.getSignalQuality(point.signalDbm);
             const colorMap = { good: '#28a745', medium: '#ffc107', poor: '#dc3545' };
 
@@ -1331,6 +1339,21 @@ const WiFiSurveyTool = {
                 this.highlightPoint(item.dataset.id);
             });
         });
+
+        listContainer.prepend(...walkRows);
+    },
+
+    // Replaces all points and redraws everything that depends on them
+    setPoints(points) {
+        this.state.surveyPoints = points;
+        this.state.selectedPoint = null;
+        this.updateSurveyPointsList();
+        this.updateMinPointsWarning();
+        this.state.simulation.heatmapData = null;
+        if (this.state.simulation.showHeatmap && points.length >= 3) {
+            this.calculateHeatmap();
+        }
+        this.render();
     },
 
     deletePoint(pointId) {
@@ -1354,6 +1377,7 @@ const WiFiSurveyTool = {
         if (confirm('Are you sure you want to delete all survey points?')) {
             this.state.surveyPoints = [];
             this.state.simulation.heatmapData = null;
+            if (this.walk) this.walk.clear();
             this.updateSurveyPointsList();
             this.updateMinPointsWarning();
             this.render();
@@ -1385,7 +1409,8 @@ const WiFiSurveyTool = {
     // ========== EXPORT/IMPORT ==========
 
     exportSurveyData() {
-        if (this.state.surveyPoints.length === 0) {
+        const walks = this.walk ? this.walk.walks.filter(w => w !== this.walk.active) : [];
+        if (this.state.surveyPoints.length === 0 && walks.length === 0) {
             this.updateStatus('No data to export');
             return;
         }
@@ -1400,8 +1425,10 @@ const WiFiSurveyTool = {
             floorPlan: this.state.floorPlan.filename ? {
                 filename: this.state.floorPlan.filename,
                 width: this.canvas.width,
-                height: this.canvas.height
+                height: this.canvas.height,
+                image: this.state.floorPlan.image.src
             } : null,
+            walks: walks,
             surveyPoints: this.state.surveyPoints
         };
 
@@ -1438,24 +1465,36 @@ const WiFiSurveyTool = {
                     }
                 }
 
-                // Import calibration if present and no current calibration
-                if (data.calibration && !this.state.calibration.pixelsPerUnit) {
-                    this.state.calibration.pixelsPerUnit = data.calibration.pixelsPerUnit;
-                    this.state.calibration.unit = data.calibration.unit || 'feet';
-                    this.updateRulers();
-                }
-
                 // Merge or replace points
-                const action = this.state.surveyPoints.length > 0
+                const hasData = this.state.surveyPoints.length > 0 || (this.walk && this.walk.walks.length > 0);
+                const action = hasData
                     ? confirm('Merge with existing points? (Cancel to replace all)')
                     : true;
 
                 if (action === false) {
                     this.state.surveyPoints = [];
+                    if (this.walk) this.walk.clear();
                 }
 
+                // Import calibration if there is none yet, or if replacing everything
+                if (data.calibration && (!this.state.calibration.pixelsPerUnit || action === false)) {
+                    this.state.calibration.pixelsPerUnit = data.calibration.pixelsPerUnit;
+                    this.state.calibration.unit = data.calibration.unit || 'feet';
+                    this.updateRulers();
+                }
+
+                // Restore the floor plan. Backups made before 2027 do not include it.
+                const plan = data.floorPlan;
+                const hasImage = plan && typeof plan.image === 'string' && plan.image.startsWith('data:image/');
+                if (hasImage && (!this.state.floorPlan.image || action === false)) {
+                    this.loadFloorPlan(plan.image, plan.filename);
+                }
+                const importedPoints = this.walk
+                    ? this.walk.importWalks(data.walks, data.surveyPoints)
+                    : data.surveyPoints;
+
                 // Add imported points with new IDs
-                for (const point of data.surveyPoints) {
+                for (const point of importedPoints) {
                     const newPoint = {
                         ...point,
                         id: 'point-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9)
@@ -1496,6 +1535,12 @@ const WiFiSurveyTool = {
             return;
         }
 
+        const reader = new FileReader();
+        reader.onload = (e) => this.loadFloorPlan(e.target.result, file.name);
+        reader.readAsDataURL(file);
+    },
+
+    loadFloorPlan(source, filename) {
         this.updateStatus('Loading floor plan...');
 
         const img = new Image();
@@ -1503,7 +1548,7 @@ const WiFiSurveyTool = {
             console.log('Floor plan image loaded:', img.width, 'x', img.height);
 
             this.state.floorPlan.image = img;
-            this.state.floorPlan.filename = file.name;
+            this.state.floorPlan.filename = filename;
 
             // Resize canvas to fit image
             const maxWidth = 1200;
@@ -1536,7 +1581,7 @@ const WiFiSurveyTool = {
             this.updateRulers();
             this.render();
 
-            this.updateStatus('Floor plan loaded: ' + file.name + ' (' + img.width + 'x' + img.height + ')');
+            this.updateStatus('Floor plan loaded: ' + filename + ' (' + img.width + 'x' + img.height + ')');
         };
 
         img.onerror = () => {
@@ -1544,11 +1589,7 @@ const WiFiSurveyTool = {
             this.updateStatus('Error: Failed to load image');
         };
 
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
+        img.src = source;
     },
 
     screenToCanvas(screenX, screenY) {
@@ -1581,6 +1622,7 @@ const WiFiSurveyTool = {
 
             if (distance > this.state.mouse.dragThreshold) {
                 // Start panning
+                if (this.walk) this.walk.cancelHold();
                 this.state.mouse.isDragging = true;
                 this.state.viewport.isPanning = true;
                 this.state.viewport.panStartX = this.state.mouse.downX;
@@ -1664,6 +1706,8 @@ const WiFiSurveyTool = {
                 this.state.viewport.panStartX = screenCanvasX;
                 this.state.viewport.panStartY = screenCanvasY;
                 this.canvas.style.cursor = 'grabbing';
+            } else if (this.walk) {
+                this.walk.startHold(event);
             }
             event.preventDefault();
         }
@@ -1672,6 +1716,7 @@ const WiFiSurveyTool = {
     handleMouseUp(event) {
         const wasDragging = this.state.mouse.isDragging;
         const wasDown = this.state.mouse.isDown;
+        if (this.walk) this.walk.cancelHold();
 
         // Reset panning state
         if (this.state.viewport.isPanning) {
@@ -1712,13 +1757,19 @@ const WiFiSurveyTool = {
             return;
         }
 
+        // During a walking survey, a click marks a turn
+        if (this.walk && this.walk.active) {
+            this.walk.click(pos, this.state.mouse.downTime);
+            return;
+        }
+
         // Priority 2: Check if clicking on an existing survey point
         for (const point of this.state.surveyPoints) {
             const dx = pos.x - point.x;
             const dy = pos.y - point.y;
             const distance = Math.sqrt(dx * dx + dy * dy);
 
-            if (distance <= 15) {
+            if (distance <= (point.walkId ? 4 : 15)) {
                 this.highlightPoint(point.id);
                 return;
             }
@@ -1734,6 +1785,7 @@ const WiFiSurveyTool = {
 
     handleMouseLeave(event) {
         // Reset mouse and panning state when cursor leaves canvas
+        if (this.walk) this.walk.cancelHold();
         if (this.state.viewport.isPanning) {
             this.state.viewport.isPanning = false;
         }
@@ -2059,7 +2111,8 @@ const WiFiSurveyTool = {
             this.drawHeatmap();
         }
 
-        // Draw survey points
+        // Draw the walked route, then the survey points
+        if (this.walk) this.walk.draw(this.ctx, this.state.viewport.scale);
         this.drawSurveyPoints();
 
         // Draw calibration points and line
@@ -2078,6 +2131,18 @@ const WiFiSurveyTool = {
             const quality = this.getSignalQuality(point.signalDbm);
             const colorMap = { good: '#28a745', medium: '#ffc107', poor: '#dc3545' };
             const color = colorMap[quality.class];
+
+            // Readings from a walk are close together, so draw them as small dots
+            if (point.walkId && !isSelected) {
+                this.ctx.beginPath();
+                this.ctx.arc(point.x, point.y, 4, 0, Math.PI * 2);
+                this.ctx.fillStyle = color;
+                this.ctx.fill();
+                this.ctx.strokeStyle = '#ffffff';
+                this.ctx.lineWidth = 1;
+                this.ctx.stroke();
+                continue;
+            }
 
             // Draw point circle
             this.ctx.beginPath();
